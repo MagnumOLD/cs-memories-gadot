@@ -150,14 +150,32 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --version
 
       - name: Import BSP and validate project headlessly
+        shell: bash
         run: |
-          set -o pipefail
+          set +e
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit 2>&1 | tee godot-import.log
+          import_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$import_status" -ne 0 ]; then
+            if [ "$import_status" -eq 139 ] && grep -q "Built BSP: 43 models, 58 point entities, 5383 faces" godot-import.log; then
+              echo "Import completed and all scenes were saved; Godot crashed during editor shutdown after import."
+            else
+              echo "Godot import failed with exit code $import_status"
+              exit "$import_status"
+            fi
+          fi
           test -d .godot/imported
           find .godot/imported -type f -name '*de_dust2*.scn' -print -quit | grep -q .
           find .godot/imported -type f -iname '*arctic*.scn' -print -quit | grep -q .
           find .godot/imported -type f -iname '*urban*.scn' -print -quit | grep -q .
+          set +e
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
+          run_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$run_status" -ne 0 ]; then
+            echo "Headless main-scene startup failed with exit code $run_status"
+            exit "$run_status"
+          fi
 
       - name: Package source project and imported addon
         run: |

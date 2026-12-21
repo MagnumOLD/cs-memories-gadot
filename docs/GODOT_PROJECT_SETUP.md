@@ -51,4 +51,4 @@ The workflow `.github/workflows/build-godot-project.yml`:
 5. Imports the BSP and classic player MDLs, checks that their scenes were generated, and starts the diagnostic scene in headless mode.
 6. Uploads the project package as a GitHub Actions artifact.
 
-A green workflow confirms import and headless startup only. Visual inspection and an in-game route/collision test still require opening the project on a PC.
+A green workflow confirms import and headless startup only. The current importer build completes the BSP and MDL conversions but may segfault during editor shutdown; the workflow only tolerates exit code 139 when the log proves the BSP scene was fully built and the expected imported scenes exist. Runtime startup must still pass separately. Visual inspection and an in-game route/collision test still require opening the project on a PC.
