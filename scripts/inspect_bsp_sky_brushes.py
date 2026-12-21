@@ -89,7 +89,7 @@ def inspect(path: Path) -> dict:
     for i in range(0, len(models_raw), 64):
         values = struct.unpack_from("<9f4i3i", models_raw, i)
         mins, maxs = values[0:3], values[3:6]
-        firstface, numfaces = values[10], values[11]
+        firstface, numfaces = values[14], values[15]
         models.append((mins, maxs, firstface, numfaces))
 
     entities = parse_entities(lump_bytes(0))
