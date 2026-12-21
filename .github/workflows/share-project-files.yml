@@ -1,10 +1,6 @@
 name: Download files from DropMeFiles
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/dropmefiles-test-url.txt"
   workflow_dispatch:
     inputs:
       share_url:
@@ -59,9 +55,6 @@ jobs:
               escaped = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
               print(f"::add-mask::{escaped}")
           PY
-          if [[ -z "${DROPMEFILES_URL}" && -f scripts/dropmefiles-test-url.txt ]]; then
-            export DROPMEFILES_URL="$(cat scripts/dropmefiles-test-url.txt)"
-          fi
           python scripts/download_dropmefiles.py
 
       - name: Upload downloaded files as artifact
