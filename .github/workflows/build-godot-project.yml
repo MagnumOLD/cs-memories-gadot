@@ -7,6 +7,10 @@ on:
       - "project.godot"
       - "scenes/**"
       - "scripts/map_preview.gd"
+      - "README.md"
+      - "docs/DEVELOPMENT_PLAN.md"
+      - "docs/RESOURCE_AUDIT.md"
+      - "docs/GODOT_PROJECT_SETUP.md"
       - ".github/workflows/build-godot-project.yml"
   workflow_dispatch:
 
@@ -210,7 +214,7 @@ jobs:
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
 
-      - name: Package source project and imported addon
+      - name: Package portable project with native Godot scenes
         run: |
           zip -qr cs-memories-godot-project.zip project.godot scenes scripts maps models README.md docs/GODOT_PROJECT_SETUP.md third_party
           sha256sum cs-memories-godot-project.zip
