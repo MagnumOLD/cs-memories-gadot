@@ -75,15 +75,16 @@ jobs:
                   raise SystemExit(f"Expected hl.zip or one archive, found: {candidates}")
               artifact = candidates[0]
 
-          required = ("halflife.wad", "decals.wad", "cs_dust.wad")
+          required = {
+              "halflife.wad": "hl/valve/halflife.wad",
+              "decals.wad": "hl/valve/decals.wad",
+              "cs_dust.wad": "hl/cstrike/cs_dust.wad",
+          }
           with ZipFile(artifact) as game:
-              names = game.namelist()
-              for filename in required:
-                  matches = [name for name in names if name.lower().endswith("/" + filename)]
-                  if not matches:
-                      raise SystemExit(f"Missing required WAD: {filename}")
-                  # Prefer the WAD in the original game directory matching worldspawn.
-                  source = matches[0]
+              names = set(game.namelist())
+              for filename, source in required.items():
+                  if source not in names:
+                      raise SystemExit(f"Missing required WAD: {source}")
                   data = game.read(source)
                   if len(data) < 12 or data[:4] != b"WAD3":
                       raise SystemExit(f"Invalid WAD3 archive: {source}")
