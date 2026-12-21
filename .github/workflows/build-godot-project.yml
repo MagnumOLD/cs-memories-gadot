@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: godot-project-bootstrap
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   import-and-package:
