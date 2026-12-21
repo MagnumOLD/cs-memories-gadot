@@ -1,6 +1,10 @@
 name: Download files from DropMeFiles
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/dropmefiles-trigger.txt"
   workflow_dispatch:
     inputs:
       share_url:
@@ -60,7 +64,7 @@ jobs:
       - name: Upload downloaded files as artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.artifact_name }}
+          name: ${{ inputs.artifact_name || 'dropmefiles-files' }}
           path: incoming/
           if-no-files-found: error
           retention-days: 7
