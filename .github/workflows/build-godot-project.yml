@@ -76,6 +76,23 @@ jobs:
                       Path("maps", name).write_bytes(data)
                       print(f"{name}: {len(data)} bytes, sha256={hashlib.sha256(data).hexdigest()}")
 
+              nested_models = [n for n in outer.namelist() if Path(n).name == "modcs.zip"]
+              if len(nested_models) != 1:
+                  raise SystemExit(f"Expected one modcs.zip, found {len(nested_models)}")
+              player_models = ("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
+              with ZipFile(BytesIO(outer.read(nested_models[0]))) as model_archive:
+                  for model in player_models:
+                      source = f"modcs/models/player/{model}/{model}.mdl"
+                      if source not in model_archive.namelist():
+                          raise SystemExit(f"Missing classic player model: {source}")
+                      data = model_archive.read(source)
+                      if len(data) < 244 or data[:4] != b"IDST":
+                          raise SystemExit(f"Invalid GoldSrc MDL: {source}")
+                      destination = Path("models/player", model, f"{model}.mdl")
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      destination.write_bytes(data)
+                      print(f"{destination}: {len(data)} bytes")
+
           expected = "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
           actual = hashlib.sha256(Path("maps/de_dust2.bsp").read_bytes()).hexdigest()
           if actual != expected:
@@ -86,7 +103,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add maps/de_dust2.bsp maps/de_dust2.nav maps/de_dust2.res
+          git add maps/de_dust2.bsp maps/de_dust2.nav maps/de_dust2.res models/player
           if ! git diff --cached --quiet; then
             git commit -m "assets: add original de_dust2 source files"
             git push origin HEAD:main
@@ -116,11 +133,13 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit 2>&1 | tee godot-import.log
           test -d .godot/imported
           find .godot/imported -type f -name '*de_dust2*.scn' -print -quit | grep -q .
+          find .godot/imported -type f -iname '*arctic*.scn' -print -quit | grep -q .
+          find .godot/imported -type f -iname '*urban*.scn' -print -quit | grep -q .
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
 
       - name: Package source project and imported addon
         run: |
-          zip -qr cs-memories-godot-project.zip             project.godot scenes scripts maps addons/goldsrc             README.md docs/GODOT_PROJECT_SETUP.md third_party
+          zip -qr cs-memories-godot-project.zip             project.godot scenes scripts maps models addons/goldsrc             README.md docs/GODOT_PROJECT_SETUP.md third_party
           sha256sum cs-memories-godot-project.zip
 
       - name: Upload project package

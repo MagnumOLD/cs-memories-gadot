@@ -9,6 +9,7 @@
 - A minimal Godot project configured for the Compatibility renderer.
 - A diagnostic free-fly camera scene intended to inspect the imported original map.
 - The original BSP, NAV and RES files are fetched from the already supplied DropMeFiles share and committed to `maps/` by the bootstrap workflow.
+- All nine classic player MDL files (Arctic, GIGN, GSG9, Guerilla, Leet, SAS, Terror, Urban and VIP) are extracted from the same user-supplied archive and committed under `models/player/`.
 - The GoldSrc importer is downloaded at a pinned release and its SHA-256 is checked before use.
 - Godot 4.8 Stable is downloaded with a verified SHA-256.
 - The workflow imports the BSP headlessly, checks for the generated PackedScene, starts the main scene headlessly and uploads a portable project ZIP.
@@ -45,9 +46,9 @@ The GoldSrc importer is distributed under the MIT License. Its source and binary
 The workflow `.github/workflows/build-godot-project.yml`:
 1. Downloads the supplied DropMeFiles archive through its normal browser interface (it does not bypass CAPTCHA).
 2. Extracts only the original de_dust2 BSP/NAV/RES files and verifies the BSP checksum.
-3. Commits those original map sources to `main`.
+3. Commits the original map sources and nine classic player models to `main`.
 4. Downloads the pinned GoldSrc importer and Godot 4.8 binaries, checking both SHA-256 values.
-5. Imports the map and starts the diagnostic scene in headless mode.
+5. Imports the BSP and classic player MDLs, checks that their scenes were generated, and starts the diagnostic scene in headless mode.
 6. Uploads the project package as a GitHub Actions artifact.
 
 A green workflow confirms import and headless startup only. Visual inspection and an in-game route/collision test still require opening the project on a PC.
