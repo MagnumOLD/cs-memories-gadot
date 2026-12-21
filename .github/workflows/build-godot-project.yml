@@ -7,6 +7,7 @@ on:
       - "project.godot"
       - "scenes/**"
       - "scripts/map_preview.gd"
+      - "scripts/inspect_bsp_sky_brushes.py"
       - "README.md"
       - "docs/DEVELOPMENT_PLAN.md"
       - "docs/RESOURCE_AUDIT.md"
@@ -166,6 +167,18 @@ jobs:
           if actual != expected:
               raise SystemExit(f"BSP checksum mismatch: {actual}")
           PY
+
+      - name: Inspect legacy sky enclosure brush candidates
+        run: |
+          python scripts/inspect_bsp_sky_brushes.py maps/de_dust2.bsp bsp-sky-brush-report.json
+
+      - name: Upload BSP brush inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-bsp-brush-inspection
+          path: bsp-sky-brush-report.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Commit original map sources to main
         run: |
