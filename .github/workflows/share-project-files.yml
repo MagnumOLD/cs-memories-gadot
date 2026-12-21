@@ -1,10 +1,6 @@
 name: Download files from DropMeFiles
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/dropmefiles-trigger.txt"
   workflow_dispatch:
     inputs:
       share_url:
