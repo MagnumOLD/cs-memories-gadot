@@ -1,0 +1,53 @@
+# Godot project setup — first de_dust2 import
+
+**Engine:** Godot 4.8 Stable  
+**Importer:** [goldsrc-godot](https://github.com/alanfischer/goldsrc-godot), pinned to release v0.4.0  
+**Status:** project skeleton and automated import pipeline prepared; a successful import is not claimed until the GitHub Actions run passes.
+
+## What is in this first package
+
+- A minimal Godot project configured for the Compatibility renderer.
+- A diagnostic free-fly camera scene intended to inspect the imported original map.
+- The original BSP, NAV and RES files are fetched from the already supplied DropMeFiles share and committed to `maps/` by the bootstrap workflow.
+- The GoldSrc importer is downloaded at a pinned release and its SHA-256 is checked before use.
+- Godot 4.8 Stable is downloaded with a verified SHA-256.
+- The workflow imports the BSP headlessly, checks for the generated PackedScene, starts the main scene headlessly and uploads a portable project ZIP.
+
+## Running locally
+
+1. Download and extract the GitHub Actions artifact named `cs-memories-godot-project`.
+2. Open the extracted folder in Godot 4.8 Stable.
+3. Wait for the editor to finish importing `maps/de_dust2.bsp`.
+4. Run the project.
+
+The map viewer uses a temporary free-fly camera:
+- WASD — move;
+- mouse — look around;
+- Space / E — move up;
+- Ctrl / Q — move down;
+- Shift — move faster;
+- Esc — release/capture the mouse.
+
+This is only a geometry inspection tool. It is not the final player controller and does not attempt to reproduce CS 1.6 movement or collision.
+
+## Scale and missing content
+
+The BSP importer default is set to 0.025 Godot units per GoldSrc Unit as a **provisional test value**, not a final project-wide scale decision. The map, player model, hitboxes, camera, weapons and movement still require measured comparison against CS 1.6 before this value is locked.
+
+The supplied map archive does not contain the three WAD files declared by the BSP worldspawn (`halflife.wad`, `decals.wad`, `cs_dust.wad`). The first import can validate geometry and the importer pipeline, but it cannot certify original texture completeness. The missing WADs are not silently replaced or embedded.
+
+## Third-party component
+
+The GoldSrc importer is distributed under the MIT License. Its source and binary release are maintained by [alanfischer/goldsrc-godot](https://github.com/alanfischer/goldsrc-godot). The project bootstrap pins v0.4.0 and verifies the published archive checksum. See `third_party/licenses/goldsrc-godot-MIT.txt`.
+
+## Build pipeline
+
+The workflow `.github/workflows/build-godot-project.yml`:
+1. Downloads the supplied DropMeFiles archive through its normal browser interface (it does not bypass CAPTCHA).
+2. Extracts only the original de_dust2 BSP/NAV/RES files and verifies the BSP checksum.
+3. Commits those original map sources to `main`.
+4. Downloads the pinned GoldSrc importer and Godot 4.8 binaries, checking both SHA-256 values.
+5. Imports the map and starts the diagnostic scene in headless mode.
+6. Uploads the project package as a GitHub Actions artifact.
+
+A green workflow confirms import and headless startup only. Visual inspection and an in-game route/collision test still require opening the project on a PC.
