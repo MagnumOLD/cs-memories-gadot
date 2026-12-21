@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://bmkhmgustxbvn"
+path="res://.godot/imported/sas.mdl-3db02eb6ccfff2f0873d39cc3573ca95.scn"
+
+[deps]
+
+source_file="res://models/player/sas/sas.mdl"
+dest_files=["res://.godot/imported/sas.mdl-3db02eb6ccfff2f0873d39cc3573ca95.scn"]
+
+[params]
+
+scale_factor=0.025

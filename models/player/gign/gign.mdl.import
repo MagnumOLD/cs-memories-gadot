@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://dv5l3b3c3vboc"
+path="res://.godot/imported/gign.mdl-d8d04417390f2b13f0c27b27b4748fbd.scn"
+
+[deps]
+
+source_file="res://models/player/gign/gign.mdl"
+dest_files=["res://.godot/imported/gign.mdl-d8d04417390f2b13f0c27b27b4748fbd.scn"]
+
+[params]
+
+scale_factor=0.025

@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://d2gqa53slg2bd"
+path="res://.godot/imported/urban.mdl-2007baa3c74b78ed67d130faf63b6e0c.scn"
+
+[deps]
+
+source_file="res://models/player/urban/urban.mdl"
+dest_files=["res://.godot/imported/urban.mdl-2007baa3c74b78ed67d130faf63b6e0c.scn"]
+
+[params]
+
+scale_factor=0.025

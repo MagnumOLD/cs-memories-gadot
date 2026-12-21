@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://dyp6tatyg3lny"
+path="res://.godot/imported/vip.mdl-a3b50d12a921594e331fafecdc3aa8cd.scn"
+
+[deps]
+
+source_file="res://models/player/vip/vip.mdl"
+dest_files=["res://.godot/imported/vip.mdl-a3b50d12a921594e331fafecdc3aa8cd.scn"]
+
+[params]
+
+scale_factor=0.025
