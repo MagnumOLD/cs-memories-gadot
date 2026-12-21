@@ -1,88 +1,81 @@
-name: Share project files
+name: Download file from link for ChatGPT
 
 on:
   workflow_dispatch:
     inputs:
-      paths:
-        description: "Paths to include, one per line. Use . to share the whole repository."
+      file_url:
+        description: "Direct HTTPS download link to the file"
         required: true
-        default: "."
+        type: string
+      file_name:
+        description: "Optional output filename (leave empty to use the URL filename)"
+        required: false
         type: string
       artifact_name:
-        description: "Name of the downloadable artifact"
+        description: "Name of the GitHub Actions artifact"
         required: true
-        default: "cs-memories-files"
+        default: "files-for-chatgpt"
         type: string
 
 permissions:
   contents: read
 
 jobs:
-  package:
-    name: Package selected project files
+  download:
+    name: Download and publish file
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Validate selected paths and prepare archive
-        id: package
+      - name: Validate link and download file
         shell: bash
         env:
-          SELECTED_PATHS: ${{ inputs.paths }}
+          FILE_URL: ${{ inputs.file_url }}
+          REQUESTED_NAME: ${{ inputs.file_name }}
         run: |
           set -euo pipefail
-          mkdir -p shared-files
           python3 - <<'PY'
           import os
-          import pathlib
-          import zipfile
-
-          root = pathlib.Path.cwd().resolve()
-          output = root / "shared-files" / "project-files.zip"
-          raw_paths = os.environ.get("SELECTED_PATHS", ".")
-          selected = [line.strip() for line in raw_paths.splitlines() if line.strip()]
-          if not selected:
-              raise SystemExit("No paths were selected.")
-
-          files = []
-          for item in selected:
-              candidate = (root / item).resolve()
-              if candidate != root and root not in candidate.parents:
-                  raise SystemExit(f"Path escapes repository: {item}")
-              if not candidate.exists():
-                  raise SystemExit(f"Selected path does not exist: {item}")
-              if candidate.is_file():
-                  candidates = [candidate]
-              else:
-                  candidates = sorted(p for p in candidate.rglob("*") if p.is_file())
-
-              for path in candidates:
-                  relative = path.relative_to(root)
-                  parts = set(relative.parts)
-                  if ".git" in parts or ".godot" in parts or "__pycache__" in parts:
-                      continue
-                  if path == output or "shared-files" in parts:
-                      continue
-                  if path not in files:
-                      files.append(path)
-
-          if not files:
-              raise SystemExit("The selected paths contain no files.")
-
-          with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-              for path in files:
-                  archive.write(path, path.relative_to(root).as_posix())
-
-          print(f"Packaged {len(files)} files ({output.stat().st_size} bytes).")
+          from urllib.parse import urlparse
+          url = os.environ["FILE_URL"].strip()
+          parsed = urlparse(url)
+          if parsed.scheme != "https" or not parsed.netloc:
+              raise SystemExit("Only direct HTTPS download links are accepted.")
           PY
 
-      - name: Upload archive
+          mkdir -p incoming
+          name="${REQUESTED_NAME}"
+          if [ -z "$name" ]; then
+            name="$(python3 - <<'PY'
+          import os
+          from urllib.parse import unquote, urlparse
+          import pathlib
+          p = pathlib.PurePosixPath(unquote(urlparse(os.environ["FILE_URL"]).path))
+          print(p.name or "downloaded-file")
+          PY
+          )"
+          fi
+
+          name="$(basename "$name")"
+          if [ -z "$name" ] || [ "$name" = "." ] || [ "$name" = ".." ]; then
+            echo "Invalid filename."
+            exit 1
+          fi
+
+          curl --location --fail --show-error --silent \
+            --retry 3 --retry-delay 2 --max-filesize 1073741824 \
+            "$FILE_URL" --output "incoming/$name"
+
+          if [ ! -s "incoming/$name" ]; then
+            echo "Downloaded file is empty."
+            exit 1
+          fi
+
+          echo "Downloaded: $name"
+          ls -lh "incoming/$name"
+
+      - name: Upload file as GitHub Actions artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.artifact_name }}
-          path: shared-files/project-files.zip
+          path: incoming/*
           if-no-files-found: error
           retention-days: 7
