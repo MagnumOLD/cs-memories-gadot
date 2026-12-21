@@ -16,6 +16,11 @@ on:
         required: true
         default: "dropmefiles-files"
         type: string
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/share-project-files.yml"
 
 permissions:
   contents: read
@@ -42,7 +47,7 @@ jobs:
       - name: Download from DropMeFiles
         shell: bash
         env:
-          DROPMEFILES_URL: ${{ inputs.share_url }}
+          DROPMEFILES_URL: ${{ inputs.share_url || 'https://dropmefiles.com/cV5iQ' }}
           DROPMEFILES_PASSWORD: ${{ inputs.password }}
           OUTPUT_DIR: incoming
           MAX_DOWNLOAD_BYTES: "9663676416"
@@ -60,7 +65,7 @@ jobs:
       - name: Upload downloaded files as artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.artifact_name || 'dropmefiles-files' }}
+          name: ${{ inputs.artifact_name || 'dropmefiles-cs16-original' }}
           path: incoming/
           if-no-files-found: error
           retention-days: 7
