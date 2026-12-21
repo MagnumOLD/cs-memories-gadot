@@ -2,7 +2,7 @@
 
 **Engine:** Godot 4.8 Stable  
 **Importer:** [goldsrc-godot](https://github.com/alanfischer/goldsrc-godot), pinned to release v0.4.0  
-**Status:** project skeleton and automated import pipeline prepared; a successful import is not claimed until the GitHub Actions run passes.
+**Status:** first BSP/MDL import and headless startup passed; visual inspection and scale verification on PC are still pending.
 
 ## What is in this first package
 
@@ -16,10 +16,10 @@
 
 ## Running locally
 
-1. Download and extract the GitHub Actions artifact named `cs-memories-godot-project`.
-2. Open the extracted folder in Godot 4.8 Stable.
-3. Wait for the editor to finish importing `maps/de_dust2.bsp`.
-4. Run the project.
+1. Download cs-memories-godot-project.zip from the successful [GitHub Actions run](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/50912421499) or use the direct project archive shared in this conversation.
+2. Extract the archive.
+3. Open the extracted project folder in Godot 4.8 Stable.
+4. Run the project (F5). The map is already converted to a native Godot scene; no GoldSrc importer is needed to run it.
 
 The map viewer loads the pre-imported native Godot scene and uses a temporary free-fly camera:
 - WASD — move;
@@ -35,7 +35,7 @@ This is only a geometry inspection tool. It is not the final player controller a
 
 The BSP importer default is set to 0.025 Godot units per GoldSrc Unit as a **provisional test value**, not a final project-wide scale decision. The map, player model, hitboxes, camera, weapons and movement still require measured comparison against CS 1.6 before this value is locked.
 
-The supplied map archive does not contain the three WAD files declared by the BSP worldspawn (`halflife.wad`, `decals.wad`, `cs_dust.wad`). The first import can validate geometry and the importer pipeline, but it cannot certify original texture completeness. The missing WADs are not silently replaced or embedded.
+The supplied map archive does not contain the three WAD files declared by the BSP worldspawn (`halflife.wad`, `decals.wad`, `cs_dust.wad`). The successful first import validates geometry and basic collision generation, but it cannot certify original texture completeness. The missing WADs are not silently replaced or embedded.
 
 ## Third-party component
 
