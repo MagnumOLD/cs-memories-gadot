@@ -44,7 +44,7 @@ The GoldSrc importer is distributed under the MIT License. Its source and binary
 ## Build pipeline
 
 The workflow `.github/workflows/build-godot-project.yml`:
-1. Downloads the supplied DropMeFiles archive through its normal browser interface (it does not bypass CAPTCHA).
+1. First restores the already verified GitHub Actions artifact from the successful DropMeFiles download; if that temporary artifact has expired, downloads the supplied DropMeFiles archive through its normal browser interface (it does not bypass CAPTCHA).
 2. Extracts only the original de_dust2 BSP/NAV/RES files and verifies the BSP checksum.
 3. Commits the original map sources and nine classic player models to `main`.
 4. Downloads the pinned GoldSrc importer and Godot 4.8 binaries, checking both SHA-256 values.
