@@ -42,8 +42,8 @@ jobs:
       - name: Download from DropMeFiles
         shell: bash
         env:
-          DROPMEFILES_URL: \${{ inputs.share_url }}
-          DROPMEFILES_PASSWORD: \${{ inputs.password }}
+          DROPMEFILES_URL: ${{ inputs.share_url }}
+          DROPMEFILES_PASSWORD: ${{ inputs.password }}
           OUTPUT_DIR: incoming
           MAX_DOWNLOAD_BYTES: "9663676416"
         run: |
@@ -60,7 +60,7 @@ jobs:
       - name: Upload downloaded files as artifact
         uses: actions/upload-artifact@v4
         with:
-          name: \${{ inputs.artifact_name }}
+          name: ${{ inputs.artifact_name }}
           path: incoming/
           if-no-files-found: error
           retention-days: 7
