@@ -51,6 +51,55 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: incoming
 
+      - name: Restore original CS 1.6 installation archive
+        uses: actions/download-artifact@v4
+        with:
+          name: dropmefiles-cs16-original
+          run-id: 50921473524
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: incoming-original
+
+      - name: Restore original map WAD dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from io import BytesIO
+
+          artifact = Path("incoming-original/hl.zip")
+          if not artifact.is_file():
+              candidates = list(Path("incoming-original").glob("*.zip"))
+              if len(candidates) != 1:
+                  raise SystemExit(f"Expected hl.zip or one archive, found: {candidates}")
+              artifact = candidates[0]
+
+          required = ("halflife.wad", "decals.wad", "cs_dust.wad")
+          with ZipFile(artifact) as game:
+              names = game.namelist()
+              for filename in required:
+                  matches = [name for name in names if name.lower().endswith("/" + filename)]
+                  if not matches:
+                      raise SystemExit(f"Missing required WAD: {filename}")
+                  # Prefer the WAD in the original game directory matching worldspawn.
+                  source = matches[0]
+                  data = game.read(source)
+                  if len(data) < 12 or data[:4] != b"WAD3":
+                      raise SystemExit(f"Invalid WAD3 archive: {source}")
+                  destination = Path("maps") / filename
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  destination.write_bytes(data)
+                  print(f"Restored {source} -> {destination} ({len(data)} bytes)")
+
+          # Godot does not automatically notice a neighboring WAD changing a BSP import.
+          # Remove only this map's import cache so the next editor import resolves the WADs.
+          Path("maps/de_dust2.bsp.import").unlink(missing_ok=True)
+          for cache in Path(".godot/imported").glob("*de_dust2*"):
+              if cache.is_file():
+                  cache.unlink()
+          PY
+
       - name: Install browser only if the saved artifact is unavailable
         if: ${{ hashFiles('incoming/DropMeFiles_fvSO0.zip') == '' }}
         run: |
