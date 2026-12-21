@@ -31,6 +31,7 @@
 - [Рабочая среда](docs/DEVELOPMENT_ENVIRONMENT.md)
 - [Политика ресурсов и ассетов](docs/ASSET_POLICY.md)
 - [Дорожная карта](docs/ROADMAP.md)
+- [Аудит возможностей Godot 4.8](docs/GODOT_ENGINE_CAPABILITIES.md)
 
 ## Принцип работы
 
