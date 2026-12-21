@@ -106,6 +106,8 @@ jobs:
           git add maps/de_dust2.bsp maps/de_dust2.nav maps/de_dust2.res models/player
           if ! git diff --cached --quiet; then
             git commit -m "assets: add original de_dust2 source files"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           else
             echo "Map source files are already current."
