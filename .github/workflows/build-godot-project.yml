@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -85,8 +86,9 @@ jobs:
                       data = archive.read(matches[0])
                       if not data:
                           raise SystemExit(f"{name} is empty")
-                      Path("maps", name).write_bytes(data)
-                      print(f"{name}: {len(data)} bytes, sha256={hashlib.sha256(data).hexdigest()}")
+                      destination_name = "de_dust2.res.txt" if name == "de_dust2.res" else name
+                      Path("maps", destination_name).write_bytes(data)
+                      print(f"{destination_name}: {len(data)} bytes, sha256={hashlib.sha256(data).hexdigest()}")
 
               nested_models = [n for n in outer.namelist() if Path(n).name == "modcs.zip"]
               if len(nested_models) != 1:
@@ -115,7 +117,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add maps/de_dust2.bsp maps/de_dust2.nav maps/de_dust2.res models/player
+          git rm -f maps/de_dust2.res || true
+          git add maps/de_dust2.bsp maps/de_dust2.nav maps/de_dust2.res.txt models/player
           if ! git diff --cached --quiet; then
             git commit -m "assets: add original de_dust2 source files"
             git fetch origin main
@@ -132,6 +135,11 @@ jobs:
           unzip -q goldsrc-addon.zip "addons/goldsrc/*" -d .
           test -f addons/goldsrc/plugin.cfg
           test -f addons/goldsrc/bin/libgoldsrc.linux.template_release.x86_64.so
+          test -f addons/goldsrc/bin/libgoldsrc.windows.template_release.x86_64.dll
+          # The published release omits editor-debug aliases. The same ABI-compatible
+          # release binaries are used for editor validation and the Windows editor package.
+          cp addons/goldsrc/bin/libgoldsrc.linux.template_release.x86_64.so addons/goldsrc/bin/libgoldsrc.linux.template_debug.x86_64.so
+          cp addons/goldsrc/bin/libgoldsrc.windows.template_release.x86_64.dll addons/goldsrc/bin/libgoldsrc.windows.template_debug.x86_64.dll
 
       - name: Download pinned Godot 4.8
         run: |
