@@ -1,11 +1,6 @@
 name: Download files from DropMeFiles
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/share-project-files.yml"
-      - "scripts/dropmefiles-trigger.txt"
   workflow_dispatch:
     inputs:
       share_url:
@@ -47,7 +42,7 @@ jobs:
       - name: Download from DropMeFiles
         shell: bash
         env:
-          DROPMEFILES_URL: ${{ inputs.share_url || 'https://dropmefiles.com/fvSO0' }}
+          DROPMEFILES_URL: ${{ inputs.share_url }}
           DROPMEFILES_PASSWORD: ${{ inputs.password }}
           OUTPUT_DIR: incoming
           MAX_DOWNLOAD_BYTES: "9663676416"
