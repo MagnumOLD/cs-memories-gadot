@@ -195,6 +195,9 @@ jobs:
           cp project.godot.portable project.godot
           rm project.godot.portable
           rm -rf addons/goldsrc
+          # These sidecars refer to the temporary importer, which is not part of the runtime project.
+          rm -f maps/de_dust2.bsp.import models/player/*/*.mdl.import
+          git add -u maps models
           git add maps/imported models/player
           if ! git diff --cached --quiet; then
             git commit -m "assets: add imported native Godot scenes"

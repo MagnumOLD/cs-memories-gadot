@@ -10,7 +10,7 @@
 - A diagnostic free-fly camera scene intended to inspect the imported original map.
 - The original BSP and NAV files are fetched from the already supplied DropMeFiles share and committed to `maps/`. The GoldSrc `.res` download list is kept as `maps/de_dust2.res.txt` so Godot does not mistake it for its own binary `.res` resource format.
 - All nine classic player MDL files (Arctic, GIGN, GSG9, Guerilla, Leet, SAS, Terror, Urban and VIP) are extracted from the same user-supplied archive and committed under `models/player/`.
-- The GoldSrc importer is downloaded at a pinned release and its SHA-256 is checked before use. It is enabled only during conversion; the generated BSP and MDL scenes are copied into stable project paths as ordinary Godot PackedScenes, then the GDExtension is removed from the runtime project.
+- The GoldSrc importer is downloaded at a pinned release and its SHA-256 is checked before use. It is enabled only during conversion; the generated BSP and MDL scenes are copied into stable project paths as ordinary Godot PackedScenes, then the GDExtension and temporary importer sidecar files are removed from the runtime project.
 - Godot 4.8 Stable is downloaded with a verified SHA-256.
 - The workflow imports the BSP headlessly, checks for the generated PackedScene, starts the main scene headlessly and uploads a portable project ZIP.
 
