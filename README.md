@@ -14,6 +14,7 @@
 
 - [Концепция игры](docs/GAME_CONCEPT.md)
 - [План разработки](docs/DEVELOPMENT_PLAN.md)
+- [Аудит ресурсов и предварительный эталон масштаба](docs/RESOURCE_AUDIT.md)
 - [Правила разработки](docs/DEVELOPMENT_RULES.md)
 
 ## Принцип
