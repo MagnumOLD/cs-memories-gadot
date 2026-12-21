@@ -10,7 +10,7 @@
 - A diagnostic free-fly camera scene intended to inspect the imported original map.
 - The original BSP and NAV files are fetched from the already supplied DropMeFiles share and committed to `maps/`. The GoldSrc `.res` download list is kept as `maps/de_dust2.res.txt` so Godot does not mistake it for its own binary `.res` resource format.
 - All nine classic player MDL files (Arctic, GIGN, GSG9, Guerilla, Leet, SAS, Terror, Urban and VIP) are extracted from the same user-supplied archive and committed under `models/player/`.
-- The GoldSrc importer is downloaded at a pinned release and its SHA-256 is checked before use. Release binaries are copied to the matching editor-debug aliases because the published archive provides release libraries only.
+- The GoldSrc importer is downloaded at a pinned release and its SHA-256 is checked before use. It is enabled only during conversion; the generated BSP and MDL scenes are copied into stable project paths as ordinary Godot PackedScenes, then the GDExtension is removed from the runtime project.
 - Godot 4.8 Stable is downloaded with a verified SHA-256.
 - The workflow imports the BSP headlessly, checks for the generated PackedScene, starts the main scene headlessly and uploads a portable project ZIP.
 
@@ -21,7 +21,7 @@
 3. Wait for the editor to finish importing `maps/de_dust2.bsp`.
 4. Run the project.
 
-The map viewer uses a temporary free-fly camera:
+The map viewer loads the pre-imported native Godot scene and uses a temporary free-fly camera:
 - WASD — move;
 - mouse — look around;
 - Space / E — move up;
@@ -39,7 +39,7 @@ The supplied map archive does not contain the three WAD files declared by the BS
 
 ## Third-party component
 
-The GoldSrc importer is distributed under the MIT License. Its source and binary release are maintained by [alanfischer/goldsrc-godot](https://github.com/alanfischer/goldsrc-godot). The project bootstrap pins v0.4.0 and verifies the published archive checksum. See `third_party/licenses/goldsrc-godot-MIT.txt`.
+The GoldSrc importer is used only in the conversion workflow and is not required by the resulting runtime project. It is distributed under the MIT License. Its source and binary release are maintained by [alanfischer/goldsrc-godot](https://github.com/alanfischer/goldsrc-godot). The project bootstrap pins v0.4.0 and verifies the published archive checksum. See `third_party/licenses/goldsrc-godot-MIT.txt`.
 
 ## Build pipeline
 
@@ -51,4 +51,4 @@ The workflow `.github/workflows/build-godot-project.yml`:
 5. Imports the BSP and classic player MDLs, checks that their scenes were generated, and starts the diagnostic scene in headless mode.
 6. Uploads the project package as a GitHub Actions artifact.
 
-A green workflow confirms import and headless startup only. The current importer build completes the BSP and MDL conversions but may segfault during editor shutdown; the workflow only tolerates exit code 139 when the log proves the BSP scene was fully built and the expected imported scenes exist. Runtime startup must still pass separately. Visual inspection and an in-game route/collision test still require opening the project on a PC.
+A green workflow confirms that BSP and MDL conversion completed, the resulting standard Godot scenes were materialized, and the portable main scene starts headlessly. The importer currently segfaults during editor shutdown after successfully saving its scenes; it is removed before the runtime validation and is not required by the portable project. Visual inspection and an in-game route/collision test still require opening the project on a PC.

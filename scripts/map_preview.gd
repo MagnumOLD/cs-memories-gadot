@@ -1,7 +1,7 @@
 extends Node3D
 ## Diagnostic map viewer only. This is deliberately not the final CS 1.6 player controller.
 
-const MAP_PATH := "res://maps/de_dust2.bsp"
+const MAP_PATH := "res://maps/imported/de_dust2.scn"
 const CAMERA_START := Vector3(-11.2, -1.5, 61.6)
 const LOOK_YAW := 0.56
 const LOOK_PITCH := -0.08
@@ -11,12 +11,12 @@ var preview_camera: Camera3D
 
 func _ready() -> void:
 	if not ResourceLoader.exists(MAP_PATH):
-		push_error("de_dust2.bsp is missing. Run the project bootstrap workflow first.")
+		push_error("Imported de_dust2 scene is missing. Run the project bootstrap workflow first.")
 		return
 
 	var packed_map := load(MAP_PATH) as PackedScene
 	if packed_map == null:
-		push_error("The GoldSrc importer did not produce a PackedScene for de_dust2.bsp.")
+		push_error("The imported de_dust2 scene could not be loaded.")
 		return
 
 	var map_instance := packed_map.instantiate()
@@ -32,7 +32,7 @@ func _ready() -> void:
 	add_child(preview_camera)
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	print("CS Memories: de_dust2 BSP scene instantiated. Preview camera is free-fly; gameplay physics is not implemented.")
+	print("CS Memories: de_dust2 scene instantiated. Preview camera is free-fly; gameplay physics is not implemented.")
 
 
 func _unhandled_input(event: InputEvent) -> void:

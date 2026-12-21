@@ -9,10 +9,6 @@ config/name="Counter-Strike: Memories"
 run/main_scene="res://scenes/de_dust2_preview.tscn"
 config/features=PackedStringArray("4.8")
 
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/goldsrc/plugin.cfg")
-
 [importer_defaults]
 
 "goldsrc.bsp"={

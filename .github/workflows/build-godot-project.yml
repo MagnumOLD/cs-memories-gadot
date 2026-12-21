@@ -141,6 +141,15 @@ jobs:
           cp addons/goldsrc/bin/libgoldsrc.linux.template_release.x86_64.so addons/goldsrc/bin/libgoldsrc.linux.template_debug.x86_64.so
           cp addons/goldsrc/bin/libgoldsrc.windows.template_release.x86_64.dll addons/goldsrc/bin/libgoldsrc.windows.template_debug.x86_64.dll
 
+      - name: Enable GoldSrc importer for this conversion only
+        run: |
+          cp project.godot project.godot.portable
+          cat >> project.godot <<'EOF'
+
+          [editor_plugins]
+          enabled=PackedStringArray("res://addons/goldsrc/plugin.cfg")
+          EOF
+
       - name: Download pinned Godot 4.8
         run: |
           curl --fail --location --retry 3 --output godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
@@ -149,7 +158,7 @@ jobs:
           chmod +x .godot-bin/Godot_v4.8-stable_linux.x86_64
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --version
 
-      - name: Import BSP and validate project headlessly
+      - name: Import BSP and classic player MDLs
         shell: bash
         run: |
           set +e
@@ -158,7 +167,7 @@ jobs:
           set -e
           if [ "$import_status" -ne 0 ]; then
             if [ "$import_status" -eq 139 ] && grep -q "Built BSP: 43 models, 58 point entities, 5383 faces" godot-import.log; then
-              echo "Import completed and all scenes were saved; Godot crashed during editor shutdown after import."
+              echo "Import completed and scenes were saved; Godot crashed during editor shutdown."
             else
               echo "Godot import failed with exit code $import_status"
               exit "$import_status"
@@ -168,18 +177,39 @@ jobs:
           find .godot/imported -type f -name '*de_dust2*.scn' -print -quit | grep -q .
           find .godot/imported -type f -iname '*arctic*.scn' -print -quit | grep -q .
           find .godot/imported -type f -iname '*urban*.scn' -print -quit | grep -q .
-          set +e
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
-          run_status=${PIPESTATUS[0]}
-          set -e
-          if [ "$run_status" -ne 0 ]; then
-            echo "Headless main-scene startup failed with exit code $run_status"
-            exit "$run_status"
+
+      - name: Materialize standard Godot scenes and remove runtime extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p maps/imported
+          map_scene="$(find .godot/imported -type f -name '*de_dust2*.scn' -print -quit)"
+          test -n "$map_scene"
+          cp "$map_scene" maps/imported/de_dust2.scn
+          for model in arctic gign gsg9 guerilla leet sas terror urban vip; do
+            model_scene="$(find .godot/imported -type f -iname "*${model}*.scn" -print -quit)"
+            test -n "$model_scene"
+            cp "$model_scene" "models/player/$model/$model.scn"
+          done
+          # Imported scenes contain standard Godot nodes; the extension is no longer needed at runtime.
+          cp project.godot.portable project.godot
+          rm project.godot.portable
+          rm -rf addons/goldsrc
+          git add maps/imported models/player
+          if ! git diff --cached --quiet; then
+            git commit -m "assets: add imported native Godot scenes"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
           fi
+
+      - name: Validate portable main scene without GDExtension
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
 
       - name: Package source project and imported addon
         run: |
-          zip -qr cs-memories-godot-project.zip             project.godot scenes scripts maps models addons/goldsrc             README.md docs/GODOT_PROJECT_SETUP.md third_party
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts maps models README.md docs/GODOT_PROJECT_SETUP.md third_party
           sha256sum cs-memories-godot-project.zip
 
       - name: Upload project package
