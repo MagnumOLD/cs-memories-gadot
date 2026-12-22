@@ -55,7 +55,7 @@ func _run() -> void:
 	var implied_scale: Array[float] = []
 	var scale_matches := true
 	for axis in range(3):
-		var axis_scale := godot_size_in_goldsrc_axis_order[axis] / float(bsp_size[axis])
+		var axis_scale: float = float(godot_size_in_goldsrc_axis_order[axis]) / float(bsp_size[axis])
 		implied_scale.append(axis_scale)
 		if absf(axis_scale - EXPECTED_MAP_SCALE) > SCALE_TOLERANCE:
 			scale_matches = false
