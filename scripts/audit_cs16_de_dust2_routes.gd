@@ -115,7 +115,19 @@ func _run_route(route: Dictionary) -> Dictionary:
 		player.position + Vector3.DOWN * 2.0
 	)
 	spawn_ray.collision_mask = 1
-	print("Original spawn floor probe: ", world.get_world_3d().direct_space_state.intersect_ray(spawn_ray))
+	var initial_floor_hit := world.get_world_3d().direct_space_state.intersect_ray(spawn_ray)
+	var player_shape := player.get_node("CollisionShape3D") as CollisionShape3D
+	var motion_params := PhysicsTestMotionParameters3D.new()
+	var motion_result := PhysicsTestMotionResult3D.new()
+	motion_params.from = player.global_transform
+	motion_params.motion = Vector3.DOWN * 0.5
+	motion_params.margin = player.safe_margin
+	var test_motion_blocked := PhysicsServer3D.body_test_motion(player.get_rid(), motion_params, motion_result)
+	print("Original spawn floor probe: ", initial_floor_hit,
+		" player_mask=", player.collision_mask, " player_layer=", player.collision_layer,
+		" hull_shape=", player_shape.shape, " hull_position=", player_shape.position,
+		" hull_size=", player_shape.shape.size if player_shape.shape is BoxShape3D else Vector3.ZERO,
+		" test_motion_blocked=", test_motion_blocked, " test_travel=", motion_result.get_travel())
 
 	for _frame in range(12):
 		await physics_frame
