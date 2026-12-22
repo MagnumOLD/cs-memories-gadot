@@ -356,3 +356,5 @@ func _audit_map_collision_nodes(node: Node, summary: Dictionary) -> void:
 		summary["enabled_shapes"] += 1
 	for child in node.get_children():
 		_audit_map_collision_nodes(child, summary)
+
+# CT spawn collision diagnostics are intentionally isolated from gameplay configuration.
