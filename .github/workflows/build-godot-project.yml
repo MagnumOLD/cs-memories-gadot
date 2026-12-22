@@ -10,6 +10,9 @@ on:
       - "scripts/strip_legacy_sky.gd"
       - "scripts/inspect_bsp_sky_brushes.py"
       - "scripts/audit_bsp_textures.py"
+      - "scripts/audit_bsp_architecture_caps.py"
+      - "docs/DE_DUST2_ARCHITECTURE_CAP_AUDIT.md"
+      - ".github/workflows/build-godot-project.yml"
       - "scripts/audit_player_model_bounds.gd"
       - "scripts/uniquify_mdl_sequence_names.py"
   workflow_dispatch:
@@ -40,6 +43,51 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Restore authoritative de_dust2 roof reference
+        uses: actions/download-artifact@v4
+        with:
+          name: dropmefiles-files
+          run-id: 50999686841
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: incoming-roof-reference
+
+      - name: Preserve target roof reference and verify its identity
+        run: |
+          python - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          outer_path = Path("incoming-roof-reference/DropMeFiles_fga33.zip")
+          if not outer_path.is_file():
+              raise SystemExit(f"Missing restored reference archive: {outer_path}")
+          with ZipFile(outer_path) as outer:
+              names = [name for name in outer.namelist() if Path(name).name == "download-2.jpeg"]
+              if len(names) != 1:
+                  raise SystemExit(f"Expected one download-2.jpeg, found {len(names)}")
+              image = outer.read(names[0])
+          expected = "dccb06c8762aa2e9d1318eb013feffe8b307119216570f1faec5b683d2d536d8"
+          actual = sha256(image).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"Roof reference checksum mismatch: {actual}")
+          destination = Path("docs/references/de_dust2_classic_opened_top.jpeg")
+          destination.parent.mkdir(parents=True, exist_ok=True)
+          destination.write_bytes(image)
+          print(f"Verified target roof reference: {destination} ({len(image)} bytes, sha256={actual})")
+          PY
+
+      - name: Commit authoritative roof reference
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/references/de_dust2_classic_opened_top.jpeg
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: preserve authoritative de_dust2 roof reference"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
 
       - name: Restore previously verified source archive
         id: restore_source
@@ -176,6 +224,17 @@ jobs:
         with:
           name: de-dust2-bsp-brush-inspection
           path: bsp-sky-brush-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Audit ordinary upper architecture boundaries
+        run: python scripts/audit_bsp_architecture_caps.py maps/de_dust2.bsp --report de-dust2-architecture-cap-audit.json
+
+      - name: Upload ordinary upper architecture audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-architecture-cap-audit
+          path: de-dust2-architecture-cap-audit.json
           if-no-files-found: error
           retention-days: 14
 
