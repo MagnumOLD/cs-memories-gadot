@@ -13,6 +13,8 @@ const Movement = preload("res://addons/pmove/movement.gd")
 const InputCommand = preload("res://addons/pmove/input_command.gd")
 const UNIT := 0.025
 
+var failures := 0
+
 
 func _initialize() -> void:
 	var cfg = ConfigFactory.create()
@@ -31,6 +33,7 @@ func _initialize() -> void:
 	_check(simulation.get_wish_speed(state, command) / UNIT, 169.7056, "diagonal walk command")
 
 	state.is_crouched = true
+	state.duck_command_active = true
 	_check(simulation.get_max_speed(state, command) / UNIT, 240.0, "crouch keeps weapon maxspeed")
 	_check(simulation.get_wish_speed(state, command) / UNIT, 56.47, "crouched diagonal walk command")
 	command.walk = false
@@ -78,11 +81,15 @@ func _initialize() -> void:
 	_check(air_state.is_crouched as int, 1.0, "blocked PM_UnDuck keeps crouch hull")
 	_check(air_state.duck_command_active as int, 1.0, "blocked PM_UnDuck keeps duck command scaling")
 
+	if failures > 0:
+		push_error("CS16 movement config audit failed with %d error(s)." % failures)
+		quit(1)
+		return
 	print("CS16 movement config audit passed.")
 	quit(0)
 
 
 func _check(actual: float, expected: float, label: String) -> void:
 	if absf(actual - expected) > 0.05:
+		failures += 1
 		push_error("%s: expected %.4f, got %.4f" % [label, expected, actual])
-		quit(1)
