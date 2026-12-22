@@ -361,7 +361,11 @@ jobs:
 
       - name: Package portable project with native Godot scenes
         run: |
-          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models README.md docs/GODOT_PROJECT_SETUP.md third_party
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models addons/pmove README.md docs third_party
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scenes/player.tscn'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_movement_config.gd'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'addons/pmove/pmove_character_3d.gd'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'third_party/licenses/pmove-godot-MIT.txt'
           sha256sum cs-memories-godot-project.zip
 
       - name: Upload project package
