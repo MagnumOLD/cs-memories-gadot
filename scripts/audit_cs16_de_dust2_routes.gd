@@ -28,6 +28,8 @@ func _run() -> void:
 		return
 	var map_instance := map_resource.instantiate()
 	world.add_child(map_instance)
+	var corrected_collision_shapes := _reverse_concave_collision_winding(map_instance)
+	print("de_dust2 collision winding corrected for route audit: ", corrected_collision_shapes, " concave shapes")
 	var collision_summary := {"collision_objects": 0, "enabled_shapes": 0, "layers": {}}
 	_audit_map_collision_nodes(map_instance, collision_summary)
 	print("Imported map collision inventory: ", collision_summary)
@@ -97,92 +99,6 @@ func _run() -> void:
 
 
 func _run_route(route: Dictionary) -> Dictionary:
-	# Isolate imported-map collision from the CS16 movement wrapper: a plain Godot
-	# CharacterBody3D with the identical hull must also settle on this exact floor.
-	var plain_probe := CharacterBody3D.new()
-	plain_probe.name = "PlainCollisionProbe"
-	plain_probe.collision_layer = 2
-	plain_probe.collision_mask = 1
-	var plain_shape := CollisionShape3D.new()
-	var plain_box := BoxShape3D.new()
-	plain_box.size = Vector3(0.8, 1.8, 0.8)
-	plain_shape.shape = plain_box
-	plain_shape.position = Vector3(0.0, 0.9, 0.0)
-	plain_probe.add_child(plain_shape)
-	plain_probe.position = _goldsrc_to_godot(route["spawn_feet"])
-	world.add_child(plain_probe)
-	for _plain_frame in range(12):
-		plain_probe.velocity = Vector3.DOWN * 3.666666
-		plain_probe.move_and_slide()
-		await get_tree().physics_frame
-	print("Plain CharacterBody3D collision probe: position=", plain_probe.global_position,
-		" on_floor=", plain_probe.is_on_floor(),
-		" collision_mask=", plain_probe.collision_mask,
-		" collision_layer=", plain_probe.collision_layer)
-	plain_probe.queue_free()
-	await get_tree().process_frame
-
-	# Control probe: the same body/hull must land on a simple Godot box floor at the same feet origin.
-	var spawn_feet := _goldsrc_to_godot(route["spawn_feet"])
-	var test_floor := StaticBody3D.new()
-	test_floor.name = "SyntheticBoxFloorControl"
-	test_floor.collision_layer = 1
-	test_floor.collision_mask = 2
-	test_floor.position = spawn_feet
-	var test_floor_shape := CollisionShape3D.new()
-	var test_floor_box := BoxShape3D.new()
-	test_floor_box.size = Vector3(8.0, 0.2, 8.0)
-	test_floor_shape.shape = test_floor_box
-	test_floor_shape.position = Vector3(0.0, -0.1, 0.0)
-	test_floor.add_child(test_floor_shape)
-	world.add_child(test_floor)
-	var box_control_probe := CharacterBody3D.new()
-	box_control_probe.name = "SyntheticBoxFloorProbe"
-	box_control_probe.collision_layer = 2
-	box_control_probe.collision_mask = 1
-	var box_control_shape := CollisionShape3D.new()
-	var box_control_hull := BoxShape3D.new()
-	box_control_hull.size = Vector3(0.8, 1.8, 0.8)
-	box_control_shape.shape = box_control_hull
-	box_control_shape.position = Vector3(0.0, 0.9, 0.0)
-	box_control_probe.add_child(box_control_shape)
-	box_control_probe.position = spawn_feet
-	world.add_child(box_control_probe)
-	for _box_frame in range(12):
-		box_control_probe.velocity = Vector3.DOWN * 3.666666
-		box_control_probe.move_and_slide()
-		await get_tree().physics_frame
-	print("Synthetic box floor control: position=", box_control_probe.global_position,
-		" on_floor=", box_control_probe.is_on_floor())
-	box_control_probe.queue_free()
-	test_floor.queue_free()
-	await get_tree().process_frame
-
-	# Apply the same mask compatibility fix as the runtime map setup, then retest the BSP floor.
-	var map_root := world.get_child(0)
-	var changed_map_masks := _enable_player_collision_masks(map_root, 2)
-	print("Imported map collision masks updated for player layer: ", changed_map_masks)
-	var mask_probe := CharacterBody3D.new()
-	mask_probe.name = "MaskCorrectedCollisionProbe"
-	mask_probe.collision_layer = 2
-	mask_probe.collision_mask = 1
-	var mask_probe_shape := CollisionShape3D.new()
-	var mask_probe_box := BoxShape3D.new()
-	mask_probe_box.size = Vector3(0.8, 1.8, 0.8)
-	mask_probe_shape.shape = mask_probe_box
-	mask_probe_shape.position = Vector3(0.0, 0.9, 0.0)
-	mask_probe.add_child(mask_probe_shape)
-	mask_probe.position = spawn_feet
-	world.add_child(mask_probe)
-	for _mask_frame in range(12):
-		mask_probe.velocity = Vector3.DOWN * 3.666666
-		mask_probe.move_and_slide()
-		await get_tree().physics_frame
-	print("Mask-corrected BSP collision probe: position=", mask_probe.global_position,
-		" on_floor=", mask_probe.is_on_floor())
-	mask_probe.queue_free()
-	await get_tree().process_frame
-
 	var player = PLAYER_SCENE.instantiate()
 	player.config = CONFIG.create()
 	player.game_speed_scale = 240.0 / 320.0
@@ -194,6 +110,7 @@ func _run_route(route: Dictionary) -> Dictionary:
 	player.position = _goldsrc_to_godot(route["spawn_feet"])
 	world.add_child(player)
 	player.contacts.unit = CONFIG.UNIT_SCALE
+
 	var spawn_ray := PhysicsRayQueryParameters3D.create(
 		player.position + Vector3.UP * 2.0,
 		player.position + Vector3.DOWN * 2.0
@@ -201,42 +118,31 @@ func _run_route(route: Dictionary) -> Dictionary:
 	spawn_ray.collision_mask = 1
 	var initial_floor_hit := world.get_world_3d().direct_space_state.intersect_ray(spawn_ray)
 	var player_shape := player.get_node("CollisionShape3D") as CollisionShape3D
+	var floor_collider: Object = initial_floor_hit.get("collider")
+	var floor_layer := int(floor_collider.collision_layer) if floor_collider is CollisionObject3D else -1
+	var floor_mask := int(floor_collider.collision_mask) if floor_collider is CollisionObject3D else -1
+	var hit_face_geometry: Dictionary = {}
+	if floor_collider is Node:
+		for child in floor_collider.get_children():
+			if child is CollisionShape3D and child.shape is ConcavePolygonShape3D:
+				var face_vertices: PackedVector3Array = child.shape.get_faces()
+				var hit_face_index := int(initial_floor_hit.get("face_index", -1))
+				var face_offset := hit_face_index * 3
+				if face_offset >= 0 and face_offset + 2 < face_vertices.size():
+					var face_a: Vector3 = face_vertices[face_offset]
+					var face_b: Vector3 = face_vertices[face_offset + 1]
+					var face_c: Vector3 = face_vertices[face_offset + 2]
+					hit_face_geometry = {
+						"face_index": hit_face_index,
+						"vertices": [face_a, face_b, face_c],
+						"winding_normal": (face_b - face_a).cross(face_c - face_a).normalized(),
+					}
 	var motion_params := PhysicsTestMotionParameters3D.new()
 	var motion_result := PhysicsTestMotionResult3D.new()
 	motion_params.from = player.global_transform
 	motion_params.motion = Vector3.DOWN * 0.5
 	motion_params.margin = player.safe_margin
 	var test_motion_blocked := PhysicsServer3D.body_test_motion(player.get_rid(), motion_params, motion_result)
-	var floor_collider: Object = initial_floor_hit.get("collider")
-	var floor_layer := int(floor_collider.collision_layer) if floor_collider is CollisionObject3D else -1
-	var floor_mask := int(floor_collider.collision_mask) if floor_collider is CollisionObject3D else -1
-	var collider_shapes: Array[Dictionary] = []
-	var hit_face_geometry: Dictionary = {}
-	if floor_collider is Node:
-		for child in floor_collider.get_children():
-			if child is CollisionShape3D:
-				var shape_info := {
-					"name": child.name,
-					"type": child.shape.get_class() if child.shape != null else "null",
-					"disabled": child.disabled,
-					"global_transform": child.global_transform,
-					"concave_faces": child.shape.get_faces().size() / 3 if child.shape is ConcavePolygonShape3D else -1,
-				}
-				if child.shape is ConcavePolygonShape3D:
-					shape_info["backface_collision"] = child.shape.backface_collision
-					var face_vertices: PackedVector3Array = child.shape.get_faces()
-					var hit_face_index := int(initial_floor_hit.get("face_index", -1))
-					var face_offset := hit_face_index * 3
-					if face_offset >= 0 and face_offset + 2 < face_vertices.size():
-						var face_a: Vector3 = face_vertices[face_offset]
-						var face_b: Vector3 = face_vertices[face_offset + 1]
-						var face_c: Vector3 = face_vertices[face_offset + 2]
-						hit_face_geometry = {
-							"face_index": hit_face_index,
-							"vertices": [face_a, face_b, face_c],
-							"winding_normal": (face_b - face_a).cross(face_c - face_a).normalized(),
-						}
-				collider_shapes.append(shape_info)
 	var overlap_query := PhysicsShapeQueryParameters3D.new()
 	overlap_query.shape = player_shape.shape
 	overlap_query.transform = player_shape.global_transform.translated(Vector3.DOWN * 0.15)
@@ -245,8 +151,6 @@ func _run_route(route: Dictionary) -> Dictionary:
 	var forced_overlap_hits := world.get_world_3d().direct_space_state.intersect_shape(overlap_query, 8)
 	print("Original spawn floor probe: ", initial_floor_hit,
 		" floor_collider_layer=", floor_layer, " floor_collider_mask=", floor_mask,
-		" floor_collider_transform=", floor_collider.global_transform if floor_collider is Node3D else Transform3D.IDENTITY,
-		" floor_collider_shapes=", collider_shapes,
 		" hit_face_geometry=", hit_face_geometry,
 		" forced_hull_overlap_hits=", forced_overlap_hits,
 		" player_transform=", player.global_transform,
@@ -365,16 +269,25 @@ func _run_route(route: Dictionary) -> Dictionary:
 	}
 
 
-func _enable_player_collision_masks(node: Node, player_layer: int) -> int:
-	var changed := 0
-	if node is CollisionObject3D and node.collision_layer != 0:
-		var compatible_mask: int = node.collision_mask | player_layer
-		if compatible_mask != node.collision_mask:
-			node.collision_mask = compatible_mask
-			changed += 1
+func _reverse_concave_collision_winding(node: Node) -> int:
+	var corrected := 0
+	if node is CollisionShape3D and node.shape is ConcavePolygonShape3D:
+		var original_shape: ConcavePolygonShape3D = node.shape
+		var source_faces: PackedVector3Array = original_shape.get_faces()
+		var reversed_faces := PackedVector3Array()
+		for face_index in range(0, source_faces.size(), 3):
+			reversed_faces.append(source_faces[face_index])
+			reversed_faces.append(source_faces[face_index + 2])
+			reversed_faces.append(source_faces[face_index + 1])
+		var corrected_shape := ConcavePolygonShape3D.new()
+		corrected_shape.margin = original_shape.margin
+		corrected_shape.backface_collision = original_shape.backface_collision
+		corrected_shape.set_faces(reversed_faces)
+		node.shape = corrected_shape
+		corrected += 1
 	for child in node.get_children():
-		changed += _enable_player_collision_masks(child, player_layer)
-	return changed
+		corrected += _reverse_concave_collision_winding(child)
+	return corrected
 
 
 func _goldsrc_to_godot(point: Array) -> Vector3:

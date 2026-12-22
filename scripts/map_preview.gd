@@ -34,16 +34,39 @@ func _ready() -> void:
 	var map_instance := packed_map.instantiate()
 	map_instance.name = "de_dust2"
 	add_child(map_instance)
+	var corrected_collision_shapes := _reverse_concave_collision_winding(map_instance)
+	print("de_dust2 collision winding corrected: ", corrected_collision_shapes, " concave shapes")
 	_create_roof_caps(map_instance)
 
 	_create_sun_light()
 	_create_world_environment()
 	_create_input_actions()
-	_create_player(map_instance)
+	_create_player()
 	_create_preview_camera()
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. F1 toggles free-fly inspection.")
+
+
+func _reverse_concave_collision_winding(node: Node) -> int:
+	var corrected := 0
+	if node is CollisionShape3D and node.shape is ConcavePolygonShape3D:
+		var original_shape: ConcavePolygonShape3D = node.shape
+		var source_faces: PackedVector3Array = original_shape.get_faces()
+		var reversed_faces := PackedVector3Array()
+		for face_index in range(0, source_faces.size(), 3):
+			reversed_faces.append(source_faces[face_index])
+			reversed_faces.append(source_faces[face_index + 2])
+			reversed_faces.append(source_faces[face_index + 1])
+		var corrected_shape := ConcavePolygonShape3D.new()
+		corrected_shape.margin = original_shape.margin
+		corrected_shape.backface_collision = original_shape.backface_collision
+		corrected_shape.set_faces(reversed_faces)
+		node.shape = corrected_shape
+		corrected += 1
+	for child in node.get_children():
+		corrected += _reverse_concave_collision_winding(child)
+	return corrected
 
 
 func _create_roof_caps(map_instance: Node) -> void:
@@ -52,11 +75,8 @@ func _create_roof_caps(map_instance: Node) -> void:
 		push_error("de_dust2 roof surfaces could not be created: " + str(result.get("reason", "unknown")))
 
 
-func _create_player(map_instance: Node3D) -> void:
+func _create_player() -> void:
 	player = PLAYER_SCENE.instantiate()
-	var adjusted_collision_objects := _enable_map_collision_masks(map_instance, player.collision_layer)
-	print("de_dust2 player collision masks configured: ", adjusted_collision_objects,
-		" objects include player layer ", player.collision_layer)
 	player.name = "Player"
 	player.position = _goldsrc_spawn_to_godot_feet(PLAYER_START_ORIGIN_GOLDSRC)
 	player.rotation.y = deg_to_rad(PLAYER_START_YAW_GOLDSRC + BSP_IMPORTER_YAW_OFFSET_DEGREES)
@@ -76,18 +96,6 @@ func _create_player(map_instance: Node3D) -> void:
 	player_camera = player.get_node("Camera3D") as Camera3D
 	player_camera.position.y = player.eye_height
 	player_camera.make_current()
-
-
-func _enable_map_collision_masks(node: Node, player_layer: int) -> int:
-	var changed := 0
-	if node is CollisionObject3D and node.collision_layer != 0:
-		var compatible_mask: int = node.collision_mask | player_layer
-		if compatible_mask != node.collision_mask:
-			node.collision_mask = compatible_mask
-			changed += 1
-	for child in node.get_children():
-		changed += _enable_map_collision_masks(child, player_layer)
-	return changed
 
 
 func _create_preview_camera() -> void:
