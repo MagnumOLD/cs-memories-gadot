@@ -294,7 +294,7 @@ jobs:
 
       - name: Package portable project with native Godot scenes
         run: |
-          zip -qr cs-memories-godot-project.zip project.godot scenes scripts maps models README.md docs/GODOT_PROJECT_SETUP.md third_party
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models README.md docs/GODOT_PROJECT_SETUP.md third_party
           sha256sum cs-memories-godot-project.zip
 
       - name: Upload project package
