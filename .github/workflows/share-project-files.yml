@@ -110,7 +110,7 @@ jobs:
           fi
 
           mkdir -p "$tmp/project"
-          unzip -oq "$project_zip" -d "$tmp/project"
+          unzip -P "$ZIP_PASSWORD" -oq "$project_zip" -d "$tmp/project"
           map_file="$(find "$tmp/project" -type f -path '*/maps/imported/de_dust2.scn' -print -quit)"
           if [[ -z "$map_file" ]]; then
             echo "maps/imported/de_dust2.scn was not found in CSM.zip"
