@@ -23,9 +23,8 @@ func _ready() -> void:
 	map_instance.name = "de_dust2"
 	add_child(map_instance)
 
+	_create_sun_light()
 	_create_world_environment()
-	_create_cloud_field()
-	_create_cloud_shadow_sun()
 
 	preview_camera = Camera3D.new()
 	preview_camera.name = "PreviewCamera"
@@ -81,38 +80,16 @@ func _process(delta: float) -> void:
 
 
 
-func _create_cloud_field() -> void:
-	var cloud_script := load("res://scripts/sky_cloud_field.gd") as GDScript
-	if cloud_script == null:
-		push_error("The 3D sky cloud script could not be loaded.")
-		return
-
-	var cloud_field := cloud_script.new() as Node3D
-	if cloud_field == null:
-		push_error("The 3D sky cloud field could not be created.")
-		return
-
-	cloud_field.name = "SkyCloudField"
-	add_child(cloud_field)
-
-
-
-func _create_cloud_shadow_sun() -> void:
+func _create_sun_light() -> void:
 	var sun := DirectionalLight3D.new()
-	sun.name = "CloudShadowSun"
+	sun.name = "SunLight"
 	sun.light_color = Color(1.0, 0.96, 0.88)
-	sun.light_energy = 0.28
-	sun.shadow_enabled = true
-	sun.shadow_opacity = 0.42
-	sun.shadow_bias = 0.035
-	sun.shadow_normal_bias = 1.0
-	sun.light_angular_distance = 1.2
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 220.0
-	sun.directional_shadow_fade_start = 0.9
+	sun.light_energy = 1.0
+	sun.shadow_enabled = false
 	var sun_ray_direction := Vector3(-0.42, -0.52, 0.74).normalized()
 	sun.basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
 	add_child(sun)
+
 
 func _create_world_environment() -> void:
 	var environment := Environment.new()
@@ -121,8 +98,12 @@ func _create_world_environment() -> void:
 	environment.ambient_light_energy = 0.35
 
 	var sky := Sky.new()
-	var sky_material := ShaderMaterial.new()
-	sky_material.shader = load("res://shaders/procedural_sky.gdshader") as Shader
+	var sky_material := PhysicalSkyMaterial.new()
+	sky_material.turbidity = 3.0
+	sky_material.rayleigh_coefficient = 2.0
+	sky_material.mie_coefficient = 0.005
+	sky_material.energy_multiplier = 1.0
+	sky_material.use_debanding = true
 	sky.sky_material = sky_material
 	environment.sky = sky
 
