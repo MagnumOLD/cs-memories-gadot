@@ -43,7 +43,7 @@ def parse_bsp(path: Path, tolerance: float) -> dict:
     for index in range(texture_count):
         offset = struct.unpack_from("<i", texture_lump, 4 + index * 4)[0]
         texture_names.append(
-            texture_lump[offset:offset + 16].split(b"\\0", 1)[0].decode("latin-1").lower()
+            texture_lump[offset:offset + 16].split(b"\0", 1)[0].decode("latin-1").lower()
             if offset >= 0 else ""
         )
 
@@ -211,7 +211,7 @@ def main() -> None:
     parser.add_argument("--height-tolerance", type=float, default=0.05)
     args = parser.parse_args()
     result = parse_bsp(args.bsp, args.height_tolerance)
-    args.report.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.report.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({
         "closed_upper_perimeter_count": result["closed_upper_perimeter_count"],
         "upper_boundary_edge_count": result["upper_boundary_edge_count"],
