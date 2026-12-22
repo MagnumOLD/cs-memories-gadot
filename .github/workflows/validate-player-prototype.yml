@@ -92,7 +92,7 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_model_bounds.gd 2>&1 | tee player-model-bounds-audit.log
           grep -q 'Player model bounds audit saved' player-model-bounds-audit.log
           python scripts/audit_mdl_hitbox_scale.py models/player player-model-bounds-audit.json --report player-hitbox-scale-audit.json
-          python scripts/audit_mdl_animation_import.py models/player player-model-bounds-audit.json --report player-animation-import-audit.json
+          python scripts/audit_mdl_animation_import.py models/player player-model-bounds-audit.json --report player-animation-import-audit.json --strict
           python -m json.tool player-animation-import-audit.json > /dev/null
 
       - name: Upload classic player animation import audit

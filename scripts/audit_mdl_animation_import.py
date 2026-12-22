@@ -82,6 +82,7 @@ def main() -> int:
     parser.add_argument("models_dir", type=Path)
     parser.add_argument("godot_report", type=Path)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--strict", action="store_true", help="fail if any imported skeleton or animation metadata differs")
     args = parser.parse_args()
 
     godot = json.loads(args.godot_report.read_text(encoding="utf-8"))
@@ -158,11 +159,12 @@ def main() -> int:
 
         source_bone_names = [bone["name"].casefold() for bone in source["bones"]]
         imported_bone_names = [bone.casefold() for bone in imported_bones]
+        bone_name_order_matches = source_bone_names == imported_bone_names
         results.append({
             "model": name,
             "source_bone_count": source["bone_count"],
             "imported_bone_count": len(imported_bones),
-            "bone_name_order_matches": source_bone_names == imported_bone_names,
+            "bone_name_order_matches": bone_name_order_matches,
             "source_sequence_count": source["sequence_count"],
             "imported_animation_count": len(imported_animations),
             "sequence_names_matched": len(name_matches),
@@ -184,6 +186,7 @@ def main() -> int:
         "total_source_sequences": sum(item["source_sequence_count"] for item in results),
         "total_imported_animations": sum(item["imported_animation_count"] for item in results),
         "all_bone_counts_match": all(item["bone_count_match"] for item in results),
+        "all_bone_name_orders_match": all(item["bone_name_order_matches"] for item in results),
         "all_sequence_counts_match": all(item["sequence_count_match"] for item in results),
         "all_sequence_names_imported": all(item["all_source_sequences_matched"] for item in results),
         "all_animation_loop_flags_match": all(
@@ -203,7 +206,32 @@ def main() -> int:
     }
     args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
-    print("Classic player skeleton and animation metadata audit completed; sequence differences are reported.")
+    if args.strict:
+        failures = []
+        if not report["all_bone_counts_match"]:
+            failures.append("bone counts")
+        if not report["all_bone_name_orders_match"]:
+            failures.append("bone name order")
+        if not report["all_sequence_counts_match"]:
+            failures.append("animation counts")
+        if not report["all_sequence_names_imported"]:
+            failures.append("sequence names")
+        if not report["all_animation_loop_flags_match"]:
+            failures.append("loop flags")
+        if not report["all_animation_tracks_match_skeleton"]:
+            failures.append("animation track counts")
+        max_duration_error = max(
+            (abs(entry["difference_seconds"])
+             for model in results for entry in model["duration_comparisons"]),
+            default=0.0,
+        )
+        report["maximum_animation_duration_error_seconds"] = round(max_duration_error, 8)
+        if max_duration_error > 0.0001:
+            failures.append("animation durations")
+        args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        if failures:
+            raise ValueError("Strict classic player animation audit failed: " + ", ".join(failures))
+    print("Classic player skeleton and animation metadata audit passed.")
     return 0
 
 
