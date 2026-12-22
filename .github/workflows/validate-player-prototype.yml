@@ -131,6 +131,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Audit animated player hitbox attachments on all classic models
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_animated_hitboxes.gd 2>&1 | tee animated-player-hitbox-audit.log
+          grep -q 'Animated player hitbox audit passed' animated-player-hitbox-audit.log
+          python -m json.tool animated-player-hitbox-audit.json > /dev/null
+
+      - name: Upload animated player hitbox audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: animated-player-hitbox-audit
+          path: animated-player-hitbox-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Audit CS16 runtime animation blend application
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_animation_blend_runtime.gd 2>&1 | tee cs16-animation-blend-runtime-audit.log
