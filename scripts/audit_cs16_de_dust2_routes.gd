@@ -1,4 +1,4 @@
-extends SceneTree
+extends Node3D
 ## Drives the existing CS16 pmove controller over representative NAV portal routes
 ## against the imported de_dust2 collision scene. This is a headless physics test,
 ## not a substitute for visual or human playtesting.
@@ -14,15 +14,13 @@ var failures: Array[String] = []
 var route_results: Array[Dictionary] = []
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	call_deferred("_run")
 
 
 func _run() -> void:
 	Engine.physics_ticks_per_second = 60
-	world = Node3D.new()
-	world.name = "PhysicalRouteAuditWorld"
-	root.add_child(world)
+	world = self
 
 	var map_resource := load(MAP_PATH) as PackedScene
 	if map_resource == null:
@@ -92,10 +90,10 @@ func _run() -> void:
 
 	if failures.is_empty() and route_results.size() == 4:
 		print("CS16 de_dust2 physical route audit passed: four representative spawn-to-bombsite routes.")
-		quit(0)
+		get_tree().quit(0)
 	else:
 		push_error("CS16 de_dust2 physical route audit failed: " + "; ".join(failures))
-		quit(1)
+		get_tree().quit(1)
 
 
 func _run_route(route: Dictionary) -> Dictionary:
@@ -240,7 +238,7 @@ func _vector_to_array(value: Vector3) -> Array:
 
 func _finish_failure(reason: String) -> void:
 	push_error(reason)
-	quit(1)
+	get_tree().quit(1)
 
 
 func _audit_map_collision_nodes(node: Node, summary: Dictionary) -> void:
