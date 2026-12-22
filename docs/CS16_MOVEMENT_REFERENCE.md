@@ -1,0 +1,103 @@
+# Эталон параметров движения CS 1.6
+
+**Назначение:** собрать исходные численные ориентиры для будущего контроллера. Это справочник, не утверждённая конфигурация Godot.
+
+## Геометрия игрока
+
+Значения из ReGameDLL_CS:
+
+| Параметр | GoldSrc Units |
+|---|---:|
+| Standing hull min | (-16, -16, -36) |
+| Standing hull max | (16, 16, 36) |
+| Standing hull size | 32 × 32 × 72 |
+| Crouched hull min | (-16, -16, -18) |
+| Crouched hull max | (16, 16, 32) |
+| Crouched hull size | 32 × 32 × 50 |
+| Standing view offset | 17 |
+| Crouched view offset | 12 |
+| Step size | 18 |
+
+Crouched hull — не симметричный объём относительно origin: его верхняя граница +32, нижняя -18. Нельзя заменять его на условные 32 × 32 × 36.
+
+Источники:
+- [ReGameDLL_CS util.h](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/dlls/util.h)
+- [ReGameDLL_CS pm_shared.h](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.h)
+
+## Базовые переменные движения GoldSrc
+
+Значения по умолчанию из ReHLDS. Серверный конфиг может переопределять их, поэтому это отправная точка, а не гарантия настроек любого конкретного сервера CS 1.6.
+
+| Переменная | Значение по умолчанию | Назначение |
+|---|---:|---|
+| sv_gravity | 800 | Гравитация |
+| sv_stopspeed | 100 | Минимальная скорость для наземного трения |
+| sv_maxspeed | 320 | Общий предел скорости движка |
+| sv_accelerate | 10 | Наземное ускорение |
+| sv_airaccelerate | 10 | Ускорение в воздухе |
+| sv_friction | 4 | Наземное трение |
+| edgefriction | 2 | Дополнительное трение у края |
+| sv_stepsize | 18 | Максимальная ступень |
+| sv_wateraccelerate | 10 | Ускорение в воде |
+| sv_waterfriction | 1 | Трение в воде |
+| sv_maxvelocity | 2000 | Ограничение максимальной скорости |
+
+Источники:
+- [ReHLDS sv_phys.cpp](https://github.com/rehlds/ReHLDS/blob/8305936010ccd038af7665a17527df5c53965f58/rehlds/engine/sv_phys.cpp)
+- [ReHLDS sv_user.cpp](https://github.com/rehlds/ReHLDS/blob/8305936010ccd038af7665a17527df5c53965f58/rehlds/engine/sv_user.cpp)
+- [ReHLDS sv_main.cpp](https://github.com/rehlds/ReHLDS/blob/8305936010ccd038af7665a17527df5c53965f58/rehlds/engine/sv_main.cpp)
+
+## Максимальная скорость по оружию
+
+Значения GetMaxSpeed из ReGameDLL_CS, GoldSrc Units в секунду. Скорость активного оружия задаёт ограничение игрока через ResetMaxSpeed; она не равна универсальному sv_maxspeed.
+
+| Оружие | Скорость |
+|---|---:|
+| AK-47 | 221 |
+| AUG | 240 |
+| AWP | 210; 150 в прицеле |
+| Desert Eagle | 250 |
+| Dual Elites | 250 |
+| FAMAS | 240 |
+| Five-SeveN | 250 |
+| G3SG1 | 210; 150 в прицеле |
+| Galil | 240 |
+| Glock-18 | 250 |
+| M249 | 220 |
+| M3 | 230 |
+| M4A1 | 230 |
+| MAC-10 | 250 |
+| MP5 | 250 |
+| P228 | 250 |
+| P90 | 245 |
+| Scout | 260; 220 в прицеле |
+| SG550 | 210; 150 в прицеле |
+| SG552 | 235; 200 в прицеле |
+| TMP | 250 |
+| UMP45 | 250 |
+| USP | 250 |
+| XM1014 | 240 |
+| Нож | 250 |
+| C4 и гранаты | 250 |
+
+Дополнительные состояния из ResetMaxSpeed:
+- без активного оружия: 240;
+- VIP: 227;
+- freeze period: 1;
+- наблюдатель: 900.
+
+В ReGameDLL_CS также определены shield-скорости 180 для некоторых состояний ножа и гранат. Их нужно применять по конкретной логике щита, а не как общий модификатор всех оружий.
+
+Источники:
+- [ReGameDLL_CS weapons.h](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/dlls/weapons.h)
+- [ReGameDLL_CS player.cpp — ResetMaxSpeed](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/dlls/player.cpp)
+
+## Что пока нельзя фиксировать
+
+1. ReGameDLL_CS и ReHLDS — открытые совместимые реализации, а не оригинальные бинарники Valve. Их исходники дают проверяемый эталон, но отдельные параметры ещё нужно сверить с vanilla CS 1.6.
+2. Реальные серверные cvars могли отличаться из-за конфигурации сервера.
+3. Коэффициент GoldSrc → Godot пока не утверждён. Любые пересчёты скоростей, гравитации и размеров в единицы Godot остаются условными до завершения аудита масштаба.
+4. Формулы ускорения, friction, air control, jump impulse, duck transition и collision traces должны переноситься как алгоритм GoldSrc PMove, а не имитироваться одним набором значений CharacterBody3D.
+5. Нужна отдельная проверка скоростей при ходьбе с разными оружиями, приседания, прыжка, падения, лестниц, ramp/stairs и воздушного управления.
+
+**Текущий статус:** численные исходные ориентиры собраны и источники закреплены. Контроллер не реализован и точное поведение CS 1.6 не заявляется.
