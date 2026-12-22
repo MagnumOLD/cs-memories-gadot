@@ -151,6 +151,7 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 	var bounds_max := Vector3(-INF, -INF, -INF)
 	var hitbox_count := 0
 	var group_bounds: Dictionary = {}
+	var hitbox_shape_dimensions_godot: Array = []
 
 	for attachment_node in skeleton.get_children():
 		if not (attachment_node is BoneAttachment3D):
@@ -173,6 +174,17 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 				if box == null:
 					continue
 				var shape_transform := area_transform * collision.transform
+				var shape_scale := Vector3(
+					shape_transform.basis.x.length(),
+					shape_transform.basis.y.length(),
+					shape_transform.basis.z.length()
+				)
+				var scaled_dimensions := box.size * shape_scale
+				var sorted_dimensions: Array[float] = [
+					scaled_dimensions.x, scaled_dimensions.y, scaled_dimensions.z,
+				]
+				sorted_dimensions.sort()
+				hitbox_shape_dimensions_godot.append(sorted_dimensions)
 				var half_size := box.size * 0.5
 				for x in [-half_size.x, half_size.x]:
 					for y in [-half_size.y, half_size.y]:
@@ -217,6 +229,7 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 	return {
 		"available": true,
 		"hitbox_count": hitbox_count,
+		"hitbox_shape_dimensions_godot": hitbox_shape_dimensions_godot,
 		"min_godot": _vector_to_array(bounds_min),
 		"max_godot": _vector_to_array(bounds_max),
 		"size_godot": _vector_to_array(size),
