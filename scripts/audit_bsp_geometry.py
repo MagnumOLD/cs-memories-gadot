@@ -60,8 +60,8 @@ def inspect(path: Path) -> dict:
     # model AABB also includes sky enclosure and is not a suitable scale ruler
     # after the imported sky surfaces have intentionally been removed.
     vertices_raw = lumps[3]
-    edges_raw = lumps[11]
-    surfedges_raw = lumps[12]
+    edges_raw = lumps[12]
+    surfedges_raw = lumps[13]
     texinfo_raw = lumps[6]
     textures_raw = lumps[2]
     if len(vertices_raw) % 12 or len(edges_raw) % 4 or len(surfedges_raw) % 4 or len(texinfo_raw) % 40:
