@@ -30,6 +30,7 @@
 **Обязательная адаптация duck:** upstream вычисляет воздушный подъём ног как половину разницы высот hull. Для симметричного HL hull это работает, но CS crouched hull асимметричен: standing min Z = -36, crouched min Z = -18. Оригинальный PM_Duck смещает origin вниз на 18 Units на земле и оставляет его на месте в воздухе. В feet-origin представлении это означает подъём ног на 18 Units при duck в воздухе, а не на половину разницы высот (11 Units). Нужен отдельный параметр `crouch_air_lift` и значение 18 Units.
 
 Также нужно отдельно сверить:
+- клиентскую скорость ввода: upstream нормализует диагональ и умножает maxspeed на 0.5 при walk. В проекте это заменено на raw command axes, `cl_forwardspeed=400` и `cl_movespeedkey=0.3`, после чего wishspeed ограничивается weapon maxspeed;
 - spline-переход eye offset при duck/unduck (upstream использует линейный `move_toward`);
 - weapon-specific max speed и VIP/freeze states;
 - water movement и friction;

@@ -364,8 +364,6 @@ class Simulation:
 		var speed: float = cfg.max_speed * state.speed_scale
 		if state.is_crouched:
 			speed *= cfg.duck_mult
-		if cmd.walk:
-			speed *= cfg.walk_mult
 		return speed
 
 
@@ -434,11 +432,19 @@ class Simulation:
 		state.velocity = Vector3.ZERO
 
 
+	func get_wish_speed(state: MovementState, cmd) -> float:
+		## GoldSrc client commands carry raw forward/side axes. +speed scales each axis
+		## before the server caps the resulting wish velocity to the active weapon maxspeed.
+		var command_speed: float = cfg.command_speed
+		if cmd.walk:
+			command_speed *= cfg.walk_input_scale
+		return minf(command_speed * cmd.move_input.length(), get_max_speed(state, cmd))
+
+
 	func normal_movement(state: MovementState, cmd) -> void:
-		## Ground/air movement — Quake/HL style.
+		## Ground/air movement — GoldSrc command magnitude and weapon speed cap.
 		var wish_dir: Vector3 = Movement.calc_wish_dir(cmd)
-		var max_speed: float = get_max_speed(state, cmd)
-		var wish_speed: float = 0.0 if wish_dir == Vector3.ZERO else max_speed
+		var wish_speed: float = get_wish_speed(state, cmd)
 		var dt: float = cmd.delta
 
 		if state.on_floor:

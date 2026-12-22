@@ -9,6 +9,7 @@ class_name PmoveConfig extends Resource
 @export_group("Movement")
 @export var max_speed      := 8.0       # 320 sv_units — sv_maxspeed
 @export var stop_speed     := 2.5       # 100 sv_units — sv_stopspeed
+@export var command_speed  := 10.0      # 400 sv_units — client cl_forwardspeed/cl_sidespeed
 @export var accelerate     := 10.0      # sv_accelerate (dimensionless)
 @export var air_accelerate := 10.0      # sv_airaccelerate (dimensionless)
 @export var air_speed_cap  := 0.75      # 30 sv_units — max wishspeed for air addspeed check
@@ -30,5 +31,5 @@ class_name PmoveConfig extends Resource
 @export var stand_eye      := 1.325    # 53 sv_units — standing eye from feet (36 + 17 view offset)
 @export var crouch_eye     := 0.75      # 30 sv_units — crouched eye from floor
 @export var duck_mult      := 0.333     # PLAYER_DUCKING_MULTIPLIER
-@export var walk_mult      := 0.5       # +speed halves maxspeed
+@export var walk_input_scale := 0.3    # cl_movespeedkey — scales client command axes, not weapon maxspeed
 @export var duck_time      := 0.4       # TIME_TO_DUCK (seconds)

@@ -10,6 +10,7 @@ static func create() -> Resource:
 	var cfg = PmoveConfig.new()
 	cfg.max_speed = 320.0 * UNIT_SCALE
 	cfg.stop_speed = 100.0 * UNIT_SCALE
+	cfg.command_speed = 400.0 * UNIT_SCALE
 	cfg.accelerate = 10.0
 	cfg.air_accelerate = 10.0
 	cfg.air_speed_cap = 30.0 * UNIT_SCALE
@@ -28,6 +29,6 @@ static func create() -> Resource:
 	cfg.crouch_eye = 30.0 * UNIT_SCALE
 	cfg.crouch_air_lift = 18.0 * UNIT_SCALE
 	cfg.duck_mult = 0.333
-	cfg.walk_mult = 0.5
+	cfg.walk_input_scale = 0.3
 	cfg.duck_time = 0.4
 	return cfg

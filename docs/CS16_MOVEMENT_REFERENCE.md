@@ -92,6 +92,15 @@ Crouched hull — не симметричный объём относитель�
 - [ReGameDLL_CS weapons.h](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/dlls/weapons.h)
 - [ReGameDLL_CS player.cpp — ResetMaxSpeed](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/dlls/player.cpp)
 
+
+## Клиентская скорость ввода и клавиша ходьбы
+
+GoldSrc client формирует командные оси из стандартных значений `cl_forwardspeed=400`, `cl_backspeed=400`, `cl_sidespeed=400`. При удержании `+speed` (в CS — Shift) клиент умножает каждую ось на `cl_movespeedkey=0.3`, затем ограничивает длину вектора через `GetClientMaxspeed()` — то есть текущий weapon maxspeed от игрового DLL.
+
+Следствие: ходьба — это не умножение weapon maxspeed на 0.5. Одна ось даёт команду 120 Units/s; диагональная команда до ограничения имеет длину около 169.7 Units/s, если weapon maxspeed позволяет. Для обычного бега команда 400 Units/s на ось обычно ограничивается maxspeed оружия.
+
+Источник клиентской логики и значений по умолчанию: [ValveSoftware/halflife cl_dll/input.cpp](https://github.com/ValveSoftware/halflife/blob/master/cl_dll/input.cpp). Это общий GoldSrc client source; точное соответствие оригинальному CS 1.6 клиенту ещё подлежит финальной проверке.
+
 ## Что пока нельзя фиксировать
 
 1. ReGameDLL_CS и ReHLDS — открытые совместимые реализации, а не оригинальные бинарники Valve. Их исходники дают проверяемый эталон, но отдельные параметры ещё нужно сверить с vanilla CS 1.6.

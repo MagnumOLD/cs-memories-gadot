@@ -48,7 +48,7 @@ signal landed(impact_speed: float)
 
 ## Look pitch in radians, negative down.
 var pitch := 0.0
-## x right, y back, as Input.get_vector returns it.
+## Raw command axes: x right, y back. Diagonal input retains its GoldSrc magnitude.
 var move_input := Vector2.ZERO
 var jump := false
 var crouch := false
@@ -136,7 +136,7 @@ func _physics_process(delta: float) -> void:
 
 func _read_input() -> void:
 	move_input = Vector2(_strength(action_right) - _strength(action_left),
-			_strength(action_back) - _strength(action_forward)).limit_length(1.0)
+			_strength(action_back) - _strength(action_forward))
 	jump = _pressed(action_jump)
 	crouch = _pressed(action_crouch)
 	walk = _pressed(action_walk)

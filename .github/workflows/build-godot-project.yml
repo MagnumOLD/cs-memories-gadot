@@ -8,6 +8,7 @@ on:
       - "scenes/**"
       - "scripts/map_preview.gd"
       - "scripts/cs16_movement_config.gd"
+      - "scripts/audit_cs16_movement_config.gd"
       - "addons/pmove/**"
       - "third_party/licenses/pmove-godot-MIT.txt"
       - "scripts/sky_cloud_field.gd"
@@ -357,6 +358,11 @@ jobs:
             git rebase origin/main
             git push origin HEAD:main
           fi
+
+      - name: Audit CS movement constants and command speed scaling
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
+          grep -q 'CS16 movement config audit passed' movement-config-audit.log
 
       - name: Validate portable main scene without GDExtension
         run: |

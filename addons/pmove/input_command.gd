@@ -9,7 +9,7 @@ extends RefCounted
 ## arrivals on the server drifts for good after the first loss.
 var seq: int = 0
 
-## Raw movement input: x=right, y=forward (matches Input.get_vector layout).
+## Raw movement command axes: x=right, y=back. Magnitude is preserved for GoldSrc wishspeed.
 var move_input: Vector2 = Vector2.ZERO
 
 ## Roomscale VR head displacement for THIS tick, in body-local space
