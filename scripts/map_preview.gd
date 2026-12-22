@@ -38,7 +38,6 @@ func _ready() -> void:
 	var two_sided_collision_shapes := _enable_concave_backface_collision(map_instance)
 	print("de_dust2 two-sided collision enabled: ", two_sided_collision_shapes, " concave shapes")
 
-	_create_sun_light()
 	_create_world_environment()
 	_create_input_actions()
 	_create_player()
@@ -188,34 +187,6 @@ func _process(delta: float) -> void:
 
 func _goldsrc_spawn_to_godot_feet(origin: Vector3) -> Vector3:
 	return Vector3(-origin.x, origin.z + PLAYER_HULL_MIN_Z_GOLDSRC, origin.y) * CS16_CONFIG.UNIT_SCALE
-
-
-func _create_sun_light() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.name = "SunLight"
-	# GoldSrc de_dust2 light_environment: angle 43, pitch -60,
-	# _light 255 255 128 70. Convert its light-ray vector through the
-	# same (-X, Z, Y) basis used by the BSP importer.
-	sun.light_color = Color(1.0, 1.0, 128.0 / 255.0)
-	sun.light_energy = 1.0
-	# Original BSP lighting is baked into lightmaps. Realtime shadows are
-	# enabled only for dynamic objects; they do not replace the baked map shadows.
-	sun.shadow_enabled = true
-	var yaw := deg_to_rad(43.0)
-	var pitch := deg_to_rad(-60.0)
-	var goldsrc_forward := Vector3(
-		cos(pitch) * cos(yaw),
-		cos(pitch) * sin(yaw),
-		-sin(pitch)
-	)
-	var goldsrc_light_ray := -goldsrc_forward
-	var sun_ray_direction := Vector3(
-		-goldsrc_light_ray.x,
-		goldsrc_light_ray.z,
-		goldsrc_light_ray.y
-	).normalized()
-	sun.basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
-	add_child(sun)
 
 
 func _create_world_environment() -> void:
