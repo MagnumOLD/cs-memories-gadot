@@ -12,6 +12,7 @@ on:
       - "scripts/strip_legacy_sky.gd"
       - "scripts/inspect_bsp_sky_brushes.py"
       - "scripts/audit_bsp_textures.py"
+      - "scripts/audit_bsp_geometry.py"
       - "README.md"
       - "docs/DEVELOPMENT_PLAN.md"
       - "docs/RESOURCE_AUDIT.md"
@@ -197,6 +198,17 @@ jobs:
         with:
           name: de-dust2-texture-audit
           path: de-dust2-texture-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Audit de_dust2 geometry and gameplay entities
+        run: python scripts/audit_bsp_geometry.py maps/de_dust2.bsp de-dust2-geometry-audit.json
+
+      - name: Upload de_dust2 geometry audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-geometry-audit
+          path: de-dust2-geometry-audit.json
           if-no-files-found: error
           retention-days: 14
 
