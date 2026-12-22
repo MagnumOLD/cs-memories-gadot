@@ -212,6 +212,9 @@ Godot 4.8 удовлетворяет заявленному минимуму 4.7
 - 43 BSP-модели, 5 383 грани и 101 сущность;
 - 20 `info_player_start` и 20 `info_player_deathmatch`;
 - 2 `func_bomb_target`, 2 `func_buyzone`, 10 `func_breakable`, 28 `func_illusionary`;
+- размеры двух BSP-моделей зон закладки: `384 × 384 × 96` и `256 × 320 × 96` GoldSrc Units;
+- размеры двух BSP-моделей buy zone: `784 × 576 × 96` и `704 × 384 × 288` GoldSrc Units;
+- обнаружены все 40 исходных точек появления: 20 `info_player_start` и 20 `info_player_deathmatch`;
 - подробный JSON-отчёт формируется автоматически. Координаты и размеры оставлены в GoldSrc Units; коэффициент Godot не применяется.
 
 **Девять классических player MDL:**
