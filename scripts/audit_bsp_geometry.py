@@ -66,7 +66,7 @@ def audit_collision_hulls(lumps: list[bytes], models: list[dict]) -> dict:
             for child in record[1:3]:
                 if child >= 0:
                     stack.append((child, depth + 1, False))
-                elif label.startswith("render hull"):
+                elif label.startswith("render "):
                     leaf_index = -1 - child
                     if leaf_limit is not None and leaf_index >= leaf_limit:
                         raise ValueError(f"{label} references invalid leaf {leaf_index}")
