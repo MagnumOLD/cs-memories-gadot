@@ -110,6 +110,39 @@ func _run() -> void:
 
 
 func _run_route(route: Dictionary) -> Dictionary:
+	# Control: verify the exact same physics-callback body against a simple static floor.
+	var spawn_feet := _goldsrc_to_godot(route["spawn_feet"])
+	var synthetic_floor := StaticBody3D.new()
+	synthetic_floor.name = "SyntheticFloorControl"
+	synthetic_floor.collision_layer = 1
+	synthetic_floor.collision_mask = 0
+	synthetic_floor.position = spawn_feet + Vector3.DOWN * 0.2
+	var synthetic_floor_shape := CollisionShape3D.new()
+	var synthetic_floor_box := BoxShape3D.new()
+	synthetic_floor_box.size = Vector3(8.0, 0.2, 8.0)
+	synthetic_floor_shape.shape = synthetic_floor_box
+	synthetic_floor.add_child(synthetic_floor_shape)
+	world.add_child(synthetic_floor)
+	var synthetic_probe := RuntimeCollisionProbe.new()
+	synthetic_probe.name = "SyntheticFloorRuntimeProbe"
+	synthetic_probe.collision_layer = 2
+	synthetic_probe.collision_mask = 1
+	var synthetic_probe_shape := CollisionShape3D.new()
+	var synthetic_probe_box := BoxShape3D.new()
+	synthetic_probe_box.size = Vector3(0.8, 1.8, 0.8)
+	synthetic_probe_shape.shape = synthetic_probe_box
+	synthetic_probe_shape.position = Vector3(0.0, 0.9, 0.0)
+	synthetic_probe.add_child(synthetic_probe_shape)
+	synthetic_probe.position = spawn_feet
+	world.add_child(synthetic_probe)
+	for _control_frame in range(12):
+		await get_tree().physics_frame
+	print("Synthetic-floor physics-callback control: position=", synthetic_probe.global_position,
+		" on_floor=", synthetic_probe.is_on_floor())
+	synthetic_probe.queue_free()
+	synthetic_floor.queue_free()
+	await get_tree().process_frame
+
 	# This probe moves from _physics_process, isolating Godot collision from the CS16 wrapper.
 	var runtime_probe := RuntimeCollisionProbe.new()
 	runtime_probe.name = "RuntimeCollisionProbe"
