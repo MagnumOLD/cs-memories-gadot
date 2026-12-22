@@ -142,7 +142,8 @@ def source_visual_bounds(path: Path) -> dict:
     used_vertex_count = 0
     for bodypart_index in range(bodypart_count):
         bodypart = bodypart_offset + bodypart_index * BODYPART_SIZE
-        model_count_in_part, model_offset = struct.unpack_from("<ii", data, bodypart + 64)
+        model_count_in_part = struct.unpack_from("<i", data, bodypart + 64)[0]
+        model_offset = struct.unpack_from("<i", data, bodypart + 72)[0]
         if model_count_in_part <= 0:
             continue
         checked_range(data, model_offset, model_count_in_part * MODEL_SIZE, "submodel table")
