@@ -122,6 +122,32 @@ func _run_route(route: Dictionary) -> Dictionary:
 	plain_probe.queue_free()
 	await get_tree().process_frame
 
+	# Test whether the imported concave mesh is rejecting the hull from its back side.
+	if floor_collider is Node:
+		for child in floor_collider.get_children():
+			if child is CollisionShape3D and child.shape is ConcavePolygonShape3D:
+				child.shape.backface_collision = true
+	var double_sided_probe := CharacterBody3D.new()
+	double_sided_probe.name = "DoubleSidedCollisionProbe"
+	double_sided_probe.collision_layer = 2
+	double_sided_probe.collision_mask = 1
+	var double_sided_shape := CollisionShape3D.new()
+	var double_sided_box := BoxShape3D.new()
+	double_sided_box.size = Vector3(0.8, 1.8, 0.8)
+	double_sided_shape.shape = double_sided_box
+	double_sided_shape.position = Vector3(0.0, 0.9, 0.0)
+	double_sided_probe.add_child(double_sided_shape)
+	double_sided_probe.position = _goldsrc_to_godot(route["spawn_feet"])
+	world.add_child(double_sided_probe)
+	for _double_sided_frame in range(12):
+		double_sided_probe.velocity = Vector3.DOWN * 3.666666
+		double_sided_probe.move_and_slide()
+		await get_tree().physics_frame
+	print("Double-sided BSP collision probe: position=", double_sided_probe.global_position,
+		" on_floor=", double_sided_probe.is_on_floor())
+	double_sided_probe.queue_free()
+	await get_tree().process_frame
+
 	var player = PLAYER_SCENE.instantiate()
 	player.config = CONFIG.create()
 	player.game_speed_scale = 240.0 / 320.0
@@ -150,16 +176,32 @@ func _run_route(route: Dictionary) -> Dictionary:
 	var floor_layer := int(floor_collider.collision_layer) if floor_collider is CollisionObject3D else -1
 	var floor_mask := int(floor_collider.collision_mask) if floor_collider is CollisionObject3D else -1
 	var collider_shapes: Array[Dictionary] = []
+	var hit_face_geometry: Dictionary = {}
 	if floor_collider is Node:
 		for child in floor_collider.get_children():
 			if child is CollisionShape3D:
-				collider_shapes.append({
+				var shape_info := {
 					"name": child.name,
 					"type": child.shape.get_class() if child.shape != null else "null",
 					"disabled": child.disabled,
 					"global_transform": child.global_transform,
 					"concave_faces": child.shape.get_faces().size() / 3 if child.shape is ConcavePolygonShape3D else -1,
-				})
+				}
+				if child.shape is ConcavePolygonShape3D:
+					shape_info["backface_collision"] = child.shape.backface_collision
+					var face_vertices := child.shape.get_faces()
+					var hit_face_index := int(initial_floor_hit.get("face_index", -1))
+					var face_offset := hit_face_index * 3
+					if face_offset >= 0 and face_offset + 2 < face_vertices.size():
+						var face_a: Vector3 = face_vertices[face_offset]
+						var face_b: Vector3 = face_vertices[face_offset + 1]
+						var face_c: Vector3 = face_vertices[face_offset + 2]
+						hit_face_geometry = {
+							"face_index": hit_face_index,
+							"vertices": [face_a, face_b, face_c],
+							"winding_normal": (face_b - face_a).cross(face_c - face_a).normalized(),
+						}
+				collider_shapes.append(shape_info)
 	var overlap_query := PhysicsShapeQueryParameters3D.new()
 	overlap_query.shape = player_shape.shape
 	overlap_query.transform = player_shape.global_transform.translated(Vector3.DOWN * 0.15)
@@ -170,6 +212,7 @@ func _run_route(route: Dictionary) -> Dictionary:
 		" floor_collider_layer=", floor_layer, " floor_collider_mask=", floor_mask,
 		" floor_collider_transform=", floor_collider.global_transform if floor_collider is Node3D else Transform3D.IDENTITY,
 		" floor_collider_shapes=", collider_shapes,
+		" hit_face_geometry=", hit_face_geometry,
 		" forced_hull_overlap_hits=", forced_overlap_hits,
 		" player_transform=", player.global_transform,
 		" player_shape_global_transform=", player_shape.global_transform,
