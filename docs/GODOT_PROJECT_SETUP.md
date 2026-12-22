@@ -8,7 +8,7 @@
 ## What is in this first package
 
 - A Godot 4.8 project configured for the Forward+ renderer.
-- A diagnostic free-fly camera scene intended to inspect the imported original map.
+- A first-person player prototype using the vendored, pure-GDScript pmove-godot movement kernel, plus an optional free-fly inspection camera.
 - The original BSP and NAV files are fetched from the already supplied DropMeFiles share and committed to `maps/`. The GoldSrc `.res` download list is kept as `maps/de_dust2.res.txt` so Godot does not mistake it for its own binary `.res` resource format.
 - All nine classic player MDL files (Arctic, GIGN, GSG9, Guerilla, Leet, SAS, Terror, Urban and VIP) are extracted from the same user-supplied archive and committed under `models/player/`.
 - The GoldSrc importer is downloaded at a pinned release and its SHA-256 is checked before use. It is enabled only during conversion; the generated BSP and MDL scenes are copied into stable project paths as ordinary Godot PackedScenes, then the GDExtension and temporary importer sidecar files are removed from the runtime project.
@@ -22,21 +22,22 @@
 3. Open the extracted project folder in Godot 4.8 Stable.
 4. Run the project (F5). The map is already converted to a native Godot scene; no GoldSrc importer is needed to run it.
 
-The map viewer loads the pre-imported native Godot scene and creates the sky with the engine's built-in `PhysicalSkyMaterial`. The sky uses atmospheric Rayleigh and Mie scattering, and its sun direction/color are driven by a standard `DirectionalLight3D`. The current preview tuning uses turbidity 4.0, Rayleigh 1.5, Mie 0.003 and sky energy 1.25 for a brighter, softer, less saturated daytime sky. Ambient sky contribution is 0.45. The sun light has shadow casting disabled; there are no clouds or cloud shadows.
+The map viewer loads the pre-imported native Godot scene, creates the sky with the engine's built-in `PhysicalSkyMaterial`, and places the first-person player at the first CT spawn. F1 switches to a separate free-fly inspection camera. The sky uses atmospheric Rayleigh and Mie scattering, and its sun direction/color are driven by a standard `DirectionalLight3D`. The current preview tuning uses turbidity 4.0, Rayleigh 1.5, Mie 0.003 and sky energy 1.25 for a brighter, softer, less saturated daytime sky. Ambient sky contribution is 0.45. The sun light has shadow casting disabled; there are no clouds or cloud shadows.
 
-The preview camera controls:
+The player prototype controls:
 - WASD — move;
 - mouse — look around;
-- Space / E — move up;
-- Ctrl / Q — move down;
-- Shift — move faster;
-- Esc — release/capture the mouse.
+- Space — jump;
+- Ctrl — crouch;
+- Shift — walk;
+- Esc — release/capture the mouse;
+- F1 — toggle the free-fly inspection camera.
 
-This is only a geometry inspection tool. It is not the final player controller and does not attempt to reproduce CS 1.6 movement or collision.
+The player starts at the first CT spawn. The controller uses CS-specific hull, eye-height and movement reference values, but the 0.025 map scale remains provisional. Weapon-specific speed switching, exact duck eye spline, water movement parity and final collision accuracy are not yet complete; do not treat this as verified CS 1.6 behaviour.
 
 ## Scale and missing content
 
-The BSP importer default is set to 0.025 Godot units per GoldSrc Unit as a **provisional test value**, not a final project-wide scale decision. The map, player model, hitboxes, camera, weapons and movement still require measured comparison against CS 1.6 before this value is locked.
+The BSP importer and the first player configuration use 0.025 Godot units per GoldSrc Unit as a **provisional test value**, not a final project-wide scale decision. The map, player model, hitboxes, camera, weapons and movement still require measured comparison against CS 1.6 before this value is locked.
 
 The original installation archive supplies the three WAD files declared by the BSP worldspawn (`halflife.wad`, `decals.wad`, `cs_dust.wad`). The build restores and validates all three before importing the map, so the imported scene contains the original map textures rather than placeholder materials.
 

@@ -101,3 +101,15 @@ Crouched hull — не симметричный объём относитель�
 5. Нужна отдельная проверка скоростей при ходьбе с разными оружиями, приседания, прыжка, падения, лестниц, ramp/stairs и воздушного управления.
 
 **Текущий статус:** численные исходные ориентиры собраны и источники закреплены. Контроллер не реализован и точное поведение CS 1.6 не заявляется.
+
+## Представление origin в feet-origin контроллере
+
+GoldSrc player origin находится в центре standing hull, а `PmoveCharacter3D` из pmove-godot использует origin у ступней. Поэтому:
+
+- standing feet = GoldSrc spawn origin − 36 Units по вертикали;
+- standing eye from feet = 36 + 17 = 53 Units;
+- при grounded duck GoldSrc origin сдвигается вниз на 18 Units, чтобы ступни остались на месте;
+- crouched hull занимает 50 Units по высоте, а crouched eye от ступней = 30 Units;
+- при duck в воздухе ступни поднимаются на 18 Units. Это отдельное значение `crouch_air_lift`, а не половина разницы высот hull.
+
+Эти преобразования используются в первом прототипе. Подробности и различия upstream-библиотеки — в [PMOVE_GODOT_EVALUATION.md](PMOVE_GODOT_EVALUATION.md).

@@ -1,12 +1,20 @@
 extends Node3D
-## Diagnostic map viewer only. This is deliberately not the final CS 1.6 player controller.
+## First-person de_dust2 prototype with an optional free-fly inspection camera.
 
 const MAP_PATH := "res://maps/imported/de_dust2.scn"
-const CAMERA_START := Vector3(-11.2, -1.775, 61.6) # CT spawn origin + CS standing view offset (17 units at provisional scale)
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
+
+const CAMERA_START := Vector3(-11.2, -1.775, 61.6)
 const LOOK_YAW := 0.56
 const LOOK_PITCH := -0.08
+const PLAYER_START_FEET := Vector3(-11.2, -3.1, 61.6)
+const PLAYER_START_YAW := deg_to_rad(345.0) # info_player_start angles: 255 + BSP importer yaw offset 90
 
+var player
+var player_camera: Camera3D
 var preview_camera: Camera3D
+var debug_camera_active := false
 
 
 func _ready() -> void:
@@ -25,59 +33,123 @@ func _ready() -> void:
 
 	_create_sun_light()
 	_create_world_environment()
+	_create_input_actions()
+	_create_player()
+	_create_preview_camera()
 
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. F1 toggles free-fly inspection.")
+
+
+func _create_player() -> void:
+	player = PLAYER_SCENE.instantiate()
+	player.name = "Player"
+	player.position = PLAYER_START_FEET
+	player.rotation.y = PLAYER_START_YAW
+	player.config = CS16_CONFIG.create()
+	player.action_left = &"cs_move_left"
+	player.action_right = &"cs_move_right"
+	player.action_forward = &"cs_move_forward"
+	player.action_back = &"cs_move_back"
+	player.action_jump = &"cs_jump"
+	player.action_crouch = &"cs_crouch"
+	player.action_walk = &"cs_walk"
+	add_child(player)
+
+	# No active weapon: CS ResetMaxSpeed uses 240 Units/s.
+	player.contacts.unit = CS16_CONFIG.UNIT_SCALE
+	player.state.speed_scale = 240.0 / 320.0
+	player_camera = player.get_node("Camera3D") as Camera3D
+	player_camera.position.y = player.eye_height
+	player_camera.make_current()
+
+
+func _create_preview_camera() -> void:
 	preview_camera = Camera3D.new()
-	preview_camera.name = "PreviewCamera"
+	preview_camera.name = "FreeFlyInspectionCamera"
 	preview_camera.position = CAMERA_START
 	preview_camera.rotation = Vector3(LOOK_PITCH, LOOK_YAW, 0.0)
-	preview_camera.current = true
 	preview_camera.fov = 90.0
 	add_child(preview_camera)
 
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	print("CS Memories: de_dust2 scene instantiated. Preview camera is free-fly; gameplay physics is not implemented.")
+
+func _create_input_actions() -> void:
+	_ensure_key_action(&"cs_move_forward", KEY_W)
+	_ensure_key_action(&"cs_move_back", KEY_S)
+	_ensure_key_action(&"cs_move_left", KEY_A)
+	_ensure_key_action(&"cs_move_right", KEY_D)
+	_ensure_key_action(&"cs_jump", KEY_SPACE)
+	_ensure_key_action(&"cs_crouch", KEY_CTRL)
+	_ensure_key_action(&"cs_walk", KEY_SHIFT)
+
+
+func _ensure_key_action(action: StringName, keycode: int) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for existing in InputMap.action_get_events(action):
+		if existing is InputEventKey and existing.physical_keycode == keycode:
+			return
+	var event := InputEventKey.new()
+	event.physical_keycode = keycode
+	InputMap.action_add_event(action, event)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
-		return
-
-	if preview_camera == null:
-		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+			return
+		if event.keycode == KEY_F1:
+			_toggle_debug_camera()
+			return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		preview_camera.rotate_y(-event.relative.x * 0.0025)
-		preview_camera.rotate_object_local(Vector3.RIGHT, -event.relative.y * 0.0025)
-		var rotation := preview_camera.rotation
-		rotation.x = clampf(rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
-		preview_camera.rotation = rotation
+		if debug_camera_active:
+			preview_camera.rotate_y(-event.relative.x * 0.0025)
+			preview_camera.rotate_object_local(Vector3.RIGHT, -event.relative.y * 0.0025)
+			var debug_rotation := preview_camera.rotation
+			debug_rotation.x = clampf(debug_rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
+			preview_camera.rotation = debug_rotation
+		else:
+			player.rotation.y -= event.relative.x * 0.0025
+			player.pitch = clampf(player.pitch - event.relative.y * 0.0025,
+					deg_to_rad(-89.0), deg_to_rad(89.0))
+			player_camera.rotation.x = player.pitch
+
+
+func _toggle_debug_camera() -> void:
+	debug_camera_active = not debug_camera_active
+	if debug_camera_active:
+		preview_camera.global_transform = player_camera.global_transform
+		preview_camera.make_current()
+		player.set_physics_process(false)
+	else:
+		player.set_physics_process(true)
+		player_camera.make_current()
 
 
 func _process(delta: float) -> void:
-	if preview_camera == null:
-		return
-
-	var direction := Vector3.ZERO
-	if Input.is_key_pressed(KEY_W):
-		direction -= preview_camera.global_basis.z
-	if Input.is_key_pressed(KEY_S):
-		direction += preview_camera.global_basis.z
-	if Input.is_key_pressed(KEY_A):
-		direction -= preview_camera.global_basis.x
-	if Input.is_key_pressed(KEY_D):
-		direction += preview_camera.global_basis.x
-	if Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_E):
-		direction += Vector3.UP
-	if Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_Q):
-		direction -= Vector3.UP
-
-	if direction.length_squared() > 0.0:
-		var speed := 4.0
-		if Input.is_key_pressed(KEY_SHIFT):
-			speed *= 2.0
-		preview_camera.global_position += direction.normalized() * speed * delta
-
+	if debug_camera_active:
+		var direction := Vector3.ZERO
+		if Input.is_action_pressed("cs_move_forward"):
+			direction -= preview_camera.global_basis.z
+		if Input.is_action_pressed("cs_move_back"):
+			direction += preview_camera.global_basis.z
+		if Input.is_action_pressed("cs_move_left"):
+			direction -= preview_camera.global_basis.x
+		if Input.is_action_pressed("cs_move_right"):
+			direction += preview_camera.global_basis.x
+		if Input.is_action_pressed("cs_jump"):
+			direction += Vector3.UP
+		if Input.is_action_pressed("cs_crouch"):
+			direction -= Vector3.UP
+		if direction.length_squared() > 0.0:
+			var speed := 4.0
+			if Input.is_action_pressed("cs_walk"):
+				speed *= 2.0
+			preview_camera.global_position += direction.normalized() * speed * delta
+	elif player_camera != null:
+		player_camera.position.y = player.eye_height
 
 
 func _create_sun_light() -> void:
