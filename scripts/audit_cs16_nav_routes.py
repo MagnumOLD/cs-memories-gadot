@@ -166,15 +166,17 @@ def parse_nav(path: Path, bsp_size: int) -> dict:
 
     for area in areas:
         area_id = area["id"]
-        seen_connections = set()
-        for direction_connections in area["connections"]:
+        for direction, direction_connections in enumerate(area["connections"]):
+            seen_connections = set()
             for target_id in direction_connections:
                 if target_id not in area_ids:
                     raise ValueError(f"NAV area {area_id} connects to missing area {target_id}")
                 if target_id == area_id:
                     raise ValueError(f"NAV area {area_id} has a self-connection")
                 if target_id in seen_connections:
-                    raise ValueError(f"NAV area {area_id} contains duplicate connections to {target_id}")
+                    raise ValueError(
+                        f"NAV area {area_id} direction {direction} contains duplicate connection to {target_id}"
+                    )
                 seen_connections.add(target_id)
         for reference in area["approaches"]:
             if reference and reference not in area_ids:
