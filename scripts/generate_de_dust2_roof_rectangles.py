@@ -66,7 +66,7 @@ def greedy_rectangles(height_map, width, height):
                 rectangles.append((z, x0, y0, x1, y))
         active = current
     for (x0, x1, z), y0 in active.items():
-        rectangles.append((z, x0, y0, width if False else height))
+        rectangles.append((z, x0, y0, x1, height))
     return rectangles
 
 
