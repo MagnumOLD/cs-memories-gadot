@@ -35,7 +35,11 @@ This is only a geometry inspection tool. It is not the final player controller a
 
 The BSP importer default is set to 0.025 Godot units per GoldSrc Unit as a **provisional test value**, not a final project-wide scale decision. The map, player model, hitboxes, camera, weapons and movement still require measured comparison against CS 1.6 before this value is locked.
 
-The supplied map archive does not contain the three WAD files declared by the BSP worldspawn (`halflife.wad`, `decals.wad`, `cs_dust.wad`). The successful first import validates geometry and basic collision generation, but it cannot certify original texture completeness. The missing WADs are not silently replaced or embedded.
+The original installation archive supplies the three WAD files declared by the BSP worldspawn (`halflife.wad`, `decals.wad`, `cs_dust.wad`). The build restores and validates all three before importing the map, so the imported scene contains the original map textures rather than placeholder materials.
+
+## Legacy sky geometry
+
+GoldSrc sky-texture faces are not used as visible enclosure geometry in the Godot preview. After the pinned importer creates the native scene, the build runs `scripts/strip_legacy_sky.gd` to remove only MeshInstance3D nodes marked `is_sky_surface` and the importer's dedicated `WorldSkyCollision` body. The source BSP, ordinary map meshes, `WorldCollision`, and all other brush/entity collision are left untouched. The preview creates its background with Godot's built-in `WorldEnvironment` and `ProceduralSkyMaterial`; this is a basic technical sky, not the final cloud or lighting design.
 
 ## Third-party component
 
@@ -48,7 +52,7 @@ The workflow `.github/workflows/build-godot-project.yml`:
 2. Extracts only the original de_dust2 BSP/NAV/RES files and verifies the BSP checksum.
 3. Commits the original BSP/NAV sources and nine classic player models to `main`; the resource list is preserved as a `.txt` reference file.
 4. Downloads the pinned GoldSrc importer and Godot 4.8 binaries, checking both SHA-256 values.
-5. Imports the BSP and classic player MDLs, checks that their scenes were generated, and starts the diagnostic scene in headless mode.
+5. Imports the BSP and classic player MDLs, checks that their scenes were generated, strips the legacy sky meshes and dedicated sky collision from the converted de_dust2 scene, and starts the diagnostic scene in headless mode.
 6. Uploads the project package as a GitHub Actions artifact.
 
 A green workflow confirms that BSP and MDL conversion completed, the resulting standard Godot scenes were materialized, and the portable main scene starts headlessly. The importer currently segfaults during editor shutdown after successfully saving its scenes; it is removed before the runtime validation and is not required by the portable project. Visual inspection and an in-game route/collision test still require opening the project on a PC.
