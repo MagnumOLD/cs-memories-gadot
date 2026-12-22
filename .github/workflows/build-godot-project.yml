@@ -310,6 +310,11 @@ jobs:
           rm -rf addons/goldsrc
           # These sidecars refer to the temporary importer, which is not part of the runtime project.
           rm -f maps/de_dust2.bsp.import maps/*.wad.import models/player/*/*.mdl.import
+          test ! -d addons/goldsrc
+          if find maps models -name '*.import' -print -quit | grep -q .; then
+            echo 'Temporary GoldSrc importer sidecars remain in the portable project.'
+            exit 1
+          fi
           git add -u maps models
           git add maps/imported models/player
           if ! git diff --cached --quiet; then
