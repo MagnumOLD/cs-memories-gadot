@@ -133,9 +133,9 @@ func _run_route(route: Dictionary) -> Dictionary:
 		var timeout_frames := mini(6000, int(ceil(initial_distance / 6.0 * 60.0 * 3.0)) + 300)
 
 		while segment_frames < timeout_frames:
-			var delta_to_target := target - player.position
+			var delta_to_target: Vector3 = target - player.position
 			var horizontal := Vector3(delta_to_target.x, 0.0, delta_to_target.z)
-			var distance := delta_to_target.length()
+			var distance: float = delta_to_target.length()
 			if distance <= 0.30:
 				break
 
