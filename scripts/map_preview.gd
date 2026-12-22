@@ -24,6 +24,7 @@ func _ready() -> void:
 	add_child(map_instance)
 
 	_create_world_environment()
+	_create_cloud_field()
 
 	preview_camera = Camera3D.new()
 	preview_camera.name = "PreviewCamera"
