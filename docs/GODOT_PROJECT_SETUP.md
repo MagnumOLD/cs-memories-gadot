@@ -22,7 +22,7 @@
 3. Open the extracted project folder in Godot 4.8 Stable.
 4. Run the project (F5). The map is already converted to a native Godot scene; no GoldSrc importer is needed to run it.
 
-The map viewer loads the pre-imported native Godot scene and creates the sky with the engine's built-in `PhysicalSkyMaterial`. The sky uses atmospheric Rayleigh and Mie scattering, and its sun direction/color are driven by a standard `DirectionalLight3D`. The sun light has shadow casting disabled; there are no clouds or cloud shadows.
+The map viewer loads the pre-imported native Godot scene and creates the sky with the engine's built-in `PhysicalSkyMaterial`. The sky uses atmospheric Rayleigh and Mie scattering, and its sun direction/color are driven by a standard `DirectionalLight3D`. The current preview tuning uses turbidity 4.0, Rayleigh 1.5, Mie 0.003 and sky energy 1.25 for a brighter, softer, less saturated daytime sky. Ambient sky contribution is 0.45. The sun light has shadow casting disabled; there are no clouds or cloud shadows.
 
 The preview camera controls:
 - WASD — move;
@@ -42,7 +42,7 @@ The original installation archive supplies the three WAD files declared by the B
 
 ## Legacy sky geometry
 
-GoldSrc sky-texture faces are not used as visible enclosure geometry in the Godot preview. After the pinned importer creates the native scene, the build runs `scripts/strip_legacy_sky.gd` to remove only MeshInstance3D nodes marked `is_sky_surface` and the importer's dedicated `WorldSkyCollision` body. The source BSP, ordinary map meshes, `WorldCollision`, and all other brush/entity collision are left untouched. The preview creates a blue atmospheric gradient and soft sun glow with `WorldEnvironment` and `shaders/procedural_sky.gdshader`. Independent clouds are created by `scripts/sky_cloud_field.gd`; their MultiMesh formations drift at different speeds, while `shaders/cloud_surface.gdshader` adds multi-octave 3D-noise deformation and subtle surface variation. The cloud meshes now cast shadows. `map_preview.gd` adds a fixed, low-energy `DirectionalLight3D` aligned with the visual sun direction, with real-time directional shadow maps and a small angular light size for softened edges. This is a procedural 3D mesh-based cloud system with a volumetric appearance, not a ray-marched physical volume simulation. The cloud-shadow prototype and its lighting contribution still require visual inspection on the target PC; shadow quality and performance may need tuning against the imported map.
+GoldSrc sky-texture faces are not used as visible enclosure geometry in the Godot preview. After the pinned importer creates the native scene, the build runs `scripts/strip_legacy_sky.gd` to remove only MeshInstance3D nodes marked `is_sky_surface` and the importer's dedicated `WorldSkyCollision` body. The source BSP, ordinary map meshes, `WorldCollision`, and all other brush/entity collision are left untouched. The preview sky is generated entirely with Godot's built-in `PhysicalSkyMaterial`; there is no custom sky shader, cloud geometry, cloud movement, or cloud-shadow system.
 
 ## Third-party component
 
