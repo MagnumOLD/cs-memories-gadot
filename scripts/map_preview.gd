@@ -33,6 +33,7 @@ func _ready() -> void:
 	var map_instance := packed_map.instantiate()
 	map_instance.name = "de_dust2"
 	add_child(map_instance)
+	_configure_sun_light(map_instance)
 	var disabled_buyzones := _disable_buyzone_collision(map_instance)
 	print("de_dust2 non-solid buyzone brushes: ", disabled_buyzones)
 	var two_sided_collision_shapes := _enable_concave_backface_collision(map_instance)
@@ -45,6 +46,58 @@ func _ready() -> void:
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. F1 toggles free-fly inspection.")
+
+
+func _configure_sun_light(map_instance: Node) -> void:
+	var directional_lights: Array[DirectionalLight3D] = []
+	_collect_directional_lights(map_instance, directional_lights)
+
+	var sun: DirectionalLight3D
+	if directional_lights.is_empty():
+		sun = DirectionalLight3D.new()
+		sun.name = "SunLight"
+		map_instance.add_child(sun)
+	else:
+		# Prefer the explicitly named map light; otherwise reuse the first
+		# existing directional light instead of creating a duplicate.
+		sun = directional_lights[0]
+		for light in directional_lights:
+			if light.name == "SunLight":
+				sun = light
+				break
+		for light in directional_lights:
+			if light != sun:
+				light.visible = false
+
+	sun.name = "SunLight"
+	sun.visible = true
+	sun.light_color = Color(1.0, 1.0, 128.0 / 255.0)
+	sun.light_energy = 1.0
+	sun.shadow_enabled = true
+
+	# GoldSrc de_dust2 light_environment: angle 43, pitch -60,
+	# _light 255 255 128 70. BSP axes map to Godot as (-X, Z, Y).
+	var yaw := deg_to_rad(43.0)
+	var pitch := deg_to_rad(-60.0)
+	var goldsrc_forward := Vector3(
+		cos(pitch) * cos(yaw),
+		cos(pitch) * sin(yaw),
+		-sin(pitch)
+	)
+	var goldsrc_light_ray := -goldsrc_forward
+	var sun_ray_direction := Vector3(
+		-goldsrc_light_ray.x,
+		goldsrc_light_ray.z,
+		goldsrc_light_ray.y
+	).normalized()
+	sun.global_basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
+
+
+func _collect_directional_lights(node: Node, lights: Array[DirectionalLight3D]) -> void:
+	if node is DirectionalLight3D:
+		lights.append(node as DirectionalLight3D)
+	for child in node.get_children():
+		_collect_directional_lights(child, lights)
 
 
 func _disable_buyzone_collision(node: Node) -> int:
