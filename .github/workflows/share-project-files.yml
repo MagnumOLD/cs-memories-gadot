@@ -94,25 +94,16 @@ jobs:
           fi
 
           mkdir -p "$tmp/outer"
-          unzip -oq "$archive" -d "$tmp/outer"
+          unzip -P "$ZIP_PASSWORD" -oq "$archive" -d "$tmp/outer"
 
-          protected_zip="$(find "$tmp/outer" -type f -name 'CSM.zip_pass_*.zip' -print -quit)"
-          if [[ -n "$protected_zip" ]]; then
-            mkdir -p "$tmp/protected"
-            7z x -y -p"$ZIP_PASSWORD" "$protected_zip" "-o$tmp/protected"
-          else
-            mkdir -p "$tmp/protected"
-            cp -a "$tmp/outer/." "$tmp/protected/"
-          fi
-
-          project_zip="$(find "$tmp/protected" -type f -name 'CSM.zip' -print -quit)"
+          project_zip="$(find "$tmp/outer" -type f -name 'CSM.zip' -print -quit)"
           if [[ -z "$project_zip" ]]; then
-            echo "CSM.zip was not found inside the downloaded archive"
+            echo "CSM.zip was not found in the downloaded archive"
             exit 1
           fi
 
           mkdir -p "$tmp/project"
-          7z x -y -p"$ZIP_PASSWORD" "$project_zip" "-o$tmp/project"
+          unzip -oq "$project_zip" -d "$tmp/project"
           map_file="$(find "$tmp/project" -type f -path '*/maps/imported/de_dust2.scn' -print -quit)"
           if [[ -z "$map_file" ]]; then
             echo "maps/imported/de_dust2.scn was not found in CSM.zip"
