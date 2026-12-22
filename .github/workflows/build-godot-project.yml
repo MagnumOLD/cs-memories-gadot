@@ -12,6 +12,7 @@ on:
       - "scripts/audit_bsp_textures.py"
       - "scripts/audit_bsp_architecture_caps.py"
       - "scripts/classify_de_dust2_roof_reference.py"
+      - "scripts/audit_imported_map_materials.gd"
       - "docs/DE_DUST2_ARCHITECTURE_CAP_AUDIT.md"
       - ".github/workflows/build-godot-project.yml"
       - "scripts/audit_player_model_bounds.gd"
@@ -432,6 +433,17 @@ jobs:
             git rebase origin/main
             git push origin HEAD:main
           fi
+
+      - name: Audit imported de_dust2 materials for roof cap reuse
+        run: godot --headless --path . --script res://scripts/audit_imported_map_materials.gd
+
+      - name: Upload imported de_dust2 material audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-imported-material-audit
+          path: de-dust2-imported-material-audit.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Audit CS movement constants and command speed scaling
         run: |

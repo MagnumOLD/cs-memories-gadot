@@ -1,0 +1,107 @@
+extends SceneTree
+
+const MAP_PATH := "res://maps/imported/de_dust2.scn"
+const REPORT_PATH := "res://de-dust2-imported-material-audit.json"
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var packed_map := load(MAP_PATH) as PackedScene
+	if packed_map == null:
+		push_error("Could not load imported de_dust2 scene for material audit.")
+		quit(1)
+		return
+
+	var map_instance := packed_map.instantiate()
+	map_instance.name = "de_dust2_material_audit"
+	root.add_child(map_instance)
+	await process_frame
+
+	var report: Dictionary = {
+		"mesh_instance_count": 0,
+		"surface_count": 0,
+		"sandccrete_candidates": [],
+		"materials": {},
+	}
+	_collect_materials(map_instance, report)
+
+	var output := FileAccess.open(REPORT_PATH, FileAccess.WRITE)
+	if output == null:
+		push_error("Could not write imported material audit report.")
+		quit(1)
+		return
+	output.store_string(JSON.stringify(report, "\t") + "\n")
+	output.close()
+
+	print("de_dust2 imported material audit: ", JSON.stringify({
+		"mesh_instance_count": report["mesh_instance_count"],
+		"surface_count": report["surface_count"],
+		"sandccrete_candidates": report["sandccrete_candidates"],
+	}))
+	quit(0)
+
+
+func _collect_materials(node: Node, report: Dictionary) -> void:
+	if node is MeshInstance3D and node.mesh != null:
+		report["mesh_instance_count"] = int(report["mesh_instance_count"]) + 1
+		var mesh := node.mesh
+		for surface_index in range(mesh.get_surface_count()):
+			report["surface_count"] = int(report["surface_count"]) + 1
+			var material := node.get_active_material(surface_index)
+			if material == null:
+				continue
+
+			var texture_name := ""
+			var texture_path := ""
+			var texture_size: Array = []
+			var albedo_color := ""
+			if material is StandardMaterial3D:
+				var standard := material as StandardMaterial3D
+				albedo_color = standard.albedo_color.to_html(true)
+				if standard.albedo_texture != null:
+					var texture := standard.albedo_texture
+					texture_name = texture.resource_name
+					texture_path = texture.resource_path
+					if texture is Texture2D:
+						var size := texture.get_size()
+						texture_size = [int(size.x), int(size.y)]
+
+			var key := material.resource_name
+			if key.is_empty():
+				key = texture_name
+			if key.is_empty():
+				key = material.resource_path
+			if key.is_empty():
+				key = material.get_class()
+
+			var materials: Dictionary = report["materials"]
+			var entry: Dictionary = materials.get(key, {})
+			if entry.is_empty():
+				entry = {
+					"resource_name": material.resource_name,
+					"resource_path": material.resource_path,
+					"material_class": material.get_class(),
+					"albedo_texture_name": texture_name,
+					"albedo_texture_path": texture_path,
+					"albedo_texture_size": texture_size,
+					"albedo_color": albedo_color,
+					"surface_use_count": 0,
+					"sample_nodes": [],
+				}
+			entry["surface_use_count"] = int(entry["surface_use_count"]) + 1
+			var samples: Array = entry["sample_nodes"]
+			if samples.size() < 3:
+				samples.append(str(node.get_path()))
+			materials[key] = entry
+
+			if key.to_lower().contains("sandccrete") or texture_name.to_lower().contains("sandccrete"):
+				var candidates: Array = report["sandccrete_candidates"]
+				if not candidates.has(key):
+					candidates.append(key)
+				report["sandccrete_candidates"] = candidates
+
+	for child in node.get_children():
+		_collect_materials(child, report)

@@ -89,6 +89,13 @@ def parse_bsp(path: Path, tolerance: float) -> dict:
                 "maxs": [max(p[axis] for p in points) for axis in range(3)],
                 "face": face_id,
                 "texture_name": texture,
+                "texinfo_index": texinfo_id,
+                "texture_mapping": {
+                    "s_axis": [round(value, 6) for value in texinfos[texinfo_id][0:3]],
+                    "s_offset": round(texinfos[texinfo_id][3], 6),
+                    "t_axis": [round(value, 6) for value in texinfos[texinfo_id][4:7]],
+                    "t_offset": round(texinfos[texinfo_id][7], 6),
+                },
                 "vertices_goldsrc_units": [
                     [round(value, 3) for value in point] for point in points
                 ],
