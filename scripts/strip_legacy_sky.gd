@@ -38,6 +38,21 @@ func _strip_and_save() -> void:
 		quit(1)
 		return
 
+	var world_collision := map_root.find_child("WorldCollision", true, false)
+	if not (world_collision is CollisionObject3D):
+		push_error("The ordinary WorldCollision body is missing or is not a CollisionObject3D.")
+		map_root.free()
+		quit(1)
+		return
+
+	var remaining_meshes := _count_mesh_instances(map_root)
+	var remaining_collision_shapes := _count_collision_shapes(map_root)
+	if remaining_meshes == 0 or remaining_collision_shapes == 0:
+		push_error("The cleaned map has no ordinary render meshes or collision shapes.")
+		map_root.free()
+		quit(1)
+		return
+
 	var cleaned_scene := PackedScene.new()
 	var result := cleaned_scene.pack(map_root)
 	if result == OK:
@@ -50,8 +65,24 @@ func _strip_and_save() -> void:
 
 	print("Legacy sky cleanup: removed ", removed_sky_meshes,
 		" sky mesh(es) and ", removed_sky_collision_bodies,
-		" WorldSkyCollision node(s). WorldCollision and ordinary geometry were preserved.")
+		" WorldSkyCollision node(s). Preserved WorldCollision, ",
+		remaining_meshes, " ordinary mesh(es), and ",
+		remaining_collision_shapes, " collision shape(s).")
 	quit(0)
+
+
+func _count_mesh_instances(parent: Node) -> int:
+	var count := 1 if parent is MeshInstance3D else 0
+	for child in parent.get_children():
+		count += _count_mesh_instances(child)
+	return count
+
+
+func _count_collision_shapes(parent: Node) -> int:
+	var count := 1 if parent is CollisionShape3D else 0
+	for child in parent.get_children():
+		count += _count_collision_shapes(child)
+	return count
 
 
 func _strip_legacy_sky(parent: Node) -> void:
