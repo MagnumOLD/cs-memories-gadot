@@ -1,0 +1,208 @@
+extends SceneTree
+## Drives the existing CS16 pmove controller over representative NAV portal routes
+## against the imported de_dust2 collision scene. This is a headless physics test,
+## not a substitute for visual or human playtesting.
+
+const MAP_PATH := "res://maps/imported/de_dust2.scn"
+const ROUTE_REPORT_PATH := "res://cs16-nav-route-audit.json"
+const OUTPUT_PATH := "res://de-dust2-physical-route-audit.json"
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const CONFIG := preload("res://scripts/cs16_movement_config.gd")
+
+var world: Node3D
+var failures: Array[String] = []
+var route_results: Array[Dictionary] = []
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	Engine.physics_ticks_per_second = 60
+	world = Node3D.new()
+	world.name = "PhysicalRouteAuditWorld"
+	root.add_child(world)
+
+	var map_resource := load(MAP_PATH) as PackedScene
+	if map_resource == null:
+		_finish_failure("Could not load imported de_dust2 scene.")
+		return
+	world.add_child(map_resource.instantiate())
+
+	var report_file := FileAccess.open(ROUTE_REPORT_PATH, FileAccess.READ)
+	if report_file == null:
+		_finish_failure("Could not open generated NAV route report.")
+		return
+	var report = JSON.parse_string(report_file.get_as_text())
+	if not report is Dictionary or not report.has("spawn_routes"):
+		_finish_failure("NAV route report has an invalid structure.")
+		return
+
+	var selected_routes: Array[Dictionary] = []
+	for team in ["CT", "T"]:
+		for spawn in report["spawn_routes"]:
+			if spawn["team"] != team or int(spawn["spawn_index"]) != 1:
+				continue
+			for site in ["BombsiteA", "BombsiteB"]:
+				var route: Dictionary = spawn["routes"][site]
+				selected_routes.append({
+					"team": team,
+					"site": site,
+					"spawn_feet": spawn["feet_origin_goldsrc_units"],
+					"waypoints": route["portal_path_goldsrc_units"],
+					"area_path": route["area_path"],
+				})
+			break
+
+	if selected_routes.size() != 4:
+		_finish_failure("Expected four representative CT/T to A/B routes, found %d." % selected_routes.size())
+		return
+
+	for route in selected_routes:
+		var result := await _run_route(route)
+		route_results.append(result)
+		if not bool(result.get("passed", false)):
+			failures.append("%s spawn 1 -> %s: %s" % [route["team"], route["site"], result.get("reason", "unknown failure")])
+			break
+
+	var output := {
+		"status": "passed" if failures.is_empty() else "failed",
+		"engine": "Godot 4.8",
+		"movement": "existing CS16 pmove CharacterBody3D controller",
+		"map": MAP_PATH,
+		"tested_route_count": route_results.size(),
+		"routes": route_results,
+		"failures": failures,
+		"limitations": [
+			"Only the first CT and first T spawn routes to both bombsites are driven in this runtime pass.",
+			"Headless physics results do not replace visual inspection or human playtesting.",
+			"NAV portal waypoints are derived from the original NAV graph and are not authored gameplay navigation."
+		]
+	}
+	var output_file := FileAccess.open(OUTPUT_PATH, FileAccess.WRITE)
+	if output_file == null:
+		_finish_failure("Could not write physical route audit report.")
+		return
+	output_file.store_string(JSON.stringify(output, "\t") + "\n")
+
+	if failures.is_empty() and route_results.size() == 4:
+		print("CS16 de_dust2 physical route audit passed: four representative spawn-to-bombsite routes.")
+		quit(0)
+	else:
+		push_error("CS16 de_dust2 physical route audit failed: " + "; ".join(failures))
+		quit(1)
+
+
+func _run_route(route: Dictionary) -> Dictionary:
+	var player = PLAYER_SCENE.instantiate()
+	player.config = CONFIG.create()
+	player.game_speed_scale = 240.0 / 320.0
+	player.read_input = false
+	player.move_input = Vector2.ZERO
+	player.jump = false
+	player.crouch = false
+	player.walk = false
+	player.position = _goldsrc_to_godot(route["spawn_feet"])
+	world.add_child(player)
+	player.contacts.unit = CONFIG.UNIT_SCALE
+
+	for _frame in range(12):
+		await physics_frame
+	if not player.on_floor:
+		var spawn_position: Vector3 = player.position
+		player.queue_free()
+		await process_frame
+		return {
+			"team": route["team"], "site": route["site"], "passed": false,
+			"reason": "player did not settle on the floor at the original spawn",
+			"spawn_position_godot": _vector_to_array(spawn_position),
+		}
+
+	var total_frames := 0
+	var waypoints: Array = route["waypoints"]
+	for waypoint_index in range(waypoints.size()):
+		var target := _goldsrc_to_godot(waypoints[waypoint_index])
+		var segment_frames := 0
+		var stuck_frames := 0
+		var jump_attempted := false
+		var jump_release := false
+		var last_distance := INF
+		var start_position: Vector3 = player.position
+		var initial_distance := Vector2(target.x - start_position.x, target.z - start_position.z).length()
+		var timeout_frames := mini(6000, int(ceil(initial_distance / 6.0 * 60.0 * 3.0)) + 300)
+
+		while segment_frames < timeout_frames:
+			var delta_to_target := target - player.position
+			var horizontal := Vector3(delta_to_target.x, 0.0, delta_to_target.z)
+			var distance := delta_to_target.length()
+			if distance <= 0.30:
+				break
+
+			if distance >= last_distance - 0.002:
+				stuck_frames += 1
+			else:
+				stuck_frames = 0
+			last_distance = distance
+
+			if stuck_frames >= 180:
+				break
+
+			if horizontal.length_squared() > 0.0001:
+				player.rotation.y = atan2(-horizontal.x, -horizontal.z)
+				player.move_input = Vector2(0.0, -1.0)
+			else:
+				player.move_input = Vector2.ZERO
+
+			if not jump_attempted and delta_to_target.y > CONFIG.UNIT_SCALE * 20.0 and horizontal.length() < 1.5:
+				player.jump = true
+				jump_attempted = true
+				jump_release = true
+			elif jump_release:
+				player.jump = false
+				jump_release = false
+
+			await physics_frame
+			segment_frames += 1
+			total_frames += 1
+			if player.position.y < -20.0:
+				break
+
+		player.move_input = Vector2.ZERO
+		player.jump = false
+		if (target - player.position).length() > 0.45:
+			var final_position: Vector3 = player.position
+			player.queue_free()
+			await process_frame
+			return {
+				"team": route["team"], "site": route["site"], "passed": false,
+				"failed_waypoint": waypoint_index,
+				"area_path": route["area_path"],
+				"distance_to_waypoint_m": snappedf((target - final_position).length(), 0.001),
+				"segment_frames": segment_frames,
+				"stuck_frames": stuck_frames,
+				"final_position_godot": _vector_to_array(final_position),
+				"reason": "player could not physically reach the next NAV portal waypoint",
+			}
+
+	player.queue_free()
+	await process_frame
+	return {
+		"team": route["team"], "site": route["site"], "passed": true,
+		"waypoint_count": waypoints.size(),
+		"area_path": route["area_path"],
+		"simulation_frames": total_frames,
+	}
+
+
+func _goldsrc_to_godot(point: Array) -> Vector3:
+	return Vector3(-float(point[0]), float(point[2]), float(point[1])) * CONFIG.UNIT_SCALE
+
+
+func _vector_to_array(value: Vector3) -> Array:
+	return [snappedf(value.x, 0.001), snappedf(value.y, 0.001), snappedf(value.z, 0.001)]
+
+
+func _finish_failure(reason: String) -> void:
+	push_error(reason)
+	quit(1)
