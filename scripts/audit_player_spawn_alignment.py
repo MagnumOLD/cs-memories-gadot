@@ -55,7 +55,7 @@ def main() -> int:
     if yaw_offset != 90.0:
         raise ValueError(f"Expected importer yaw offset 90, got {yaw_offset}")
     if unit_scale != 0.025:
-        raise ValueError(f"Expected provisional scale 0.025, got {unit_scale}")
+        raise ValueError(f"Expected measured de_dust2 map scale 0.025, got {unit_scale}")
 
     print("de_dust2 CT spawn alignment audit passed: 20 spawns, first origin/angles match BSP.")
     return 0

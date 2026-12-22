@@ -5,6 +5,8 @@ extends SceneTree
 const MAP_SCENE_PATH := "res://maps/imported/de_dust2.scn"
 const BSP_AUDIT_PATH := "res://de-dust2-geometry-audit.json"
 const REPORT_PATH := "res://imported-map-bounds-audit.json"
+const EXPECTED_MAP_SCALE := 0.025
+const SCALE_TOLERANCE := 0.000001
 
 var has_bounds := false
 var bounds_min := Vector3(INF, INF, INF)
@@ -51,8 +53,12 @@ func _run() -> void:
 	var godot_size_in_goldsrc_axis_order := [godot_size.x, godot_size.z, godot_size.y]
 	var bsp_size: Array = bsp_data["world_non_sky_geometry_bounds_goldsrc_units"]["size"]
 	var implied_scale: Array[float] = []
+	var scale_matches := true
 	for axis in range(3):
-		implied_scale.append(godot_size_in_goldsrc_axis_order[axis] / float(bsp_size[axis]))
+		var axis_scale := godot_size_in_goldsrc_axis_order[axis] / float(bsp_size[axis])
+		implied_scale.append(axis_scale)
+		if absf(axis_scale - EXPECTED_MAP_SCALE) > SCALE_TOLERANCE:
+			scale_matches = false
 
 	var report := {
 		"map_scene": MAP_SCENE_PATH,
@@ -66,12 +72,14 @@ func _run() -> void:
 		"source_bsp_non_sky_face_count": bsp_data["world_non_sky_geometry_bounds_goldsrc_units"]["face_count"],
 		"source_bsp_excluded_sky_face_count": bsp_data["world_non_sky_geometry_bounds_goldsrc_units"]["excluded_sky_face_count"],
 		"implied_axis_scale_godot_units_per_goldsrc_unit": implied_scale,
+		"expected_map_scale_godot_units_per_goldsrc_unit": EXPECTED_MAP_SCALE,
+		"scale_check_passed": scale_matches,
 		"method": "Aggregate transformed MeshInstance3D AABBs from the imported portable PackedScene. The source reference is calculated from raw non-sky world-face vertices in the original BSP.",
 		"limitations": [
 			"The source reference uses world BSP face vertices after excluding faces whose miptex name starts with sky.",
 			"Non-sky BSP faces and imported mesh AABBs may still differ at invisible, clipped, or importer-filtered surfaces.",
 			"Mesh AABBs do not prove collision bounds, route dimensions, or visual alignment.",
-			"Axis ratios are diagnostic evidence only and do not automatically approve a final scale.",
+			"This check validates the map BSP-to-importer scale only; player model, hitbox, weapon, and visual alignment audits remain separate.",
 		],
 	}
 	var output := FileAccess.open(REPORT_PATH, FileAccess.WRITE)
@@ -85,6 +93,11 @@ func _run() -> void:
 	print("Imported map bounds audit:")
 	print(JSON.stringify(report, "\t"))
 	print("Imported map bounds audit saved.")
+	if not scale_matches:
+		push_error("Imported de_dust2 geometry does not match the measured 0.025 map scale on all axes.")
+		quit(1)
+		return
+	print("de_dust2 BSP-to-Godot map scale verified: 0.025 on all three axes.")
 	quit(0)
 
 
