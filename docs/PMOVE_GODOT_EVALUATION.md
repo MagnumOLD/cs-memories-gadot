@@ -31,7 +31,7 @@
 
 Также нужно отдельно сверить:
 - клиентскую скорость ввода: upstream нормализует диагональ и умножает maxspeed на 0.5 при walk. В проекте это заменено на raw command axes, `cl_forwardspeed=400` и `cl_movespeedkey=0.3`, после чего wishspeed ограничивается weapon maxspeed. CS `PM_Duck` также умножает сами command axes на 0.333; weapon maxspeed при этом не уменьшается;
-- spline-переход eye offset при duck/unduck (upstream использует линейный `move_toward`);
+- duck transition: upstream использует линейный `move_toward` и меняет hull сразу. В проекте добавлен CS PM_Duck spline для grounded duck (0.4s), мгновенное изменение hull в воздухе и мгновенный PM_UnDuck при наличии headroom;
 - weapon-specific max speed и VIP/freeze states;
 - water movement и friction;
 - фактическое столкновение с BSP геометрией.

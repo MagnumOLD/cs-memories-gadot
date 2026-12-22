@@ -108,6 +108,13 @@ GoldSrc client формирует командные оси из стандар�
 
 Источник: [ReGameDLL_CS pm_shared.cpp — PM_Duck](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.cpp).
 
+
+## Duck transition timing
+
+По ReGameDLL_CS `PM_Duck` при приседании на земле сначала начинает плавный переход eye offset через `PM_SplineFraction` длительностью `TIME_TO_DUCK=0.4s`; standing hull остаётся активным до завершения перехода. После этого включается crouched hull и origin сдвигается так, чтобы ступни остались на месте. В воздухе переход завершается сразу: hull переключается немедленно, а ступни поднимаются на 18 Units. Отпускание duck вызывает `PM_UnDuck`: при наличии headroom hull и view offset возвращаются сразу, без обратного spline; если места нет, игрок остаётся crouched.
+
+Источники: [PM_Duck](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.cpp), [PM_UnDuck](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.cpp).
+
 ## Что пока нельзя фиксировать
 
 1. ReGameDLL_CS и ReHLDS — открытые совместимые реализации, а не оригинальные бинарники Valve. Их исходники дают проверяемый эталон, но отдельные параметры ещё нужно сверить с vanilla CS 1.6.

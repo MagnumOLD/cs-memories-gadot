@@ -1,5 +1,13 @@
 extends SceneTree
 
+class MockBody:
+	extends RefCounted
+	var can_stand := true
+
+	func has_headroom(_rise: float, _from_offset: Vector3 = Vector3.ZERO) -> bool:
+		return can_stand
+
+
 const ConfigFactory = preload("res://scripts/cs16_movement_config.gd")
 const Movement = preload("res://addons/pmove/movement.gd")
 const InputCommand = preload("res://addons/pmove/input_command.gd")
@@ -29,10 +37,46 @@ func _initialize() -> void:
 	_check(simulation.get_wish_speed(state, command) / UNIT, 133.2, "crouched forward run command")
 
 	state.is_crouched = false
+	state.duck_command_active = false
 	state.speed_scale = 221.0 / 320.0
 	command.walk = false
 	command.move_input = Vector2(1.0, 0.0)
 	_check(simulation.get_max_speed(state, command) / UNIT, 221.0, "AK-47 maxspeed")
+
+	var body := MockBody.new()
+	var duck_state = Movement.MovementState.new()
+	duck_state.on_floor = true
+	duck_state.eye_y = cfg.stand_eye
+	var duck_command = InputCommand.new()
+	duck_command.crouch = true
+	duck_command.delta = cfg.duck_time * 0.5
+	simulation.update_crouch(body, duck_state, duck_command)
+	_check(duck_state.is_crouched as int, 0.0, "ground duck keeps standing hull during transition")
+	_check(duck_state.eye_y / UNIT, 41.5, "ground duck spline midpoint")
+	_check(duck_state.duck_command_active as int, 1.0, "ground duck command scaling starts immediately")
+	duck_command.delta = cfg.duck_time * 0.5
+	simulation.update_crouch(body, duck_state, duck_command)
+	_check(duck_state.is_crouched as int, 1.0, "ground duck switches hull after TIME_TO_DUCK")
+	_check(duck_state.eye_y / UNIT, 30.0, "ground duck final eye height")
+	duck_command.crouch = false
+	simulation.update_crouch(body, duck_state, duck_command)
+	_check(duck_state.is_crouched as int, 0.0, "PM_UnDuck restores standing hull immediately")
+	_check(duck_state.eye_y / UNIT, 53.0, "PM_UnDuck restores standing eye immediately")
+
+	var air_state = Movement.MovementState.new()
+	air_state.on_floor = false
+	air_state.eye_y = cfg.stand_eye
+	duck_command.crouch = true
+	simulation.update_crouch(body, air_state, duck_command)
+	_check(air_state.position.y / UNIT, 18.0, "air duck raises feet by 18 Units")
+	_check(air_state.is_crouched as int, 1.0, "air duck switches hull immediately")
+	_check(air_state.eye_y / UNIT, 30.0, "air duck eye height is immediate")
+
+	body.can_stand = false
+	duck_command.crouch = false
+	simulation.update_crouch(body, air_state, duck_command)
+	_check(air_state.is_crouched as int, 1.0, "blocked PM_UnDuck keeps crouch hull")
+	_check(air_state.duck_command_active as int, 1.0, "blocked PM_UnDuck keeps duck command scaling")
 
 	print("CS16 movement config audit passed.")
 	quit(0)

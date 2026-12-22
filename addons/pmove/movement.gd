@@ -40,6 +40,11 @@ class MovementState:
 				var h: float = _crouch_height if v else _stand_height
 				_body.set_collision_height(h, h * 0.5)
 	var _is_crouched: bool = false
+	## Command scaling starts as soon as duck is pressed and remains while the crouch hull is active.
+	var duck_command_active: bool = false
+	## Grounded GoldSrc duck takes TIME_TO_DUCK to complete; the hull switches at the end.
+	var duck_transition_active: bool = false
+	var duck_progress: float = 0.0
 
 	var is_jumping: bool = false
 	## Whether the last tick's command held jump — GoldSrc's oldbuttons IN_JUMP. A jump
@@ -108,6 +113,9 @@ class MovementState:
 			"position": position,
 			"velocity": velocity,
 			"is_crouched": is_crouched,
+			"duck_command_active": duck_command_active,
+			"duck_transition_active": duck_transition_active,
+			"duck_progress": duck_progress,
 			"is_jumping": is_jumping,
 			"jump_held": jump_held,
 			"on_floor": on_floor,
@@ -117,13 +125,21 @@ class MovementState:
 		position = snap["position"]
 		velocity = snap["velocity"]
 		is_crouched = snap["is_crouched"]
+		duck_command_active = snap.get("duck_command_active", is_crouched)
+		duck_transition_active = snap.get("duck_transition_active", false)
+		duck_progress = snap.get("duck_progress", 0.0)
 		is_jumping = snap["is_jumping"]
 		jump_held = snap["jump_held"]
 		on_floor = snap["on_floor"]
-		# eye_y is derived from is_crouched — not stored in snapshots.
-		# Snapping to target on restore ensures the eye origin is always correct
-		# regardless of when the restore happens (e.g. after a network correction).
-		eye_y = _crouch_eye if is_crouched else _stand_eye
+		# Rebuild the eye offset from the same spline state used by PM_Duck.
+		if is_crouched:
+			eye_y = _crouch_eye
+		elif duck_transition_active:
+			var t := clampf(duck_progress, 0.0, 1.0)
+			var fraction := t * t * (3.0 - 2.0 * t)
+			eye_y = lerpf(_stand_eye, _crouch_eye, fraction)
+		else:
+			eye_y = _stand_eye
 		# The hull needs no line here: assigning is_crouched above resized it.
 
 
@@ -436,7 +452,7 @@ class Simulation:
 		var command_speed: float = cfg.command_speed
 		if cmd.walk:
 			command_speed *= cfg.walk_input_scale
-		if state.is_crouched:
+		if state.duck_command_active:
 			command_speed *= cfg.duck_mult
 		return minf(command_speed * cmd.move_input.length(), get_max_speed(state, cmd))
 
@@ -463,38 +479,59 @@ class Simulation:
 
 
 	func update_crouch(body, state: MovementState, cmd) -> void:
-		## Update crouch state and collision shape.
-		##
-		## GoldSrc PM_Duck keeps the player's origin at the hull CENTRE: on the ground it
-		## pulls the origin down by half the height change so the feet stay planted; in
-		## the air it leaves the origin alone, so the feet rise instead — that rise is the
-		## whole of the duck-jump, buying half a hull of extra reach over a plain jump.
-		##
-		## pmove's origin is the feet, so the grounded case falls out for free and only
-		## the airborne lift has to be applied here.
-		var grow := cfg.stand_height - cfg.crouch_height  # hull height a stand-up adds
-		var duck_lift := cfg.crouch_air_lift                       # ...and the feet's share of it
-		if cmd.crouch and not state.is_crouched:
-			# Always safe: the raised crouch hull is strictly inside the standing hull
-			# it replaces, so this can never push the player into anything.
+		## CS PM_Duck: command scaling begins immediately; grounded eye movement uses
+		## PM_SplineFraction over TIME_TO_DUCK, then the crouch hull is switched.
+		## In air, the hull and eye offset change immediately and the feet rise 18 Units.
+		var grow := cfg.stand_height - cfg.crouch_height
+		var duck_lift := cfg.crouch_air_lift
+		state.duck_command_active = cmd.crouch or state.is_crouched or state.duck_transition_active
+
+		if cmd.crouch:
+			if state.is_crouched:
+				state.eye_y = cfg.crouch_eye
+				return
+
 			if not state.on_floor:
 				state.position.y += duck_lift
-			state.is_crouched = true
-		elif not cmd.crouch and state.is_crouched:
-			# Standing grows the hull upward from the feet — except in mid-air, where the
-			# feet drop back to where the duck lifted them from and it grows from there.
-			# Ask about the volume at that offset rather than moving the body into it:
-			# state.position writes through to the body, so probing by hand would mean
-			# teleporting the player twice a tick to answer a hypothetical.
+				state.is_crouched = true
+				state.duck_transition_active = false
+				state.duck_progress = 1.0
+				state.eye_y = cfg.crouch_eye
+				return
+
+			if not state.duck_transition_active:
+				state.duck_transition_active = true
+				state.duck_progress = 0.0
+			state.duck_progress = minf(1.0, state.duck_progress + float(cmd.delta) / cfg.duck_time)
+			var t := clampf(state.duck_progress, 0.0, 1.0)
+			var fraction := t * t * (3.0 - 2.0 * t)
+			state.eye_y = lerpf(cfg.stand_eye, cfg.crouch_eye, fraction)
+			if state.duck_progress >= 1.0:
+				state.is_crouched = true
+				state.duck_transition_active = false
+				state.eye_y = cfg.crouch_eye
+			return
+
+		if state.duck_transition_active:
+			# Releasing before the duck finishes cancels it; PM_UnDuck snaps the view back.
+			state.duck_transition_active = false
+			state.duck_progress = 0.0
+			state.eye_y = cfg.stand_eye
+			return
+
+		if state.is_crouched:
+			# PM_UnDuck is immediate once the expanded hull has headroom.
 			var drop := 0.0 if state.on_floor else duck_lift
 			if body.has_headroom(grow, Vector3.DOWN * drop):
 				if drop != 0.0:
 					state.position.y -= drop
 				state.is_crouched = false
+				state.eye_y = cfg.stand_eye
+			else:
+				state.eye_y = cfg.crouch_eye
+			return
 
-		var target_eye := cfg.crouch_eye if state.is_crouched else cfg.stand_eye
-		var duck_speed := (cfg.stand_eye - cfg.crouch_eye) / cfg.duck_time
-		state.eye_y = move_toward(state.eye_y, target_eye, duck_speed * float(cmd.delta))
+		state.eye_y = cfg.stand_eye
 
 
 	func walk_move(body, state: MovementState, cmd) -> bool:
