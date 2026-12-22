@@ -4,7 +4,6 @@ extends Node3D
 const MAP_PATH := "res://maps/imported/de_dust2.scn"
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
-const ROOF_CAPS := preload("res://scripts/de_dust2_roof_caps.gd")
 
 # First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
 # GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
@@ -38,7 +37,6 @@ func _ready() -> void:
 	print("de_dust2 non-solid buyzone brushes: ", disabled_buyzones)
 	var two_sided_collision_shapes := _enable_concave_backface_collision(map_instance)
 	print("de_dust2 two-sided collision enabled: ", two_sided_collision_shapes, " concave shapes")
-	_create_roof_caps(map_instance)
 
 	_create_sun_light()
 	_create_world_environment()
@@ -75,11 +73,6 @@ func _enable_concave_backface_collision(node: Node) -> int:
 		updated += _enable_concave_backface_collision(child)
 	return updated
 
-
-func _create_roof_caps(map_instance: Node) -> void:
-	var result: Dictionary = ROOF_CAPS.add_to_scene(self, map_instance)
-	if not bool(result.get("success", false)):
-		push_error("de_dust2 roof surfaces could not be created: " + str(result.get("reason", "unknown")))
 
 
 func _create_player() -> void:
