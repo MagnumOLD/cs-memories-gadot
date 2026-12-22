@@ -13,6 +13,7 @@ on:
       - "scripts/inspect_bsp_sky_brushes.py"
       - "scripts/audit_bsp_textures.py"
       - "scripts/audit_bsp_geometry.py"
+      - "scripts/audit_player_model_bounds.gd"
       - "README.md"
       - "docs/DEVELOPMENT_PLAN.md"
       - "docs/RESOURCE_AUDIT.md"
@@ -290,6 +291,18 @@ jobs:
             test -n "$model_scene"
             cp "$model_scene" "models/player/$model/$model.scn"
           done
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_model_bounds.gd
+
+      - name: Upload classic player model bounds audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: classic-player-model-bounds-audit
+          path: player-model-bounds-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Continue materializing portable map scene
+        run: |
           # Remove only legacy GoldSrc sky meshes and their dedicated collision from de_dust2.
           # The BSP, ordinary map meshes, and normal WorldCollision remain untouched.
           set +e
