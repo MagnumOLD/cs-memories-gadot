@@ -251,7 +251,7 @@ jobs:
           chmod +x .godot-bin/Godot_v4.8-stable_linux.x86_64
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --version
 
-      - name: Disambiguate duplicate MDL sequence labels for Godot AnimationLibrary
+      - name: Expand all GoldSrc MDL animation blends for Godot AnimationLibrary
         run: python scripts/uniquify_mdl_sequence_names.py models/player --manifest mdl-sequence-name-manifest.json
 
       - name: Import BSP and classic player MDLs

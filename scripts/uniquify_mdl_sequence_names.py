@@ -68,7 +68,15 @@ def patch_model(path: Path) -> dict:
         blend_count = struct.unpack_from("<i", data, record_offset + 120)[0]
         animation_offset = struct.unpack_from("<i", data, record_offset + 124)[0]
         sequence_group = struct.unpack_from("<i", data, record_offset + 156)[0]
-        if not name or not 1 <= blend_count <= 9:
+        fps = struct.unpack_from("<f", data, record_offset + 32)[0]
+        flags = struct.unpack_from("<i", data, record_offset + 36)[0]
+        frame_count = struct.unpack_from("<i", data, record_offset + 56)[0]
+        blend_type = list(struct.unpack_from("<2i", data, record_offset + 128))
+        blend_start = list(struct.unpack_from("<2f", data, record_offset + 136))
+        blend_end = list(struct.unpack_from("<2f", data, record_offset + 144))
+        blend_parent = struct.unpack_from("<i", data, record_offset + 152)[0]
+        linear_movement = list(struct.unpack_from("<3f", data, record_offset + 76))
+        if not name or not 1 <= blend_count <= 9 or fps <= 0 or frame_count <= 0:
             raise ValueError(f"{path}: invalid sequence {index}: {name!r}, blends={blend_count}")
         if sequence_group != 0:
             raise ValueError(f"{path}: sequence {index} uses external sequence group {sequence_group}")
@@ -82,6 +90,14 @@ def patch_model(path: Path) -> dict:
             "blend_count": blend_count,
             "animation_offset": animation_offset,
             "sequence_group": sequence_group,
+            "fps": fps,
+            "flags": flags,
+            "frame_count": frame_count,
+            "blend_type": blend_type,
+            "blend_start": blend_start,
+            "blend_end": blend_end,
+            "blend_parent": blend_parent,
+            "linear_movement": linear_movement,
             "record_offset": record_offset,
         })
 
@@ -126,6 +142,14 @@ def patch_model(path: Path) -> dict:
             "index": index,
             "original_name": original_name,
             "blend_count": blend_count,
+            "fps": sequence["fps"],
+            "frame_count": sequence["frame_count"],
+            "looping": bool(sequence["flags"] & 0x0001),
+            "blend_type": sequence["blend_type"],
+            "blend_start": sequence["blend_start"],
+            "blend_end": sequence["blend_end"],
+            "blend_parent": sequence["blend_parent"],
+            "linear_movement": sequence["linear_movement"],
             "imported_names": imported_names,
         })
 
@@ -141,14 +165,19 @@ def patch_model(path: Path) -> dict:
     struct.pack_into("<i", data, 72, len(data))
     path.write_bytes(data)
 
-    return {
+    model_manifest = {
+        "format_version": 1,
         "model": path.stem,
+        "blend_layout": "GoldSrc CS 3x3 yaw/pitch grid for nine-blend sequences; individual clips are stored in row-major source blend order.",
         "source_sequence_count": sequence_count,
         "source_blend_count": sum(item["blend_count"] for item in source_sequences),
         "multi_blend_sequence_count": sum(1 for item in source_sequences if item["blend_count"] > 1),
         "expanded_sequence_count": len(expanded_records),
         "sequences": manifest_sequences,
     }
+    manifest_path = path.parent / "animation_blends.json"
+    manifest_path.write_text(json.dumps(model_manifest, indent=2) + "\\n", encoding="utf-8")
+    return model_manifest
 
 
 def main() -> int:
