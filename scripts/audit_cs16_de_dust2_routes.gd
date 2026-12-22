@@ -110,8 +110,11 @@ func _run() -> void:
 
 
 func _run_route(route: Dictionary) -> Dictionary:
-	# Control: verify the exact same physics-callback body against a simple static floor.
+	# Control: disable imported concave shapes and verify the same body against a simple static floor.
 	var spawn_feet := _goldsrc_to_godot(route["spawn_feet"])
+	var disabled_map_shapes := _set_concave_collision_disabled(world.get_child(0), true)
+	await get_tree().physics_frame
+	print("Imported concave shapes disabled for synthetic control: ", disabled_map_shapes)
 	var synthetic_floor := StaticBody3D.new()
 	synthetic_floor.name = "SyntheticFloorControl"
 	synthetic_floor.collision_layer = 1
@@ -142,6 +145,8 @@ func _run_route(route: Dictionary) -> Dictionary:
 	synthetic_probe.queue_free()
 	synthetic_floor.queue_free()
 	await get_tree().process_frame
+	_set_concave_collision_disabled(world.get_child(0), false)
+	await get_tree().physics_frame
 
 	# This probe moves from _physics_process, isolating Godot collision from the CS16 wrapper.
 	var runtime_probe := RuntimeCollisionProbe.new()
@@ -331,6 +336,16 @@ func _run_route(route: Dictionary) -> Dictionary:
 		"area_path": route["area_path"],
 		"simulation_frames": total_frames,
 	}
+
+
+func _set_concave_collision_disabled(node: Node, disabled: bool) -> int:
+	var changed := 0
+	if node is CollisionShape3D and node.shape is ConcavePolygonShape3D:
+		node.disabled = disabled
+		changed += 1
+	for child in node.get_children():
+		changed += _set_concave_collision_disabled(child, disabled)
+	return changed
 
 
 func _correct_imported_collision_faces(node: Node) -> int:
