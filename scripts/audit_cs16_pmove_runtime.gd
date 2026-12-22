@@ -31,13 +31,15 @@ func _run() -> void:
 	player.contacts.unit = CONFIG.UNIT_SCALE
 	player.state.speed_scale = 240.0 / 320.0
 
-	await _wait_frames(3)
+	await _wait_frames(5)
+	print("PMOVE initial: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
 	_check(player.is_on_floor(), "player settles on flat floor")
 	_check(player._body.has_ground_ahead(Vector3(0.0, 0.0, -1.0), 16.0 * CONFIG.UNIT_SCALE, 34.0 * CONFIG.UNIT_SCALE),
 		"ground-ahead ray detects floor")
 
 	player.move_input = Vector2(0.0, -1.0)
 	await _wait_frames(60)
+	print("PMOVE after step: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
 	_check(player.position.z < -2.0, "player advances forward")
 	_check(player.position.y > 0.25, "player steps onto a 16-Unit platform")
 	_check(player.is_on_floor(), "player remains grounded on step")
@@ -48,13 +50,16 @@ func _run() -> void:
 	await _wait_frames(1)
 	player.jump = false
 	await _wait_frames(20)
+	print("PMOVE jump peak: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
 	_check(player.position.y > 0.8, "jump gains vertical height")
 	await _wait_frames(45)
+	print("PMOVE after landing: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
 	_check(player.is_on_floor(), "jump lands on raised platform")
 	_check(absf(player.position.y - 0.4) < 0.08, "landing returns to step top")
 
 	player.crouch = true
 	await _wait_frames(24)
+	print("PMOVE crouched: position=", player.position, " floor=", player.is_on_floor(), " eye=", player.eye_height)
 	_check(player.state.is_crouched, "ground crouch switches hull after 0.4 seconds")
 	_check(absf(player.eye_height - 0.75) < 0.02, "ground crouch reaches 30-Unit eye height")
 	player.crouch = false
@@ -113,6 +118,7 @@ func _add_box(parent: Node3D, node_name: String, size: Vector3, position: Vector
 func _wait_frames(count: int) -> void:
 	for _i in range(count):
 		await physics_frame
+	await process_frame
 
 
 func _check(condition: bool, label: String) -> void:
