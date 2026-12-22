@@ -11,6 +11,7 @@ on:
       - "shaders/**"
       - "scripts/strip_legacy_sky.gd"
       - "scripts/inspect_bsp_sky_brushes.py"
+      - "scripts/audit_bsp_textures.py"
       - "README.md"
       - "docs/DEVELOPMENT_PLAN.md"
       - "docs/RESOURCE_AUDIT.md"
@@ -180,6 +181,22 @@ jobs:
         with:
           name: de-dust2-bsp-brush-inspection
           path: bsp-sky-brush-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Audit BSP texture table and original WAD dependencies
+        run: |
+          python scripts/audit_bsp_textures.py maps/de_dust2.bsp \
+            --wad maps/halflife.wad \
+            --wad maps/decals.wad \
+            --wad maps/cs_dust.wad \
+            --report de-dust2-texture-audit.json
+
+      - name: Upload de_dust2 texture audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-texture-audit
+          path: de-dust2-texture-audit.json
           if-no-files-found: error
           retention-days: 14
 
