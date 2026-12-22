@@ -135,6 +135,7 @@ def main() -> int:
             safe_base = sequence["name"].replace(" ", "_").replace("/", "_").casefold()
             source_name_counts[safe_base] = source_name_counts.get(safe_base, 0) + 1
         imported_by_name = {animation["name"].casefold(): animation for animation in imported_animations}
+        expected_blend_count = sum(sequence["blend_count"] for sequence in source["sequences"])
         manifest_path = args.models_dir / name / "animation_blends.json"
         manifest_errors = []
         manifest = {}
@@ -154,7 +155,6 @@ def main() -> int:
         if len(manifest_by_index) != source["sequence_count"]:
             manifest_errors.append("manifest sequence index coverage mismatch")
         used_expected_names = set()
-        expected_blend_count = sum(sequence["blend_count"] for sequence in source["sequences"])
 
         name_matches = []
         missing_sequences = []
