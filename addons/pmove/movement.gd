@@ -360,11 +360,9 @@ class Simulation:
 		cfg = p_cfg
 
 
-	func get_max_speed(state: MovementState, cmd) -> float:
-		var speed: float = cfg.max_speed * state.speed_scale
-		if state.is_crouched:
-			speed *= cfg.duck_mult
-		return speed
+	func get_max_speed(state: MovementState, _cmd) -> float:
+		# GoldSrc keeps weapon maxspeed intact; PM_Duck scales the command axes instead.
+		return cfg.max_speed * state.speed_scale
 
 
 	func apply_friction(state: MovementState, delta: float) -> void:
@@ -438,6 +436,8 @@ class Simulation:
 		var command_speed: float = cfg.command_speed
 		if cmd.walk:
 			command_speed *= cfg.walk_input_scale
+		if state.is_crouched:
+			command_speed *= cfg.duck_mult
 		return minf(command_speed * cmd.move_input.length(), get_max_speed(state, cmd))
 
 

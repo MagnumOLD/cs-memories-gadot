@@ -23,7 +23,10 @@ func _initialize() -> void:
 	_check(simulation.get_wish_speed(state, command) / UNIT, 169.7056, "diagonal walk command")
 
 	state.is_crouched = true
-	_check(simulation.get_max_speed(state, command) / UNIT, 79.92, "crouched weapon cap")
+	_check(simulation.get_max_speed(state, command) / UNIT, 240.0, "crouch keeps weapon maxspeed")
+	_check(simulation.get_wish_speed(state, command) / UNIT, 56.47, "crouched diagonal walk command")
+	command.walk = false
+	_check(simulation.get_wish_speed(state, command) / UNIT, 133.2, "crouched forward run command")
 
 	state.is_crouched = false
 	state.speed_scale = 221.0 / 320.0

@@ -101,6 +101,13 @@ GoldSrc client формирует командные оси из стандар�
 
 Источник клиентской логики и значений по умолчанию: [ValveSoftware/halflife cl_dll/input.cpp](https://github.com/ValveSoftware/halflife/blob/master/cl_dll/input.cpp). Это общий GoldSrc client source; точное соответствие оригинальному CS 1.6 клиенту ещё подлежит финальной проверке.
 
+
+## Duck speed scaling
+
+В ReGameDLL_CS `PM_Duck` умножает `cmd.forwardmove`, `cmd.sidemove` и `cmd.upmove` на `PLAYER_DUCKING_MULTIPLIER=0.333`. Это масштабирует входную команду, а не weapon maxspeed. Поэтому при crouch weapon maxspeed остаётся прежним, а фактический wishspeed уменьшается до 1/3 от команды (затем ограничивается maxspeed). В контроллере это реализовано в расчёте command wishspeed, а не в `get_max_speed`.
+
+Источник: [ReGameDLL_CS pm_shared.cpp — PM_Duck](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.cpp).
+
 ## Что пока нельзя фиксировать
 
 1. ReGameDLL_CS и ReHLDS — открытые совместимые реализации, а не оригинальные бинарники Valve. Их исходники дают проверяемый эталон, но отдельные параметры ещё нужно сверить с vanilla CS 1.6.
