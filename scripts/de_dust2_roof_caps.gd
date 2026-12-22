@@ -92,8 +92,8 @@ static func add_to_scene(parent: Node3D, map_instance: Node) -> Dictionary:
 				_pixel_to_goldsrc(Vector2(x0, y0), inverse),
 				_pixel_to_goldsrc(Vector2(x1, y1), inverse),
 				_pixel_to_goldsrc(Vector2(x1, y0), inverse)]:
-			var s := (float(s_axis[0]) * point.x + float(s_axis[1]) * point.y + s_offset) / float(texture_size[0])
-			var t := (float(t_axis[0]) * point.x + float(t_axis[1]) * point.y + t_offset) / float(texture_size[1])
+			var s: float = (float(s_axis[0]) * point.x + float(s_axis[1]) * point.y + s_offset) / float(texture_size[0])
+			var t: float = (float(t_axis[0]) * point.x + float(t_axis[1]) * point.y + t_offset) / float(texture_size[1])
 			uvs.append(Vector2(s, t))
 		for offset in range(6):
 			indices.append(base + offset)
