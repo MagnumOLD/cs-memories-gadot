@@ -2,11 +2,11 @@
 
 **Engine:** Godot 4.8 Stable  
 **Importer:** [goldsrc-godot](https://github.com/alanfischer/goldsrc-godot), pinned to release v0.4.0  
-**Status:** first BSP/MDL import and headless startup passed; visual inspection and scale verification on PC are still pending.
+**Status:** BSP/MDL import and headless startup passed; Forward+ configuration and the first independent 3D cloud prototype are committed. Visual inspection and scale verification on PC are still pending.
 
 ## What is in this first package
 
-- A minimal Godot project configured for the Compatibility renderer.
+- A Godot 4.8 project configured for the Forward+ renderer.
 - A diagnostic free-fly camera scene intended to inspect the imported original map.
 - The original BSP and NAV files are fetched from the already supplied DropMeFiles share and committed to `maps/`. The GoldSrc `.res` download list is kept as `maps/de_dust2.res.txt` so Godot does not mistake it for its own binary `.res` resource format.
 - All nine classic player MDL files (Arctic, GIGN, GSG9, Guerilla, Leet, SAS, Terror, Urban and VIP) are extracted from the same user-supplied archive and committed under `models/player/`.
@@ -39,7 +39,7 @@ The original installation archive supplies the three WAD files declared by the B
 
 ## Legacy sky geometry
 
-GoldSrc sky-texture faces are not used as visible enclosure geometry in the Godot preview. After the pinned importer creates the native scene, the build runs `scripts/strip_legacy_sky.gd` to remove only MeshInstance3D nodes marked `is_sky_surface` and the importer's dedicated `WorldSkyCollision` body. The source BSP, ordinary map meshes, `WorldCollision`, and all other brush/entity collision are left untouched. The preview creates its background with Godot's built-in `WorldEnvironment` and the project-owned `shaders/procedural_sky.gdshader`. The packaging workflow explicitly includes the `shaders/` directory in the portable ZIP so the runtime shader resource is present after extraction. The shader generates a blue gradient, layered broken cloud formations, faint high wisps and a soft sun glow entirely in shader code; it uses no external sky textures or plugins. The sun direction is a sky-shader visual parameter only and does not rotate or replace the map's existing lighting. This is the first visual implementation and still requires an on-PC visual comparison against the supplied reference image.
+GoldSrc sky-texture faces are not used as visible enclosure geometry in the Godot preview. After the pinned importer creates the native scene, the build runs `scripts/strip_legacy_sky.gd` to remove only MeshInstance3D nodes marked `is_sky_surface` and the importer's dedicated `WorldSkyCollision` body. The source BSP, ordinary map meshes, `WorldCollision`, and all other brush/entity collision are left untouched. The preview creates a clean blue gradient and soft sun glow with Godot's built-in `WorldEnvironment` and `shaders/procedural_sky.gdshader`. Clouds are no longer painted into the sky shader: `scripts/sky_cloud_field.gd` creates independent 3D cloud formations from smooth overlapping ellipsoids and moves each formation at its own slow speed. The cloud meshes disable shadow casting and GI to keep this first prototype lightweight. This is a geometric 3D cloud prototype, not a full physically simulated volumetric-cloud system; its appearance, scale, placement and performance still require visual inspection on the target PC. The sky sun direction is a visual parameter only and does not rotate or replace the map's existing lighting.
 
 ## Third-party component
 
