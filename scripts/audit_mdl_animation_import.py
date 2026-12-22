@@ -56,6 +56,11 @@ def read_mdl(path: Path) -> dict:
         flags = struct.unpack_from("<i", data, offset + 36)[0]
         frames = struct.unpack_from("<i", data, offset + 56)[0]
         blend_count = struct.unpack_from("<i", data, offset + 120)[0]
+        blend_type = list(struct.unpack_from("<2i", data, offset + 128))
+        blend_start = list(struct.unpack_from("<2f", data, offset + 136))
+        blend_end = list(struct.unpack_from("<2f", data, offset + 144))
+        blend_parent = struct.unpack_from("<i", data, offset + 152)[0]
+        linear_movement = list(struct.unpack_from("<3f", data, offset + 76))
         mins = struct.unpack_from("<3f", data, offset + 96)
         maxs = struct.unpack_from("<3f", data, offset + 108)
         seqgroup = struct.unpack_from("<i", data, offset + 156)[0]
@@ -69,6 +74,11 @@ def read_mdl(path: Path) -> dict:
             "looping": bool(flags & 1),
             "frame_count": frames,
             "blend_count": blend_count,
+            "blend_type": blend_type,
+            "blend_start": blend_start,
+            "blend_end": blend_end,
+            "blend_parent": blend_parent,
+            "linear_movement": linear_movement,
             "duration_seconds": frames / fps,
             "last_key_time_seconds": (frames - 1) / fps,
             "sequence_group": seqgroup,
@@ -77,6 +87,10 @@ def read_mdl(path: Path) -> dict:
         })
 
     return {"bone_count": bone_count, "bones": bones, "sequence_count": sequence_count, "sequences": sequences}
+
+
+def safe_import_name(value: str) -> str:
+    return value.replace(" ", "_").replace("/", "_").casefold()
 
 
 def main() -> int:
@@ -121,6 +135,24 @@ def main() -> int:
             safe_base = sequence["name"].replace(" ", "_").replace("/", "_").casefold()
             source_name_counts[safe_base] = source_name_counts.get(safe_base, 0) + 1
         imported_by_name = {animation["name"].casefold(): animation for animation in imported_animations}
+        manifest_path = args.models_dir / name / "animation_blends.json"
+        manifest_errors = []
+        manifest = {}
+        if manifest_path.is_file():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        else:
+            manifest_errors.append("per-model animation_blends.json is missing")
+        manifest_by_index = {int(item["index"]): item for item in manifest.get("sequences", [])}
+        if manifest.get("model") != name:
+            manifest_errors.append("manifest model name mismatch")
+        if int(manifest.get("source_sequence_count", -1)) != source["sequence_count"]:
+            manifest_errors.append("manifest source sequence count mismatch")
+        if int(manifest.get("source_blend_count", -1)) != expected_blend_count:
+            manifest_errors.append("manifest source blend count mismatch")
+        if int(manifest.get("expanded_sequence_count", -1)) != expected_blend_count:
+            manifest_errors.append("manifest expanded clip count mismatch")
+        if len(manifest_by_index) != source["sequence_count"]:
+            manifest_errors.append("manifest sequence index coverage mismatch")
         used_expected_names = set()
         expected_blend_count = sum(sequence["blend_count"] for sequence in source["sequences"])
 
@@ -151,6 +183,30 @@ def main() -> int:
                     if width > 8:
                         raise ValueError(f"{name}: cannot generate unique name for sequence {original['index']} blend {blend_index}")
                 used_expected_names.add(safe_expected_name)
+                manifest_sequence = manifest_by_index.get(original["index"])
+                if manifest_sequence is None:
+                    manifest_errors.append(f"manifest missing source sequence index {original['index']}")
+                else:
+                    manifest_names = manifest_sequence.get("imported_names", [])
+                    if (
+                        int(manifest_sequence.get("blend_count", -1)) != original["blend_count"]
+                        or len(manifest_names) != original["blend_count"]
+                        or safe_import_name(str(manifest_names[blend_index])) != safe_expected_name
+                        or int(manifest_sequence.get("frame_count", -1)) != original["frame_count"]
+                        or abs(float(manifest_sequence.get("fps", -1.0)) - original["fps"]) > 0.0001
+                        or bool(manifest_sequence.get("looping")) != original["looping"]
+                        or list(manifest_sequence.get("blend_type", [])) != original["blend_type"]
+                        or list(manifest_sequence.get("blend_parent", [])) != [original["blend_parent"]]
+                    ):
+                        manifest_errors.append(f"manifest metadata mismatch at source sequence {original['index']} blend {blend_index}")
+                    for field in ("blend_start", "blend_end", "linear_movement"):
+                        expected_values = original[field]
+                        actual_values = manifest_sequence.get(field, [])
+                        if len(actual_values) != len(expected_values) or any(
+                            abs(float(actual_values[i]) - float(expected_values[i])) > 0.0001
+                            for i in range(len(expected_values))
+                        ):
+                            manifest_errors.append(f"manifest {field} mismatch at source sequence {original['index']}")
                 converted = imported_by_name.get(safe_expected_name)
                 if converted is None:
                     missing_sequences.append({
@@ -209,6 +265,8 @@ def main() -> int:
             "bone_count_match": skeleton.get("bone_count") == source["bone_count"],
             "sequence_count_match": len(imported_animations) == expected_blend_count,
             "all_source_sequences_matched": len(name_matches) == expected_blend_count and not missing_sequences,
+            "manifest_metadata_match": not manifest_errors,
+            "manifest_errors": manifest_errors,
             "passed": skeleton.get("bone_count") == source["bone_count"],
         })
 
