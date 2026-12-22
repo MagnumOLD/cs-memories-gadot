@@ -309,7 +309,7 @@ jobs:
           rm project.godot.portable
           rm -rf addons/goldsrc
           # These sidecars refer to the temporary importer, which is not part of the runtime project.
-          rm -f maps/de_dust2.bsp.import models/player/*/*.mdl.import
+          rm -f maps/de_dust2.bsp.import maps/*.wad.import models/player/*/*.mdl.import
           git add -u maps models
           git add maps/imported models/player
           if ! git diff --cached --quiet; then
