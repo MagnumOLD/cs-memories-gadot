@@ -345,7 +345,10 @@ func _decode_source_frames(file: FileAccess, sequence: Dictionary, bones: Array[
 		file.seek(animation_offset + bone_index * 12)
 		var channel_offsets: Array[int] = []
 		for channel in range(6):
-			channel_offsets.append(file.get_16())
+			var raw_offset := file.get_16()
+			if raw_offset < 0:
+				raw_offset += 65536
+			channel_offsets.append(raw_offset)
 		for channel in range(6):
 			var bone_values: Array = bones[bone_index]["values"]
 			var bone_scales: Array = bones[bone_index]["scales"]
@@ -375,7 +378,10 @@ func _decode_source_frames(file: FileAccess, sequence: Dictionary, bones: Array[
 				var run_values: Array[int] = []
 				for value_index in range(valid):
 					file.seek(cursor + value_index * 2)
-					run_values.append(file.get_16())
+					var sample_value := file.get_16()
+					if sample_value > 32767:
+						sample_value -= 65536
+					run_values.append(sample_value)
 				for run_frame in range(total):
 					if decoded_frame >= frame_count:
 						break
