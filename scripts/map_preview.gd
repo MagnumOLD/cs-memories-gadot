@@ -86,7 +86,9 @@ func _create_world_environment() -> void:
 	environment.ambient_light_energy = 0.35
 
 	var sky := Sky.new()
-	sky.sky_material = ProceduralSkyMaterial.new()
+	var sky_material := ShaderMaterial.new()
+	sky_material.shader = load("res://shaders/procedural_sky.gdshader") as Shader
+	sky.sky_material = sky_material
 	environment.sky = sky
 
 	var world_environment := WorldEnvironment.new()
