@@ -4,6 +4,7 @@ extends Node3D
 const MAP_PATH := "res://maps/imported/de_dust2.scn"
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
+const ROOF_CAPS := preload("res://scripts/de_dust2_roof_caps.gd")
 
 # First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
 # GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
@@ -33,6 +34,7 @@ func _ready() -> void:
 	var map_instance := packed_map.instantiate()
 	map_instance.name = "de_dust2"
 	add_child(map_instance)
+	_create_roof_caps(map_instance)
 
 	_create_sun_light()
 	_create_world_environment()
@@ -42,6 +44,12 @@ func _ready() -> void:
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. F1 toggles free-fly inspection.")
+
+
+func _create_roof_caps(map_instance: Node) -> void:
+	var result: Dictionary = ROOF_CAPS.add_to_scene(self, map_instance)
+	if not bool(result.get("success", false)):
+		push_error("de_dust2 roof surfaces could not be created: " + str(result.get("reason", "unknown")))
 
 
 func _create_player() -> void:

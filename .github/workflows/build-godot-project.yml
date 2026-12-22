@@ -14,6 +14,8 @@ on:
       - "scripts/classify_de_dust2_roof_reference.py"
       - "scripts/audit_imported_map_materials.gd"
       - "scripts/generate_de_dust2_roof_rectangles.py"
+      - "scripts/de_dust2_roof_caps.gd"
+      - "scripts/map_preview.gd"
       - "docs/DE_DUST2_ARCHITECTURE_CAP_AUDIT.md"
       - ".github/workflows/build-godot-project.yml"
       - "scripts/audit_player_model_bounds.gd"
@@ -452,6 +454,21 @@ jobs:
             git push origin HEAD:main
           fi
 
+      - name: Add generated de_dust2 roof surface data to project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          cp de-dust2-roof-rectangles.json data/de_dust2_roof_rectangles.json
+          python -m json.tool data/de_dust2_roof_rectangles.json > /dev/null
+          git add data/de_dust2_roof_rectangles.json
+          if ! git diff --cached --quiet; then
+            git commit -m "assets: add de_dust2 roof surface candidates"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
+
       - name: Audit imported de_dust2 materials for roof cap reuse
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_imported_map_materials.gd
 
@@ -487,7 +504,7 @@ jobs:
 
       - name: Package portable project with native Godot scenes
         run: |
-          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models addons/pmove README.md docs third_party
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models data addons/pmove README.md docs third_party
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scenes/player.tscn'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_movement_config.gd'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'addons/pmove/pmove_character_3d.gd'
