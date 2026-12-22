@@ -177,6 +177,47 @@ func _run_route(route: Dictionary) -> Dictionary:
 	for saved in saved_backface:
 		saved["shape"].backface_collision = saved["enabled"]
 
+	# A/B test a corrected triangle winding on the exact imported concave collider.
+	# GoldSrc BSP face winding and the generated Godot collision winding are compared
+	# against the source plane normals; reversing each triangle should restore front faces.
+	var saved_shapes: Array[Dictionary] = []
+	if floor_collider is Node:
+		for child in floor_collider.get_children():
+			if child is CollisionShape3D and child.shape is ConcavePolygonShape3D:
+				var original_shape: ConcavePolygonShape3D = child.shape
+				var source_faces: PackedVector3Array = original_shape.get_faces()
+				var reversed_faces := PackedVector3Array()
+				for face_index in range(0, source_faces.size(), 3):
+					reversed_faces.append(source_faces[face_index])
+					reversed_faces.append(source_faces[face_index + 2])
+					reversed_faces.append(source_faces[face_index + 1])
+				var corrected_shape := ConcavePolygonShape3D.new()
+				corrected_shape.set_faces(reversed_faces)
+				child.shape = corrected_shape
+				saved_shapes.append({"node": child, "shape": original_shape})
+	var reversed_winding_probe := CharacterBody3D.new()
+	reversed_winding_probe.name = "ReversedWindingCollisionProbe"
+	reversed_winding_probe.collision_layer = 2
+	reversed_winding_probe.collision_mask = 1
+	var reversed_winding_shape := CollisionShape3D.new()
+	var reversed_winding_box := BoxShape3D.new()
+	reversed_winding_box.size = Vector3(0.8, 1.8, 0.8)
+	reversed_winding_shape.shape = reversed_winding_box
+	reversed_winding_shape.position = Vector3(0.0, 0.9, 0.0)
+	reversed_winding_probe.add_child(reversed_winding_shape)
+	reversed_winding_probe.position = _goldsrc_to_godot(route["spawn_feet"])
+	world.add_child(reversed_winding_probe)
+	for _reversed_frame in range(12):
+		reversed_winding_probe.velocity = Vector3.DOWN * 3.666666
+		reversed_winding_probe.move_and_slide()
+		await get_tree().physics_frame
+	print("Reversed-winding BSP collision probe: position=", reversed_winding_probe.global_position,
+		" on_floor=", reversed_winding_probe.is_on_floor())
+	reversed_winding_probe.queue_free()
+	await get_tree().process_frame
+	for saved in saved_shapes:
+		saved["node"].shape = saved["shape"]
+
 	var floor_layer := int(floor_collider.collision_layer) if floor_collider is CollisionObject3D else -1
 	var floor_mask := int(floor_collider.collision_mask) if floor_collider is CollisionObject3D else -1
 	var collider_shapes: Array[Dictionary] = []
