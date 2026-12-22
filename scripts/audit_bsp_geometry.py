@@ -55,6 +55,83 @@ def inspect(path: Path) -> dict:
     face_count_total = len(lumps[7]) // 20
     if len(lumps[7]) % 20:
         raise ValueError("Face lump has an invalid size")
+
+    # Derive the actual non-sky world-face bounds from BSP vertices. The world
+    # model AABB also includes sky enclosure and is not a suitable scale ruler
+    # after the imported sky surfaces have intentionally been removed.
+    vertices_raw = lumps[3]
+    edges_raw = lumps[11]
+    surfedges_raw = lumps[12]
+    texinfo_raw = lumps[6]
+    textures_raw = lumps[2]
+    if len(vertices_raw) % 12 or len(edges_raw) % 4 or len(surfedges_raw) % 4 or len(texinfo_raw) % 40:
+        raise ValueError("BSP geometry lump has an invalid record size")
+    vertices = [struct.unpack_from("<3f", vertices_raw, offset) for offset in range(0, len(vertices_raw), 12)]
+    edges = [struct.unpack_from("<HH", edges_raw, offset) for offset in range(0, len(edges_raw), 4)]
+    surfedges = [struct.unpack_from("<i", surfedges_raw, offset)[0] for offset in range(0, len(surfedges_raw), 4)]
+    texinfos = [struct.unpack_from("<8fii", texinfo_raw, offset) for offset in range(0, len(texinfo_raw), 40)]
+
+    texture_names = []
+    if len(textures_raw) >= 4:
+        texture_count = struct.unpack_from("<i", textures_raw, 0)[0]
+        if texture_count < 0 or 4 + texture_count * 4 > len(textures_raw):
+            raise ValueError("Texture lump has an invalid miptex table")
+        for texture_index in range(texture_count):
+            texture_offset = struct.unpack_from("<i", textures_raw, 4 + texture_index * 4)[0]
+            if texture_offset < 0:
+                texture_names.append("")
+                continue
+            if texture_offset + 16 > len(textures_raw):
+                raise ValueError(f"Texture {texture_index} has an invalid miptex offset")
+            raw_name = textures_raw[texture_offset:texture_offset + 16].split(b"\\0", 1)[0]
+            texture_names.append(raw_name.decode("latin-1", errors="replace").lower())
+
+    world_first_face = models[0]["first_face"]
+    world_face_end = world_first_face + models[0]["face_count"]
+    if world_face_end > face_count_total:
+        raise ValueError("World model face range exceeds the BSP face lump")
+    non_sky_min = [float("inf")] * 3
+    non_sky_max = [float("-inf")] * 3
+    non_sky_face_count = 0
+    sky_face_count = 0
+    world_texture_counts = Counter()
+    for face_index in range(world_first_face, world_face_end):
+        face_offset = face_index * 20
+        _plane, _side, first_edge, edge_count, texinfo_index, *_rest = struct.unpack_from("<HHiHH4Bi", lumps[7], face_offset)
+        if edge_count < 3 or first_edge < 0 or first_edge + edge_count > len(surfedges):
+            raise ValueError(f"World face {face_index} has an invalid surfedge range")
+        if texinfo_index < 0 or texinfo_index >= len(texinfos):
+            raise ValueError(f"World face {face_index} has an invalid texinfo index")
+        miptex_index = texinfos[texinfo_index][8]
+        texture_name = texture_names[miptex_index] if 0 <= miptex_index < len(texture_names) else ""
+        world_texture_counts[texture_name or "<external-or-unknown>"] += 1
+        if texture_name.startswith("sky"):
+            sky_face_count += 1
+            continue
+        for surfedge_index in surfedges[first_edge:first_edge + edge_count]:
+            edge_index = abs(surfedge_index)
+            if edge_index >= len(edges):
+                raise ValueError(f"World face {face_index} references invalid edge {edge_index}")
+            vertex_index = edges[edge_index][0 if surfedge_index >= 0 else 1]
+            if vertex_index >= len(vertices):
+                raise ValueError(f"World face {face_index} references invalid vertex {vertex_index}")
+            point = vertices[vertex_index]
+            for axis in range(3):
+                non_sky_min[axis] = min(non_sky_min[axis], point[axis])
+                non_sky_max[axis] = max(non_sky_max[axis], point[axis])
+        non_sky_face_count += 1
+
+    if non_sky_face_count == 0:
+        raise ValueError("No non-sky world faces were found")
+    non_sky_size = [round(non_sky_max[i] - non_sky_min[i], 3) for i in range(3)]
+    non_sky_bounds = {
+        "mins": [round(value, 3) for value in non_sky_min],
+        "maxs": [round(value, 3) for value in non_sky_max],
+        "size": non_sky_size,
+        "face_count": non_sky_face_count,
+        "excluded_sky_face_count": sky_face_count,
+    }
+
     entities = parse_entities(lumps[0])
     counts = Counter(ent.get("classname", "<missing-classname>") for ent in entities)
 
@@ -108,6 +185,8 @@ def inspect(path: Path) -> dict:
             "maxs": models[0]["maxs"],
             "size": models[0]["size"],
         },
+        "world_non_sky_geometry_bounds_goldsrc_units": non_sky_bounds,
+        "world_texture_face_counts": dict(sorted(world_texture_counts.items())),
         "bsp_model_count": len(models),
         "face_count": face_count_total,
         "entity_count": len(entities),
@@ -132,6 +211,9 @@ if __name__ == "__main__":
     output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "world_size_goldsrc_units": result["world_bounds_goldsrc_units"]["size"],
+        "world_non_sky_geometry_size_goldsrc_units": result["world_non_sky_geometry_bounds_goldsrc_units"]["size"],
+        "non_sky_world_faces": result["world_non_sky_geometry_bounds_goldsrc_units"]["face_count"],
+        "excluded_sky_world_faces": result["world_non_sky_geometry_bounds_goldsrc_units"]["excluded_sky_face_count"],
         "models": result["bsp_model_count"],
         "faces": result["face_count"],
         "entities": result["entity_count"],

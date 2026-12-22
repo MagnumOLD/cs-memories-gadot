@@ -24,8 +24,8 @@ func _run() -> void:
 		quit(1)
 		return
 	var bsp_data = JSON.parse_string(bsp_file.get_as_text())
-	if not (bsp_data is Dictionary) or not bsp_data.has("world_bounds_goldsrc_units"):
-		push_error("BSP geometry audit has no world bounds.")
+	if not (bsp_data is Dictionary) or not bsp_data.has("world_non_sky_geometry_bounds_goldsrc_units"):
+		push_error("BSP geometry audit has no non-sky world geometry bounds.")
 		quit(1)
 		return
 
@@ -49,7 +49,7 @@ func _run() -> void:
 	var godot_size := bounds_max - bounds_min
 	# GoldSrc (X, Y, Z) maps to Godot (-X, Z, Y); signs do not affect extents.
 	var godot_size_in_goldsrc_axis_order := [godot_size.x, godot_size.z, godot_size.y]
-	var bsp_size: Array = bsp_data["world_bounds_goldsrc_units"]["size"]
+	var bsp_size: Array = bsp_data["world_non_sky_geometry_bounds_goldsrc_units"]["size"]
 	var implied_scale: Array[float] = []
 	for axis in range(3):
 		implied_scale.append(godot_size_in_goldsrc_axis_order[axis] / float(bsp_size[axis]))
@@ -62,11 +62,14 @@ func _run() -> void:
 		"godot_bounds_max": _vector_to_array(bounds_max),
 		"godot_size": _vector_to_array(godot_size),
 		"godot_size_reordered_to_goldsrc_xyz": godot_size_in_goldsrc_axis_order,
-		"source_bsp_world_size_goldsrc_units": bsp_size,
+		"source_bsp_non_sky_geometry_size_goldsrc_units": bsp_size,
+		"source_bsp_non_sky_face_count": bsp_data["world_non_sky_geometry_bounds_goldsrc_units"]["face_count"],
+		"source_bsp_excluded_sky_face_count": bsp_data["world_non_sky_geometry_bounds_goldsrc_units"]["excluded_sky_face_count"],
 		"implied_axis_scale_godot_units_per_goldsrc_unit": implied_scale,
-		"method": "Aggregate transformed MeshInstance3D AABBs from the imported portable PackedScene. The BSP world-model bounds are a separate source reference.",
+		"method": "Aggregate transformed MeshInstance3D AABBs from the imported portable PackedScene. The source reference is calculated from raw non-sky world-face vertices in the original BSP.",
 		"limitations": [
-			"The BSP world bounds can include sky or other geometry absent from the cleaned imported scene.",
+			"The source reference uses world BSP face vertices after excluding faces whose miptex name starts with sky.",
+			"Non-sky BSP faces and imported mesh AABBs may still differ at invisible, clipped, or importer-filtered surfaces.",
 			"Mesh AABBs do not prove collision bounds, route dimensions, or visual alignment.",
 			"Axis ratios are diagnostic evidence only and do not automatically approve a final scale.",
 		],
