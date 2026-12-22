@@ -1,5 +1,6 @@
 extends SceneTree
 
+const CS16AnimationBlendScript = preload("res://scripts/cs16_animation_blend.gd")
 const MODEL_NAME := "arctic"
 const POSITION_TOLERANCE := 0.00001
 const ROTATION_TOLERANCE_DEGREES := 0.001
@@ -40,7 +41,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 
-	var controller: CS16AnimationBlend = CS16AnimationBlend.new()
+	var controller = CS16AnimationBlendScript.new()
 	if not controller.configure(tested_player, tested_skeleton, manifest):
 		push_error("CS16 animation blend controller configuration failed")
 		quit(1)
@@ -95,10 +96,10 @@ func _initialize() -> void:
 	max_rotation_error = maxf(max_rotation_error, float(single_result["max_rotation_error_degrees"]))
 
 	var math_tests := {
-		"pitch_minus_15_degrees": CS16AnimationBlend.calculate_pitch_blend(-15.0) == 255,
+		"pitch_minus_15_degrees": CS16AnimationBlendScript.calculate_pitch_blend(-15.0) == 255,
 		"pitch_zero_degrees": CS16AnimationBlend.calculate_pitch_blend(0.0) == 127,
 		"pitch_plus_15_degrees": CS16AnimationBlend.calculate_pitch_blend(15.0) == 0,
-		"yaw_minus_90_degrees": int(CS16AnimationBlend.calculate_yaw_blend(-90.0, 0.0)["blend"]) == 255,
+		"yaw_minus_90_degrees": int(CS16AnimationBlendScript.calculate_yaw_blend(-90.0, 0.0)["blend"]) == 255,
 		"yaw_zero_degrees": int(CS16AnimationBlend.calculate_yaw_blend(0.0, 0.0)["blend"]) == 128,
 		"yaw_plus_90_degrees": int(CS16AnimationBlend.calculate_yaw_blend(90.0, 0.0)["blend"]) == 0,
 		"yaw_reverse_at_180_degrees": float(CS16AnimationBlend.calculate_yaw_blend(180.0, 0.0)["movement_sign"]) == -1.0,
@@ -145,7 +146,7 @@ func _initialize() -> void:
 
 
 func _compare_controller_to_animation_player(
-		controller: CS16AnimationBlend,
+		controller,
 		tested_skeleton: Skeleton3D,
 		tested_player: AnimationPlayer,
 		reference_skeleton: Skeleton3D,
