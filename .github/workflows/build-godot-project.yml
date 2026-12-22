@@ -302,7 +302,9 @@ jobs:
           retention-days: 14
 
       - name: Continue materializing portable map scene
+        shell: bash
         run: |
+          set -euo pipefail
           # Remove only legacy GoldSrc sky meshes and their dedicated collision from de_dust2.
           # The BSP, ordinary map meshes, and normal WorldCollision remain untouched.
           set +e
