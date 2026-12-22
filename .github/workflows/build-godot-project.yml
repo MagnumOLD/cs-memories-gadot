@@ -339,6 +339,9 @@ jobs:
           cp project.godot.portable project.godot
           rm project.godot.portable
           rm -rf addons/goldsrc
+          # The editor cache may still list the temporary GDExtension after its files are removed.
+          rm -f .godot/extension_list.cfg
+          test ! -e .godot/extension_list.cfg
           # These sidecars refer to the temporary importer, which is not part of the runtime project.
           rm -f maps/de_dust2.bsp.import maps/*.wad.import models/player/*/*.mdl.import
           test ! -d addons/goldsrc
@@ -358,6 +361,11 @@ jobs:
       - name: Validate portable main scene without GDExtension
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
+          grep -q 'de_dust2 player prototype ready' godot-run.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' godot-run.log; then
+            echo 'Godot reported an error while starting the portable player scene.'
+            exit 1
+          fi
 
       - name: Package portable project with native Godot scenes
         run: |
