@@ -106,16 +106,17 @@ SHA-256 самого полученного контейнера `DropMeFiles_fv
 
 GoldSrc использует систему координат Z-up, Godot — Y-up. Сам факт смены осей не должен менять размеры объектов.
 
-В качестве исходного технического ориентира изучены константы Valve Half-Life SDK:
+Для параметров именно CS 1.6 дополнительно проверен исходный код ReGameDLL_CS — открытой совместимой реализации игрового DLL:
 
 - standing hull: min `(-16, -16, -36)`, max `(16, 16, 36)` — 32 × 32 × 72 GoldSrc Units;
-- crouched hull: min `(-16, -16, -18)`, max `(16, 16, 18)` — 32 × 32 × 36 GoldSrc Units;
-- standing view offset: 28 Units;
-- crouched view offset: 12 Units.
+- crouched hull: min `(-16, -16, -18)`, max `(16, 16, 32)` — 32 × 32 × 50 GoldSrc Units;
+- standing view offset: 17 Units;
+- crouched view offset: 12 Units;
+- step size: 18 Units.
 
-Это базовые константы Half-Life SDK, а не окончательное доказательство всех CS 1.6-специфичных параметров. Их нужно перепроверить на соответствие CS 1.6 и реальному поведению до фиксации игрового контроллера.
+Важно: ранее приведённые в этом документе crouched hull высотой 36 Units и standing view offset 28 Units были взяты из общего HL SDK и не соответствуют значениям CS player в ReGameDLL_CS. Для дальнейшего CS-специфичного эталона используем значения выше, но окончательно сверим их с оригинальным клиентом/сервером при доступе к ПК.
 
-Источник: [ValveSoftware/halflife — dlls/util.h](https://github.com/ValveSoftware/halflife/blob/master/dlls/util.h) и [dlls/player.cpp](https://github.com/ValveSoftware/halflife/blob/master/dlls/player.cpp).
+Источники: [ReGameDLL_CS util.h](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/dlls/util.h), [pm_shared.h](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.h).
 
 ### Кандидат коэффициента
 
@@ -126,8 +127,8 @@ GoldSrc использует систему координат Z-up, Godot — Y
 | Величина | GoldSrc Units | Единицы Godot при 0.025 |
 |---|---:|---:|
 | Standing hull | 32 × 32 × 72 | 0.8 × 0.8 × 1.8 |
-| Crouched hull | 32 × 32 × 36 | 0.8 × 0.8 × 0.9 |
-| Standing view offset | 28 | 0.70 |
+| Crouched hull | 32 × 32 × 50 | 0.8 × 0.8 × 1.25 |
+| Standing view offset | 17 | 0.425 |
 | Crouched view offset | 12 | 0.30 |
 | Step size из базовых GoldSrc-параметров | 18 | 0.45 |
 | Габариты BSP по X/Y/Z | 4864 × 5600 × 960 | 121.6 × 140 × 24 |
