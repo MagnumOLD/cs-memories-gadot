@@ -25,8 +25,6 @@ func _initialize() -> void:
 			model_root.free()
 			quit(1)
 			return
-		root.add_child(model_root)
-
 		var bounds := _measure_bounds(model_root)
 		model_root.free()
 		if bounds.is_empty():
@@ -73,7 +71,7 @@ func _measure_bounds(model_root: Node3D) -> Dictionary:
 		"max": Vector3(-INF, -INF, -INF),
 		"mesh_count": 0,
 	}
-	_collect_mesh_bounds(model_root, model_root, state)
+	_collect_mesh_bounds(model_root, Transform3D.IDENTITY, state)
 	if not state["has_bounds"]:
 		return {}
 	return {
@@ -83,15 +81,18 @@ func _measure_bounds(model_root: Node3D) -> Dictionary:
 	}
 
 
-func _collect_mesh_bounds(node: Node, model_root: Node3D, state: Dictionary) -> void:
+func _collect_mesh_bounds(node: Node, parent_transform: Transform3D, state: Dictionary) -> void:
+	var current_transform := parent_transform
+	if node is Node3D:
+		current_transform = parent_transform * (node as Node3D).transform
+
 	if node is MeshInstance3D and node.mesh != null:
 		var mesh_node := node as MeshInstance3D
 		var local_aabb := mesh_node.get_aabb()
-		var relative_transform := model_root.global_transform.affine_inverse() * mesh_node.global_transform
 		for x in [local_aabb.position.x, local_aabb.end.x]:
 			for y in [local_aabb.position.y, local_aabb.end.y]:
 				for z in [local_aabb.position.z, local_aabb.end.z]:
-					var point := relative_transform * Vector3(x, y, z)
+					var point := current_transform * Vector3(x, y, z)
 					var current_min: Vector3 = state["min"]
 					var current_max: Vector3 = state["max"]
 					state["min"] = current_min.min(point)
@@ -100,7 +101,7 @@ func _collect_mesh_bounds(node: Node, model_root: Node3D, state: Dictionary) -> 
 		state["has_bounds"] = true
 
 	for child in node.get_children():
-		_collect_mesh_bounds(child, model_root, state)
+		_collect_mesh_bounds(child, current_transform, state)
 
 
 func _vector_to_array(value: Vector3) -> Array[float]:
