@@ -205,6 +205,7 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 	var hitbox_count := 0
 	var group_bounds: Dictionary = {}
 	var hitbox_shape_dimensions_godot: Array = []
+	var hitbox_details: Array[Dictionary] = []
 
 	for attachment_node in skeleton.get_children():
 		if not (attachment_node is BoneAttachment3D):
@@ -226,6 +227,21 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 				var box := collision.shape as BoxShape3D
 				if box == null:
 					continue
+				var bone_local_shape_transform := area.transform * collision.transform
+				var bone_local_shape_scale := Vector3(
+					bone_local_shape_transform.basis.x.length(),
+					bone_local_shape_transform.basis.y.length(),
+					bone_local_shape_transform.basis.z.length()
+				)
+				var hitbox_index := int(String(attachment.name).get_slice("_", 1))
+				hitbox_details.append({
+					"index": hitbox_index,
+					"bone_index": bone_index,
+					"bone_name": String(skeleton.get_bone_name(bone_index)),
+					"group": int(area.get_meta("hitbox_group", 0)),
+					"local_center_godot": _vector_to_array(bone_local_shape_transform.origin),
+					"local_size_godot": _vector_to_array(box.size * bone_local_shape_scale),
+				})
 				var shape_transform := area_transform * collision.transform
 				var shape_scale := Vector3(
 					shape_transform.basis.x.length(),
@@ -283,6 +299,7 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 		"available": true,
 		"hitbox_count": hitbox_count,
 		"hitbox_shape_dimensions_godot": hitbox_shape_dimensions_godot,
+		"hitbox_details": hitbox_details,
 		"min_godot": _vector_to_array(bounds_min),
 		"max_godot": _vector_to_array(bounds_max),
 		"size_godot": _vector_to_array(size),

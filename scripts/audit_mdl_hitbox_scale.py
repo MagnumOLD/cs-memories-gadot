@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare imported classic-player hitbox dimensions with source GoldSrc MDL data."""
+"""Compare imported player hitbox bone, group, center and size with original GoldSrc MDL."""
 
 from __future__ import annotations
 
@@ -8,38 +8,59 @@ import json
 import struct
 from pathlib import Path
 
-MDL_HEADER_MIN_SIZE = 244
-MDL_HITBOX_COUNT_OFFSET = 156
-MDL_HITBOX_RECORD_SIZE = 32
+HEADER_SIZE = 244
+HITBOX_COUNT_OFFSET = 156
+HITBOX_RECORD_SIZE = 32
+BONE_COUNT_OFFSET = 140
 MAP_SCALE = 0.025
-TOLERANCE_GOLDSRC_UNITS = 0.05
-EXPECTED_HITBOXES_PER_MODEL = 21
+TOLERANCE_GODOT_UNITS = 0.0005
+MODEL_NAMES = ("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
 
 
-def read_source_hitboxes(path: Path) -> list[tuple[float, float, float]]:
+def read_source_hitboxes(path: Path) -> tuple[list[dict], list[str]]:
     data = path.read_bytes()
-    if len(data) < MDL_HEADER_MIN_SIZE or data[:4] != b"IDST":
-        raise ValueError(f"{path}: invalid GoldSrc MDL header")
-    version = struct.unpack_from("<i", data, 4)[0]
-    if version != 10:
-        raise ValueError(f"{path}: expected MDL version 10, got {version}")
+    if len(data) < HEADER_SIZE or data[:4] != b"IDST" or struct.unpack_from("<i", data, 4)[0] != 10:
+        raise ValueError(f"{path}: invalid GoldSrc MDL v10")
+    bone_count, bone_offset = struct.unpack_from("<ii", data, BONE_COUNT_OFFSET)
+    hitbox_count, hitbox_offset = struct.unpack_from("<ii", data, HITBOX_COUNT_OFFSET)
+    if not 0 < bone_count <= 128:
+        raise ValueError(f"{path}: invalid bone count {bone_count}")
+    if not 0 < hitbox_count <= 256:
+        raise ValueError(f"{path}: invalid hitbox count {hitbox_count}")
+    if bone_offset < HEADER_SIZE or bone_offset + bone_count * 112 > len(data):
+        raise ValueError(f"{path}: bone table outside file")
+    if hitbox_offset < HEADER_SIZE or hitbox_offset + hitbox_count * HITBOX_RECORD_SIZE > len(data):
+        raise ValueError(f"{path}: hitbox table outside file")
+    bone_names = [
+        data[bone_offset + index * 112:bone_offset + index * 112 + 32]
+        .split(b"\0", 1)[0].decode("latin-1", errors="replace")
+        for index in range(bone_count)
+    ]
 
-    count, offset = struct.unpack_from("<ii", data, MDL_HITBOX_COUNT_OFFSET)
-    if count != EXPECTED_HITBOXES_PER_MODEL:
-        raise ValueError(f"{path}: expected {EXPECTED_HITBOXES_PER_MODEL} hitboxes, got {count}")
-    if offset < MDL_HEADER_MIN_SIZE or offset + count * MDL_HITBOX_RECORD_SIZE > len(data):
-        raise ValueError(f"{path}: hitbox table lies outside the MDL file")
-
-    dimensions = []
-    for index in range(count):
-        record = struct.unpack_from("<ii6f", data, offset + index * MDL_HITBOX_RECORD_SIZE)
-        mins = record[2:5]
-        maxs = record[5:8]
-        size = tuple(sorted(maxs[axis] - mins[axis] for axis in range(3)))
+    hitboxes = []
+    for index in range(hitbox_count):
+        offset = hitbox_offset + index * HITBOX_RECORD_SIZE
+        bone, group, *bounds = struct.unpack_from("<ii6f", data, offset)
+        mins, maxs = bounds[:3], bounds[3:]
+        if not 0 <= bone < bone_count:
+            raise ValueError(f"{path}: hitbox {index} references invalid bone {bone}")
+        size = [maxs[0] - mins[0], maxs[2] - mins[2], maxs[1] - mins[1]]
+        center = [
+            (mins[0] + maxs[0]) * 0.5,
+            (mins[2] + maxs[2]) * 0.5,
+            -(mins[1] + maxs[1]) * 0.5,
+        ]
         if any(value <= 0 for value in size):
-            raise ValueError(f"{path}: hitbox {index} has a non-positive dimension {size}")
-        dimensions.append(size)
-    return sorted(dimensions)
+            raise ValueError(f"{path}: hitbox {index} has non-positive size {size}")
+        hitboxes.append({
+            "index": index,
+            "bone_index": bone,
+            "bone_name": bone_names[bone],
+            "group": group,
+            "local_center_godot": [value * MAP_SCALE for value in center],
+            "local_size_godot": [value * MAP_SCALE for value in size],
+        })
+    return hitboxes, bone_names
 
 
 def main() -> int:
@@ -49,67 +70,85 @@ def main() -> int:
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
 
-    godot_data = json.loads(args.godot_report.read_text(encoding="utf-8"))
-    imported_models = {item["name"]: item for item in godot_data["models"]}
-    model_names = ("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
-    if set(imported_models) != set(model_names):
-        raise ValueError(f"Expected exactly nine classic player models, got {sorted(imported_models)}")
+    godot = json.loads(args.godot_report.read_text(encoding="utf-8"))
+    imported_models = {item["name"]: item for item in godot["models"]}
+    if set(imported_models) != set(MODEL_NAMES):
+        raise ValueError(f"Expected nine imported classic player models, got {sorted(imported_models)}")
+
     results = []
-
-    for name in model_names:
-        source_path = args.models_dir / name / f"{name}.mdl"
-        source_dimensions = read_source_hitboxes(source_path)
-        imported = imported_models.get(name)
-        if imported is None:
-            raise ValueError(f"Godot audit report is missing model {name}")
+    for name in MODEL_NAMES:
+        source, source_bone_names = read_source_hitboxes(args.models_dir / name / f"{name}.mdl")
+        imported = imported_models[name]
         hitbox_report = imported.get("hitbox_bounds", {})
-        godot_dimensions = hitbox_report.get("hitbox_shape_dimensions_godot", [])
-        if len(godot_dimensions) != EXPECTED_HITBOXES_PER_MODEL:
-            raise ValueError(f"{name}: expected 21 imported hitbox shapes, got {len(godot_dimensions)}")
-
-        imported_dimensions = sorted(
-            tuple(sorted(float(value) / MAP_SCALE for value in dimensions))
-            for dimensions in godot_dimensions
+        imported_details = hitbox_report.get("hitbox_details", [])
+        if len(imported_details) != len(source):
+            raise ValueError(f"{name}: expected {len(source)} imported hitbox details, got {len(imported_details)}")
+        imported_by_index = {int(item["index"]): item for item in imported_details}
+        center_errors = []
+        size_errors = []
+        bone_mismatches = []
+        group_mismatches = []
+        name_mismatches = []
+        for original in source:
+            converted = imported_by_index.get(original["index"])
+            if converted is None:
+                raise ValueError(f"{name}: imported hitbox index {original['index']} is missing")
+            if int(converted["bone_index"]) != original["bone_index"]:
+                bone_mismatches.append(original["index"])
+            if int(converted["group"]) != original["group"]:
+                group_mismatches.append(original["index"])
+            if str(converted["bone_name"]) != original["bone_name"]:
+                name_mismatches.append(original["index"])
+            for axis in range(3):
+                center_errors.append(abs(
+                    float(converted["local_center_godot"][axis]) - original["local_center_godot"][axis]
+                ))
+                size_errors.append(abs(
+                    float(converted["local_size_godot"][axis]) - original["local_size_godot"][axis]
+                ))
+        maximum_error = max(center_errors + size_errors, default=0.0)
+        passed = (
+            not bone_mismatches
+            and not group_mismatches
+            and not name_mismatches
+            and maximum_error <= TOLERANCE_GODOT_UNITS
         )
-        errors = [
-            abs(source_dimensions[index][axis] - imported_dimensions[index][axis])
-            for index in range(EXPECTED_HITBOXES_PER_MODEL)
-            for axis in range(3)
-        ]
-        maximum_error = max(errors, default=0.0)
-        passed = maximum_error <= TOLERANCE_GOLDSRC_UNITS
         results.append({
             "model": name,
-            "source_hitbox_count": len(source_dimensions),
-            "imported_hitbox_count": len(imported_dimensions),
-            "max_dimension_error_goldsrc_units": round(maximum_error, 6),
-            "scale_godot_units_per_goldsrc_unit": MAP_SCALE,
+            "source_hitbox_count": len(source),
+            "imported_hitbox_count": len(imported_details),
+            "bone_assignment_mismatches": bone_mismatches,
+            "bone_name_mismatches": name_mismatches,
+            "group_mismatches": group_mismatches,
+            "maximum_center_error_godot_units": round(max(center_errors, default=0.0), 7),
+            "maximum_size_error_godot_units": round(max(size_errors, default=0.0), 7),
+            "maximum_dimension_error_goldsrc_units": round(maximum_error / MAP_SCALE, 6),
             "passed": passed,
         })
         if not passed:
             raise ValueError(
-                f"{name}: imported hitbox dimensions differ from source MDL by up to "
-                f"{maximum_error:.6f} GoldSrc Units"
+                f"{name}: hitbox bone/group/center/size mismatch; maximum local-space error "
+                f"{maximum_error:.7f} Godot units"
             )
 
     report = {
         "map_scale_reference": MAP_SCALE,
-        "comparison": "Sorted local-axis dimensions of all imported hitbox shapes versus the original MDL hitbox table; axis order is ignored to allow coordinate-axis permutation.",
-        "tolerance_goldsrc_units": TOLERANCE_GOLDSRC_UNITS,
+        "comparison": "Every imported hitbox is compared by source index against the original MDL: bone index/name, hitgroup, bone-local center and axis-specific size after GoldSrc-to-Godot axis conversion.",
+        "tolerance_godot_units": TOLERANCE_GODOT_UNITS,
         "models": results,
         "total_hitbox_shapes_compared": sum(item["source_hitbox_count"] for item in results),
         "maximum_dimension_error_goldsrc_units": max(
-            (item["max_dimension_error_goldsrc_units"] for item in results), default=0.0
+            (item["maximum_dimension_error_goldsrc_units"] for item in results), default=0.0
         ),
         "passed": all(item["passed"] for item in results),
         "limitations": [
-            "This validates hitbox shape dimensions, not animated hitbox placement or visual mesh proportions.",
-            "It does not replace checking player collision hull dimensions or runtime hit registration.",
+            "This validates hitbox local transforms and bone assignments in the bind/rest pose.",
+            "Animated hitbox placement and runtime hit registration still require dedicated validation.",
         ],
     }
     args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
-    print("Classic player MDL hitbox scale audit passed.")
+    print("Classic player hitbox bone and local-transform audit passed.")
     return 0
 
 
