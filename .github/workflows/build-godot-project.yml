@@ -435,7 +435,7 @@ jobs:
           fi
 
       - name: Audit imported de_dust2 materials for roof cap reuse
-        run: godot --headless --path . --script res://scripts/audit_imported_map_materials.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_imported_map_materials.gd
 
       - name: Upload imported de_dust2 material audit
         uses: actions/upload-artifact@v4
