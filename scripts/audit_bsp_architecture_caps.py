@@ -100,10 +100,42 @@ def parse_bsp(path: Path, tolerance: float) -> dict:
                     [round(value, 3) for value in point] for point in points
                 ],
             })
-        face = {"id": face_id, "normal": normal, "z_max": z_max}
+        face = {
+            "id": face_id,
+            "normal": normal,
+            "z_max": z_max,
+            "texture_name": texture,
+            "texinfo_index": texinfo_id,
+        }
         for a, b in zip(vertex_ids, vertex_ids[1:] + vertex_ids[:1]):
             edge_faces[tuple(sorted((a, b)))].append(face)
         ordinary_faces += 1
+
+    all_vertical_top_edges = []
+    for (a, b), adjacent in edge_faces.items():
+        pa, pb = vertices[a], vertices[b]
+        if abs(pa[2] - pb[2]) > tolerance:
+            continue
+        z = (pa[2] + pb[2]) * 0.5
+        matching = [
+            face for face in adjacent
+            if abs(face["normal"][2]) <= 0.25
+            and abs(z - face["z_max"]) <= tolerance
+        ]
+        if not matching:
+            continue
+        all_vertical_top_edges.append({
+            "a": a,
+            "b": b,
+            "z": round(z, 3),
+            "vertices_goldsrc_units": [
+                [round(value, 3) for value in pa],
+                [round(value, 3) for value in pb],
+            ],
+            "adjacent_face_indices": sorted({face["id"] for face in matching}),
+            "texture_names": sorted({face["texture_name"] for face in matching}),
+            "texinfo_indices": sorted({face["texinfo_index"] for face in matching}),
+        })
 
     top_edges = []
     for (a, b), adjacent in edge_faces.items():
@@ -244,6 +276,8 @@ def parse_bsp(path: Path, tolerance: float) -> dict:
         "ordinary_world_face_count": ordinary_faces,
         "ordinary_horizontal_face_count": len(horizontal_faces),
         "upper_boundary_edge_count": len(top_edges),
+        "all_vertical_top_edge_count": len(all_vertical_top_edges),
+        "all_vertical_top_edges": all_vertical_top_edges,
         "closed_upper_perimeter_count": len(closed),
         "closed_upper_perimeters": closed,
         "open_or_incomplete_upper_boundary_components": incomplete,

@@ -66,9 +66,8 @@ func _collect_materials(node: Node, report: Dictionary) -> void:
 					var texture: Texture2D = standard.albedo_texture
 					texture_name = texture.resource_name
 					texture_path = texture.resource_path
-					if texture is Texture2D:
-						var size: Vector2i = texture.get_size()
-						texture_size = [int(size.x), int(size.y)]
+					var size: Vector2i = texture.get_size()
+					texture_size = [int(size.x), int(size.y)]
 
 			var key: String = material.resource_name
 			if key.is_empty():
@@ -92,13 +91,44 @@ func _collect_materials(node: Node, report: Dictionary) -> void:
 					"surface_use_count": 0,
 					"sample_nodes": [],
 				}
+			if material is ShaderMaterial:
+				var shader_material: ShaderMaterial = material as ShaderMaterial
+				var shader: Shader = shader_material.shader
+				if shader != null:
+					entry["shader_path"] = shader.resource_path
+					var shader_uniforms: Dictionary = {}
+					for uniform in shader.get_shader_uniform_list():
+						var uniform_name: String = str(uniform.get("name", ""))
+						if uniform_name.is_empty():
+							continue
+						var value: Variant = shader_material.get_shader_parameter(uniform_name)
+						if value is Texture2D:
+							var uniform_texture: Texture2D = value
+							var uniform_size: Vector2i = uniform_texture.get_size()
+							shader_uniforms[uniform_name] = {
+								"type": "Texture2D",
+								"resource_name": uniform_texture.resource_name,
+								"resource_path": uniform_texture.resource_path,
+								"size": [int(uniform_size.x), int(uniform_size.y)],
+							}
+						elif value is Color:
+							shader_uniforms[uniform_name] = value.to_html(true)
+						elif value is Vector2:
+							shader_uniforms[uniform_name] = [value.x, value.y]
+						elif value is Vector3:
+							shader_uniforms[uniform_name] = [value.x, value.y, value.z]
+						elif value is Vector4:
+							shader_uniforms[uniform_name] = [value.x, value.y, value.z, value.w]
+						else:
+							shader_uniforms[uniform_name] = str(value)
+					entry["shader_uniforms"] = shader_uniforms
 			entry["surface_use_count"] = int(entry["surface_use_count"]) + 1
 			var samples: Array = entry["sample_nodes"]
 			if samples.size() < 3:
 				samples.append(str(node.get_path()))
 			materials[key] = entry
 
-			if key.to_lower().contains("sandccrete") or texture_name.to_lower().contains("sandccrete"):
+			if key.to_lower().contains("sandccrete") or texture_name.to_lower().contains("sandccrete") or str(node.name).to_lower().contains("sandccrete"):
 				var candidates: Array = report["sandccrete_candidates"]
 				if not candidates.has(key):
 					candidates.append(key)
