@@ -9,16 +9,6 @@ const OUTPUT_PATH := "res://de-dust2-physical-route-audit.json"
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CONFIG := preload("res://scripts/cs16_movement_config.gd")
 
-class RuntimeCollisionProbe extends CharacterBody3D:
-	var physics_ticks := 0
-
-	func _physics_process(_delta: float) -> void:
-		velocity = Vector3.DOWN * 3.666666
-		move_and_slide()
-		physics_ticks += 1
-
-
-
 var world: Node3D
 var failures: Array[String] = []
 var route_results: Array[Dictionary] = []
@@ -38,8 +28,10 @@ func _run() -> void:
 		return
 	var map_instance := map_resource.instantiate()
 	world.add_child(map_instance)
-	var corrected_collision_shapes := _correct_imported_collision_faces(map_instance)
-	print("de_dust2 collision faces corrected for route audit: ", corrected_collision_shapes, " concave shapes")
+	var disabled_buyzones := _disable_buyzone_collision(map_instance)
+	print("de_dust2 non-solid buyzone brushes for route audit: ", disabled_buyzones)
+	var two_sided_collision_shapes := _enable_concave_backface_collision(map_instance)
+	print("de_dust2 two-sided collision enabled for route audit: ", two_sided_collision_shapes, " concave shapes")
 	await get_tree().physics_frame
 	var collision_summary := {"collision_objects": 0, "enabled_shapes": 0, "layers": {}}
 	_audit_map_collision_nodes(map_instance, collision_summary)
@@ -110,62 +102,6 @@ func _run() -> void:
 
 
 func _run_route(route: Dictionary) -> Dictionary:
-	# Control: disable imported concave shapes and verify the same body against a simple static floor.
-	var spawn_feet := _goldsrc_to_godot(route["spawn_feet"])
-	var disabled_map_shapes := _set_concave_collision_disabled(world.get_child(0), true)
-	await get_tree().physics_frame
-	print("func_buyzone collision disabled for synthetic control: ", disabled_map_shapes)
-	var synthetic_floor := StaticBody3D.new()
-	synthetic_floor.name = "SyntheticFloorControl"
-	synthetic_floor.collision_layer = 1
-	synthetic_floor.collision_mask = 0
-	synthetic_floor.position = spawn_feet + Vector3.DOWN * 0.2
-	var synthetic_floor_shape := CollisionShape3D.new()
-	var synthetic_floor_box := BoxShape3D.new()
-	synthetic_floor_box.size = Vector3(8.0, 0.2, 8.0)
-	synthetic_floor_shape.shape = synthetic_floor_box
-	synthetic_floor.add_child(synthetic_floor_shape)
-	world.add_child(synthetic_floor)
-	var synthetic_player = PLAYER_SCENE.instantiate()
-	synthetic_player.config = CONFIG.create()
-	synthetic_player.game_speed_scale = 240.0 / 320.0
-	synthetic_player.read_input = false
-	synthetic_player.move_input = Vector2.ZERO
-	synthetic_player.jump = false
-	synthetic_player.crouch = false
-	synthetic_player.walk = false
-	synthetic_player.position = spawn_feet
-	world.add_child(synthetic_player)
-	synthetic_player.contacts.unit = CONFIG.UNIT_SCALE
-	for _control_frame in range(12):
-		await get_tree().physics_frame
-	print("Synthetic-floor CS16 player control: position=", synthetic_player.global_position,
-		" on_floor=", synthetic_player.on_floor, " godot_floor=", synthetic_player.is_on_floor())
-	synthetic_player.queue_free()
-	await get_tree().process_frame
-	_set_concave_collision_disabled(world.get_child(0), false)
-	await get_tree().physics_frame
-
-	# This probe moves from _physics_process, isolating Godot collision from the CS16 wrapper.
-	var runtime_probe := RuntimeCollisionProbe.new()
-	runtime_probe.name = "RuntimeCollisionProbe"
-	runtime_probe.collision_layer = 2
-	runtime_probe.collision_mask = 1
-	var runtime_probe_shape := CollisionShape3D.new()
-	var runtime_probe_box := BoxShape3D.new()
-	runtime_probe_box.size = Vector3(0.8, 1.8, 0.8)
-	runtime_probe_shape.shape = runtime_probe_box
-	runtime_probe_shape.position = Vector3(0.0, 0.9, 0.0)
-	runtime_probe.add_child(runtime_probe_shape)
-	runtime_probe.position = _goldsrc_to_godot(route["spawn_feet"])
-	world.add_child(runtime_probe)
-	for _probe_frame in range(12):
-		await get_tree().physics_frame
-	print("Physics-callback CharacterBody3D probe: position=", runtime_probe.global_position,
-		" on_floor=", runtime_probe.is_on_floor())
-	runtime_probe.queue_free()
-	await get_tree().process_frame
-
 	var player = PLAYER_SCENE.instantiate()
 	player.config = CONFIG.create()
 	player.game_speed_scale = 240.0 / 320.0
@@ -336,37 +272,30 @@ func _run_route(route: Dictionary) -> Dictionary:
 	}
 
 
-func _set_concave_collision_disabled(node: Node, disabled: bool) -> int:
-	var changed := 0
-	if node.name == "func_buyzone_29":
-		for child in node.get_children():
-			if child is CollisionShape3D:
-				child.disabled = disabled
-				changed += 1
+func _disable_buyzone_collision(node: Node) -> int:
+	var disabled := 0
+	if node is CollisionObject3D and node.name.begins_with("func_buyzone"):
+		node.collision_layer = 0
+		node.collision_mask = 0
+		disabled += 1
 	for child in node.get_children():
-		changed += _set_concave_collision_disabled(child, disabled)
-	return changed
+		disabled += _disable_buyzone_collision(child)
+	return disabled
 
 
-func _correct_imported_collision_faces(node: Node) -> int:
-	var corrected := 0
+func _enable_concave_backface_collision(node: Node) -> int:
+	var updated := 0
 	if node is CollisionShape3D and node.shape is ConcavePolygonShape3D:
 		var original_shape: ConcavePolygonShape3D = node.shape
-		var source_faces: PackedVector3Array = original_shape.get_faces()
-		var corrected_faces := PackedVector3Array()
-		for face_index in range(0, source_faces.size(), 3):
-			corrected_faces.append(source_faces[face_index])
-			corrected_faces.append(source_faces[face_index + 2])
-			corrected_faces.append(source_faces[face_index + 1])
-		var corrected_shape := ConcavePolygonShape3D.new()
-		corrected_shape.margin = original_shape.margin
-		corrected_shape.set_faces(corrected_faces)
-		corrected_shape.backface_collision = true
-		node.shape = corrected_shape
-		corrected += 1
+		var two_sided_shape := ConcavePolygonShape3D.new()
+		two_sided_shape.margin = original_shape.margin
+		two_sided_shape.set_faces(original_shape.get_faces())
+		two_sided_shape.backface_collision = true
+		node.shape = two_sided_shape
+		updated += 1
 	for child in node.get_children():
-		corrected += _correct_imported_collision_faces(child)
-	return corrected
+		updated += _enable_concave_backface_collision(child)
+	return updated
 
 
 func _goldsrc_to_godot(point: Array) -> Vector3:
