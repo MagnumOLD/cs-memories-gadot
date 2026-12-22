@@ -28,8 +28,9 @@ func _run() -> void:
 		return
 	var map_instance := map_resource.instantiate()
 	world.add_child(map_instance)
-	var two_sided_collision_shapes := _enable_concave_backface_collision(map_instance)
-	print("de_dust2 two-sided collision enabled for route audit: ", two_sided_collision_shapes, " concave shapes")
+	var corrected_collision_shapes := _correct_imported_collision_faces(map_instance)
+	print("de_dust2 collision faces corrected for route audit: ", corrected_collision_shapes, " concave shapes")
+	await get_tree().physics_frame
 	var collision_summary := {"collision_objects": 0, "enabled_shapes": 0, "layers": {}}
 	_audit_map_collision_nodes(map_instance, collision_summary)
 	print("Imported map collision inventory: ", collision_summary)
@@ -269,19 +270,25 @@ func _run_route(route: Dictionary) -> Dictionary:
 	}
 
 
-func _enable_concave_backface_collision(node: Node) -> int:
-	var updated := 0
+func _correct_imported_collision_faces(node: Node) -> int:
+	var corrected := 0
 	if node is CollisionShape3D and node.shape is ConcavePolygonShape3D:
 		var original_shape: ConcavePolygonShape3D = node.shape
-		var two_sided_shape := ConcavePolygonShape3D.new()
-		two_sided_shape.margin = original_shape.margin
-		two_sided_shape.set_faces(original_shape.get_faces())
-		two_sided_shape.backface_collision = true
-		node.shape = two_sided_shape
-		updated += 1
+		var source_faces: PackedVector3Array = original_shape.get_faces()
+		var corrected_faces := PackedVector3Array()
+		for face_index in range(0, source_faces.size(), 3):
+			corrected_faces.append(source_faces[face_index])
+			corrected_faces.append(source_faces[face_index + 2])
+			corrected_faces.append(source_faces[face_index + 1])
+		var corrected_shape := ConcavePolygonShape3D.new()
+		corrected_shape.margin = original_shape.margin
+		corrected_shape.set_faces(corrected_faces)
+		corrected_shape.backface_collision = true
+		node.shape = corrected_shape
+		corrected += 1
 	for child in node.get_children():
-		updated += _enable_concave_backface_collision(child)
-	return updated
+		corrected += _correct_imported_collision_faces(child)
+	return corrected
 
 
 func _goldsrc_to_godot(point: Array) -> Vector3:

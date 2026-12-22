@@ -34,8 +34,9 @@ func _ready() -> void:
 	var map_instance := packed_map.instantiate()
 	map_instance.name = "de_dust2"
 	add_child(map_instance)
-	var two_sided_collision_shapes := _enable_concave_backface_collision(map_instance)
-	print("de_dust2 two-sided collision enabled: ", two_sided_collision_shapes, " concave shapes")
+	var corrected_collision_shapes := _correct_imported_collision_faces(map_instance)
+	print("de_dust2 collision faces corrected: ", corrected_collision_shapes, " concave shapes")
+	await get_tree().physics_frame
 	_create_roof_caps(map_instance)
 
 	_create_sun_light()
@@ -48,19 +49,25 @@ func _ready() -> void:
 	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. F1 toggles free-fly inspection.")
 
 
-func _enable_concave_backface_collision(node: Node) -> int:
-	var updated := 0
+func _correct_imported_collision_faces(node: Node) -> int:
+	var corrected := 0
 	if node is CollisionShape3D and node.shape is ConcavePolygonShape3D:
 		var original_shape: ConcavePolygonShape3D = node.shape
-		var two_sided_shape := ConcavePolygonShape3D.new()
-		two_sided_shape.margin = original_shape.margin
-		two_sided_shape.set_faces(original_shape.get_faces())
-		two_sided_shape.backface_collision = true
-		node.shape = two_sided_shape
-		updated += 1
+		var source_faces: PackedVector3Array = original_shape.get_faces()
+		var corrected_faces := PackedVector3Array()
+		for face_index in range(0, source_faces.size(), 3):
+			corrected_faces.append(source_faces[face_index])
+			corrected_faces.append(source_faces[face_index + 2])
+			corrected_faces.append(source_faces[face_index + 1])
+		var corrected_shape := ConcavePolygonShape3D.new()
+		corrected_shape.margin = original_shape.margin
+		corrected_shape.set_faces(corrected_faces)
+		corrected_shape.backface_collision = true
+		node.shape = corrected_shape
+		corrected += 1
 	for child in node.get_children():
-		updated += _enable_concave_backface_collision(child)
-	return updated
+		corrected += _correct_imported_collision_faces(child)
+	return corrected
 
 
 func _create_roof_caps(map_instance: Node) -> void:
