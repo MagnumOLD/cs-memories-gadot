@@ -114,7 +114,7 @@ func _run_route(route: Dictionary) -> Dictionary:
 	var spawn_feet := _goldsrc_to_godot(route["spawn_feet"])
 	var disabled_map_shapes := _set_concave_collision_disabled(world.get_child(0), true)
 	await get_tree().physics_frame
-	print("Imported concave shapes disabled for synthetic control: ", disabled_map_shapes)
+	print("WorldCollision disabled for synthetic control: ", disabled_map_shapes)
 	var synthetic_floor := StaticBody3D.new()
 	synthetic_floor.name = "SyntheticFloorControl"
 	synthetic_floor.collision_layer = 1
@@ -338,9 +338,11 @@ func _run_route(route: Dictionary) -> Dictionary:
 
 func _set_concave_collision_disabled(node: Node, disabled: bool) -> int:
 	var changed := 0
-	if node is CollisionShape3D:
-		node.disabled = disabled
-		changed += 1
+	if node.name == "WorldCollision":
+		for child in node.get_children():
+			if child is CollisionShape3D:
+				child.disabled = disabled
+				changed += 1
 	for child in node.get_children():
 		changed += _set_concave_collision_disabled(child, disabled)
 	return changed
