@@ -277,7 +277,8 @@ def nav_portal(source: dict, target: dict) -> list[float]:
     """Return a point on the shared edge, at the source area's floor height."""
     a = source["corners"]
     b = target["corners"]
-    # NAV links can bridge a small jump gap; the original NAV format permits a 16-Unit connection tolerance.
+    # Some original NAV links bridge small gaps between adjacent area bounds.
+    # Keep the tolerance explicit and limited to 16 GoldSrc Units.
     epsilon = 16.0
     if abs(a[3] - b[0]) <= epsilon or abs(b[3] - a[0]) <= epsilon:
         x = (a[3] + b[0]) * 0.5 if abs(a[3] - b[0]) <= epsilon else (b[3] + a[0]) * 0.5
