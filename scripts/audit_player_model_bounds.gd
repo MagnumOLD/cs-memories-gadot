@@ -1,0 +1,109 @@
+extends SceneTree
+## Measures static mesh bounds of the imported classic player models.
+## These are visual mesh bounds, not player hulls, hitboxes, or animation envelopes.
+
+const MODEL_NAMES := [
+	"arctic", "gign", "gsg9", "guerilla", "leet",
+	"sas", "terror", "urban", "vip",
+]
+const PROVISIONAL_GOLDSRC_TO_GODOT := 0.025
+
+
+func _initialize() -> void:
+	var results: Array[Dictionary] = []
+	for model_name in MODEL_NAMES:
+		var path := "res://models/player/%s/%s.scn" % [model_name, model_name]
+		var packed := load(path) as PackedScene
+		if packed == null:
+			push_error("Could not load player model scene: " + path)
+			quit(1)
+			return
+
+		var model_root := packed.instantiate()
+		if not (model_root is Node3D):
+			push_error("Player model scene root is not Node3D: " + path)
+			model_root.free()
+			quit(1)
+			return
+		root.add_child(model_root)
+
+		var bounds := _measure_bounds(model_root)
+		model_root.free()
+		if bounds.is_empty():
+			push_error("No MeshInstance3D geometry found in: " + path)
+			quit(1)
+			return
+
+		var size: Vector3 = bounds["max"] - bounds["min"]
+		results.append({
+			"name": model_name,
+			"mesh_instance_count": bounds["mesh_count"],
+			"min_godot": _vector_to_array(bounds["min"]),
+			"max_godot": _vector_to_array(bounds["max"]),
+			"size_godot": _vector_to_array(size),
+			"size_goldsrc_units_at_provisional_0_025": _vector_to_array(size / PROVISIONAL_GOLDSRC_TO_GODOT),
+			"estimated_height_goldsrc_units_at_provisional_0_025": snappedf(size.y / PROVISIONAL_GOLDSRC_TO_GODOT, 0.01),
+		})
+
+	var report := {
+		"models": results,
+		"provisional_scale_goldsrc_to_godot": PROVISIONAL_GOLDSRC_TO_GODOT,
+		"method": "Static MeshInstance3D AABBs transformed into each scene root space. This does not include animated pose envelopes and is not a player collision hull or hitbox measurement.",
+	}
+	var file := FileAccess.open("res://player-model-bounds-audit.json", FileAccess.WRITE)
+	if file == null:
+		push_error("Could not write player-model-bounds-audit.json")
+		quit(1)
+		return
+	file.store_string(JSON.stringify(report, "\t") + "\n")
+	file.close()
+
+	for item in results:
+		print(item["name"], ": ", item["size_goldsrc_units_at_provisional_0_025"],
+			" GoldSrc Units (provisional scale), height=",
+			item["estimated_height_goldsrc_units_at_provisional_0_025"])
+	print("Player model bounds audit saved. These static mesh bounds are not final scale approval.")
+	quit(0)
+
+
+func _measure_bounds(model_root: Node3D) -> Dictionary:
+	var state := {
+		"has_bounds": false,
+		"min": Vector3(INF, INF, INF),
+		"max": Vector3(-INF, -INF, -INF),
+		"mesh_count": 0,
+	}
+	_collect_mesh_bounds(model_root, model_root, state)
+	if not state["has_bounds"]:
+		return {}
+	return {
+		"min": state["min"],
+		"max": state["max"],
+		"mesh_count": state["mesh_count"],
+	}
+
+
+func _collect_mesh_bounds(node: Node, model_root: Node3D, state: Dictionary) -> void:
+	if node is MeshInstance3D and node.mesh != null:
+		var mesh_node := node as MeshInstance3D
+		var local_aabb := mesh_node.get_aabb()
+		var relative_transform := model_root.global_transform.affine_inverse() * mesh_node.global_transform
+		for x in [local_aabb.position.x, local_aabb.end.x]:
+			for y in [local_aabb.position.y, local_aabb.end.y]:
+				for z in [local_aabb.position.z, local_aabb.end.z]:
+					var point := relative_transform * Vector3(x, y, z)
+					state["min"] = (state["min"] as Vector3).min(point)
+					state["max"] = (state["max"] as Vector3).max(point)
+		state["mesh_count"] += 1
+		state["has_bounds"] = true
+
+	for child in node.get_children():
+		_collect_mesh_bounds(child, model_root, state)
+
+
+func _vector_to_array(value: Vector3) -> Array[float]:
+	return [
+		snappedf(value.x, 0.001),
+		snappedf(value.y, 0.001),
+		snappedf(value.z, 0.001),
+	]
