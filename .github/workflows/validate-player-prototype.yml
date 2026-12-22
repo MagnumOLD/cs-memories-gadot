@@ -87,6 +87,22 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Audit classic player skeletons and animation metadata against MDL
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_model_bounds.gd 2>&1 | tee player-model-bounds-audit.log
+          grep -q 'Player model bounds audit saved' player-model-bounds-audit.log
+          python scripts/audit_mdl_hitbox_scale.py models/player player-model-bounds-audit.json --report player-hitbox-scale-audit.json
+          python scripts/audit_mdl_animation_import.py models/player player-model-bounds-audit.json --report player-animation-import-audit.json
+          python -m json.tool player-animation-import-audit.json > /dev/null
+
+      - name: Upload classic player animation import audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: classic-player-animation-import-audit
+          path: player-animation-import-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Audit CS movement constants and crouch transitions
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log

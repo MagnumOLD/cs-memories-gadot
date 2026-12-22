@@ -28,6 +28,7 @@ func _initialize() -> void:
 			return
 		var bounds := _measure_bounds(model_root)
 		var hitbox_bounds := _measure_hitbox_bounds(model_root)
+		var animation_data := _measure_animation_data(model_root)
 		model_root.free()
 		if bounds.is_empty():
 			push_error("No MeshInstance3D geometry found in: " + path)
@@ -45,12 +46,13 @@ func _initialize() -> void:
 			"mesh_bounds": bounds["mesh_details"],
 			"skeleton_rest_bounds": bounds["skeletons"],
 			"hitbox_bounds": hitbox_bounds,
+			"animation_data": animation_data,
 		})
 
 	var report := {
 		"models": results,
 		"provisional_scale_goldsrc_to_godot": MAP_GOLDSRC_TO_GODOT_SCALE,
-		"method": "Static MeshInstance3D AABBs, skeleton rest-bone positions, and imported MDL hitbox boxes transformed through local node and bone-rest transforms. Mesh bounds do not include animated pose envelopes; hitbox bounds are not the standing player hull.",
+		"method": "Static MeshInstance3D AABBs, skeleton rest-bone positions and names, AnimationPlayer clip metadata, and imported MDL hitbox boxes transformed through local node and bone-rest transforms. This metadata audit does not calculate animated mesh pose envelopes.",
 		"axis_caution": "The report lists extents on all three Godot axes and does not assume which axis is the player's vertical axis. Confirm the MDL-to-Godot axis mapping before using any one extent as player height.",
 	}
 	var file := FileAccess.open("res://player-model-bounds-audit.json", FileAccess.WRITE)
@@ -107,6 +109,7 @@ func _collect_mesh_bounds(node: Node, parent_transform: Transform3D, state: Dict
 			state["skeletons"].append({
 				"name": skeleton.name,
 				"bone_count": skeleton.get_bone_count(),
+				"bone_names": _get_bone_names(skeleton),
 				"rest_min_godot": _vector_to_array(bone_min),
 				"rest_max_godot": _vector_to_array(bone_max),
 				"rest_size_godot": _vector_to_array(bone_max - bone_min),
@@ -139,6 +142,55 @@ func _collect_mesh_bounds(node: Node, parent_transform: Transform3D, state: Dict
 
 	for child in node.get_children():
 		_collect_mesh_bounds(child, current_transform, state)
+
+
+func _measure_animation_data(model_root: Node3D) -> Dictionary:
+	var players: Array[Dictionary] = []
+	_collect_animation_players(model_root, players)
+	var animation_count := 0
+	for player_data in players:
+		animation_count += (player_data["animations"] as Array).size()
+	return {
+		"animation_player_count": players.size(),
+		"animation_count": animation_count,
+		"players": players,
+	}
+
+
+func _collect_animation_players(node: Node, result: Array[Dictionary]) -> void:
+	if node is AnimationPlayer:
+		var animation_player := node as AnimationPlayer
+		var animations: Array[Dictionary] = []
+		for animation_name in animation_player.get_animation_list():
+			var animation := animation_player.get_animation(animation_name)
+			if animation == null:
+				continue
+			var track_types: Dictionary = {}
+			for track_index in range(animation.get_track_count()):
+				var track_type := animation.track_get_type(track_index)
+				var type_name := Animation.TrackType.keys()[track_type]
+				track_types[type_name] = int(track_types.get(type_name, 0)) + 1
+			animations.append({
+					"name": String(animation_name),
+					"length_seconds": animation.length,
+					"loop_mode": animation.loop_mode,
+					"track_count": animation.get_track_count(),
+					"track_types": track_types,
+				})
+		result.append({
+			"name": str(animation_player.get_path()),
+			"animation_count": animations.size(),
+			"animations": animations,
+		})
+	for child in node.get_children():
+		_collect_animation_players(child, result)
+
+
+func _get_bone_names(skeleton: Skeleton3D) -> Array[String]:
+	var names: Array[String] = []
+	for bone_index in range(skeleton.get_bone_count()):
+		names.append(String(skeleton.get_bone_name(bone_index)))
+	return names
 
 
 func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
