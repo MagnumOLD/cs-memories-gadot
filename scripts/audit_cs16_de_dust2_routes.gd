@@ -28,7 +28,11 @@ func _run() -> void:
 	if map_resource == null:
 		_finish_failure("Could not load imported de_dust2 scene.")
 		return
-	world.add_child(map_resource.instantiate())
+	var map_instance := map_resource.instantiate()
+	world.add_child(map_instance)
+	var collision_summary := {"collision_objects": 0, "enabled_shapes": 0, "layers": {}}
+	_audit_map_collision_nodes(map_instance, collision_summary)
+	print("Imported map collision inventory: ", collision_summary)
 
 	var report_file := FileAccess.open(ROUTE_REPORT_PATH, FileAccess.READ)
 	if report_file == null:
@@ -106,6 +110,12 @@ func _run_route(route: Dictionary) -> Dictionary:
 	player.position = _goldsrc_to_godot(route["spawn_feet"])
 	world.add_child(player)
 	player.contacts.unit = CONFIG.UNIT_SCALE
+	var spawn_ray := PhysicsRayQueryParameters3D.create(
+		player.position + Vector3.UP * 2.0,
+		player.position + Vector3.DOWN * 2.0
+	)
+	spawn_ray.collision_mask = 1
+	print("Original spawn floor probe: ", world.get_world_3d().direct_space_state.intersect_ray(spawn_ray))
 
 	for _frame in range(12):
 		await physics_frame
@@ -219,3 +229,14 @@ func _vector_to_array(value: Vector3) -> Array:
 func _finish_failure(reason: String) -> void:
 	push_error(reason)
 	quit(1)
+
+
+func _audit_map_collision_nodes(node: Node, summary: Dictionary) -> void:
+	if node is CollisionObject3D:
+		summary["collision_objects"] += 1
+		var layer_key := str(node.collision_layer)
+		summary["layers"][layer_key] = int(summary["layers"].get(layer_key, 0)) + 1
+	if node is CollisionShape3D and node.disabled == false and node.shape != null:
+		summary["enabled_shapes"] += 1
+	for child in node.get_children():
+		_audit_map_collision_nodes(child, summary)
