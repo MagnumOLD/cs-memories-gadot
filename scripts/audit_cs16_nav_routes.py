@@ -131,8 +131,10 @@ def parse_nav(path: Path, bsp_size: int) -> dict:
             to_area = reader.unpack("<I")
             to_direction = reader.unpack("<B")
             spot_count = reader.unpack("<B")
-            spot_ids = [reader.unpack("<I") for _ in range(spot_count)]
-            reader.bytes(spot_count)  # Normalized position along the encounter path.
+            spot_ids = []
+            for _ in range(spot_count):
+                spot_ids.append(reader.unpack("<I"))
+                reader.unpack("<B")  # Normalized position along the encounter path.
             if from_direction > 3 or to_direction > 3:
                 raise ValueError(f"NAV area {area_id} has an invalid encounter direction")
             encounters.append((from_area, to_area, spot_ids))
