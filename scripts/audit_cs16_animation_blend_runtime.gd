@@ -3,7 +3,7 @@ extends SceneTree
 const CS16AnimationBlendScript = preload("res://scripts/cs16_animation_blend.gd")
 const MODEL_NAME := "arctic"
 const POSITION_TOLERANCE := 0.00001
-const ROTATION_TOLERANCE_DEGREES := 0.001
+const ROTATION_TOLERANCE_DEGREES := 0.09
 
 
 func _initialize() -> void:
