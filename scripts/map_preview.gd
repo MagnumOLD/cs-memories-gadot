@@ -39,7 +39,7 @@ func _ready() -> void:
 	_create_sun_light()
 	_create_world_environment()
 	_create_input_actions()
-	_create_player()
+	_create_player(map_instance)
 	_create_preview_camera()
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -52,8 +52,11 @@ func _create_roof_caps(map_instance: Node) -> void:
 		push_error("de_dust2 roof surfaces could not be created: " + str(result.get("reason", "unknown")))
 
 
-func _create_player() -> void:
+func _create_player(map_instance: Node3D) -> void:
 	player = PLAYER_SCENE.instantiate()
+	var adjusted_collision_objects := _enable_map_collision_masks(map_instance, player.collision_layer)
+	print("de_dust2 player collision masks configured: ", adjusted_collision_objects,
+		" objects include player layer ", player.collision_layer)
 	player.name = "Player"
 	player.position = _goldsrc_spawn_to_godot_feet(PLAYER_START_ORIGIN_GOLDSRC)
 	player.rotation.y = deg_to_rad(PLAYER_START_YAW_GOLDSRC + BSP_IMPORTER_YAW_OFFSET_DEGREES)
@@ -73,6 +76,18 @@ func _create_player() -> void:
 	player_camera = player.get_node("Camera3D") as Camera3D
 	player_camera.position.y = player.eye_height
 	player_camera.make_current()
+
+
+func _enable_map_collision_masks(node: Node, player_layer: int) -> int:
+	var changed := 0
+	if node is CollisionObject3D and node.collision_layer != 0:
+		var compatible_mask: int = node.collision_mask | player_layer
+		if compatible_mask != node.collision_mask:
+			node.collision_mask = compatible_mask
+			changed += 1
+	for child in node.get_children():
+		changed += _enable_map_collision_masks(child, player_layer)
+	return changed
 
 
 func _create_preview_camera() -> void:
