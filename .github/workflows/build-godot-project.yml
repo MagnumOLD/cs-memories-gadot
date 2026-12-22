@@ -11,6 +11,7 @@ on:
       - "scripts/inspect_bsp_sky_brushes.py"
       - "scripts/audit_bsp_textures.py"
       - "scripts/audit_player_model_bounds.gd"
+      - "scripts/uniquify_mdl_sequence_names.py"
   workflow_dispatch:
 
 permissions:
@@ -250,6 +251,9 @@ jobs:
           chmod +x .godot-bin/Godot_v4.8-stable_linux.x86_64
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --version
 
+      - name: Disambiguate duplicate MDL sequence labels for Godot AnimationLibrary
+        run: python scripts/uniquify_mdl_sequence_names.py models/player --manifest mdl-sequence-name-manifest.json
+
       - name: Import BSP and classic player MDLs
         shell: bash
         run: |
@@ -269,6 +273,9 @@ jobs:
           find .godot/imported -type f -name '*de_dust2*.scn' -print -quit | grep -q .
           find .godot/imported -type f -iname '*arctic*.scn' -print -quit | grep -q .
           find .godot/imported -type f -iname '*urban*.scn' -print -quit | grep -q .
+
+      - name: Restore original MDL source files after import
+        run: git restore --source=HEAD -- models/player/*/*.mdl
 
       - name: Materialize standard Godot scenes and remove runtime extension
         shell: bash

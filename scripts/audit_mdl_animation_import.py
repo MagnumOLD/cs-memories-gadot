@@ -67,7 +67,8 @@ def read_mdl(path: Path) -> dict:
             "flags": flags,
             "looping": bool(flags & 1),
             "frame_count": frames,
-            "duration_seconds": (frames - 1) / fps,
+            "duration_seconds": frames / fps,
+            "last_key_time_seconds": (frames - 1) / fps,
             "sequence_group": seqgroup,
             "bounds_mins_goldsrc": list(mins),
             "bounds_maxs_goldsrc": list(maxs),
@@ -109,47 +110,51 @@ def main() -> int:
             for player in animation_data.get("players", [])
             for animation in player.get("animations", [])
         ]
-        imported_by_name = {}
-        for animation in imported_animations:
-            imported_by_name.setdefault(animation["name"].casefold(), []).append(animation)
-        source_by_name = {}
+        source_name_counts = {}
         for sequence in source["sequences"]:
-            source_by_name.setdefault(sequence["name"].casefold(), []).append(sequence)
+            source_name_counts[sequence["name"]] = source_name_counts.get(sequence["name"], 0) + 1
+        imported_by_name = {animation["name"].casefold(): animation for animation in imported_animations}
 
         name_matches = []
         missing_sequences = []
-        duplicate_or_ambiguous_names = []
         duration_comparisons = []
         loop_matches = []
-        for key, source_items in source_by_name.items():
-            imported_items = imported_by_name.get(key, [])
-            if not imported_items:
-                missing_sequences.extend(item["name"] for item in source_items)
+        for original in source["sequences"]:
+            expected_name = original["name"]
+            if source_name_counts[original["name"]] > 1:
+                expected_name = f"{expected_name}_s{original['index']:03d}"
+            converted = imported_by_name.get(expected_name.casefold())
+            if converted is None:
+                missing_sequences.append({
+                    "index": original["index"],
+                    "source_name": original["name"],
+                    "expected_import_name": expected_name,
+                })
                 continue
-            if len(source_items) != len(imported_items):
-                duplicate_or_ambiguous_names.append({
-                    "name": source_items[0]["name"],
-                    "source_occurrences": len(source_items),
-                    "imported_occurrences": len(imported_items),
-                })
-            for original, converted in zip(source_items, imported_items):
-                name_matches.append(original["name"])
-                duration = float(converted["length_seconds"])
-                duration_comparisons.append({
-                    "name": original["name"],
-                    "source_seconds": round(original["duration_seconds"], 6),
-                    "imported_seconds": round(duration, 6),
-                    "difference_seconds": round(duration - original["duration_seconds"], 6),
-                    "source_frames": original["frame_count"],
-                    "source_fps": original["fps"],
-                })
-                loop_matches.append({
-                    "name": original["name"],
-                    "source_looping": original["looping"],
-                    "imported_loop_mode": converted["loop_mode"],
-                    "track_count": converted["track_count"],
-                    "track_types": converted.get("track_types", {}),
-                })
+            name_matches.append(original["name"])
+            duration = float(converted["length_seconds"])
+            duration_comparisons.append({
+                "index": original["index"],
+                "name": original["name"],
+                "import_name": expected_name,
+                "source_seconds": round(original["duration_seconds"], 6),
+                "source_last_key_time_seconds": round(original["last_key_time_seconds"], 6),
+                "imported_seconds": round(duration, 6),
+                "difference_seconds": round(duration - original["duration_seconds"], 6),
+                "source_frames": original["frame_count"],
+                "source_fps": original["fps"],
+            })
+            loop_matches.append({
+                "index": original["index"],
+                "name": original["name"],
+                "source_looping": original["looping"],
+                "imported_loop_mode": converted["loop_mode"],
+                "loop_flag_match": bool(converted["loop_mode"] == (1 if original["looping"] else 0)),
+                "track_count": converted["track_count"],
+                "expected_bone_transform_tracks": source["bone_count"] * 2,
+                "track_count_match": converted["track_count"] == source["bone_count"] * 2,
+                "track_types": converted.get("track_types", {}),
+            })
 
         source_bone_names = [bone["name"].casefold() for bone in source["bones"]]
         imported_bone_names = [bone.casefold() for bone in imported_bones]
@@ -169,6 +174,7 @@ def main() -> int:
             "source_sequences": source["sequences"],
             "bone_count_match": skeleton.get("bone_count") == source["bone_count"],
             "sequence_count_match": len(imported_animations) == source["sequence_count"],
+            "all_source_sequences_matched": len(name_matches) == source["sequence_count"] and not missing_sequences,
             "passed": skeleton.get("bone_count") == source["bone_count"],
         })
 
@@ -179,7 +185,15 @@ def main() -> int:
         "total_imported_animations": sum(item["imported_animation_count"] for item in results),
         "all_bone_counts_match": all(item["bone_count_match"] for item in results),
         "all_sequence_counts_match": all(item["sequence_count_match"] for item in results),
-        "all_sequence_names_imported": all(not item["missing_sequences"] for item in results),
+        "all_sequence_names_imported": all(item["all_source_sequences_matched"] for item in results),
+        "all_animation_loop_flags_match": all(
+            all(entry["loop_flag_match"] for entry in item["loop_and_track_metadata"])
+            for item in results
+        ),
+        "all_animation_tracks_match_skeleton": all(
+            all(entry["track_count_match"] for entry in item["loop_and_track_metadata"])
+            for item in results
+        ),
         "metadata_count_audit_passed": all(item["passed"] for item in results),
         "limitations": [
             "Matching clip counts and metadata do not prove frame-by-frame pose equivalence.",
