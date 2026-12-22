@@ -8,6 +8,12 @@ var _skeleton: Skeleton3D
 var _sequences: Dictionary = {}
 var _clip_cache: Dictionary = {}
 var _bone_names: Array[String] = []
+var _current_sequence := -1
+var _transition_active := false
+var _transition_elapsed := 0.0
+var _transition_from_positions: Array[Vector3] = []
+var _transition_from_rotations: Array[Quaternion] = []
+const SEQUENCE_TRANSITION_SECONDS := 0.2
 
 
 func configure(animation_player: AnimationPlayer, skeleton: Skeleton3D, manifest: Dictionary) -> bool:
@@ -34,40 +40,108 @@ func apply_sequence(
 		time_seconds: float,
 		yaw_blend: float = 127.0,
 		pitch_blend: float = 127.0,
-		gait_sequence_is_walk: bool = false
+		gait_sequence_is_walk: bool = false,
+		delta_seconds: float = 0.0,
+		gait_sequence_index: int = -1,
+		gait_time_seconds: float = 0.0,
+		gait_overlay_enabled: bool = true
 	) -> bool:
 	if _animation_player == null or _skeleton == null:
 		return false
 	var sequence: Dictionary = _sequences.get(sequence_index, {})
 	if sequence.is_empty():
 		return false
+
+	if sequence_index != _current_sequence:
+		_transition_from_positions.clear()
+		_transition_from_rotations.clear()
+		if _current_sequence >= 0:
+			for bone_index in range(_bone_names.size()):
+				_transition_from_positions.append(_skeleton.get_bone_pose_position(bone_index))
+				_transition_from_rotations.append(_skeleton.get_bone_pose_rotation(bone_index))
+			_transition_active = true
+			_transition_elapsed = 0.0
+		else:
+			_transition_active = false
+		_current_sequence = sequence_index
+
+	var pose := _sample_sequence_pose(sequence, time_seconds, yaw_blend, pitch_blend, gait_sequence_is_walk)
+	if pose.is_empty():
+		return false
+	var positions: Array[Vector3] = pose["positions"]
+	var rotations: Array[Quaternion] = pose["rotations"]
+
+	if _transition_active:
+		_transition_elapsed = minf(SEQUENCE_TRANSITION_SECONDS, _transition_elapsed + maxf(delta_seconds, 0.0))
+		var previous_weight := 1.0 - (_transition_elapsed / SEQUENCE_TRANSITION_SECONDS)
+		for bone_index in range(_bone_names.size()):
+			positions[bone_index] = positions[bone_index].lerp(_transition_from_positions[bone_index], previous_weight)
+			rotations[bone_index] = rotations[bone_index].slerp(_transition_from_rotations[bone_index], previous_weight).normalized()
+		if _transition_elapsed >= SEQUENCE_TRANSITION_SECONDS:
+			_transition_active = false
+
+	if gait_overlay_enabled and gait_sequence_index >= 0:
+		var gait_sequence: Dictionary = _sequences.get(gait_sequence_index, {})
+		if not gait_sequence.is_empty():
+			var gait_pose := _sample_sequence_pose(gait_sequence, gait_time_seconds, yaw_blend, pitch_blend, false)
+			if not gait_pose.is_empty():
+				var gait_positions: Array[Vector3] = gait_pose["positions"]
+				var gait_rotations: Array[Quaternion] = gait_pose["rotations"]
+				var copy_gait_bones := true
+				for bone_index in range(_bone_names.size()):
+					var bone_name := _bone_names[bone_index]
+					if bone_name == "Bip01 Spine":
+						copy_gait_bones = false
+					elif _skeleton.get_bone_parent(bone_index) >= 0:
+						var parent_name := _bone_names[_skeleton.get_bone_parent(bone_index)]
+						if parent_name == "Bip01 Pelvis":
+							copy_gait_bones = true
+					if copy_gait_bones:
+						positions[bone_index] = gait_positions[bone_index]
+						rotations[bone_index] = gait_rotations[bone_index]
+
+	for bone_index in range(_bone_names.size()):
+		_skeleton.set_bone_pose_position(bone_index, positions[bone_index])
+		_skeleton.set_bone_pose_rotation(bone_index, rotations[bone_index])
+	_skeleton.force_update_all_bone_transforms()
+	return true
+
+
+func _sample_sequence_pose(
+		sequence: Dictionary,
+		time_seconds: float,
+		yaw_blend: float,
+		pitch_blend: float,
+		gait_sequence_is_walk: bool
+	) -> Dictionary:
 	var blend_count := int(sequence.get("blend_count", 0))
 	var clip_names: Array = sequence.get("imported_names", [])
-	if clip_names.size() != blend_count:
-		return false
-
+	if clip_names.size() != blend_count or blend_count not in [1, 9]:
+		return {}
+	var clips: Array[Dictionary] = []
+	var blend := {"indices": [0, 0, 0, 0], "yaw_weight": 0.0, "pitch_weight": 0.0}
 	if blend_count == 1:
 		var clip := _get_clip_data(str(clip_names[0]))
 		if clip.is_empty():
-			return false
-		var clip_time := _normalize_clip_time(clip, time_seconds)
-		for bone_index in range(_bone_names.size()):
-			var position := _sample_vector3(clip, bone_index, clip_time)
-			var rotation := _sample_quaternion(clip, bone_index, clip_time)
-			_skeleton.set_bone_pose_position(bone_index, position)
-			_skeleton.set_bone_pose_rotation(bone_index, rotation)
-	elif blend_count == 9:
-		var blend := _select_9way_blends(yaw_blend, pitch_blend, gait_sequence_is_walk)
-		var clips: Array[Dictionary] = []
+			return {}
+		clip["sample_time"] = _normalize_clip_time(clip, time_seconds)
+		clips.append(clip)
+	else:
+		blend = _select_9way_blends(yaw_blend, pitch_blend, gait_sequence_is_walk)
 		for blend_index in blend["indices"]:
 			var clip := _get_clip_data(str(clip_names[int(blend_index)]))
 			if clip.is_empty():
-				return false
+				return {}
 			clip["sample_time"] = _normalize_clip_time(clip, time_seconds)
 			clips.append(clip)
-		var yaw_weight := float(blend["yaw_weight"])
-		var pitch_weight := float(blend["pitch_weight"])
-		for bone_index in range(_bone_names.size()):
+
+	var positions: Array[Vector3] = []
+	var rotations: Array[Quaternion] = []
+	for bone_index in range(_bone_names.size()):
+		if blend_count == 1:
+			positions.append(_sample_vector3(clips[0], bone_index, clips[0]["sample_time"]))
+			rotations.append(_sample_quaternion(clips[0], bone_index, clips[0]["sample_time"]))
+		else:
 			var p0 := _sample_vector3(clips[0], bone_index, clips[0]["sample_time"])
 			var p1 := _sample_vector3(clips[1], bone_index, clips[1]["sample_time"])
 			var p2 := _sample_vector3(clips[2], bone_index, clips[2]["sample_time"])
@@ -76,19 +150,32 @@ func apply_sequence(
 			var q1 := _sample_quaternion(clips[1], bone_index, clips[1]["sample_time"])
 			var q2 := _sample_quaternion(clips[2], bone_index, clips[2]["sample_time"])
 			var q3 := _sample_quaternion(clips[3], bone_index, clips[3]["sample_time"])
-			var upper_position := p0.lerp(p1, yaw_weight)
-			var lower_position := p2.lerp(p3, yaw_weight)
-			var upper_rotation := q0.slerp(q1, yaw_weight).normalized()
-			var lower_rotation := q2.slerp(q3, yaw_weight).normalized()
-			var final_position := upper_position.lerp(lower_position, pitch_weight)
-			var final_rotation := upper_rotation.slerp(lower_rotation, pitch_weight).normalized()
-			_skeleton.set_bone_pose_position(bone_index, final_position)
-			_skeleton.set_bone_pose_rotation(bone_index, final_rotation)
-	else:
-		return false
+			var upper_position := p0.lerp(p1, float(blend["yaw_weight"]))
+			var lower_position := p2.lerp(p3, float(blend["yaw_weight"]))
+			var upper_rotation := q0.slerp(q1, float(blend["yaw_weight"])).normalized()
+			var lower_rotation := q2.slerp(q3, float(blend["yaw_weight"])).normalized()
+			positions.append(upper_position.lerp(lower_position, float(blend["pitch_weight"])))
+			rotations.append(upper_rotation.slerp(lower_rotation, float(blend["pitch_weight"])).normalized())
+	return {"positions": positions, "rotations": rotations}
 
-	_skeleton.force_update_all_bone_transforms()
-	return true
+
+static func advance_gait_frame(
+		current_frame: float,
+		delta_seconds: float,
+		movement_distance_goldsrc: float,
+		sequence: Dictionary,
+		playback_rate: float = 1.0
+	) -> float:
+	var frame_count := float(sequence.get("frame_count", 0))
+	if frame_count <= 0.0:
+		return 0.0
+	var linear_movement: Array = sequence.get("linear_movement", [0.0, 0.0, 0.0])
+	var advance := 0.0
+	if linear_movement.size() >= 1 and float(linear_movement[0]) > 0.0:
+		advance = (movement_distance_goldsrc / float(linear_movement[0])) * frame_count
+	else:
+		advance = float(sequence.get("fps", 0.0)) * clampf(delta_seconds, 0.0, 1.0) * playback_rate
+	return fposmod(current_frame + advance, frame_count)
 
 
 static func calculate_pitch_blend(pitch_degrees: float) -> int:
