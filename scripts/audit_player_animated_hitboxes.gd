@@ -154,11 +154,11 @@ func _audit_model(model_name: String) -> Dictionary:
 					for shape_node in area.get_children():
 						if not (shape_node is CollisionShape3D):
 							continue
-					var collision := shape_node as CollisionShape3D
-					var expected_shape := expected_attachment * area.transform * collision.transform
-					var actual_shape := collision.global_transform
-					max_position_error = maxf(max_position_error, expected_shape.origin.distance_to(actual_shape.origin))
-					max_basis_error = maxf(max_basis_error, _basis_axis_error(expected_shape.basis, actual_shape.basis))
+						var collision := shape_node as CollisionShape3D
+						var expected_shape := expected_attachment * area.transform * collision.transform
+						var actual_shape := collision.global_transform
+						max_position_error = maxf(max_position_error, expected_shape.origin.distance_to(actual_shape.origin))
+						max_basis_error = maxf(max_basis_error, _basis_axis_error(expected_shape.basis, actual_shape.basis))
 				sample_count += 1
 	model_root.queue_free()
 	return {
