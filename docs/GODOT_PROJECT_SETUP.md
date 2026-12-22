@@ -2,7 +2,8 @@
 
 **Engine:** Godot 4.8 Stable  
 **Importer:** [goldsrc-godot](https://github.com/alanfischer/goldsrc-godot), pinned to release v0.4.0  
-**Status:** BSP/MDL import and headless startup passed; Forward+ configuration and the first independent 3D cloud prototype are committed. Visual inspection and scale verification on PC are still pending.
+**Status:** BSP/MDL import and headless startup passed; the map preview uses Godot's built-in `PhysicalSkyMaterial` with a fixed directional sun light. Cloud geometry, cloud shaders, cloud movement and cloud-shadow code have been removed.
+
 
 ## What is in this first package
 
@@ -21,7 +22,9 @@
 3. Open the extracted project folder in Godot 4.8 Stable.
 4. Run the project (F5). The map is already converted to a native Godot scene; no GoldSrc importer is needed to run it.
 
-The map viewer loads the pre-imported native Godot scene and uses a temporary free-fly camera:
+The map viewer loads the pre-imported native Godot scene and creates the sky with the engine's built-in `PhysicalSkyMaterial`. The sky uses atmospheric Rayleigh and Mie scattering, and its sun direction/color are driven by a standard `DirectionalLight3D`. The sun light has shadow casting disabled; there are no clouds or cloud shadows.
+
+The preview camera controls:
 - WASD — move;
 - mouse — look around;
 - Space / E — move up;
