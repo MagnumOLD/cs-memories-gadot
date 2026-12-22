@@ -93,16 +93,21 @@ jobs:
             exit 1
           fi
 
-          mkdir -p "$tmp/outer"
-          7z x -y -p"$ZIP_PASSWORD" "$archive" "-o$tmp/outer"
+          mkdir -p "$tmp/outer" "$tmp/project"
 
-          project_zip="$(find "$tmp/outer" -type f -name 'CSM.zip' -print -quit)"
-          if [[ -z "$project_zip" ]]; then
-            echo "CSM.zip was not found in the downloaded archive"
-            exit 1
+          # The current DropMeFiles link serves CSM.zip directly. Older shares
+          # may wrap CSM.zip inside a password-protected ZIP; support both.
+          if [[ "$(basename "$archive")" == "CSM.zip" ]]; then
+            project_zip="$archive"
+          else
+            7z x -y -p"$ZIP_PASSWORD" "$archive" "-o$tmp/outer"
+            project_zip="$(find "$tmp/outer" -type f -name 'CSM.zip' -print -quit)"
+            if [[ -z "$project_zip" ]]; then
+              echo "CSM.zip was not found in the downloaded archive"
+              exit 1
+            fi
           fi
 
-          mkdir -p "$tmp/project"
           7z x -y -p"$ZIP_PASSWORD" "$project_zip" "-o$tmp/project"
           map_file="$(find "$tmp/project" -type f -path '*/maps/imported/de_dust2.scn' -print -quit)"
           if [[ -z "$map_file" ]]; then
