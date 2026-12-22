@@ -108,6 +108,7 @@ func _audit_model(model_name: String) -> Dictionary:
 	var max_position_error := 0.0
 	var max_basis_error := 0.0
 	var errors: Array[String] = []
+	var first_mismatch: Dictionary = {}
 	for sequence_index in SAMPLE_SEQUENCE_INDICES:
 		var sequence: Dictionary = sequence_lookup.get(sequence_index, {})
 		if sequence.is_empty():
@@ -145,8 +146,24 @@ func _audit_model(model_name: String) -> Dictionary:
 				var bone_index := attachment.bone_idx
 				var expected_attachment := skeleton.global_transform * skeleton.get_bone_global_pose(bone_index) * attachment.transform
 				var actual_attachment := attachment.global_transform
-				max_position_error = maxf(max_position_error, expected_attachment.origin.distance_to(actual_attachment.origin))
-				max_basis_error = maxf(max_basis_error, _basis_axis_error(expected_attachment.basis, actual_attachment.basis))
+				var attachment_position_error := expected_attachment.origin.distance_to(actual_attachment.origin)
+				var attachment_basis_error := _basis_axis_error(expected_attachment.basis, actual_attachment.basis)
+				max_position_error = maxf(max_position_error, attachment_position_error)
+				max_basis_error = maxf(max_basis_error, attachment_basis_error)
+				if first_mismatch.is_empty() and (attachment_position_error > POSITION_TOLERANCE or attachment_basis_error > BASIS_TOLERANCE):
+					first_mismatch = {
+						"sequence_index": sequence_index,
+						"frame_index": frame_index,
+						"bone_index": bone_index,
+						"bone_name": skeleton.get_bone_name(bone_index),
+						"expected_origin": _vec3_array(expected_attachment.origin),
+						"actual_origin": _vec3_array(actual_attachment.origin),
+						"expected_basis_x": _vec3_array(expected_attachment.basis.x),
+						"actual_basis_x": _vec3_array(actual_attachment.basis.x),
+						"attachment_local_origin": _vec3_array(attachment.transform.origin),
+						"skeleton_global_origin": _vec3_array(skeleton.global_transform.origin),
+					"bone_global_pose_origin": _vec3_array(skeleton.get_bone_global_pose(bone_index).origin),
+					}
 				for area_node in attachment.get_children():
 					if not (area_node is Area3D):
 						continue
@@ -168,9 +185,14 @@ func _audit_model(model_name: String) -> Dictionary:
 		"sample_count": sample_count,
 		"max_position_error": max_position_error,
 		"max_basis_error": max_basis_error,
+		"first_mismatch": first_mismatch,
 		"errors": errors,
 		"passed": errors.is_empty() and max_position_error <= POSITION_TOLERANCE and max_basis_error <= BASIS_TOLERANCE,
 	}
+
+
+func _vec3_array(value: Vector3) -> Array[float]:
+	return [value.x, value.y, value.z]
 
 
 func _basis_axis_error(expected: Basis, actual: Basis) -> float:
