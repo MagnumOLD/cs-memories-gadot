@@ -284,7 +284,7 @@ func _audit_gait_overlay(
 		gait_sequence: Dictionary,
 		base_time: float
 	) -> Dictionary:
-	controller.configure(tested_player, tested_skeleton, _load_manifest())
+	controller.configure(tested_player, tested_skeleton, _load_manifest(model_name))
 	var base_clip := _safe_import_name(str(base_sequence["imported_names"][0]))
 	var gait_clip := _safe_import_name(str(gait_sequence["imported_names"][0]))
 	var gait_time := 0.1
