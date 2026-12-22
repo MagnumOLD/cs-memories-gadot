@@ -445,6 +445,14 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload SandCCrete shader and texture previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-sandccrete-material-preview
+          path: de_dust2_material_previews/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Audit CS movement constants and command speed scaling
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log

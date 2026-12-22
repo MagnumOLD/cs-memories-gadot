@@ -122,6 +122,10 @@ func _collect_materials(node: Node, report: Dictionary) -> void:
 						else:
 							shader_uniforms[uniform_name] = str(value)
 					entry["shader_uniforms"] = shader_uniforms
+					if str(node.name).to_lower().contains("sandccrete"):
+						entry["shader_code"] = shader.code
+						_save_texture_preview(shader_material, "albedo_texture", "sandccrete_albedo")
+						_save_texture_preview(shader_material, "lm_layer0", "sandccrete_lightmap")
 			entry["surface_use_count"] = int(entry["surface_use_count"]) + 1
 			var samples: Array = entry["sample_nodes"]
 			if samples.size() < 3:
@@ -136,3 +140,20 @@ func _collect_materials(node: Node, report: Dictionary) -> void:
 
 	for child in node.get_children():
 		_collect_materials(child, report)
+
+
+func _save_texture_preview(material: ShaderMaterial, parameter_name: String, file_stem: String) -> void:
+	var value: Variant = material.get_shader_parameter(parameter_name)
+	if not value is Texture2D:
+		return
+	var texture: Texture2D = value
+	var image: Image = texture.get_image()
+	if image == null or image.is_empty():
+		return
+	var directory := "res://de_dust2_material_previews"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
+	var path := directory.path_join(file_stem + ".png")
+	if not FileAccess.file_exists(path):
+		var error := image.save_png(path)
+		if error != OK:
+			push_warning("Could not save material preview: " + path)
