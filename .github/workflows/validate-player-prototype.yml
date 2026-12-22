@@ -58,6 +58,20 @@ jobs:
           python scripts/audit_bsp_geometry.py maps/de_dust2.bsp de-dust2-geometry-audit.json
           python scripts/audit_player_spawn_alignment.py de-dust2-geometry-audit.json scripts/map_preview.gd scripts/cs16_movement_config.gd
 
+      - name: Measure imported de_dust2 scene bounds against raw BSP dimensions
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_imported_map_bounds.gd 2>&1 | tee imported-map-bounds-audit.log
+          grep -q 'Imported map bounds audit saved' imported-map-bounds-audit.log
+          python -m json.tool imported-map-bounds-audit.json > /dev/null
+
+      - name: Upload imported map bounds audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: imported-de-dust2-bounds-audit
+          path: imported-map-bounds-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Audit CS movement constants and crouch transitions
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
