@@ -338,7 +338,7 @@ func _run_route(route: Dictionary) -> Dictionary:
 
 func _set_concave_collision_disabled(node: Node, disabled: bool) -> int:
 	var changed := 0
-	if node is CollisionShape3D and node.shape is ConcavePolygonShape3D:
+	if node is CollisionShape3D:
 		node.disabled = disabled
 		changed += 1
 	for child in node.get_children():
