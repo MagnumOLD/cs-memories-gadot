@@ -2,7 +2,7 @@ extends Node3D
 ## Diagnostic map viewer only. This is deliberately not the final CS 1.6 player controller.
 
 const MAP_PATH := "res://maps/imported/de_dust2.scn"
-const CAMERA_START := Vector3(-11.2, -1.5, 61.6)
+const CAMERA_START := Vector3(-11.2, -1.775, 61.6) # CT spawn origin + CS standing view offset (17 units at provisional scale)
 const LOOK_YAW := 0.56
 const LOOK_PITCH := -0.08
 
