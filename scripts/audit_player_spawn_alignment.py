@@ -36,7 +36,10 @@ def main() -> int:
         raise ValueError(f"Expected 20 CT spawn points, got {len(spawns)}")
     first = spawns[0]
     source_origin = first["origin_goldsrc_units"]
-    source_angles = float(first["angles_goldsrc_degrees"])
+    source_angles = [float(value) for value in first["angles_goldsrc_degrees"].split()]
+    if len(source_angles) != 3:
+        raise ValueError(f"Expected pitch/yaw/roll angles, got {first['angles_goldsrc_degrees']!r}")
+    source_yaw = source_angles[1]
     configured_origin = constant_vector(preview, "PLAYER_START_ORIGIN_GOLDSRC")
     configured_hull_min = constant_float(preview, "PLAYER_HULL_MIN_Z_GOLDSRC")
     configured_yaw = constant_float(preview, "PLAYER_START_YAW_GOLDSRC")
@@ -45,8 +48,8 @@ def main() -> int:
 
     if configured_origin != source_origin:
         raise ValueError(f"Runtime spawn origin {configured_origin} differs from BSP {source_origin}")
-    if configured_yaw != source_angles:
-        raise ValueError(f"Runtime spawn yaw {configured_yaw} differs from BSP {source_angles}")
+    if configured_yaw != source_yaw:
+        raise ValueError(f"Runtime spawn yaw {configured_yaw} differs from BSP yaw {source_yaw}")
     if configured_hull_min != -36.0:
         raise ValueError(f"Expected standing hull min Z -36, got {configured_hull_min}")
     if yaw_offset != 90.0:
