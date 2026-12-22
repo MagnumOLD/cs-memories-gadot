@@ -111,12 +111,25 @@ func _run_route(route: Dictionary) -> Dictionary:
 		await physics_frame
 	if not player.on_floor:
 		var spawn_position: Vector3 = player.position
+		var spawn_velocity: Vector3 = player.velocity
+		var ray := PhysicsRayQueryParameters3D.create(
+			spawn_position + Vector3.UP * 0.5,
+			spawn_position + Vector3.DOWN * 2.0
+		)
+		ray.collision_mask = 1
+		var floor_hit := world.get_world_3d().direct_space_state.intersect_ray(ray)
+		print("Route spawn diagnostic: team=", route["team"], " site=", route["site"],
+			" position=", spawn_position, " velocity=", spawn_velocity,
+			" pmove_floor=", player.on_floor, " godot_floor=", player.is_on_floor(),
+			" ray_hit=", floor_hit)
 		player.queue_free()
 		await process_frame
 		return {
 			"team": route["team"], "site": route["site"], "passed": false,
 			"reason": "player did not settle on the floor at the original spawn",
 			"spawn_position_godot": _vector_to_array(spawn_position),
+			"spawn_velocity_godot": _vector_to_array(spawn_velocity),
+			"floor_ray_hit": not floor_hit.is_empty(),
 		}
 
 	var total_frames := 0
