@@ -56,7 +56,7 @@ def inspect_bsp(path: Path) -> dict:
             continue
         if relative < 0 or relative + 40 > len(lump):
             raise ValueError(f"Texture {index} has invalid miptex offset {relative}")
-        raw_name = lump[relative:relative + 16].split(b"\\0", 1)[0]
+        raw_name = lump[relative:relative + 16].split(b"\0", 1)[0]
         name = raw_name.decode("ascii", errors="replace")
         width, height = struct.unpack_from("<ii", lump, relative + 16)
         embedded.append({"index": index, "name": name, "width": width, "height": height})
@@ -85,7 +85,7 @@ def inspect_wad(path: Path) -> dict:
         entry = directory_offset + index * 32
         file_pos, disk_size, _, _, _ = struct.unpack_from("<iiiBB", data, entry)
         checked_range(file_pos, disk_size, len(data), f"{path} lump {index}")
-        raw_name = data[entry + 16:entry + 32].split(b"\\0", 1)[0]
+        raw_name = data[entry + 16:entry + 32].split(b"\0", 1)[0]
         names.append(raw_name.decode("ascii", errors="replace"))
     return {"file": str(path), "lump_count": count, "texture_names": names}
 
@@ -115,7 +115,7 @@ def main() -> int:
         "limitation": "BSP30 marks external miptex offsets as -1 and does not retain their names in the BSP texture lump; this report verifies WAD3 integrity and presence, not one-to-one external texture-name resolution.",
     }
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     if missing_wads:
         raise SystemExit(f"Missing required WAD archives: {', '.join(missing_wads)}")
