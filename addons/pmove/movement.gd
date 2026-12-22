@@ -389,8 +389,9 @@ class Simulation:
 		if speed < cfg.velocity_epsilon:
 			return
 		var friction := cfg.friction
-		if state.on_floor and body.has_method("has_ground_ahead") 				and not body.has_ground_ahead(state.velocity, cfg.edge_check_distance, cfg.edge_check_drop):
-			friction *= cfg.edge_friction
+		if state.on_floor and body.has_method("has_ground_ahead"):
+			if not body.has_ground_ahead(state.velocity, cfg.edge_check_distance, cfg.edge_check_drop):
+				friction *= cfg.edge_friction
 		var control := maxf(speed, cfg.stop_speed)
 		var drop := control * friction * state.friction_scale * delta
 		var new_speed := maxf(speed - drop, 0.0)
