@@ -7,6 +7,7 @@ on:
       - "project.godot"
       - "scenes/**"
       - "scripts/map_preview.gd"
+      - "scripts/strip_legacy_sky.gd"
       - "scripts/inspect_bsp_sky_brushes.py"
       - "README.md"
       - "docs/DEVELOPMENT_PLAN.md"
@@ -258,6 +259,9 @@ jobs:
             test -n "$model_scene"
             cp "$model_scene" "models/player/$model/$model.scn"
           done
+          # Remove only legacy GoldSrc sky meshes and their dedicated collision from de_dust2.
+          # The BSP, ordinary map meshes, and normal WorldCollision remain untouched.
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/strip_legacy_sky.gd
           # Imported scenes contain standard Godot nodes; the extension is no longer needed at runtime.
           cp project.godot.portable project.godot
           rm project.godot.portable
