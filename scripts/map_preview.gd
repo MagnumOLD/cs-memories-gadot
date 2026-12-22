@@ -23,6 +23,8 @@ func _ready() -> void:
 	map_instance.name = "de_dust2"
 	add_child(map_instance)
 
+	_create_world_environment()
+
 	preview_camera = Camera3D.new()
 	preview_camera.name = "PreviewCamera"
 	preview_camera.position = CAMERA_START
@@ -74,3 +76,20 @@ func _process(delta: float) -> void:
 		if Input.is_key_pressed(KEY_SHIFT):
 			speed *= 2.0
 		preview_camera.global_position += direction.normalized() * speed * delta
+
+
+
+func _create_world_environment() -> void:
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_energy = 0.35
+
+	var sky := Sky.new()
+	sky.sky_material = ProceduralSkyMaterial.new()
+	environment.sky = sky
+
+	var world_environment := WorldEnvironment.new()
+	world_environment.name = "WorldEnvironment"
+	world_environment.environment = environment
+	add_child(world_environment)
