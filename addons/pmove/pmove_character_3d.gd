@@ -120,6 +120,7 @@ func _physics_process(delta: float) -> void:
 	contacts.apply(mods, state, cmd, _body)
 	_driver.apply(mods, config, state, cmd, on_ladder, ladder_normal, in_water,
 			get_world_3d().direct_space_state)
+	mods.speed_scale *= game_speed_scale
 	mods.apply_to(state)
 
 	# After a tick the two agree, so a difference is the game's own write.

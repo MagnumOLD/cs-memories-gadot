@@ -16,7 +16,7 @@ func _run() -> void:
 	root.add_child(world)
 
 	_add_box(world, "Floor", Vector3(100.0, 1.0, 100.0), Vector3(0.0, -0.5, 0.0))
-	_add_box(world, "Step16Units", Vector3(10.0, 0.4, 6.0), Vector3(0.0, 0.2, -4.0))
+	_add_box(world, "Step16Units", Vector3(10.0, 0.4, 12.0), Vector3(0.0, 0.2, -6.5))
 	_add_box(world, "EdgePlatform", Vector3(10.0, 0.5, 4.0), Vector3(20.0, 0.75, -1.0))
 
 	var player = PLAYER_SCENE.instantiate()
@@ -29,7 +29,7 @@ func _run() -> void:
 	player.position = Vector3(0.0, 0.02, 0.0)
 	world.add_child(player)
 	player.contacts.unit = CONFIG.UNIT_SCALE
-	player.state.speed_scale = 240.0 / 320.0
+	player.game_speed_scale = 240.0 / 320.0
 
 	await _wait_frames(5)
 	print("PMOVE initial: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
@@ -42,6 +42,8 @@ func _run() -> void:
 	print("PMOVE after step: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
 	_check(player.position.z < -2.0, "player advances forward")
 	_check(player.position.y > 0.25, "player steps onto a 16-Unit platform")
+	_check(absf(player.velocity.z) <= 6.1 and absf(player.velocity.z) >= 5.0,
+		"unarmed max speed is 240 Units/s (6 m/s)")
 	_check(player.is_on_floor(), "player remains grounded on step")
 
 	player.move_input = Vector2.ZERO
@@ -87,7 +89,7 @@ func _run() -> void:
 	edge_player.position = Vector3(20.0, 1.02, -2.7)
 	world.add_child(edge_player)
 	edge_player.contacts.unit = CONFIG.UNIT_SCALE
-	edge_player.state.speed_scale = 240.0 / 320.0
+	edge_player.game_speed_scale = 240.0 / 320.0
 	edge_player.set_physics_process(false)
 	await _wait_frames(2)
 	_check(not edge_player._body.has_ground_ahead(Vector3(0.0, 0.0, -1.0), 16.0 * CONFIG.UNIT_SCALE, 34.0 * CONFIG.UNIT_SCALE),

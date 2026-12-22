@@ -61,7 +61,7 @@ func _create_player() -> void:
 
 	# No active weapon: CS ResetMaxSpeed uses 240 Units/s.
 	player.contacts.unit = CS16_CONFIG.UNIT_SCALE
-	player.state.speed_scale = 240.0 / 320.0
+	player.game_speed_scale = 240.0 / 320.0
 	player_camera = player.get_node("Camera3D") as Camera3D
 	player_camera.position.y = player.eye_height
 	player_camera.make_current()
