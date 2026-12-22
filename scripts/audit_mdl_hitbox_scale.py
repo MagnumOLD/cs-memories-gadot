@@ -52,6 +52,8 @@ def main() -> int:
     godot_data = json.loads(args.godot_report.read_text(encoding="utf-8"))
     imported_models = {item["name"]: item for item in godot_data["models"]}
     model_names = ("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
+    if set(imported_models) != set(model_names):
+        raise ValueError(f"Expected exactly nine classic player models, got {sorted(imported_models)}")
     results = []
 
     for name in model_names:
@@ -95,6 +97,10 @@ def main() -> int:
         "comparison": "Sorted local-axis dimensions of all imported hitbox shapes versus the original MDL hitbox table; axis order is ignored to allow coordinate-axis permutation.",
         "tolerance_goldsrc_units": TOLERANCE_GOLDSRC_UNITS,
         "models": results,
+        "total_hitbox_shapes_compared": sum(item["source_hitbox_count"] for item in results),
+        "maximum_dimension_error_goldsrc_units": max(
+            (item["max_dimension_error_goldsrc_units"] for item in results), default=0.0
+        ),
         "passed": all(item["passed"] for item in results),
         "limitations": [
             "This validates hitbox shape dimensions, not animated hitbox placement or visual mesh proportions.",
