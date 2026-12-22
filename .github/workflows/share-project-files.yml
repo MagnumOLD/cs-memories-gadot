@@ -52,7 +52,7 @@ jobs:
       - name: Download from DropMeFiles
         shell: bash
         env:
-          DROPMEFILES_URL: ${{ inputs.share_url || 'https://dropmefiles.com/cV5iQ' }}
+          DROPMEFILES_URL: ${{ inputs.share_url || 'https://dropmefiles.com/cr0Bn' }}
           DROPMEFILES_PASSWORD: ${{ inputs.password || '123' }}
           OUTPUT_DIR: incoming
           MAX_DOWNLOAD_BYTES: "9663676416"
