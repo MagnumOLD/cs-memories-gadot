@@ -45,12 +45,13 @@ func _run() -> void:
 
 
 func _collect_materials(node: Node, report: Dictionary) -> void:
-	if node is MeshInstance3D and node.mesh != null:
+	var mesh_node := node as MeshInstance3D
+	if mesh_node != null and mesh_node.mesh != null:
 		report["mesh_instance_count"] = int(report["mesh_instance_count"]) + 1
-		var mesh := node.mesh
+		var mesh: Mesh = mesh_node.mesh
 		for surface_index in range(mesh.get_surface_count()):
 			report["surface_count"] = int(report["surface_count"]) + 1
-			var material := node.get_active_material(surface_index)
+			var material: Material = mesh_node.get_active_material(surface_index)
 			if material == null:
 				continue
 
@@ -62,14 +63,14 @@ func _collect_materials(node: Node, report: Dictionary) -> void:
 				var standard := material as StandardMaterial3D
 				albedo_color = standard.albedo_color.to_html(true)
 				if standard.albedo_texture != null:
-					var texture := standard.albedo_texture
+					var texture: Texture2D = standard.albedo_texture
 					texture_name = texture.resource_name
 					texture_path = texture.resource_path
 					if texture is Texture2D:
-						var size := texture.get_size()
+						var size: Vector2i = texture.get_size()
 						texture_size = [int(size.x), int(size.y)]
 
-			var key := material.resource_name
+			var key: String = material.resource_name
 			if key.is_empty():
 				key = texture_name
 			if key.is_empty():
