@@ -261,7 +261,18 @@ jobs:
           done
           # Remove only legacy GoldSrc sky meshes and their dedicated collision from de_dust2.
           # The BSP, ordinary map meshes, and normal WorldCollision remain untouched.
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/strip_legacy_sky.gd
+          set +e
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/strip_legacy_sky.gd 2>&1 | tee sky-cleanup.log
+          cleanup_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$cleanup_status" -ne 0 ]; then
+            if [ "$cleanup_status" -eq 139 ] && grep -q "Legacy sky cleanup: removed" sky-cleanup.log; then
+              echo "Sky cleanup completed and the cleaned scene was saved; Godot crashed during extension shutdown."
+            else
+              echo "Legacy sky cleanup failed with exit code $cleanup_status"
+              exit "$cleanup_status"
+            fi
+          fi
           # Imported scenes contain standard Godot nodes; the extension is no longer needed at runtime.
           cp project.godot.portable project.godot
           rm project.godot.portable
