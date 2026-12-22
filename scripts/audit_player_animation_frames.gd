@@ -137,7 +137,7 @@ func _audit_model(model_name: String, import_audit: Dictionary) -> Dictionary:
 			return {"model": model_name, "passed": false, "failure_reason": "metadata report has an invalid sequence index"}
 		var offset := sequence_offset + sequence_index * MDL_SEQUENCE_SIZE
 		file.seek(offset + 120)
-		file.get_32() # blend count
+		var blend_count := file.get_32()
 		var animation_offset := file.get_32()
 		file.seek(offset + 156)
 		var sequence_group := file.get_32()
@@ -147,6 +147,8 @@ func _audit_model(model_name: String, import_audit: Dictionary) -> Dictionary:
 		var mdl_fps := file.get_float()
 		var frame_count := int(comparison["source_frames"])
 		var fps := float(comparison["source_fps"])
+		if blend_count != 1:
+			return {"model": model_name, "passed": false, "failure_reason": "sequence %d has %d blends; only blend 0 is currently imported" % [sequence_index, blend_count]}
 		if mdl_frame_count != frame_count or absf(mdl_fps - fps) > 0.0001:
 			return {"model": model_name, "passed": false, "failure_reason": "source sequence metadata differs at index %d" % sequence_index}
 		sequences.append({

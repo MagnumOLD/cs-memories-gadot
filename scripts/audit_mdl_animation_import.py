@@ -55,10 +55,11 @@ def read_mdl(path: Path) -> dict:
         fps = struct.unpack_from("<f", data, offset + 32)[0]
         flags = struct.unpack_from("<i", data, offset + 36)[0]
         frames = struct.unpack_from("<i", data, offset + 56)[0]
+        blend_count = struct.unpack_from("<i", data, offset + 120)[0]
         mins = struct.unpack_from("<3f", data, offset + 96)
         maxs = struct.unpack_from("<3f", data, offset + 108)
         seqgroup = struct.unpack_from("<i", data, offset + 156)[0]
-        if not name or frames <= 0 or fps <= 0:
+        if not name or frames <= 0 or fps <= 0 or blend_count <= 0:
             raise ValueError(f"{path}: invalid sequence {index}: {name!r}, {frames} frames, {fps} fps")
         sequences.append({
             "index": index,
@@ -67,6 +68,7 @@ def read_mdl(path: Path) -> dict:
             "flags": flags,
             "looping": bool(flags & 1),
             "frame_count": frames,
+            "blend_count": blend_count,
             "duration_seconds": frames / fps,
             "last_key_time_seconds": (frames - 1) / fps,
             "sequence_group": seqgroup,
@@ -183,6 +185,12 @@ def main() -> int:
         "source": "GoldSrc MDL v10 header, bone table and sequence descriptor table",
         "models": results,
         "total_source_sequences": sum(item["source_sequence_count"] for item in results),
+        "total_source_blends": sum(
+            sequence["blend_count"] for item in results for sequence in item["source_sequences"]
+        ),
+        "multi_blend_sequence_count": sum(
+            1 for item in results for sequence in item["source_sequences"] if sequence["blend_count"] > 1
+        ),
         "total_imported_animations": sum(item["imported_animation_count"] for item in results),
         "all_bone_counts_match": all(item["bone_count_match"] for item in results),
         "all_bone_name_orders_match": all(item["bone_name_order_matches"] for item in results),
@@ -219,6 +227,8 @@ def main() -> int:
             failures.append("loop flags")
         if not report["all_animation_tracks_match_skeleton"]:
             failures.append("animation track counts")
+        if report["multi_blend_sequence_count"] > 0:
+            failures.append("source sequences with multiple blends are not fully represented by the current importer")
         max_duration_error = max(
             (abs(entry["difference_seconds"])
              for model in results for entry in model["duration_comparisons"]),
