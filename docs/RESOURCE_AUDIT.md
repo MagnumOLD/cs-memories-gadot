@@ -118,6 +118,8 @@ GoldSrc использует систему координат Z-up, Godot — Y
 
 Источники: [ReGameDLL_CS util.h](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/dlls/util.h), [pm_shared.h](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.h).
 
+Проверенные CS-специфичные hull/view offset, базовые GoldSrc movement cvars и скорости оружия вынесены в отдельный справочник: [CS16_MOVEMENT_REFERENCE.md](CS16_MOVEMENT_REFERENCE.md). Там явно отделены исходные значения движка от ещё не подтверждённых параметров оригинального сервера.
+
 ### Кандидат коэффициента
 
 Рассмотренный импортёр `goldsrc-godot` использует по умолчанию коэффициент 0.025 единицы Godot на один GoldSrc Unit. Это хороший проверяемый кандидат, но пока не окончательно утверждённый коэффициент проекта.
