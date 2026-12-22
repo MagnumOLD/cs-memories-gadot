@@ -104,8 +104,8 @@ def parse_nav(path: Path, bsp_size: int) -> dict:
             spot_id = reader.unpack("<I")
             position = reader.unpack("<3f")
             flags = reader.unpack("<B")
-            if spot_id == 0 or spot_id in hiding_spot_ids:
-                raise ValueError(f"NAV has a zero or duplicate hiding-spot ID: {spot_id}")
+            if spot_id in hiding_spot_ids:
+                raise ValueError(f"NAV has a duplicate hiding-spot ID: {spot_id}")
             if not all(math.isfinite(value) for value in position):
                 raise ValueError(f"Hiding spot {spot_id} has non-finite coordinates")
             hiding_spot_ids.add(spot_id)
