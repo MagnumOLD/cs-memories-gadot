@@ -261,6 +261,42 @@ def nearest_area(point: list[float], areas: list[dict]) -> tuple[dict, float, li
     return best_area, best_distance, best_surface_point
 
 
+def nav_surface_height(area: dict, x: float, y: float) -> float:
+    lo_x, lo_y, lo_z, hi_x, hi_y, hi_z, ne_z, sw_z = area["corners"]
+    u = min(max((x - lo_x) / (hi_x - lo_x), 0.0), 1.0)
+    v = min(max((y - lo_y) / (hi_y - lo_y), 0.0), 1.0)
+    return (
+        (1.0 - u) * (1.0 - v) * lo_z
+        + u * (1.0 - v) * ne_z
+        + u * v * hi_z
+        + (1.0 - u) * v * sw_z
+    )
+
+
+def nav_portal(source: dict, target: dict) -> list[float]:
+    """Return a point on the shared edge, at the source area's floor height."""
+    a = source["corners"]
+    b = target["corners"]
+    epsilon = 1.0
+    if abs(a[3] - b[0]) <= epsilon or abs(b[3] - a[0]) <= epsilon:
+        x = (a[3] + b[0]) * 0.5 if abs(a[3] - b[0]) <= epsilon else (b[3] + a[0]) * 0.5
+        lo_y = max(a[1], b[1])
+        hi_y = min(a[4], b[4])
+        if lo_y <= hi_y:
+            y = (lo_y + hi_y) * 0.5
+            return [x, y, nav_surface_height(source, x, y)]
+    if abs(a[4] - b[1]) <= epsilon or abs(b[4] - a[1]) <= epsilon:
+        y = (a[4] + b[1]) * 0.5 if abs(a[4] - b[1]) <= epsilon else (b[4] + a[1]) * 0.5
+        lo_x = max(a[0], b[0])
+        hi_x = min(a[3], b[3])
+        if lo_x <= hi_x:
+            x = (lo_x + hi_x) * 0.5
+            return [x, y, nav_surface_height(source, x, y)]
+    raise ValueError(
+        f"NAV-connected areas {source['id']} and {target['id']} do not share an edge"
+    )
+
+
 def shortest_route(start_id: int, target_ids: set[int], adjacency: dict[int, list[int]], by_id: dict[int, dict]):
     queue = deque([start_id])
     previous = {start_id: None}
@@ -287,6 +323,11 @@ def shortest_route(start_id: int, target_ids: set[int], adjacency: dict[int, lis
         math.dist(by_id[path[index - 1]]["center"], by_id[path[index]]["center"])
         for index in range(1, len(path))
     )
+    portal_path = [
+        nav_portal(by_id[path[index - 1]], by_id[path[index]])
+        for index in range(1, len(path))
+    ]
+    portal_path.append(list(by_id[path[-1]]["center"]))
     return {
         "hops": len(path) - 1,
         "approximate_length_goldsrc_units": round(length, 2),
@@ -296,6 +337,10 @@ def shortest_route(start_id: int, target_ids: set[int], adjacency: dict[int, lis
         "center_path_goldsrc_units": [
             [round(value, 3) for value in by_id[area_id]["center"]]
             for area_id in path
+        ],
+        "portal_path_goldsrc_units": [
+            [round(value, 3) for value in point]
+            for point in portal_path
         ],
     }
 
