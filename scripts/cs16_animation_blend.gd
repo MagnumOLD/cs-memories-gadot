@@ -26,6 +26,11 @@ func configure(animation_player: AnimationPlayer, skeleton: Skeleton3D, manifest
 	_sequences.clear()
 	_clip_cache.clear()
 	_bone_names.clear()
+	_current_sequence = -1
+	_transition_active = false
+	_transition_elapsed = 0.0
+	_transition_from_positions.clear()
+	_transition_from_rotations.clear()
 	_animation_player.stop()
 	for bone_index in range(_skeleton.get_bone_count()):
 		_bone_names.append(String(_skeleton.get_bone_name(bone_index)))
