@@ -291,7 +291,18 @@ jobs:
             test -n "$model_scene"
             cp "$model_scene" "models/player/$model/$model.scn"
           done
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_model_bounds.gd
+          set +e
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_model_bounds.gd 2>&1 | tee player-model-bounds-audit.log
+          audit_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$audit_status" -ne 0 ]; then
+            if [ "$audit_status" -eq 139 ] && test -s player-model-bounds-audit.json && grep -q "Player model bounds audit saved" player-model-bounds-audit.log; then
+              echo "Player model bounds report was saved; Godot crashed during extension shutdown."
+            else
+              echo "Player model bounds audit failed with exit code $audit_status"
+              exit "$audit_status"
+            fi
+          fi
 
       - name: Upload classic player model bounds audit
         uses: actions/upload-artifact@v4
