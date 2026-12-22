@@ -39,14 +39,15 @@ func _initialize() -> void:
 			"min_godot": _vector_to_array(bounds["min"]),
 			"max_godot": _vector_to_array(bounds["max"]),
 			"size_godot": _vector_to_array(size),
-			"size_goldsrc_units_at_provisional_0_025": _vector_to_array(size / PROVISIONAL_GOLDSRC_TO_GODOT),
-			"estimated_height_goldsrc_units_at_provisional_0_025": snappedf(size.y / PROVISIONAL_GOLDSRC_TO_GODOT, 0.01),
+			"size_per_axis_goldsrc_units_at_provisional_0_025": _vector_to_array(size / PROVISIONAL_GOLDSRC_TO_GODOT),
+			"mesh_bounds": bounds["mesh_details"],
 		})
 
 	var report := {
 		"models": results,
 		"provisional_scale_goldsrc_to_godot": PROVISIONAL_GOLDSRC_TO_GODOT,
-		"method": "Static MeshInstance3D AABBs transformed into each scene root space. This does not include animated pose envelopes and is not a player collision hull or hitbox measurement.",
+		"method": "Static MeshInstance3D AABBs transformed through accumulated local node transforms. This does not include animated pose envelopes and is not a player collision hull or hitbox measurement.",
+		"axis_caution": "The report lists extents on all three Godot axes and does not assume which axis is the player's vertical axis. Confirm the MDL-to-Godot axis mapping before using any one extent as player height.",
 	}
 	var file := FileAccess.open("res://player-model-bounds-audit.json", FileAccess.WRITE)
 	if file == null:
@@ -57,9 +58,9 @@ func _initialize() -> void:
 	file.close()
 
 	for item in results:
-		print(item["name"], ": ", item["size_goldsrc_units_at_provisional_0_025"],
-			" GoldSrc Units (provisional scale), height=",
-			item["estimated_height_goldsrc_units_at_provisional_0_025"])
+		print(item["name"], ": axis extents ",
+			item["size_per_axis_goldsrc_units_at_provisional_0_025"],
+			" GoldSrc Units at provisional scale.")
 	print("Player model bounds audit saved. These static mesh bounds are not final scale approval.")
 	quit(0)
 
@@ -70,6 +71,7 @@ func _measure_bounds(model_root: Node3D) -> Dictionary:
 		"min": Vector3(INF, INF, INF),
 		"max": Vector3(-INF, -INF, -INF),
 		"mesh_count": 0,
+		"mesh_details": [],
 	}
 	_collect_mesh_bounds(model_root, Transform3D.IDENTITY, state)
 	if not state["has_bounds"]:
@@ -78,6 +80,7 @@ func _measure_bounds(model_root: Node3D) -> Dictionary:
 		"min": state["min"],
 		"max": state["max"],
 		"mesh_count": state["mesh_count"],
+		"mesh_details": state["mesh_details"],
 	}
 
 
@@ -97,6 +100,16 @@ func _collect_mesh_bounds(node: Node, parent_transform: Transform3D, state: Dict
 					var current_max: Vector3 = state["max"]
 					state["min"] = current_min.min(point)
 					state["max"] = current_max.max(point)
+		state["mesh_details"].append({
+			"name": mesh_node.name,
+			"local_min_godot": _vector_to_array(local_aabb.position),
+			"local_max_godot": _vector_to_array(local_aabb.end),
+			"local_size_godot": _vector_to_array(local_aabb.size),
+			"accumulated_basis_x": _vector_to_array(current_transform.basis.x),
+			"accumulated_basis_y": _vector_to_array(current_transform.basis.y),
+			"accumulated_basis_z": _vector_to_array(current_transform.basis.z),
+			"accumulated_origin": _vector_to_array(current_transform.origin),
+		})
 		state["mesh_count"] += 1
 		state["has_bounds"] = true
 
