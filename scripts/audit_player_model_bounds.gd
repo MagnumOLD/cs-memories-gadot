@@ -92,8 +92,10 @@ func _collect_mesh_bounds(node: Node, model_root: Node3D, state: Dictionary) -> 
 			for y in [local_aabb.position.y, local_aabb.end.y]:
 				for z in [local_aabb.position.z, local_aabb.end.z]:
 					var point := relative_transform * Vector3(x, y, z)
-					state["min"] = (state["min"] as Vector3).min(point)
-					state["max"] = (state["max"] as Vector3).max(point)
+					var current_min: Vector3 = state["min"]
+					var current_max: Vector3 = state["max"]
+					state["min"] = current_min.min(point)
+					state["max"] = current_max.max(point)
 		state["mesh_count"] += 1
 		state["has_bounds"] = true
 
