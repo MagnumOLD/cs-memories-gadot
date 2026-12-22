@@ -97,6 +97,31 @@ func _run() -> void:
 
 
 func _run_route(route: Dictionary) -> Dictionary:
+	# Isolate imported-map collision from the CS16 movement wrapper: a plain Godot
+	# CharacterBody3D with the identical hull must also settle on this exact floor.
+	var plain_probe := CharacterBody3D.new()
+	plain_probe.name = "PlainCollisionProbe"
+	plain_probe.collision_layer = 2
+	plain_probe.collision_mask = 1
+	var plain_shape := CollisionShape3D.new()
+	var plain_box := BoxShape3D.new()
+	plain_box.size = Vector3(0.8, 1.8, 0.8)
+	plain_shape.shape = plain_box
+	plain_shape.position = Vector3(0.0, 0.9, 0.0)
+	plain_probe.add_child(plain_shape)
+	plain_probe.position = _goldsrc_to_godot(route["spawn_feet"])
+	world.add_child(plain_probe)
+	for _plain_frame in range(12):
+		plain_probe.velocity = Vector3.DOWN * 3.666666
+		plain_probe.move_and_slide()
+		await get_tree().physics_frame
+	print("Plain CharacterBody3D collision probe: position=", plain_probe.global_position,
+		" on_floor=", plain_probe.is_on_floor(),
+		" collision_mask=", plain_probe.collision_mask,
+		" collision_layer=", plain_probe.collision_layer)
+	plain_probe.queue_free()
+	await get_tree().process_frame
+
 	var player = PLAYER_SCENE.instantiate()
 	player.config = CONFIG.create()
 	player.game_speed_scale = 240.0 / 320.0
