@@ -19,6 +19,105 @@ def parse_entities(raw: bytes) -> list[dict[str, str]]:
     return result
 
 
+def audit_collision_hulls(lumps: list[bytes], models: list[dict]) -> dict:
+    """Validate BSP node/clipnode trees used by the four GoldSrc collision hulls."""
+    planes_raw, nodes_raw, clipnodes_raw = lumps[1], lumps[5], lumps[9]
+    if len(planes_raw) % 20 or len(nodes_raw) % 24 or len(clipnodes_raw) % 8:
+        raise ValueError("BSP collision lump has an invalid record size")
+
+    plane_count = len(planes_raw) // 20
+    node_count = len(nodes_raw) // 24
+    clipnode_count = len(clipnodes_raw) // 8
+    nodes = [struct.unpack_from("<i2h6h2H", nodes_raw, offset)
+             for offset in range(0, len(nodes_raw), 24)]
+    clipnodes = [struct.unpack_from("<i2h", clipnodes_raw, offset)
+                 for offset in range(0, len(clipnodes_raw), 8)]
+
+    # GoldSrc CONTENTS_* terminal values range from EMPTY (-1) through LADDER (-16).
+    def walk_tree(root: int, tree: list, label: str, leaf_limit: int | None = None) -> dict:
+        if root < 0:
+            if root < -16:
+                raise ValueError(f"{label} has invalid terminal contents {root}")
+            return {"visited_nodes": 0, "terminal_contents": [root], "max_depth": 0}
+        visited: set[int] = set()
+        active: set[int] = set()
+        terminal_contents: set[int] = set()
+        max_depth = 0
+        stack = [(root, 0, False)]
+        while stack:
+            index, depth, exiting = stack.pop()
+            if exiting:
+                active.discard(index)
+                continue
+            if index < 0 or index >= len(tree):
+                raise ValueError(f"{label} references node {index} outside 0..{len(tree)-1}")
+            if index in active:
+                raise ValueError(f"{label} contains a cycle at node {index}")
+            if index in visited:
+                continue
+            visited.add(index)
+            active.add(index)
+            max_depth = max(max_depth, depth)
+            record = tree[index]
+            plane_index = record[0]
+            if plane_index < 0 or plane_index >= plane_count:
+                raise ValueError(f"{label} node {index} references invalid plane {plane_index}")
+            stack.append((index, depth, True))
+            for child in record[1:3]:
+                if child >= 0:
+                    stack.append((child, depth + 1, False))
+                elif label.startswith("render hull"):
+                    leaf_index = -1 - child
+                    if leaf_limit is not None and leaf_index >= leaf_limit:
+                        raise ValueError(f"{label} references invalid leaf {leaf_index}")
+                else:
+                    if child < -16:
+                        raise ValueError(f"{label} has invalid terminal contents {child}")
+                    terminal_contents.add(child)
+        return {
+            "visited_nodes": len(visited),
+            "terminal_contents": sorted(terminal_contents),
+            "max_depth": max_depth,
+        }
+
+    leaves_raw = lumps[10]
+    if len(leaves_raw) % 28:
+        raise ValueError("BSP leaf lump has an invalid record size")
+    leaf_count = len(leaves_raw) // 28
+
+    hull_reports = []
+    for model_index, model in enumerate(models):
+        # Headnodes are stored after mins/maxs/origin in the 64-byte dmodel record.
+        model_offset = model_index * 64
+        headnodes = struct.unpack_from("<4i", lumps[14], model_offset + 36)
+        for hull_index, root in enumerate(headnodes):
+            label = f"model {model_index} hull {hull_index}"
+            if hull_index == 0:
+                tree_report = walk_tree(root, nodes, "render " + label, leaf_count)
+            else:
+                tree_report = walk_tree(root, clipnodes, label)
+            hull_reports.append({
+                "model_index": model_index,
+                "hull_index": hull_index,
+                "headnode": root,
+                **tree_report,
+            })
+
+    return {
+        "plane_count": plane_count,
+        "render_node_count": node_count,
+        "clipnode_count": clipnode_count,
+        "leaf_count": leaf_count,
+        "model_hull_count": len(hull_reports),
+        "hulls": hull_reports,
+        "interpretation": (
+            "Validates BSP plane references, render-node leaf references, clipnode references, "
+            "terminal CONTENTS values, and cycles for all four hull roots of every BSP model. "
+            "This is structural integrity, not a proof of player walkability or runtime collision."
+        ),
+    }
+
+
 def inspect(path: Path) -> dict:
     data = path.read_bytes()
     if len(data) < 124:
@@ -132,6 +231,8 @@ def inspect(path: Path) -> dict:
         "excluded_sky_face_count": sky_face_count,
     }
 
+    collision_hull_audit = audit_collision_hulls(lumps, models)
+
     entities = parse_entities(lumps[0])
     counts = Counter(ent.get("classname", "<missing-classname>") for ent in entities)
 
@@ -193,6 +294,7 @@ def inspect(path: Path) -> dict:
         "entity_class_counts": dict(sorted(counts.items())),
         "player_spawn_points": spawn_points,
         "important_brush_entities": brush_entities,
+        "collision_hull_audit": collision_hull_audit,
         "model_bounds": models,
         "interpretation_notes": [
             "All coordinates and dimensions are raw GoldSrc Units; no Godot scale factor is assumed.",
@@ -219,5 +321,7 @@ if __name__ == "__main__":
         "entities": result["entity_count"],
         "spawn_points": len(result["player_spawn_points"]),
         "entity_class_counts": result["entity_class_counts"],
+        "collision_hulls": result["collision_hull_audit"]["model_hull_count"],
+        "clipnodes": result["collision_hull_audit"]["clipnode_count"],
     }, indent=2))
     print(f"Full geometry report: {output}")
