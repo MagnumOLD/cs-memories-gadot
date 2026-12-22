@@ -292,6 +292,11 @@ def shortest_route(start_id: int, target_ids: set[int], adjacency: dict[int, lis
         "approximate_length_goldsrc_units": round(length, 2),
         "start_area": path[0],
         "target_area": path[-1],
+        "area_path": path,
+        "center_path_goldsrc_units": [
+            [round(value, 3) for value in by_id[area_id]["center"]]
+            for area_id in path
+        ],
     }
 
 
