@@ -150,6 +150,7 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 	var bounds_min := Vector3(INF, INF, INF)
 	var bounds_max := Vector3(-INF, -INF, -INF)
 	var hitbox_count := 0
+	var group_bounds: Dictionary = {}
 
 	for attachment_node in skeleton.get_children():
 		if not (attachment_node is BoneAttachment3D):
@@ -179,12 +180,40 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 							var point := shape_transform * Vector3(x, y, z)
 							bounds_min = bounds_min.min(point)
 							bounds_max = bounds_max.max(point)
+							var group_id := int(area.get_meta("hitbox_group", 0))
+							if not group_bounds.has(group_id):
+								group_bounds[group_id] = {
+									"min": Vector3(INF, INF, INF),
+									"max": Vector3(-INF, -INF, -INF),
+									"count": 0,
+								}
+							var group_state: Dictionary = group_bounds[group_id]
+							group_state["min"] = (group_state["min"] as Vector3).min(point)
+							group_state["max"] = (group_state["max"] as Vector3).max(point)
+							group_state["count"] = int(group_state["count"]) + 1
+							group_bounds[group_id] = group_state
 				hitbox_count += 1
 				has_bounds = true
 
 	if not has_bounds:
 		return {"hitbox_count": hitbox_count, "available": false}
 	var size := bounds_max - bounds_min
+	var group_results: Array[Dictionary] = []
+	var group_ids: Array = group_bounds.keys()
+	group_ids.sort()
+	for group_id in group_ids:
+		var group_state: Dictionary = group_bounds[group_id]
+		var group_min: Vector3 = group_state["min"]
+		var group_max: Vector3 = group_state["max"]
+		var group_size := group_max - group_min
+		group_results.append({
+			"group": group_id,
+			"box_count": group_state["count"],
+			"min_godot": _vector_to_array(group_min),
+			"max_godot": _vector_to_array(group_max),
+			"size_godot": _vector_to_array(group_size),
+			"size_per_axis_goldsrc_units_at_provisional_0_025": _vector_to_array(group_size / PROVISIONAL_GOLDSRC_TO_GODOT),
+		})
 	return {
 		"available": true,
 		"hitbox_count": hitbox_count,
@@ -192,6 +221,7 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 		"max_godot": _vector_to_array(bounds_max),
 		"size_godot": _vector_to_array(size),
 		"size_per_axis_goldsrc_units_at_provisional_0_025": _vector_to_array(size / PROVISIONAL_GOLDSRC_TO_GODOT),
+		"hitbox_groups": group_results,
 	}
 
 
