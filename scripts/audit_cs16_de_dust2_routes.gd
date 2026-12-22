@@ -121,13 +121,28 @@ func _run_route(route: Dictionary) -> Dictionary:
 	motion_params.motion = Vector3.DOWN * 0.5
 	motion_params.margin = player.safe_margin
 	var test_motion_blocked := PhysicsServer3D.body_test_motion(player.get_rid(), motion_params, motion_result)
+	var floor_collider: Object = initial_floor_hit.get("collider")
+	var floor_layer := int(floor_collider.collision_layer) if floor_collider is CollisionObject3D else -1
+	var floor_mask := int(floor_collider.collision_mask) if floor_collider is CollisionObject3D else -1
 	print("Original spawn floor probe: ", initial_floor_hit,
+		" floor_collider_layer=", floor_layer, " floor_collider_mask=", floor_mask,
+		" floor_collider_transform=", floor_collider.global_transform if floor_collider is Node3D else Transform3D.IDENTITY,
+		" player_transform=", player.global_transform,
+		" player_shape_global_transform=", player_shape.global_transform,
 		" player_mask=", player.collision_mask, " player_layer=", player.collision_layer,
 		" hull_shape=", player_shape.shape, " hull_position=", player_shape.position,
 		" hull_size=", player_shape.shape.size if player_shape.shape is BoxShape3D else Vector3.ZERO,
 		" test_motion_blocked=", test_motion_blocked, " test_travel=", motion_result.get_travel())
 
-	for _frame in range(12):
+	await get_tree().physics_frame
+	motion_params.from = player.global_transform
+	var post_tick_motion_blocked := PhysicsServer3D.body_test_motion(player.get_rid(), motion_params, motion_result)
+	print("Post-first-tick collision probe: position=", player.global_position,
+		" on_floor=", player.on_floor, " godot_floor=", player.is_on_floor(),
+		" body_test_motion_blocked=", post_tick_motion_blocked,
+		" body_test_motion_travel=", motion_result.get_travel(),
+		" body_test_motion_remainder=", motion_result.get_remainder())
+	for _frame in range(11):
 		await get_tree().physics_frame
 	if not player.on_floor:
 		var spawn_position: Vector3 = player.position
