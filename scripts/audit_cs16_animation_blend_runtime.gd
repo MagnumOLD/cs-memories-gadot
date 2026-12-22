@@ -97,12 +97,12 @@ func _initialize() -> void:
 
 	var math_tests := {
 		"pitch_minus_15_degrees": CS16AnimationBlendScript.calculate_pitch_blend(-15.0) == 255,
-		"pitch_zero_degrees": CS16AnimationBlend.calculate_pitch_blend(0.0) == 127,
-		"pitch_plus_15_degrees": CS16AnimationBlend.calculate_pitch_blend(15.0) == 0,
+		"pitch_zero_degrees": CS16AnimationBlendScript.calculate_pitch_blend(0.0) == 127,
+		"pitch_plus_15_degrees": CS16AnimationBlendScript.calculate_pitch_blend(15.0) == 0,
 		"yaw_minus_90_degrees": int(CS16AnimationBlendScript.calculate_yaw_blend(-90.0, 0.0)["blend"]) == 255,
-		"yaw_zero_degrees": int(CS16AnimationBlend.calculate_yaw_blend(0.0, 0.0)["blend"]) == 128,
-		"yaw_plus_90_degrees": int(CS16AnimationBlend.calculate_yaw_blend(90.0, 0.0)["blend"]) == 0,
-		"yaw_reverse_at_180_degrees": float(CS16AnimationBlend.calculate_yaw_blend(180.0, 0.0)["movement_sign"]) == -1.0,
+		"yaw_zero_degrees": int(CS16AnimationBlendScript.calculate_yaw_blend(0.0, 0.0)["blend"]) == 128,
+		"yaw_plus_90_degrees": int(CS16AnimationBlendScript.calculate_yaw_blend(90.0, 0.0)["blend"]) == 0,
+		"yaw_reverse_at_180_degrees": float(CS16AnimationBlendScript.calculate_yaw_blend(180.0, 0.0)["movement_sign"]) == -1.0,
 	}
 	var math_passed := true
 	for value in math_tests.values():
