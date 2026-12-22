@@ -99,7 +99,7 @@ jobs:
           protected_zip="$(find "$tmp/outer" -type f -name 'CSM.zip_pass_*.zip' -print -quit)"
           if [[ -n "$protected_zip" ]]; then
             mkdir -p "$tmp/protected"
-            unzip -P "$ZIP_PASSWORD" -oq "$protected_zip" -d "$tmp/protected"
+            7z x -y -p"$ZIP_PASSWORD" "$protected_zip" "-o$tmp/protected"
           else
             mkdir -p "$tmp/protected"
             cp -a "$tmp/outer/." "$tmp/protected/"
