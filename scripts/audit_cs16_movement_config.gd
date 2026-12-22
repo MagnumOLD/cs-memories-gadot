@@ -4,8 +4,13 @@ class MockBody:
 	extends RefCounted
 	var can_stand := true
 
+	var ground_ahead := true
+
 	func has_headroom(_rise: float, _from_offset: Vector3 = Vector3.ZERO) -> bool:
 		return can_stand
+
+	func has_ground_ahead(_velocity: Vector3, _distance: float, _drop: float) -> bool:
+		return ground_ahead
 
 
 const ConfigFactory = preload("res://scripts/cs16_movement_config.gd")
@@ -47,6 +52,19 @@ func _initialize() -> void:
 	command.walk = false
 	command.move_input = Vector2(1.0, 0.0)
 	_check(simulation.get_max_speed(state, command) / UNIT, 221.0, "AK-47 maxspeed")
+
+	var friction_state = Movement.MovementState.new()
+	friction_state.on_floor = true
+	friction_state.velocity = Vector3(100.0 * UNIT, 0.0, 0.0)
+	var normal_ground := MockBody.new()
+	normal_ground.ground_ahead = true
+	simulation.apply_friction(normal_ground, friction_state, 0.01)
+	_check(friction_state.velocity.x / UNIT, 96.0, "normal ground friction")
+	friction_state.velocity = Vector3(100.0 * UNIT, 0.0, 0.0)
+	var edge_ground := MockBody.new()
+	edge_ground.ground_ahead = false
+	simulation.apply_friction(edge_ground, friction_state, 0.01)
+	_check(friction_state.velocity.x / UNIT, 92.0, "edge friction multiplier")
 
 	var body := MockBody.new()
 	var duck_state = Movement.MovementState.new()

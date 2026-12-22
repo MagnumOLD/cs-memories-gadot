@@ -34,6 +34,7 @@
 - duck transition: upstream использует линейный `move_toward` и меняет hull сразу. В проекте добавлен CS PM_Duck spline для grounded duck (0.4s), мгновенное изменение hull в воздухе и мгновенный PM_UnDuck при наличии headroom;
 - weapon-specific max speed и VIP/freeze states;
 - water movement и friction;
+- edge friction: в проект добавлен 16/34-Unit ground-ahead ray и множитель `sv_edgefriction=2`; геометрический результат raycast всё равно требует визуальной проверки;
 - фактическое столкновение с BSP геометрией.
 
 ## Ограничение столкновений

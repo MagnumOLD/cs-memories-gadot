@@ -115,6 +115,13 @@ GoldSrc client формирует командные оси из стандар�
 
 Источники: [PM_Duck](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.cpp), [PM_UnDuck](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.cpp).
 
+
+## Edge friction
+
+На земле `PM_Friction` проверяет точку на 16 Units вперёд по горизонтальной скорости и трассирует вниз 34 Units от нижней плоскости hull. Если земля впереди не найдена, обычный `sv_friction` умножается на `sv_edgefriction` (обычное значение 2). Это сильнее тормозит игрока у края платформы. В Godot-порту используется аналогичный луч из feet-origin позиции по collision mask карты.
+
+Также учтены пороги GoldSrc: `PM_Friction` не обрабатывает скорость ниже 0.1 Units/s, а `PM_WalkMove` сбрасывает скорость ниже 1 Unit/s.
+
 ## Что пока нельзя фиксировать
 
 1. ReGameDLL_CS и ReHLDS — открытые совместимые реализации, а не оригинальные бинарники Valve. Их исходники дают проверяемый эталон, но отдельные параметры ещё нужно сверить с vanilla CS 1.6.

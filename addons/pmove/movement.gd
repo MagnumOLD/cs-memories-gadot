@@ -381,17 +381,18 @@ class Simulation:
 		return cfg.max_speed * state.speed_scale
 
 
-	func apply_friction(state: MovementState, delta: float) -> void:
-		## Quake/HL ground friction: PM_Friction
+	func apply_friction(body, state: MovementState, delta: float) -> void:
+		## GoldSrc PM_Friction, including the forward edgefriction probe.
 		if state.no_friction:
 			return
 		var speed := state.velocity.length()
-		if speed < 0.1:
-			state.velocity.x = 0.0
-			state.velocity.z = 0.0
+		if speed < cfg.velocity_epsilon:
 			return
+		var friction := cfg.friction
+		if state.on_floor and body.has_method("has_ground_ahead") 				and not body.has_ground_ahead(state.velocity, cfg.edge_check_distance, cfg.edge_check_drop):
+			friction *= cfg.edge_friction
 		var control := maxf(speed, cfg.stop_speed)
-		var drop := control * cfg.friction * state.friction_scale * delta
+		var drop := control * friction * state.friction_scale * delta
 		var new_speed := maxf(speed - drop, 0.0)
 		state.velocity *= (new_speed / speed)
 
@@ -457,7 +458,7 @@ class Simulation:
 		return minf(command_speed * cmd.move_input.length(), get_max_speed(state, cmd))
 
 
-	func normal_movement(state: MovementState, cmd) -> void:
+	func normal_movement(body, state: MovementState, cmd) -> void:
 		## Ground/air movement — GoldSrc command magnitude and weapon speed cap.
 		var wish_dir: Vector3 = Movement.calc_wish_dir(cmd)
 		var wish_speed: float = get_wish_speed(state, cmd)
@@ -470,9 +471,13 @@ class Simulation:
 				state.is_jumping = true
 				air_accelerate(state, wish_dir, wish_speed, dt)
 			else:
-				apply_friction(state, dt)
+				apply_friction(body, state, dt)
 				state.velocity.y -= cfg.gravity * state.gravity_scale * dt
 				ground_accelerate(state, wish_dir, wish_speed, dt)
+				var horizontal_speed := Vector2(state.velocity.x, state.velocity.z).length()
+				if horizontal_speed < cfg.walk_stop_speed:
+					state.velocity.x = 0.0
+					state.velocity.z = 0.0
 		else:
 			state.velocity.y -= cfg.gravity * state.gravity_scale * dt
 			air_accelerate(state, wish_dir, wish_speed, dt)
@@ -560,7 +565,7 @@ class Simulation:
 
 		# Only attempt step path when there is meaningful horizontal velocity
 		var wanted_h: float = Vector2(saved_vel.x, saved_vel.z).length() * float(cmd.delta)
-		if wanted_h < 0.001:
+		if wanted_h < cfg.walk_stop_speed * float(cmd.delta):
 			state.velocity = normal_vel
 			return normal_on_floor if normal_on_floor else step_down(body, state)
 
@@ -780,7 +785,7 @@ class Simulation:
 			# Game-provided velocity (ladder, swimming, grapple, etc.) — skip normal physics.
 			state.velocity = state.override_velocity
 		else:
-			normal_movement(state, cmd)
+			normal_movement(body, state, cmd)
 
 		clamp_velocity(state)
 

@@ -22,6 +22,11 @@ static func create() -> Resource:
 	cfg.max_velocity = 2000.0 * UNIT_SCALE
 	cfg.water_speed = 200.0 * UNIT_SCALE
 	cfg.water_friction = 1.0
+	cfg.edge_friction = 2.0
+	cfg.edge_check_distance = 16.0 * UNIT_SCALE
+	cfg.edge_check_drop = 34.0 * UNIT_SCALE
+	cfg.velocity_epsilon = 0.1 * UNIT_SCALE
+	cfg.walk_stop_speed = 1.0 * UNIT_SCALE
 	cfg.step_height = 18.0 * UNIT_SCALE
 	cfg.stand_height = 72.0 * UNIT_SCALE
 	cfg.crouch_height = 50.0 * UNIT_SCALE

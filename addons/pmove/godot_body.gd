@@ -9,6 +9,7 @@
 ##   has_headroom(rise: float, from_offset := Vector3.ZERO) -> bool
 ##   can_move(motion: Vector3, from_offset := Vector3.ZERO) -> bool
 ##   surface_normal_below(point: Vector3) -> Vector3  (optional; ZERO when nothing is there)
+##   has_ground_ahead(velocity: Vector3, distance: float, drop: float) -> bool
 ##   global_position: Vector3  (get/set)
 ##   velocity: Vector3  (get/set)
 ##   yaw: float  (get/set)
@@ -140,6 +141,20 @@ func surface_normal_below(point: Vector3) -> Vector3:
 	_ray_params.exclude = [_body.get_rid()]
 	var hit := _body.get_world_3d().direct_space_state.intersect_ray(_ray_params)
 	return hit["normal"] if not hit.is_empty() else Vector3.ZERO
+
+
+func has_ground_ahead(velocity: Vector3, distance: float, drop: float) -> bool:
+	## GoldSrc PM_Friction's 16-Unit forward, 34-Unit downward point trace.
+	## Player origin in this controller is at the feet, matching the trace start.
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	if horizontal.length_squared() < 0.000001:
+		return true
+	var start := _body.global_position + horizontal.normalized() * distance + Vector3.UP * 0.01
+	_ray_params.from = start
+	_ray_params.to = start + Vector3.DOWN * drop
+	_ray_params.collision_mask = _body.collision_mask
+	_ray_params.exclude = [_body.get_rid()]
+	return not _body.get_world_3d().direct_space_state.intersect_ray(_ray_params).is_empty()
 
 
 func has_headroom(rise: float, from_offset := Vector3.ZERO) -> bool:

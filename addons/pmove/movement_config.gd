@@ -2,7 +2,7 @@ class_name PmoveConfig extends Resource
 ## Physics constants for one movement simulation instance.
 ## Construct one and pass it to PmoveServerMovement/PmoveClientMovement._init(), or save one as a .tres and
 ## give it to a PmoveCharacter3D.
-## Default values match GoldSrc/Half-Life physics scaled to Godot metres (1 unit = 1m).
+## CS 1.6 movement constants scaled to Godot metres (1 unit = 1m).
 ## Scripts load it by path (preload("res://addons/pmove/movement_config.gd")); the class name is
 ## for the inspector, and is prefixed so it can't collide with a game's own MovementConfig.
 
@@ -20,7 +20,12 @@ class_name PmoveConfig extends Resource
 @export var ladder_jump    := 6.75      # 270 sv_units — ladder dismount push-off speed
 @export var max_velocity   := 50.0      # 2000 sv_units — sv_maxvelocity
 @export var water_speed    := 5.0       # 200 sv_units — swim speed
-@export var water_friction := 1.0       # sv_waterfriction reference; water movement still needs parity validation
+@export var water_friction := 1.0       # water movement still needs parity validation
+@export var edge_friction := 2.0        # sv_edgefriction
+@export var edge_check_distance := 0.4 # 16 GoldSrc Units
+@export var edge_check_drop := 0.85    # 34 GoldSrc Units
+@export var velocity_epsilon := 0.0025 # 0.1 GoldSrc Units/s
+@export var walk_stop_speed := 0.025   # 1 GoldSrc Unit/s
 @export var step_height    := 0.45      # 18 sv_units — sv_stepsize
 @export var min_step_rise  := 0.003125  # ~3mm — minimum vertical rise to classify as a real step
 
