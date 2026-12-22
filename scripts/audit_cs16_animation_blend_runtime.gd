@@ -49,12 +49,15 @@ func _initialize() -> void:
 
 	var nine_blend_sequence: Dictionary = {}
 	var single_blend_sequence: Dictionary = {}
+	var gait_sequence: Dictionary = {}
 	for sequence in manifest.get("sequences", []):
 		if int(sequence.get("blend_count", 0)) == 9 and int(sequence.get("frame_count", 0)) > 2 and nine_blend_sequence.is_empty():
 			nine_blend_sequence = sequence
 		if int(sequence.get("blend_count", 0)) == 1 and int(sequence.get("frame_count", 0)) > 2 and single_blend_sequence.is_empty():
 			single_blend_sequence = sequence
-	if nine_blend_sequence.is_empty() or single_blend_sequence.is_empty():
+		if str(sequence.get("original_name", "")).to_lower() == "walk":
+			gait_sequence = sequence
+	if nine_blend_sequence.is_empty() or single_blend_sequence.is_empty() or gait_sequence.is_empty():
 		push_error("Could not find representative single-blend and nine-blend sequences")
 		quit(1)
 		return
@@ -95,6 +98,31 @@ func _initialize() -> void:
 	max_position_error = maxf(max_position_error, float(single_result["max_position_error"]))
 	max_rotation_error = maxf(max_rotation_error, float(single_result["max_rotation_error_degrees"]))
 
+	var transition_test := _audit_sequence_transition(
+		controller, tested_skeleton, tested_player, reference_skeleton, reference_player,
+		nine_blend_sequence, single_blend_sequence, nine_time, single_time
+	)
+	var gait_test := _audit_gait_overlay(
+		controller, tested_skeleton, tested_player, reference_skeleton, reference_player,
+		nine_blend_sequence, gait_sequence, nine_time
+	)
+	var gait_frame_tests := {
+		"linear_movement": is_equal_approx(
+			CS16AnimationBlendScript.advance_gait_frame(2.0, 0.1, 25.0,
+				{"frame_count": 10, "fps": 30.0, "linear_movement": [100.0, 0.0, 0.0]}),
+			4.5
+		),
+		"fps_fallback": is_equal_approx(
+			CS16AnimationBlendScript.advance_gait_frame(2.0, 0.1, 0.0,
+				{"frame_count": 40, "fps": 30.0, "linear_movement": [0.0, 0.0, 0.0]}),
+			5.0
+		),
+		"wraps_frame_count": is_equal_approx(
+			CS16AnimationBlendScript.advance_gait_frame(39.0, 0.1, 0.0,
+				{"frame_count": 40, "fps": 30.0, "linear_movement": [0.0, 0.0, 0.0]}),
+			2.0
+		),
+	}
 	var math_tests := {
 		"pitch_minus_15_degrees": CS16AnimationBlendScript.calculate_pitch_blend(-15.0) == 255,
 		"pitch_zero_degrees": CS16AnimationBlendScript.calculate_pitch_blend(0.0) == 127,
@@ -113,20 +141,27 @@ func _initialize() -> void:
 	for result in tests:
 		if not bool(result["passed"]):
 			tests_passed = false
+	var extended_tests_passed := bool(transition_test["passed"]) and bool(gait_test["passed"])
+	for value in gait_frame_tests.values():
+		if not bool(value):
+			extended_tests_passed = false
 	var report := {
 		"model": MODEL_NAME,
 		"nine_blend_sequence_index": nine_blend_sequence["index"],
 		"single_blend_sequence_index": single_blend_sequence["index"],
 		"corner_and_single_clip_tests": tests,
 		"blend_input_math_tests": math_tests,
+		"sequence_transition_test": transition_test,
+		"gait_overlay_test": gait_test,
+		"gait_frame_tests": gait_frame_tests,
 		"maximum_position_error_godot_units": max_position_error,
 		"maximum_rotation_error_degrees": max_rotation_error,
 		"position_tolerance_godot_units": POSITION_TOLERANCE,
 		"rotation_tolerance_degrees": ROTATION_TOLERANCE_DEGREES,
-		"passed": tests_passed and math_passed,
+		"passed": tests_passed and math_passed and extended_tests_passed,
 		"limitations": [
 			"Tests the base single-clip and 3x3 corner-selection pose application.",
-			"Continuous gait overlay and 0.2-second sequence transitions are not implemented yet.",
+			"Tests the 0.2-second sequence transition, GoldSrc lower-body gait overlay, and gait frame advancement.",
 		]
 	}
 	var output := FileAccess.open("res://cs16-animation-blend-runtime-audit.json", FileAccess.WRITE)
@@ -158,7 +193,7 @@ func _compare_controller_to_animation_player(
 		reference_clip: String,
 		gait_walk: bool
 	) -> Dictionary:
-	if not controller.apply_sequence(sequence_index, time_seconds, yaw_blend, pitch_blend, gait_walk):
+	if not controller.apply_sequence(sequence_index, time_seconds, yaw_blend, pitch_blend, gait_walk, 0.2):
 		return {"passed": false, "max_position_error": 999.0, "max_rotation_error_degrees": 999.0, "error": "controller rejected sequence"}
 	reference_skeleton.reset_bone_poses()
 	reference_player.play(reference_clip)
@@ -183,3 +218,118 @@ func _compare_controller_to_animation_player(
 
 func _safe_import_name(value: String) -> String:
 	return value.replace(" ", "_").replace("/", "_").to_lower()
+
+
+func _audit_sequence_transition(
+		controller: CS16AnimationBlend,
+		tested_skeleton: Skeleton3D,
+		tested_player: AnimationPlayer,
+		reference_skeleton: Skeleton3D,
+		reference_player: AnimationPlayer,
+		previous_sequence: Dictionary,
+		next_sequence: Dictionary,
+		previous_time: float,
+		next_time: float
+	) -> Dictionary:
+	controller.configure(tested_player, tested_skeleton, _load_manifest())
+	var previous_clip := _safe_import_name(str(previous_sequence["imported_names"][0]))
+	var next_clip := _safe_import_name(str(next_sequence["imported_names"][0]))
+	if not controller.apply_sequence(int(previous_sequence["index"]), previous_time, 0.0, 0.0):
+		return {"passed": false, "error": "could not apply previous transition sequence"}
+	var previous_positions: Array[Vector3] = []
+	var previous_rotations: Array[Quaternion] = []
+	for bone_index in range(tested_skeleton.get_bone_count()):
+		previous_positions.append(tested_skeleton.get_bone_pose_position(bone_index))
+		previous_rotations.append(tested_skeleton.get_bone_pose_rotation(bone_index))
+	if not controller.apply_sequence(int(next_sequence["index"]), next_time, 127.0, 127.0, false, 0.1):
+		return {"passed": false, "error": "could not apply next transition sequence"}
+	reference_skeleton.reset_bone_poses()
+	reference_player.play(next_clip)
+	reference_player.seek(next_time, true)
+	reference_player.advance(0.0)
+	var max_position_error := 0.0
+	var max_rotation_error := 0.0
+	for bone_index in range(tested_skeleton.get_bone_count()):
+		var expected_position := reference_skeleton.get_bone_pose_position(bone_index).lerp(previous_positions[bone_index], 0.5)
+		var expected_rotation := reference_skeleton.get_bone_pose_rotation(bone_index).slerp(previous_rotations[bone_index], 0.5).normalized()
+		max_position_error = maxf(max_position_error, expected_position.distance_to(tested_skeleton.get_bone_pose_position(bone_index)))
+		max_rotation_error = maxf(max_rotation_error, rad_to_deg(expected_rotation.angle_to(tested_skeleton.get_bone_pose_rotation(bone_index))))
+	return {
+		"passed": max_position_error <= POSITION_TOLERANCE and max_rotation_error <= ROTATION_TOLERANCE_DEGREES,
+		"max_position_error": max_position_error,
+		"max_rotation_error_degrees": max_rotation_error,
+		"transition_seconds": 0.2,
+		"sampled_at_seconds": 0.1,
+	}
+
+
+func _audit_gait_overlay(
+		controller: CS16AnimationBlend,
+		tested_skeleton: Skeleton3D,
+		tested_player: AnimationPlayer,
+		reference_skeleton: Skeleton3D,
+		reference_player: AnimationPlayer,
+		base_sequence: Dictionary,
+		gait_sequence: Dictionary,
+		base_time: float
+	) -> Dictionary:
+	controller.configure(tested_player, tested_skeleton, _load_manifest())
+	var base_clip := _safe_import_name(str(base_sequence["imported_names"][0]))
+	var gait_clip := _safe_import_name(str(gait_sequence["imported_names"][0]))
+	var gait_time := 0.1
+	if not controller.apply_sequence(
+			int(base_sequence["index"]), base_time, 0.0, 0.0, false, 0.2,
+			int(gait_sequence["index"]), gait_time, true):
+		return {"passed": false, "error": "could not apply gait overlay"}
+
+	reference_skeleton.reset_bone_poses()
+	reference_player.play(base_clip)
+	reference_player.seek(base_time, true)
+	reference_player.advance(0.0)
+	var base_positions: Array[Vector3] = []
+	var base_rotations: Array[Quaternion] = []
+	for bone_index in range(reference_skeleton.get_bone_count()):
+		base_positions.append(reference_skeleton.get_bone_pose_position(bone_index))
+		base_rotations.append(reference_skeleton.get_bone_pose_rotation(bone_index))
+
+	reference_skeleton.reset_bone_poses()
+	reference_player.play(gait_clip)
+	reference_player.seek(gait_time, true)
+	reference_player.advance(0.0)
+	var gait_positions: Array[Vector3] = []
+	var gait_rotations: Array[Quaternion] = []
+	for bone_index in range(reference_skeleton.get_bone_count()):
+		gait_positions.append(reference_skeleton.get_bone_pose_position(bone_index))
+		gait_rotations.append(reference_skeleton.get_bone_pose_rotation(bone_index))
+
+	var copy_gait_bones := true
+	var max_position_error := 0.0
+	var max_rotation_error := 0.0
+	for bone_index in range(tested_skeleton.get_bone_count()):
+		var bone_name := String(tested_skeleton.get_bone_name(bone_index))
+		if bone_name == "Bip01 Spine":
+			copy_gait_bones = false
+		elif tested_skeleton.get_bone_parent(bone_index) >= 0:
+			var parent_name := String(tested_skeleton.get_bone_name(tested_skeleton.get_bone_parent(bone_index)))
+			if parent_name == "Bip01 Pelvis":
+				copy_gait_bones = true
+		var expected_position := gait_positions[bone_index] if copy_gait_bones else base_positions[bone_index]
+		var expected_rotation := gait_rotations[bone_index] if copy_gait_bones else base_rotations[bone_index]
+		max_position_error = maxf(max_position_error, expected_position.distance_to(tested_skeleton.get_bone_pose_position(bone_index)))
+		max_rotation_error = maxf(max_rotation_error, rad_to_deg(expected_rotation.angle_to(tested_skeleton.get_bone_pose_rotation(bone_index))))
+	return {
+		"passed": max_position_error <= POSITION_TOLERANCE and max_rotation_error <= ROTATION_TOLERANCE_DEGREES,
+		"max_position_error": max_position_error,
+		"max_rotation_error_degrees": max_rotation_error,
+		"gait_sequence_index": gait_sequence["index"],
+		"gait_sequence_name": gait_sequence["original_name"],
+	}
+
+
+func _load_manifest() -> Dictionary:
+	var file := FileAccess.open("res://models/player/%s/animation_blends.json" % MODEL_NAME, FileAccess.READ)
+	if file == null:
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	return parsed if parsed is Dictionary else {}
