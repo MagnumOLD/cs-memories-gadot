@@ -303,6 +303,8 @@ jobs:
               exit "$audit_status"
             fi
           fi
+          test -s player-model-bounds-audit.json
+          python -m json.tool player-model-bounds-audit.json > /dev/null
 
       - name: Upload classic player model bounds audit
         uses: actions/upload-artifact@v4
