@@ -234,9 +234,10 @@ def parse_spawns(bsp_path: Path) -> list[dict]:
     return spawns
 
 
-def nearest_area(point: list[float], areas: list[dict]) -> tuple[dict, float]:
+def nearest_area(point: list[float], areas: list[dict]) -> tuple[dict, float, list[float]]:
     best_area = None
     best_distance = math.inf
+    best_surface_point = None
     for area in areas:
         lo_x, lo_y, lo_z, hi_x, hi_y, hi_z, ne_z, sw_z = area["corners"]
         x = min(max(point[0], lo_x), hi_x)
@@ -249,13 +250,15 @@ def nearest_area(point: list[float], areas: list[dict]) -> tuple[dict, float]:
             + u * v * hi_z
             + (1.0 - u) * v * sw_z
         )
-        distance = math.dist(point, (x, y, surface_z))
+        surface_point = [x, y, surface_z]
+        distance = math.dist(point, surface_point)
         if distance < best_distance:
             best_area = area
             best_distance = distance
-    if best_area is None:
+            best_surface_point = surface_point
+    if best_area is None or best_surface_point is None:
         raise ValueError("NAV contains no areas")
-    return best_area, best_distance
+    return best_area, best_distance, best_surface_point
 
 
 def shortest_route(start_id: int, target_ids: set[int], adjacency: dict[int, list[int]], by_id: dict[int, dict]):
@@ -343,11 +346,15 @@ def audit(nav_path: Path, bsp_path: Path) -> dict:
         per_site = {"BombsiteA": [], "BombsiteB": []}
         nearest_distances = []
         for index, spawn in enumerate(team_spawns):
-            area, distance = nearest_area(spawn["origin"], nav["areas"])
+            # GoldSrc player origin is the center of the 32x32x72 hull; NAV surfaces
+            # describe the floor, so compare against the feet position (origin.z - 36).
+            feet_origin = [spawn["origin"][0], spawn["origin"][1], spawn["origin"][2] - 36.0]
+            area, distance, surface_point = nearest_area(feet_origin, nav["areas"])
             nearest_distances.append(distance)
-            if distance > 72.0:
+            if distance > 32.0:
                 raise ValueError(
-                    f"{team} spawn {index + 1} is {distance:.2f} GoldSrc units from the nearest NAV area"
+                    f"{team} spawn {index + 1} feet are {distance:.2f} GoldSrc units "
+                    "from the nearest NAV area (maximum 32)"
                 )
             routes = {}
             for site, targets in bombsite_areas.items():
@@ -362,6 +369,8 @@ def audit(nav_path: Path, bsp_path: Path) -> dict:
                 "team": team,
                 "spawn_index": index + 1,
                 "origin_goldsrc_units": spawn["origin"],
+                "feet_origin_goldsrc_units": feet_origin,
+                "nearest_nav_surface_point_goldsrc_units": [round(value, 3) for value in surface_point],
                 "nearest_area_id": area["id"],
                 "nearest_area_place": area["place"],
                 "nearest_nav_surface_distance_goldsrc_units": round(distance, 2),
@@ -418,7 +427,7 @@ def audit(nav_path: Path, bsp_path: Path) -> dict:
         "limitations": [
             "This validates the original NAV graph and connectivity from every BSP player spawn to both bombsite regions.",
             "NAV connectivity is not proof that the Godot collision geometry is physically walkable or that CS 1.6 movement can traverse every route.",
-            "The nearest-area check uses the NAV area's bilinearly interpolated surface height and a 72 GoldSrc Unit tolerance (the standing player hull height).",
+            "The nearest-area check converts the GoldSrc player origin to feet using the original -36 Unit hull minimum, then compares it to the NAV area's bilinearly interpolated surface with a 32 Unit tolerance (the player hull width).",
         ],
     }
 
