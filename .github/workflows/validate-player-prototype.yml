@@ -31,7 +31,7 @@ concurrency:
 jobs:
   validate-and-package:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -184,6 +184,20 @@ jobs:
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 1800 res://scenes/tests/pmove_runtime_test.tscn 2>&1 | tee pmove-runtime-audit.log
           grep -q 'CS16 pmove runtime audit passed' pmove-runtime-audit.log
+
+      - name: Exercise CS16 pmove on imported de_dust2 NAV routes
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30000 --script res://scripts/audit_cs16_de_dust2_routes.gd 2>&1 | tee de-dust2-physical-route-audit.log
+          grep -q 'CS16 de_dust2 physical route audit passed' de-dust2-physical-route-audit.log
+          python -m json.tool de-dust2-physical-route-audit.json > /dev/null
+
+      - name: Upload de_dust2 physical route audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-physical-route-audit
+          path: de-dust2-physical-route-audit.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Validate portable main scene without GDExtension
         run: |
