@@ -170,7 +170,6 @@ def main() -> int:
             "sequence_names_matched": len(name_matches),
             "sequence_name_match_ratio": round(len(name_matches) / max(1, source["sequence_count"]), 4),
             "missing_sequences": missing_sequences,
-            "duplicate_or_ambiguous_sequence_names": duplicate_or_ambiguous_names,
             "duration_comparisons": duration_comparisons,
             "loop_and_track_metadata": loop_matches,
             "source_sequences": source["sequences"],
