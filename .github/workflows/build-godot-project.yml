@@ -11,6 +11,7 @@ on:
       - "scripts/inspect_bsp_sky_brushes.py"
       - "scripts/audit_bsp_textures.py"
       - "scripts/audit_bsp_architecture_caps.py"
+      - "scripts/classify_de_dust2_roof_reference.py"
       - "docs/DE_DUST2_ARCHITECTURE_CAP_AUDIT.md"
       - ".github/workflows/build-godot-project.yml"
       - "scripts/audit_player_model_bounds.gd"
@@ -235,6 +236,25 @@ jobs:
         with:
           name: de-dust2-architecture-cap-audit
           path: de-dust2-architecture-cap-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Install Pillow for target roof reference classification
+        run: python -m pip install Pillow==11.3.0
+
+      - name: Classify target roof regions against ordinary BSP geometry
+        run: >-
+          python scripts/classify_de_dust2_roof_reference.py
+          docs/references/de_dust2_classic_opened_top.jpeg
+          docs/references/de_dust2_roof_registration.json
+          de-dust2-architecture-cap-audit.json
+          --report de-dust2-roof-reference-classification.json
+
+      - name: Upload target roof reference classification
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-roof-reference-classification
+          path: de-dust2-roof-reference-classification.json
           if-no-files-found: error
           retention-days: 14
 
