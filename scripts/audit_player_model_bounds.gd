@@ -168,7 +168,7 @@ func _collect_animation_players(node: Node, result: Array[Dictionary]) -> void:
 			var track_types: Dictionary = {}
 			for track_index in range(animation.get_track_count()):
 				var track_type := animation.track_get_type(track_index)
-				var type_name := Animation.TrackType.keys()[track_type]
+				var type_name := str(track_type)
 				track_types[type_name] = int(track_types.get(type_name, 0)) + 1
 			animations.append({
 					"name": String(animation_name),
