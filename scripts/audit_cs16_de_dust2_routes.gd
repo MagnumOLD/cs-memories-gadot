@@ -124,9 +124,28 @@ func _run_route(route: Dictionary) -> Dictionary:
 	var floor_collider: Object = initial_floor_hit.get("collider")
 	var floor_layer := int(floor_collider.collision_layer) if floor_collider is CollisionObject3D else -1
 	var floor_mask := int(floor_collider.collision_mask) if floor_collider is CollisionObject3D else -1
+	var collider_shapes: Array[Dictionary] = []
+	if floor_collider is Node:
+		for child in floor_collider.get_children():
+			if child is CollisionShape3D:
+				collider_shapes.append({
+					"name": child.name,
+					"type": child.shape.get_class() if child.shape != null else "null",
+					"disabled": child.disabled,
+					"global_transform": child.global_transform,
+					"concave_faces": child.shape.get_faces().size() / 3 if child.shape is ConcavePolygonShape3D else -1,
+				})
+	var overlap_query := PhysicsShapeQueryParameters3D.new()
+	overlap_query.shape = player_shape.shape
+	overlap_query.transform = player_shape.global_transform.translated(Vector3.DOWN * 0.15)
+	overlap_query.collision_mask = player.collision_mask
+	overlap_query.exclude = [player.get_rid()]
+	var forced_overlap_hits := world.get_world_3d().direct_space_state.intersect_shape(overlap_query, 8)
 	print("Original spawn floor probe: ", initial_floor_hit,
 		" floor_collider_layer=", floor_layer, " floor_collider_mask=", floor_mask,
 		" floor_collider_transform=", floor_collider.global_transform if floor_collider is Node3D else Transform3D.IDENTITY,
+		" floor_collider_shapes=", collider_shapes,
+		" forced_hull_overlap_hits=", forced_overlap_hits,
 		" player_transform=", player.global_transform,
 		" player_shape_global_transform=", player_shape.global_transform,
 		" player_mask=", player.collision_mask, " player_layer=", player.collision_layer,
