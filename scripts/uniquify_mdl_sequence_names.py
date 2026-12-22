@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Give duplicate GoldSrc MDL sequence labels unique temporary names for import.
+"""Expand GoldSrc MDL animation blends into unique temporary sequence descriptors.
 
-The original MDL files are restored from Git immediately after import. Only the
-generated Godot AnimationLibrary keeps the deterministic sequence-index suffix.
+Godot's current GoldSrc importer reads blend zero only. This import-time rewrite
+creates one descriptor per original blend and points it at that blend's original
+MDL animation data. Original MDLs are restored from Git immediately after import.
 """
 
 from __future__ import annotations
@@ -16,10 +17,29 @@ from pathlib import Path
 HEADER_SIZE = 244
 SEQUENCE_RECORD_SIZE = 176
 SEQUENCE_COUNT_OFFSET = 164
+BONE_COUNT_OFFSET = 140
+MAX_IMPORTED_SEQUENCES = 2048
+MODEL_NAMES = ("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
 
 
-def read_name(data: bytes, offset: int) -> str:
-    return data[offset:offset + 32].split(b"\0", 1)[0].decode("latin-1", errors="replace")
+def safe_import_name(value: str) -> str:
+    return value.replace(" ", "_").replace("/", "_").lower()
+
+
+def read_c_string(data: bytes, offset: int, length: int) -> str:
+    return data[offset:offset + length].split(b"\0", 1)[0].decode("latin-1", errors="replace")
+
+
+def make_label(original: str, sequence_index: int, blend_index: int, blend_count: int, duplicate: bool, width: int = 3) -> str:
+    if blend_count > 1:
+        suffix = f"_s{sequence_index:0{width}d}_b{blend_index:02d}"
+    elif duplicate:
+        suffix = f"_s{sequence_index:0{width}d}"
+    else:
+        suffix = ""
+    if not suffix:
+        return original
+    return original[: 31 - len(suffix)] + suffix
 
 
 def patch_model(path: Path) -> dict:
@@ -29,47 +49,101 @@ def patch_model(path: Path) -> dict:
     if struct.unpack_from("<i", data, 4)[0] != 10:
         raise ValueError(f"{path}: expected GoldSrc MDL v10")
 
-    count, offset = struct.unpack_from("<ii", data, SEQUENCE_COUNT_OFFSET)
-    if count < 0 or count > 2048 or (count and not (HEADER_SIZE <= offset <= len(data) - count * SEQUENCE_RECORD_SIZE)):
-        raise ValueError(f"{path}: invalid sequence table ({count}, {offset})")
+    bone_count, bone_offset = struct.unpack_from("<ii", data, BONE_COUNT_OFFSET)
+    sequence_count, sequence_offset = struct.unpack_from("<ii", data, SEQUENCE_COUNT_OFFSET)
+    if not 0 < bone_count <= 128:
+        raise ValueError(f"{path}: invalid bone count {bone_count}")
+    if not 0 < sequence_count <= 2048:
+        raise ValueError(f"{path}: invalid sequence count {sequence_count}")
+    if bone_offset < HEADER_SIZE or bone_offset + bone_count * 112 > len(data):
+        raise ValueError(f"{path}: bone table outside file")
+    if sequence_offset < HEADER_SIZE or sequence_offset + sequence_count * SEQUENCE_RECORD_SIZE > len(data):
+        raise ValueError(f"{path}: sequence table outside file")
 
-    names = [read_name(data, offset + i * SEQUENCE_RECORD_SIZE) for i in range(count)]
-    if any(not name for name in names):
-        raise ValueError(f"{path}: empty sequence label found")
-    groups: dict[str, list[int]] = defaultdict(list)
-    for index, name in enumerate(names):
-        groups[name].append(index)
+    source_sequences = []
+    normalized_groups: dict[str, list[int]] = defaultdict(list)
+    for index in range(sequence_count):
+        record_offset = sequence_offset + index * SEQUENCE_RECORD_SIZE
+        name = read_c_string(data, record_offset, 32)
+        blend_count = struct.unpack_from("<i", data, record_offset + 120)[0]
+        animation_offset = struct.unpack_from("<i", data, record_offset + 124)[0]
+        sequence_group = struct.unpack_from("<i", data, record_offset + 156)[0]
+        if not name or not 1 <= blend_count <= 9:
+            raise ValueError(f"{path}: invalid sequence {index}: {name!r}, blends={blend_count}")
+        if sequence_group != 0:
+            raise ValueError(f"{path}: sequence {index} uses external sequence group {sequence_group}")
+        if animation_offset <= 0 or animation_offset + blend_count * bone_count * 12 > len(data):
+            raise ValueError(f"{path}: sequence {index} animation blend tables lie outside file")
+        safe_base = safe_import_name(name)
+        normalized_groups[safe_base].append(index)
+        source_sequences.append({
+            "index": index,
+            "name": name,
+            "blend_count": blend_count,
+            "animation_offset": animation_offset,
+            "sequence_group": sequence_group,
+            "record_offset": record_offset,
+        })
 
-    duplicate_groups = {name: indices for name, indices in groups.items() if len(indices) > 1}
-    reserved = {name for name, indices in groups.items() if len(indices) == 1}
-    changes = []
-    for original, indices in duplicate_groups.items():
-        for index in indices:
+    expanded_records = []
+    manifest_sequences = []
+    used_names: set[str] = set()
+    for sequence in source_sequences:
+        index = sequence["index"]
+        original_name = sequence["name"]
+        blend_count = sequence["blend_count"]
+        duplicate = len(normalized_groups[safe_import_name(original_name)]) > 1
+        imported_names = []
+        for blend_index in range(blend_count):
             width = 3
-            while True:
-                suffix = f"_s{index:0{width}d}"
-                candidate = original[: 31 - len(suffix)] + suffix
-                if candidate not in reserved:
-                    break
+            label = make_label(original_name, index, blend_index, blend_count, duplicate, width)
+            while safe_import_name(label) in used_names:
                 width += 1
                 if width > 8:
-                    raise ValueError(f"{path}: could not generate a unique label for sequence {index}")
-            encoded = candidate.encode("latin-1")
+                    raise ValueError(f"{path}: could not generate unique label for sequence {index}, blend {blend_index}")
+                label = make_label(original_name, index, blend_index, blend_count, duplicate, width)
+            encoded = label.encode("latin-1")
             if len(encoded) > 31:
-                raise ValueError(f"{path}: generated label exceeds MDL label field")
-            record = offset + index * SEQUENCE_RECORD_SIZE
-            data[record:record + 32] = encoded.ljust(32, b"\0")
-            reserved.add(candidate)
-            changes.append({"index": index, "original_name": original, "import_name": candidate})
+                raise ValueError(f"{path}: generated sequence label exceeds 31 bytes")
+            safe_name = safe_import_name(label)
+            if safe_name in used_names:
+                raise ValueError(f"{path}: generated duplicate import label {safe_name}")
+            used_names.add(safe_name)
 
-    if changes:
-        path.write_bytes(data)
+            descriptor = bytearray(data[sequence["record_offset"]:sequence["record_offset"] + SEQUENCE_RECORD_SIZE])
+            descriptor[0:32] = encoded.ljust(32, b"\0")
+            struct.pack_into("<i", descriptor, 120, 1)
+            blend_animation_offset = sequence["animation_offset"] + blend_index * bone_count * 12
+            struct.pack_into("<i", descriptor, 124, blend_animation_offset)
+            expanded_records.append(bytes(descriptor))
+            imported_names.append(label)
+
+        manifest_sequences.append({
+            "index": index,
+            "original_name": original_name,
+            "blend_count": blend_count,
+            "imported_names": imported_names,
+        })
+
+    if len(expanded_records) > MAX_IMPORTED_SEQUENCES:
+        raise ValueError(f"{path}: expanded sequence count {len(expanded_records)} exceeds importer limit {MAX_IMPORTED_SEQUENCES}")
+
+    new_sequence_offset = (len(data) + 3) & ~3
+    if new_sequence_offset > len(data):
+        data.extend(b"\0" * (new_sequence_offset - len(data)))
+    data.extend(b"".join(expanded_records))
+    struct.pack_into("<i", data, SEQUENCE_COUNT_OFFSET, len(expanded_records))
+    struct.pack_into("<i", data, SEQUENCE_COUNT_OFFSET + 4, new_sequence_offset)
+    struct.pack_into("<i", data, 72, len(data))
+    path.write_bytes(data)
+
     return {
         "model": path.stem,
-        "sequence_count": count,
-        "duplicate_label_groups": len(duplicate_groups),
-        "renamed_sequence_count": len(changes),
-        "changes": changes,
+        "source_sequence_count": sequence_count,
+        "source_blend_count": sum(item["blend_count"] for item in source_sequences),
+        "multi_blend_sequence_count": sum(1 for item in source_sequences if item["blend_count"] > 1),
+        "expanded_sequence_count": len(expanded_records),
+        "sequences": manifest_sequences,
     }
 
 
@@ -79,17 +153,18 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, required=True)
     args = parser.parse_args()
 
-    names = ("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
-    results = [patch_model(args.models_dir / name / f"{name}.mdl") for name in names]
+    results = [patch_model(args.models_dir / name / f"{name}.mdl") for name in MODEL_NAMES]
     report = {
-        "purpose": "Temporary unique labels prevent Godot AnimationLibrary from discarding MDL sequences with duplicate labels.",
+        "purpose": "Temporarily expand every source MDL sequence blend into a separate importer sequence descriptor; original MDL files are restored from Git after import.",
         "models": results,
-        "total_sequences": sum(item["sequence_count"] for item in results),
-        "renamed_sequences": sum(item["renamed_sequence_count"] for item in results),
+        "total_source_sequences": sum(item["source_sequence_count"] for item in results),
+        "total_source_blends": sum(item["source_blend_count"] for item in results),
+        "total_expanded_import_sequences": sum(item["expanded_sequence_count"] for item in results),
+        "total_multi_blend_sequences": sum(item["multi_blend_sequence_count"] for item in results),
     }
     args.manifest.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
-    print("Duplicate MDL sequence labels disambiguated for import.")
+    print("All GoldSrc MDL animation blends expanded into separate import clips.")
     return 0
 
 
