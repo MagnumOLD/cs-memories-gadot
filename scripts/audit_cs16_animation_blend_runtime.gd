@@ -107,6 +107,10 @@ func _initialize() -> void:
 		nine_blend_sequence, gait_sequence, nine_time
 	)
 	var gait_frame_tests := {
+		"gait_overlay_walk_allowed": CS16AnimationBlendScript.is_gait_overlay_allowed(3),
+		"gait_overlay_death_disabled": not CS16AnimationBlendScript.is_gait_overlay_allowed(101),
+		"gait_overlay_swim_disabled": not CS16AnimationBlendScript.is_gait_overlay_allowed(8),
+		"gait_overlay_emotion_disabled": not CS16AnimationBlendScript.is_gait_overlay_allowed(198),
 		"linear_movement": is_equal_approx(
 			CS16AnimationBlendScript.advance_gait_frame(2.0, 0.1, 25.0,
 				{"frame_count": 10, "fps": 30.0, "linear_movement": [100.0, 0.0, 0.0]}),

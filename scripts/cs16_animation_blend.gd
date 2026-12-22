@@ -85,7 +85,7 @@ func apply_sequence(
 		if _transition_elapsed >= SEQUENCE_TRANSITION_SECONDS:
 			_transition_active = false
 
-	if gait_overlay_enabled and gait_sequence_index >= 0:
+	if gait_overlay_enabled and gait_sequence_index >= 0 and is_gait_overlay_allowed(sequence_index):
 		var gait_sequence: Dictionary = _sequences.get(gait_sequence_index, {})
 		if not gait_sequence.is_empty():
 			var gait_pose := _sample_sequence_pose(gait_sequence, gait_time_seconds, yaw_blend, pitch_blend, false)
@@ -181,6 +181,13 @@ static func advance_gait_frame(
 	else:
 		advance = float(sequence.get("fps", 0.0)) * clampf(delta_seconds, 0.0, 1.0) * playback_rate
 	return fposmod(current_frame + advance, frame_count)
+
+
+static func is_gait_overlay_allowed(sequence_index: int) -> bool:
+	var is_death_sequence := sequence_index >= 101 and sequence_index <= 159
+	var is_emotion_sequence := sequence_index >= 198 and sequence_index <= 207
+	var is_swim_sequence := sequence_index == 8 or sequence_index == 9
+	return not is_death_sequence and not is_emotion_sequence and not is_swim_sequence
 
 
 static func calculate_pitch_blend(pitch_degrees: float) -> int:
