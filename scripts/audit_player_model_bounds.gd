@@ -178,7 +178,7 @@ func _collect_animation_players(node: Node, result: Array[Dictionary]) -> void:
 					"track_types": track_types,
 				})
 		result.append({
-			"name": str(animation_player.get_path()),
+			"name": String(animation_player.name),
 			"animation_count": animations.size(),
 			"animations": animations,
 		})

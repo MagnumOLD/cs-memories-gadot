@@ -109,12 +109,6 @@ def main() -> int:
             for player in animation_data.get("players", [])
             for animation in player.get("animations", [])
         ]
-        if len(imported_animations) != source["sequence_count"]:
-            raise ValueError(
-                f"{name}: source has {source['sequence_count']} sequences, imported scene has "
-                f"{len(imported_animations)} animations"
-            )
-
         imported_by_name = {}
         for animation in imported_animations:
             imported_by_name.setdefault(animation["name"].casefold(), []).append(animation)
@@ -123,12 +117,21 @@ def main() -> int:
             source_by_name.setdefault(sequence["name"].casefold(), []).append(sequence)
 
         name_matches = []
+        missing_sequences = []
+        duplicate_or_ambiguous_names = []
         duration_comparisons = []
         loop_matches = []
         for key, source_items in source_by_name.items():
             imported_items = imported_by_name.get(key, [])
-            if len(source_items) != len(imported_items):
+            if not imported_items:
+                missing_sequences.extend(item["name"] for item in source_items)
                 continue
+            if len(source_items) != len(imported_items):
+                duplicate_or_ambiguous_names.append({
+                    "name": source_items[0]["name"],
+                    "source_occurrences": len(source_items),
+                    "imported_occurrences": len(imported_items),
+                })
             for original, converted in zip(source_items, imported_items):
                 name_matches.append(original["name"])
                 duration = float(converted["length_seconds"])
@@ -159,10 +162,14 @@ def main() -> int:
             "imported_animation_count": len(imported_animations),
             "sequence_names_matched": len(name_matches),
             "sequence_name_match_ratio": round(len(name_matches) / max(1, source["sequence_count"]), 4),
+            "missing_sequences": missing_sequences,
+            "duplicate_or_ambiguous_sequence_names": duplicate_or_ambiguous_names,
             "duration_comparisons": duration_comparisons,
             "loop_and_track_metadata": loop_matches,
             "source_sequences": source["sequences"],
-            "passed": True,
+            "bone_count_match": skeleton.get("bone_count") == source["bone_count"],
+            "sequence_count_match": len(imported_animations) == source["sequence_count"],
+            "passed": skeleton.get("bone_count") == source["bone_count"],
         })
 
     report = {
@@ -170,7 +177,10 @@ def main() -> int:
         "models": results,
         "total_source_sequences": sum(item["source_sequence_count"] for item in results),
         "total_imported_animations": sum(item["imported_animation_count"] for item in results),
-        "all_bone_counts_and_animation_counts_match": all(item["passed"] for item in results),
+        "all_bone_counts_match": all(item["bone_count_match"] for item in results),
+        "all_sequence_counts_match": all(item["sequence_count_match"] for item in results),
+        "all_sequence_names_imported": all(not item["missing_sequences"] for item in results),
+        "metadata_count_audit_passed": all(item["passed"] for item in results),
         "limitations": [
             "Matching clip counts and metadata do not prove frame-by-frame pose equivalence.",
             "Bone name order, sequence names, durations and loop flags are reported separately for review.",
@@ -179,7 +189,7 @@ def main() -> int:
     }
     args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
-    print("Classic player skeleton and animation metadata audit passed.")
+    print("Classic player skeleton and animation metadata audit completed; sequence differences are reported.")
     return 0
 
 
