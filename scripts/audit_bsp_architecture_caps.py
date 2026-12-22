@@ -141,7 +141,48 @@ def parse_bsp(path: Path, tolerance: float) -> dict:
                 "vertex_count": len(vertex_ids),
                 "bounds_goldsrc_units": {"mins": mins, "maxs": maxs},
                 "source_face_indices": sorted({e["face"] for e in component}),
+                # Keep the actual source geometry in the report so each chain can be
+                # registered and reviewed without reconstructing it from a screenshot.
+                "edge_segments_goldsrc_units": [
+                    [
+                        [round(value, 3) for value in vertices[edge["a"]]],
+                        [round(value, 3) for value in vertices[edge["b"]]],
+                    ]
+                    for edge in component
+                ],
             }
+            component_adjacency = defaultdict(list)
+            for edge_index, edge in enumerate(component):
+                component_adjacency[edge["a"]].append(edge_index)
+                component_adjacency[edge["b"]].append(edge_index)
+            endpoints = [v for v in vertex_ids if len(component_adjacency[v]) == 1]
+            is_simple_open_chain = (
+                len(endpoints) == 2
+                and all(len(component_adjacency[v]) <= 2 for v in vertex_ids)
+            )
+            if is_simple_open_chain:
+                current_vertex = endpoints[0]
+                ordered_chain = [current_vertex]
+                used_chain_edges = set()
+                while True:
+                    options = [
+                        edge_index for edge_index in component_adjacency[current_vertex]
+                        if edge_index not in used_chain_edges
+                    ]
+                    if not options:
+                        break
+                    edge_index = options[0]
+                    used_chain_edges.add(edge_index)
+                    edge = component[edge_index]
+                    current_vertex = (
+                        edge["b"] if edge["a"] == current_vertex else edge["a"]
+                    )
+                    ordered_chain.append(current_vertex)
+                if len(used_chain_edges) == len(component):
+                    report["ordered_boundary_vertices_goldsrc_units"] = [
+                        [round(value, 3) for value in vertices[vertex_id]]
+                        for vertex_id in ordered_chain
+                    ]
             is_cycle = len(component) >= 3 and all(len(adjacency[v]) == 2 for v in vertex_ids)
             if is_cycle:
                 first_vertex = component[0]["a"]
