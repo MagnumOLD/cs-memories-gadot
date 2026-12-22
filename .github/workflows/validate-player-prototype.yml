@@ -65,7 +65,7 @@ jobs:
 
       - name: Exercise movement on synthetic floor, step, and edge geometry
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_pmove_runtime.gd 2>&1 | tee pmove-runtime-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . res://scenes/tests/pmove_runtime_test.tscn --quit-after 300 2>&1 | tee pmove-runtime-audit.log
           grep -q 'CS16 pmove runtime audit passed' pmove-runtime-audit.log
 
       - name: Validate portable main scene without GDExtension
@@ -79,7 +79,7 @@ jobs:
 
       - name: Package portable project with native Godot scenes
         run: |
-          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models addons/pmove README.md docs third_party
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models addons/pmove README.md docs third_party -x 'scenes/tests/*'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scenes/player.tscn'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_movement_config.gd'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'addons/pmove/pmove_character_3d.gd'

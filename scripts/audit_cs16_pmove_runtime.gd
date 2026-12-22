@@ -1,109 +1,139 @@
-extends SceneTree
+extends Node3D
 
 const PLAYER_SCENE = preload("res://scenes/player.tscn")
 const CONFIG = preload("res://scripts/cs16_movement_config.gd")
 
+const PHASE_SETTLE := 0
+const PHASE_STEP := 1
+const PHASE_STEP_SETTLE := 2
+const PHASE_JUMP_PRESS := 3
+const PHASE_JUMP_ASCEND := 4
+const PHASE_JUMP_LAND := 5
+const PHASE_GROUND_DUCK := 6
+const PHASE_GROUND_UNDUCK := 7
+const PHASE_AIR_JUMP_PRESS := 8
+const PHASE_AIR_JUMP_ASCEND := 9
+const PHASE_AIR_DUCK := 10
+const PHASE_AIR_UNDUCK := 11
+const PHASE_EDGE := 12
+
+var phase := PHASE_SETTLE
+var phase_frames := 0
 var failures := 0
+var player: CharacterBody3D
+var edge_player: CharacterBody3D
+var feet_before_air_duck := 0.0
 
 
-func _initialize() -> void:
-	call_deferred("_run")
-
-
-func _run() -> void:
+func _ready() -> void:
 	Engine.physics_ticks_per_second = 60
-	var world := Node3D.new()
-	root.add_child(world)
+	_add_box("Floor", Vector3(100.0, 1.0, 100.0), Vector3(0.0, -0.5, 0.0))
+	_add_box("Step16Units", Vector3(10.0, 0.4, 12.0), Vector3(0.0, 0.2, -6.5))
+	_add_box("EdgePlatform", Vector3(10.0, 0.5, 4.0), Vector3(20.0, 0.75, -1.0))
 
-	_add_box(world, "Floor", Vector3(100.0, 1.0, 100.0), Vector3(0.0, -0.5, 0.0))
-	_add_box(world, "Step16Units", Vector3(10.0, 0.4, 12.0), Vector3(0.0, 0.2, -6.5))
-	_add_box(world, "EdgePlatform", Vector3(10.0, 0.5, 4.0), Vector3(20.0, 0.75, -1.0))
-
-	var player = PLAYER_SCENE.instantiate()
+	player = PLAYER_SCENE.instantiate()
 	player.config = CONFIG.create()
+	player.game_speed_scale = 240.0 / 320.0
 	player.read_input = false
 	player.move_input = Vector2.ZERO
 	player.jump = false
 	player.crouch = false
 	player.walk = false
 	player.position = Vector3(0.0, 0.02, 0.0)
-	world.add_child(player)
+	add_child(player)
 	player.contacts.unit = CONFIG.UNIT_SCALE
-	player.game_speed_scale = 240.0 / 320.0
 
-	await _wait_frames(5)
-	print("PMOVE initial: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
-	_check(player.is_on_floor(), "player settles on flat floor")
-	_check(player._body.has_ground_ahead(Vector3(0.0, 0.0, -1.0), 16.0 * CONFIG.UNIT_SCALE, 34.0 * CONFIG.UNIT_SCALE),
-		"ground-ahead ray detects floor")
-
-	player.move_input = Vector2(0.0, -1.0)
-	await _wait_frames(60)
-	print("PMOVE after step: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
-	_check(player.position.z < -2.0, "player advances forward")
-	_check(player.position.y > 0.25, "player steps onto a 16-Unit platform")
-	_check(absf(player.velocity.z) <= 6.1 and absf(player.velocity.z) >= 5.0,
-		"unarmed max speed is 240 Units/s (6 m/s)")
-	_check(player.is_on_floor(), "player remains grounded on step")
-
-	player.move_input = Vector2.ZERO
-	await _wait_frames(20)
-	player.jump = true
-	await _wait_frames(1)
-	player.jump = false
-	await _wait_frames(20)
-	print("PMOVE jump peak: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
-	_check(player.position.y > 0.8, "jump gains vertical height")
-	await _wait_frames(45)
-	print("PMOVE after landing: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
-	_check(player.is_on_floor(), "jump lands on raised platform")
-	_check(absf(player.position.y - 0.4) < 0.08, "landing returns to step top")
-
-	player.crouch = true
-	await _wait_frames(24)
-	print("PMOVE crouched: position=", player.position, " floor=", player.is_on_floor(), " eye=", player.eye_height)
-	_check(player.state.is_crouched, "ground crouch switches hull after 0.4 seconds")
-	_check(absf(player.eye_height - 0.75) < 0.02, "ground crouch reaches 30-Unit eye height")
-	player.crouch = false
-	await _wait_frames(1)
-	_check(not player.state.is_crouched, "ground uncrouch restores hull immediately")
-	_check(absf(player.eye_height - 1.325) < 0.02, "ground uncrouch restores 53-Unit eye height")
-
-	player.jump = true
-	await _wait_frames(1)
-	player.jump = false
-	await _wait_frames(3)
-	var feet_before_air_duck: float = player.position.y
-	player.crouch = true
-	await _wait_frames(1)
-	_check(player.state.is_crouched, "air crouch switches hull immediately")
-	_check(player.position.y - feet_before_air_duck > 0.40, "air crouch raises feet by 18 Units")
-	player.crouch = false
-	await _wait_frames(1)
-	_check(not player.state.is_crouched, "air uncrouch restores hull when headroom exists")
-
-	var edge_player = PLAYER_SCENE.instantiate()
+	edge_player = PLAYER_SCENE.instantiate()
 	edge_player.config = CONFIG.create()
+	edge_player.game_speed_scale = 240.0 / 320.0
 	edge_player.read_input = false
 	edge_player.move_input = Vector2.ZERO
 	edge_player.position = Vector3(20.0, 1.02, -2.7)
-	world.add_child(edge_player)
+	add_child(edge_player)
 	edge_player.contacts.unit = CONFIG.UNIT_SCALE
-	edge_player.game_speed_scale = 240.0 / 320.0
 	edge_player.set_physics_process(false)
-	await _wait_frames(2)
-	_check(not edge_player._body.has_ground_ahead(Vector3(0.0, 0.0, -1.0), 16.0 * CONFIG.UNIT_SCALE, 34.0 * CONFIG.UNIT_SCALE),
-		"ground-ahead ray detects platform edge")
-
-	if failures > 0:
-		push_error("CS16 pmove runtime audit failed with %d error(s)." % failures)
-		quit(1)
-		return
-	print("CS16 pmove runtime audit passed.")
-	quit(0)
 
 
-func _add_box(parent: Node3D, node_name: String, size: Vector3, position: Vector3) -> void:
+func _physics_process(_delta: float) -> void:
+	phase_frames += 1
+	match phase:
+		PHASE_SETTLE:
+			if phase_frames >= 7:
+				_check(player.is_on_floor(), "player settles on flat floor")
+				_check(player._body.has_ground_ahead(Vector3(0.0, 0.0, -1.0), 16.0 * CONFIG.UNIT_SCALE, 34.0 * CONFIG.UNIT_SCALE),
+					"ground-ahead ray detects floor")
+				player.move_input = Vector2(0.0, -1.0)
+				_set_phase(PHASE_STEP)
+		PHASE_STEP:
+			if phase_frames >= 60:
+				print("PMOVE step: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
+				_check(player.position.z < -2.0, "player advances forward")
+				_check(player.position.y > 0.25, "player steps onto a 16-Unit platform")
+				_check(player.is_on_floor(), "player remains grounded on step")
+				_check(absf(player.velocity.z) <= 6.1 and absf(player.velocity.z) >= 5.0,
+					"unarmed max speed is 240 Units/s (6 m/s)")
+				player.move_input = Vector2.ZERO
+				_set_phase(PHASE_STEP_SETTLE)
+		PHASE_STEP_SETTLE:
+			if phase_frames >= 20:
+				player.jump = true
+				_set_phase(PHASE_JUMP_PRESS)
+		PHASE_JUMP_PRESS:
+			if phase_frames >= 1:
+				player.jump = false
+				_set_phase(PHASE_JUMP_ASCEND)
+		PHASE_JUMP_ASCEND:
+			if phase_frames >= 20:
+				print("PMOVE jump peak: position=", player.position, " floor=", player.is_on_floor())
+				_check(player.position.y > 0.8, "jump gains vertical height")
+				_set_phase(PHASE_JUMP_LAND)
+		PHASE_JUMP_LAND:
+			if phase_frames >= 45:
+				print("PMOVE landing: position=", player.position, " floor=", player.is_on_floor())
+				_check(player.is_on_floor(), "jump lands on raised platform")
+				_check(absf(player.position.y - 0.4) < 0.08, "landing returns to step top")
+				player.crouch = true
+				_set_phase(PHASE_GROUND_DUCK)
+		PHASE_GROUND_DUCK:
+			if phase_frames >= 25:
+				_check(player.state.is_crouched, "ground crouch switches hull after 0.4 seconds")
+				_check(absf(player.eye_height - 0.75) < 0.02, "ground crouch reaches 30-Unit eye height")
+				player.crouch = false
+				_set_phase(PHASE_GROUND_UNDUCK)
+		PHASE_GROUND_UNDUCK:
+			if phase_frames >= 1:
+				_check(not player.state.is_crouched, "ground uncrouch restores hull immediately")
+				_check(absf(player.eye_height - 1.325) < 0.02, "ground uncrouch restores 53-Unit eye height")
+				player.jump = true
+				_set_phase(PHASE_AIR_JUMP_PRESS)
+		PHASE_AIR_JUMP_PRESS:
+			if phase_frames >= 1:
+				player.jump = false
+				_set_phase(PHASE_AIR_JUMP_ASCEND)
+		PHASE_AIR_JUMP_ASCEND:
+			if phase_frames >= 4:
+				_check(not player.is_on_floor(), "player is airborne before air crouch")
+				feet_before_air_duck = player.position.y
+				player.crouch = true
+				_set_phase(PHASE_AIR_DUCK)
+		PHASE_AIR_DUCK:
+			if phase_frames >= 1:
+				_check(player.state.is_crouched, "air crouch switches hull immediately")
+				_check(player.position.y - feet_before_air_duck > 0.40, "air crouch raises feet by 18 Units")
+				player.crouch = false
+				_set_phase(PHASE_AIR_UNDUCK)
+		PHASE_AIR_UNDUCK:
+			if phase_frames >= 1:
+				_check(not player.state.is_crouched, "air uncrouch restores hull when headroom exists")
+				_set_phase(PHASE_EDGE)
+		PHASE_EDGE:
+			if phase_frames >= 3:
+				_check(not edge_player._body.has_ground_ahead(Vector3(0.0, 0.0, -1.0), 16.0 * CONFIG.UNIT_SCALE, 34.0 * CONFIG.UNIT_SCALE),
+					"ground-ahead ray detects platform edge")
+				_finish()
+
+
+func _add_box(node_name: String, size: Vector3, position: Vector3) -> void:
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.collision_layer = 1
@@ -114,16 +144,25 @@ func _add_box(parent: Node3D, node_name: String, size: Vector3, position: Vector
 	shape.size = size
 	collision.shape = shape
 	body.add_child(collision)
-	parent.add_child(body)
+	add_child(body)
 
 
-func _wait_frames(count: int) -> void:
-	for _i in range(count):
-		await physics_frame
-	await process_frame
+func _set_phase(next_phase: int) -> void:
+	phase = next_phase
+	phase_frames = 0
 
 
 func _check(condition: bool, label: String) -> void:
 	if not condition:
 		failures += 1
 		push_error(label)
+
+
+func _finish() -> void:
+	player.set_physics_process(false)
+	if failures > 0:
+		push_error("CS16 pmove runtime audit failed with %d error(s)." % failures)
+		get_tree().quit(1)
+		return
+	print("CS16 pmove runtime audit passed.")
+	get_tree().quit(0)
