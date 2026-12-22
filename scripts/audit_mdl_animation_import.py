@@ -113,6 +113,9 @@ def main() -> int:
             for player in animation_data.get("players", [])
             for animation in player.get("animations", [])
         ]
+        blend_distribution = {}
+        for sequence in source["sequences"]:
+            blend_distribution[str(sequence["blend_count"])] = blend_distribution.get(str(sequence["blend_count"]), 0) + 1
         source_name_counts = {}
         for sequence in source["sequences"]:
             safe_base = sequence["name"].replace(" ", "_").replace("/", "_").casefold()
@@ -195,6 +198,7 @@ def main() -> int:
             "bone_name_order_matches": bone_name_order_matches,
             "source_sequence_count": source["sequence_count"],
             "source_blend_count": expected_blend_count,
+            "source_blend_distribution": blend_distribution,
             "imported_animation_count": len(imported_animations),
             "sequence_names_matched": len(name_matches),
             "sequence_name_match_ratio": round(len(name_matches) / max(1, expected_blend_count), 4),
@@ -215,6 +219,15 @@ def main() -> int:
         "total_source_blends": sum(
             sequence["blend_count"] for item in results for sequence in item["source_sequences"]
         ),
+        "source_blend_distribution": {
+            str(blend_count): sum(
+                1 for item in results for sequence in item["source_sequences"]
+                if sequence["blend_count"] == blend_count
+            )
+            for blend_count in sorted({
+                sequence["blend_count"] for item in results for sequence in item["source_sequences"]
+            })
+        },
         "multi_blend_sequence_count": sum(
             1 for item in results for sequence in item["source_sequences"] if sequence["blend_count"] > 1
         ),
