@@ -1,6 +1,7 @@
 extends RefCounted
 ## CS 1.6 movement constants expressed in Godot units.
-## GoldSrc scale remains provisional until the map/model measurements are visually verified.
+## BSP-to-Godot map scale 0.025 is measured from non-sky source faces.
+## Player visual proportions and animation alignment still require independent verification.
 
 const UNIT_SCALE := 0.025
 const PmoveConfig = preload("res://addons/pmove/movement_config.gd")

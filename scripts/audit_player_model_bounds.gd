@@ -1,12 +1,13 @@
 extends SceneTree
 ## Measures static mesh bounds of the imported classic player models.
-## These are visual mesh bounds, not player hulls, hitboxes, or animation envelopes.
+## These are visual mesh bounds, not player hulls or animation envelopes.
+## The 0.025 conversion is measured for BSP geometry; visual model scale still needs independent verification.
 
 const MODEL_NAMES := [
 	"arctic", "gign", "gsg9", "guerilla", "leet",
 	"sas", "terror", "urban", "vip",
 ]
-const PROVISIONAL_GOLDSRC_TO_GODOT := 0.025
+const MAP_GOLDSRC_TO_GODOT_SCALE := 0.025
 
 
 func _initialize() -> void:
@@ -40,7 +41,7 @@ func _initialize() -> void:
 			"min_godot": _vector_to_array(bounds["min"]),
 			"max_godot": _vector_to_array(bounds["max"]),
 			"size_godot": _vector_to_array(size),
-			"size_per_axis_goldsrc_units_at_provisional_0_025": _vector_to_array(size / PROVISIONAL_GOLDSRC_TO_GODOT),
+			"size_per_axis_goldsrc_units_at_map_scale_0_025": _vector_to_array(size / MAP_GOLDSRC_TO_GODOT_SCALE),
 			"mesh_bounds": bounds["mesh_details"],
 			"skeleton_rest_bounds": bounds["skeletons"],
 			"hitbox_bounds": hitbox_bounds,
@@ -48,7 +49,7 @@ func _initialize() -> void:
 
 	var report := {
 		"models": results,
-		"provisional_scale_goldsrc_to_godot": PROVISIONAL_GOLDSRC_TO_GODOT,
+		"provisional_scale_goldsrc_to_godot": MAP_GOLDSRC_TO_GODOT_SCALE,
 		"method": "Static MeshInstance3D AABBs, skeleton rest-bone positions, and imported MDL hitbox boxes transformed through local node and bone-rest transforms. Mesh bounds do not include animated pose envelopes; hitbox bounds are not the standing player hull.",
 		"axis_caution": "The report lists extents on all three Godot axes and does not assume which axis is the player's vertical axis. Confirm the MDL-to-Godot axis mapping before using any one extent as player height.",
 	}
@@ -62,7 +63,7 @@ func _initialize() -> void:
 
 	for item in results:
 		print(item["name"], ": axis extents ",
-			item["size_per_axis_goldsrc_units_at_provisional_0_025"],
+			item["size_per_axis_goldsrc_units_at_map_scale_0_025"],
 			" GoldSrc Units at provisional scale.")
 	print("Player model bounds audit saved. These static mesh bounds are not final scale approval.")
 	quit(0)
@@ -109,7 +110,7 @@ func _collect_mesh_bounds(node: Node, parent_transform: Transform3D, state: Dict
 				"rest_min_godot": _vector_to_array(bone_min),
 				"rest_max_godot": _vector_to_array(bone_max),
 				"rest_size_godot": _vector_to_array(bone_max - bone_min),
-				"rest_size_goldsrc_units_at_provisional_0_025": _vector_to_array((bone_max - bone_min) / PROVISIONAL_GOLDSRC_TO_GODOT),
+				"rest_size_goldsrc_units_at_map_scale_0_025": _vector_to_array((bone_max - bone_min) / MAP_GOLDSRC_TO_GODOT_SCALE),
 			})
 
 	if node is MeshInstance3D and node.mesh != null:
@@ -224,7 +225,7 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 			"min_godot": _vector_to_array(group_min),
 			"max_godot": _vector_to_array(group_max),
 			"size_godot": _vector_to_array(group_size),
-			"size_per_axis_goldsrc_units_at_provisional_0_025": _vector_to_array(group_size / PROVISIONAL_GOLDSRC_TO_GODOT),
+			"size_per_axis_goldsrc_units_at_map_scale_0_025": _vector_to_array(group_size / MAP_GOLDSRC_TO_GODOT_SCALE),
 		})
 	return {
 		"available": true,
@@ -233,7 +234,7 @@ func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
 		"min_godot": _vector_to_array(bounds_min),
 		"max_godot": _vector_to_array(bounds_max),
 		"size_godot": _vector_to_array(size),
-		"size_per_axis_goldsrc_units_at_provisional_0_025": _vector_to_array(size / PROVISIONAL_GOLDSRC_TO_GODOT),
+		"size_per_axis_goldsrc_units_at_map_scale_0_025": _vector_to_array(size / MAP_GOLDSRC_TO_GODOT_SCALE),
 		"hitbox_groups": group_results,
 	}
 
