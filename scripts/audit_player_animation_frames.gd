@@ -163,10 +163,13 @@ func _audit_model(model_name: String) -> Dictionary:
 		var expected_animation_name := str(sequence["name"])
 		if int(name_counts[sequence["name"]]) > 1:
 			expected_animation_name += "_s" + str(sequence["index"]).pad_zeros(3)
-		var animation := animation_player.get_animation(expected_animation_name)
-		if animation == null:
-			failure_reason = "imported animation missing: " + expected_animation_name
+		if not animation_player.has_animation(expected_animation_name):
+			var available_names: Array[String] = []
+			for available_name in animation_player.get_animation_list():
+				available_names.append(String(available_name))
+			failure_reason = "imported animation missing: %s; available names start with: %s" % [expected_animation_name, str(available_names.slice(0, 12))]
 			break
+		var animation := animation_player.get_animation(expected_animation_name)
 
 		var position_tracks: Array[int] = []
 		var rotation_tracks: Array[int] = []
