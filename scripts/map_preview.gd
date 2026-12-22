@@ -83,7 +83,7 @@ func _process(delta: float) -> void:
 func _create_sun_light() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "SunLight"
-	sun.light_color = Color(1.0, 0.96, 0.88)
+	sun.light_color = Color(1.0, 0.98, 0.93)
 	sun.light_energy = 1.0
 	sun.shadow_enabled = false
 	var sun_ray_direction := Vector3(-0.42, -0.52, 0.74).normalized()
@@ -95,14 +95,14 @@ func _create_world_environment() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.35
+	environment.ambient_light_energy = 0.45
 
 	var sky := Sky.new()
 	var sky_material := PhysicalSkyMaterial.new()
-	sky_material.turbidity = 3.0
-	sky_material.rayleigh_coefficient = 2.0
-	sky_material.mie_coefficient = 0.005
-	sky_material.energy_multiplier = 1.0
+	sky_material.turbidity = 4.0
+	sky_material.rayleigh_coefficient = 1.5
+	sky_material.mie_coefficient = 0.003
+	sky_material.energy_multiplier = 1.25
 	sky_material.use_debanding = true
 	sky.sky_material = sky_material
 	environment.sky = sky
