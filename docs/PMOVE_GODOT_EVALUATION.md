@@ -45,4 +45,4 @@
 
 Если проверки на de_dust2 покажут расхождение collision traces с CS 1.6, отдельно оценить hop-godot/clip-hull backend. Сейчас заранее добавлять GDExtension в runtime не нужно.
 
-**Статус:** технический кандидат выбран для прототипа; интеграция и игровые проверки ещё не выполнены.
+**Статус:** библиотека vendored в `addons/pmove` с MIT-лицензией; CS-конфигурация и отдельный `crouch_air_lift` патч интегрированы в player prototype. Godot 4.8 headless startup проходит без ошибок и без runtime GDExtension. Проверки движения/коллизий на ПК ещё не проводились; масштаб 0.025 остаётся provisional.

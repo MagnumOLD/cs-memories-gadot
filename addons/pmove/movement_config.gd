@@ -19,15 +19,15 @@ class_name PmoveConfig extends Resource
 @export var ladder_jump    := 6.75      # 270 sv_units — ladder dismount push-off speed
 @export var max_velocity   := 50.0      # 2000 sv_units — sv_maxvelocity
 @export var water_speed    := 5.0       # 200 sv_units — swim speed
-@export var water_friction := 4.0       # water drag (dimensionless)
+@export var water_friction := 1.0       # sv_waterfriction reference; water movement still needs parity validation
 @export var step_height    := 0.45      # 18 sv_units — sv_stepsize
 @export var min_step_rise  := 0.003125  # ~3mm — minimum vertical rise to classify as a real step
 
 @export_group("Crouch & walk")
 @export var stand_height   := 1.8       # 72 sv_units — standing hull height
-@export var crouch_height  := 0.9
-@export var crouch_air_lift := 0.45  # 18 GoldSrc Units at the provisional 0.025 scale       # 36 sv_units — crouched hull height
-@export var stand_eye      := 1.6       # 64 sv_units — standing eye from floor
+@export var crouch_height  := 1.25      # 50 sv_units — CS 1.6 crouched hull height
+@export var crouch_air_lift := 0.45    # 18 sv_units — CS PM_Duck airborne origin shift
+@export var stand_eye      := 1.325    # 53 sv_units — standing eye from feet (36 + 17 view offset)
 @export var crouch_eye     := 0.75      # 30 sv_units — crouched eye from floor
 @export var duck_mult      := 0.333     # PLAYER_DUCKING_MULTIPLIER
 @export var walk_mult      := 0.5       # +speed halves maxspeed
