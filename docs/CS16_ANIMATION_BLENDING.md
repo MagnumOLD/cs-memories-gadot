@@ -9,7 +9,7 @@ Each of the nine classic player models has 111 original sequence descriptors. Th
 
 The import pipeline expands each original blend into a separate Godot Animation clip. Every model therefore has 639 clips. The original source sequence index and clip mapping are stored in `models/player/<model>/animation_blends.json`.
 
-This preserves all source poses, but it does not yet perform continuous runtime blending between the nine clips.
+This preserves all source poses. The runtime controller described below now performs continuous 3×3 blending, sequence transitions, and the original lower-body gait overlay.
 
 ## Original 3×3 layout
 
@@ -72,16 +72,45 @@ The source renderer also:
 - advances a separate gait sequence/frame using movement distance or FPS × frame delta;
 - overlays gait pose data onto the lower-body bones, using the `Bip01 Spine` and `Bip01 Pelvis` hierarchy as the boundary.
 
-These behaviors must be reproduced separately from the base 3×3 blend.
+These behaviors are implemented in `scripts/cs16_animation_blend.gd` and tested independently from the base 3×3 blend.
 
-## Implementation order
+## Runtime controller
 
-1. Read source sequence/blend mapping from each model's `animation_blends.json`.
-2. Sample the four imported clips at the same animation time.
-3. Apply the exact horizontal-then-vertical position lerp and quaternion slerp.
-4. Implement yaw/pitch blend input calculation and the walk-sequence adjustment.
-5. Add gait overlay and the 0.2-second sequence transition.
-6. Add headless tests for all four quadrants, their boundaries, the center point, looping frames, and sequence transitions.
+The controller samples the imported `AnimationPlayer` clips directly and writes local transforms to the `Skeleton3D`. It does not use a triangulated `AnimationTree` blend space, because that would not reproduce GoldSrc's two-stage interpolation.
+
+- Single-blend sequences sample their one imported clip.
+- Nine-blend sequences sample the four clips selected by the original quadrant mapping, then perform horizontal position lerp/quaternion slerp followed by vertical position lerp/quaternion slerp.
+- Sequence changes crossfade from the previous pose over 0.2 seconds, matching the GoldSrc transition duration.
+- Gait frame advancement follows the source rule: movement distance divided by the sequence's positive X linear movement, multiplied by frame count; otherwise FPS × clamped delta time × playback rate. Frames wrap to the sequence frame count.
+- Gait overlay copies the gait pose onto lower-body bones up to `Bip01 Spine`, while restoring direct children of `Bip01 Pelvis` to the gait pose. GoldSrc's exclusions are preserved for death sequences 101–159, emotion sequences 198–207, and swim sequences 8 and 9.
+- Walk gait applies the original 26-unit yaw blend adjustment. Yaw reversal reports the movement sign so the caller can reverse gait distance.
+
+The controller is a reusable module; it has not yet been wired into the live player scene or visually checked in-game. The runtime audit currently uses the Arctic model as a representative model. All nine models are separately covered by source-MDL import and frame-accuracy audits.
+
+## Runtime verification
+
+The headless runtime audit checks:
+- all four 3×3 corner selections and a single-blend sequence;
+- pitch/yaw mapping and 180° gait reversal;
+- the 0.2-second sequence transition at its halfway point;
+- the lower-body walk overlay against independent AnimationPlayer reference poses;
+- linear-movement and FPS gait frame advancement, wrapping, and death/swim/emotion exclusions.
+
+Latest runtime audit results for Arctic:
+- maximum position error: 0.0000000301 Godot Units;
+- maximum rotation error: 0.05596°;
+- transition midpoint maximum rotation error: 0.03957°;
+- gait overlay maximum rotation error: 0.05596°.
+
+The accepted 0.09° rotation tolerance matches the established MDL import precision. This is a headless pose comparison, not a visual or networked playtest.
+
+## Remaining implementation work
+
+1. Connect the reusable controller to the player/model actor when the player presentation layer is introduced.
+2. Validate animated hitbox transforms against the skeleton through representative animation frames.
+3. Extend the runtime audit from the representative Arctic model to all nine classic models.
+4. Add sequence-time advancement and animation state selection to the gameplay actor, using the movement state and active weapon.
+5. Verify the resulting model presentation visually in Godot; headless tests cannot establish visual fidelity.
 
 ## Source references
 
@@ -90,4 +119,4 @@ The reference implementation used for this project is the open-source CS16 clien
 - [FWGS/cs16-client — GameStudioModelRenderer.cpp](https://github.com/FWGS/cs16-client/blob/95d69f01dfb117605fe0d5e002f592247bf0875f/cl_dll/GameStudioModelRenderer.cpp): `StudioPlayerBlend`, `CalculateYawBlend`, `CalculatePitchBlend`, `StudioProcessGait`, and the 3×3 branch in `StudioSetupBones`.
 - [FWGS/cs16-client — StudioModelRenderer.cpp](https://github.com/FWGS/cs16-client/blob/95d69f01dfb117605fe0d5e002f592247bf0875f/cl_dll/StudioModelRenderer.cpp): base bone interpolation helpers, including quaternion slerp and position interpolation.
 
-The runtime implementation is not yet complete; these references define the target behavior rather than claiming that it has already been reproduced.
+The reusable base runtime controller and its headless tests are implemented. The references remain the behavioral authority for the remaining actor integration and visual validation.
