@@ -72,6 +72,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Audit imported classic player visual bounds against original MDL vertices
+        run: |
+          python scripts/audit_mdl_visual_bounds.py models/player player-model-bounds-audit.json --report player-visual-bounds-audit.json --strict
+          python -m json.tool player-visual-bounds-audit.json > /dev/null
+
+      - name: Upload classic player visual bounds audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: classic-player-visual-bounds-audit
+          path: player-visual-bounds-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Audit classic player hitbox dimensions against original MDL
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_model_bounds.gd 2>&1 | tee player-model-bounds-audit.log
