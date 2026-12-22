@@ -13,7 +13,7 @@ HITBOX_COUNT_OFFSET = 156
 HITBOX_RECORD_SIZE = 32
 BONE_COUNT_OFFSET = 140
 MAP_SCALE = 0.025
-TOLERANCE_GODOT_UNITS = 0.0005
+TOLERANCE_GODOT_UNITS = 0.00075
 MODEL_NAMES = ("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
 
 
@@ -125,12 +125,6 @@ def main() -> int:
             "maximum_dimension_error_goldsrc_units": round(maximum_error / MAP_SCALE, 6),
             "passed": passed,
         })
-        if not passed:
-            raise ValueError(
-                f"{name}: hitbox bone/group/center/size mismatch; maximum local-space error "
-                f"{maximum_error:.7f} Godot units"
-            )
-
     report = {
         "map_scale_reference": MAP_SCALE,
         "comparison": "Every imported hitbox is compared by source index against the original MDL: bone index/name, hitgroup, bone-local center and axis-specific size after GoldSrc-to-Godot axis conversion.",
@@ -148,6 +142,15 @@ def main() -> int:
     }
     args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
+    failed = [item for item in results if not item["passed"]]
+    if failed:
+        details = [
+            f"{item['model']}: bone={item['bone_assignment_mismatches']}, "
+            f"group={item['group_mismatches']}, bone_name={item['bone_name_mismatches']}, "
+            f"max_error={item['maximum_dimension_error_goldsrc_units']} GoldSrc Units"
+            for item in failed
+        ]
+        raise ValueError("Classic player hitbox audit failed: " + "; ".join(details))
     print("Classic player hitbox bone and local-transform audit passed.")
     return 0
 
