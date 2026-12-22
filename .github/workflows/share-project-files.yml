@@ -54,7 +54,7 @@ jobs:
       - name: Download from DropMeFiles
         shell: bash
         env:
-          DROPMEFILES_URL: ${{ inputs.share_url || 'https://dropmefiles.com/cr0Bn' }}
+          DROPMEFILES_URL: ${{ inputs.share_url || 'https://dropmefiles.com/Le6Oo' }}
           DROPMEFILES_PASSWORD: ${{ inputs.password || '123' }}
           OUTPUT_DIR: incoming
           MAX_DOWNLOAD_BYTES: "9663676416"
@@ -94,7 +94,7 @@ jobs:
           fi
 
           mkdir -p "$tmp/outer"
-          unzip -P "$ZIP_PASSWORD" -oq "$archive" -d "$tmp/outer"
+          7z x -y -p"$ZIP_PASSWORD" "$archive" "-o$tmp/outer"
 
           project_zip="$(find "$tmp/outer" -type f -name 'CSM.zip' -print -quit)"
           if [[ -z "$project_zip" ]]; then
@@ -103,7 +103,7 @@ jobs:
           fi
 
           mkdir -p "$tmp/project"
-          unzip -oq "$project_zip" -d "$tmp/project"
+          7z x -y -p"$ZIP_PASSWORD" "$project_zip" "-o$tmp/project"
           map_file="$(find "$tmp/project" -type f -path '*/maps/imported/de_dust2.scn' -print -quit)"
           if [[ -z "$map_file" ]]; then
             echo "maps/imported/de_dust2.scn was not found in CSM.zip"
