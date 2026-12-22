@@ -26,6 +26,7 @@ func _initialize() -> void:
 			quit(1)
 			return
 		var bounds := _measure_bounds(model_root)
+		var hitbox_bounds := _measure_hitbox_bounds(model_root)
 		model_root.free()
 		if bounds.is_empty():
 			push_error("No MeshInstance3D geometry found in: " + path)
@@ -33,7 +34,6 @@ func _initialize() -> void:
 			return
 
 		var size: Vector3 = bounds["max"] - bounds["min"]
-		var hitbox_bounds := _measure_hitbox_bounds(model_root)
 		results.append({
 			"name": model_name,
 			"mesh_instance_count": bounds["mesh_count"],
@@ -49,7 +49,7 @@ func _initialize() -> void:
 	var report := {
 		"models": results,
 		"provisional_scale_goldsrc_to_godot": PROVISIONAL_GOLDSRC_TO_GODOT,
-		"method": "Static MeshInstance3D AABBs transformed through accumulated local node transforms. This does not include animated pose envelopes and is not a player collision hull or hitbox measurement.",
+		"method": "Static MeshInstance3D AABBs, skeleton rest-bone positions, and imported MDL hitbox boxes transformed through local node and bone-rest transforms. Mesh bounds do not include animated pose envelopes; hitbox bounds are not the standing player hull."
 		"axis_caution": "The report lists extents on all three Godot axes and does not assume which axis is the player's vertical axis. Confirm the MDL-to-Godot axis mapping before using any one extent as player height.",
 	}
 	var file := FileAccess.open("res://player-model-bounds-audit.json", FileAccess.WRITE)
