@@ -152,7 +152,7 @@ func _audit_model(model_name: String, import_audit: Dictionary) -> Dictionary:
 		sequences.append({
 			"index": sequence_index,
 			"name": str(comparison["name"]),
-			"imported_name": str(comparison["import_name"]),
+			"imported_name": str(comparison["import_name"]).to_lower(),
 			"fps": fps,
 			"frame_count": frame_count,
 			"animation_offset": animation_offset,
