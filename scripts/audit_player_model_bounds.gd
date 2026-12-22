@@ -41,6 +41,7 @@ func _initialize() -> void:
 			"size_godot": _vector_to_array(size),
 			"size_per_axis_goldsrc_units_at_provisional_0_025": _vector_to_array(size / PROVISIONAL_GOLDSRC_TO_GODOT),
 			"mesh_bounds": bounds["mesh_details"],
+			"skeleton_rest_bounds": bounds["skeletons"],
 		})
 
 	var report := {
@@ -72,6 +73,7 @@ func _measure_bounds(model_root: Node3D) -> Dictionary:
 		"max": Vector3(-INF, -INF, -INF),
 		"mesh_count": 0,
 		"mesh_details": [],
+		"skeletons": [],
 	}
 	_collect_mesh_bounds(model_root, Transform3D.IDENTITY, state)
 	if not state["has_bounds"]:
@@ -81,6 +83,7 @@ func _measure_bounds(model_root: Node3D) -> Dictionary:
 		"max": state["max"],
 		"mesh_count": state["mesh_count"],
 		"mesh_details": state["mesh_details"],
+		"skeletons": state["skeletons"],
 	}
 
 
@@ -88,6 +91,24 @@ func _collect_mesh_bounds(node: Node, parent_transform: Transform3D, state: Dict
 	var current_transform := parent_transform
 	if node is Node3D:
 		current_transform = parent_transform * (node as Node3D).transform
+
+	if node is Skeleton3D:
+		var skeleton := node as Skeleton3D
+		var bone_min := Vector3(INF, INF, INF)
+		var bone_max := Vector3(-INF, -INF, -INF)
+		for bone_index in range(skeleton.get_bone_count()):
+			var bone_position := current_transform * skeleton.get_bone_global_rest(bone_index).origin
+			bone_min = bone_min.min(bone_position)
+			bone_max = bone_max.max(bone_position)
+		if skeleton.get_bone_count() > 0:
+			state["skeletons"].append({
+				"name": skeleton.name,
+				"bone_count": skeleton.get_bone_count(),
+				"rest_min_godot": _vector_to_array(bone_min),
+				"rest_max_godot": _vector_to_array(bone_max),
+				"rest_size_godot": _vector_to_array(bone_max - bone_min),
+				"rest_size_goldsrc_units_at_provisional_0_025": _vector_to_array((bone_max - bone_min) / PROVISIONAL_GOLDSRC_TO_GODOT),
+			})
 
 	if node is MeshInstance3D and node.mesh != null:
 		var mesh_node := node as MeshInstance3D
