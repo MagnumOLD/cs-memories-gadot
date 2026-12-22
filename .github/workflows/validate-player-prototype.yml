@@ -10,6 +10,9 @@ on:
       - "addons/pmove/**"
       - "shaders/**"
       - "maps/imported/**"
+      - "maps/de_dust2.bsp"
+      - "scripts/audit_bsp_geometry.py"
+      - "scripts/audit_player_spawn_alignment.py"
       - "models/player/**"
       - "docs/**"
       - "third_party/**"
@@ -49,6 +52,11 @@ jobs:
           rm -f maps/de_dust2.bsp.import maps/*.wad.import models/player/*/*.mdl.import
           test ! -d addons/goldsrc
           test ! -e .godot/extension_list.cfg
+
+      - name: Audit original BSP spawn points and runtime alignment
+        run: |
+          python scripts/audit_bsp_geometry.py maps/de_dust2.bsp de-dust2-geometry-audit.json
+          python scripts/audit_player_spawn_alignment.py de-dust2-geometry-audit.json scripts/map_preview.gd scripts/cs16_movement_config.gd
 
       - name: Audit CS movement constants and crouch transitions
         run: |

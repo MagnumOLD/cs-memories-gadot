@@ -10,7 +10,6 @@ on:
       - "scripts/strip_legacy_sky.gd"
       - "scripts/inspect_bsp_sky_brushes.py"
       - "scripts/audit_bsp_textures.py"
-      - "scripts/audit_bsp_geometry.py"
       - "scripts/audit_player_model_bounds.gd"
   workflow_dispatch:
 

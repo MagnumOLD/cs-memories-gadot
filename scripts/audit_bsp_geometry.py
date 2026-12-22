@@ -71,6 +71,7 @@ def inspect(path: Path) -> dict:
         spawn_points.append({
             "classname": classname,
             "origin_goldsrc_units": values if len(values) == 3 else origin,
+            "angles_goldsrc_degrees": ent.get("angles", ""),
         })
 
     brush_entities = []

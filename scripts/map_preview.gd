@@ -5,11 +5,14 @@ const MAP_PATH := "res://maps/imported/de_dust2.scn"
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
 
-const CAMERA_START := Vector3(-11.2, -1.775, 61.6)
+# First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
+# GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
+const PLAYER_START_ORIGIN_GOLDSRC := Vector3(448.0, 2464.0, -88.0)
+const PLAYER_HULL_MIN_Z_GOLDSRC := -36.0
+const PLAYER_START_YAW_GOLDSRC := 255.0
+const BSP_IMPORTER_YAW_OFFSET_DEGREES := 90.0
 const LOOK_YAW := 0.56
 const LOOK_PITCH := -0.08
-const PLAYER_START_FEET := Vector3(-11.2, -3.1, 61.6)
-const PLAYER_START_YAW := deg_to_rad(345.0) # info_player_start angles: 255 + BSP importer yaw offset 90
 
 var player
 var player_camera: Camera3D
@@ -44,8 +47,8 @@ func _ready() -> void:
 func _create_player() -> void:
 	player = PLAYER_SCENE.instantiate()
 	player.name = "Player"
-	player.position = PLAYER_START_FEET
-	player.rotation.y = PLAYER_START_YAW
+	player.position = _goldsrc_spawn_to_godot_feet(PLAYER_START_ORIGIN_GOLDSRC)
+	player.rotation.y = deg_to_rad(PLAYER_START_YAW_GOLDSRC + BSP_IMPORTER_YAW_OFFSET_DEGREES)
 	player.config = CS16_CONFIG.create()
 	player.action_left = &"cs_move_left"
 	player.action_right = &"cs_move_right"
@@ -67,7 +70,7 @@ func _create_player() -> void:
 func _create_preview_camera() -> void:
 	preview_camera = Camera3D.new()
 	preview_camera.name = "FreeFlyInspectionCamera"
-	preview_camera.position = CAMERA_START
+	preview_camera.position = _goldsrc_spawn_to_godot_feet(PLAYER_START_ORIGIN_GOLDSRC) + Vector3.UP * (53.0 * CS16_CONFIG.UNIT_SCALE)
 	preview_camera.rotation = Vector3(LOOK_PITCH, LOOK_YAW, 0.0)
 	preview_camera.fov = 90.0
 	add_child(preview_camera)
@@ -150,6 +153,10 @@ func _process(delta: float) -> void:
 			preview_camera.global_position += direction.normalized() * speed * delta
 	elif player_camera != null:
 		player_camera.position.y = player.eye_height
+
+
+func _goldsrc_spawn_to_godot_feet(origin: Vector3) -> Vector3:
+	return Vector3(-origin.x, origin.z + PLAYER_HULL_MIN_Z_GOLDSRC, origin.y) * CS16_CONFIG.UNIT_SCALE
 
 
 func _create_sun_light() -> void:
