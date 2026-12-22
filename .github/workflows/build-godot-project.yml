@@ -7,6 +7,8 @@ on:
       - "project.godot"
       - "scenes/**"
       - "scripts/map_preview.gd"
+      - "scripts/sky_cloud_field.gd"
+      - "shaders/**"
       - "scripts/strip_legacy_sky.gd"
       - "scripts/inspect_bsp_sky_brushes.py"
       - "README.md"
