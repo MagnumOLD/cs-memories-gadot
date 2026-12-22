@@ -145,17 +145,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Audit CS16 runtime animation blend application
+      - name: Audit CS16 runtime animation blending on all classic models
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_animation_blend_runtime.gd 2>&1 | tee cs16-animation-blend-runtime-audit.log
-          grep -q 'CS16 animation blend runtime audit passed' cs16-animation-blend-runtime-audit.log
-          python -m json.tool cs16-animation-blend-runtime-audit.json > /dev/null
+          for model in arctic gign gsg9 guerilla leet sas terror urban vip; do
+            .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_animation_blend_runtime.gd -- "$model" 2>&1 | tee "cs16-animation-blend-runtime-$model.log"
+            grep -q 'CS16 animation blend runtime audit passed' "cs16-animation-blend-runtime-$model.log"
+            python -m json.tool "cs16-animation-blend-runtime-audit-$model.json" > /dev/null
+          done
 
-      - name: Upload CS16 runtime animation blend audit
+      - name: Upload CS16 runtime animation blend audits
         uses: actions/upload-artifact@v4
         with:
-          name: cs16-animation-blend-runtime-audit
-          path: cs16-animation-blend-runtime-audit.json
+          name: cs16-animation-blend-runtime-audits
+          path: cs16-animation-blend-runtime-audit-*.json
           if-no-files-found: error
           retention-days: 14
 

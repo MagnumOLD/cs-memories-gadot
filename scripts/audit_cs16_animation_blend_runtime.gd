@@ -1,13 +1,20 @@
 extends SceneTree
 
 const CS16AnimationBlendScript = preload("res://scripts/cs16_animation_blend.gd")
-const MODEL_NAME := "arctic"
+var model_name := "arctic"
 const POSITION_TOLERANCE := 0.00001
 const ROTATION_TOLERANCE_DEGREES := 0.09
 
 
 func _initialize() -> void:
-	var manifest_file := FileAccess.open("res://models/player/%s/animation_blends.json" % MODEL_NAME, FileAccess.READ)
+	var user_args := OS.get_cmdline_user_args()
+	if not user_args.is_empty():
+		model_name = user_args[0].to_lower()
+	if not FileAccess.file_exists("res://models/player/%s/animation_blends.json" % model_name):
+		push_error("Unknown classic player model: %s" % model_name)
+		quit(1)
+		return
+	var manifest_file := FileAccess.open("res://models/player/%s/animation_blends.json" % model_name, FileAccess.READ)
 	if manifest_file == null:
 		push_error("Player animation blend manifest missing")
 		quit(1)
@@ -20,7 +27,7 @@ func _initialize() -> void:
 		return
 	var manifest: Dictionary = manifest_variant
 
-	var packed := load("res://models/player/%s/%s.scn" % [MODEL_NAME, MODEL_NAME]) as PackedScene
+	var packed := load("res://models/player/%s/%s.scn" % [model_name, model_name]) as PackedScene
 	if packed == null:
 		push_error("Classic player scene could not be loaded")
 		quit(1)
@@ -150,7 +157,7 @@ func _initialize() -> void:
 		if not bool(value):
 			extended_tests_passed = false
 	var report := {
-		"model": MODEL_NAME,
+		"model": model_name,
 		"nine_blend_sequence_index": nine_blend_sequence["index"],
 		"single_blend_sequence_index": single_blend_sequence["index"],
 		"corner_and_single_clip_tests": tests,
@@ -168,7 +175,7 @@ func _initialize() -> void:
 			"Tests the 0.2-second sequence transition, GoldSrc lower-body gait overlay, and gait frame advancement.",
 		]
 	}
-	var output := FileAccess.open("res://cs16-animation-blend-runtime-audit.json", FileAccess.WRITE)
+	var output := FileAccess.open("res://cs16-animation-blend-runtime-audit-%s.json" % model_name, FileAccess.WRITE)
 	if output == null:
 		push_error("Could not write CS16 animation blend runtime audit")
 		quit(1)
@@ -235,7 +242,7 @@ func _audit_sequence_transition(
 		previous_time: float,
 		next_time: float
 	) -> Dictionary:
-	controller.configure(tested_player, tested_skeleton, _load_manifest())
+	controller.configure(tested_player, tested_skeleton, _load_manifest(model_name))
 	var previous_clip := _safe_import_name(str(previous_sequence["imported_names"][0]))
 	var next_clip := _safe_import_name(str(next_sequence["imported_names"][0]))
 	if not controller.apply_sequence(int(previous_sequence["index"]), previous_time, 0.0, 0.0):
@@ -330,8 +337,8 @@ func _audit_gait_overlay(
 	}
 
 
-func _load_manifest() -> Dictionary:
-	var file := FileAccess.open("res://models/player/%s/animation_blends.json" % MODEL_NAME, FileAccess.READ)
+func _load_manifest(model_name: String) -> Dictionary:
+	var file := FileAccess.open("res://models/player/%s/animation_blends.json" % model_name, FileAccess.READ)
 	if file == null:
 		return {}
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
