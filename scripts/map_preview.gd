@@ -80,6 +80,21 @@ func _process(delta: float) -> void:
 
 
 
+func _create_cloud_field() -> void:
+	var cloud_script := load("res://scripts/sky_cloud_field.gd") as GDScript
+	if cloud_script == null:
+		push_error("The 3D sky cloud script could not be loaded.")
+		return
+
+	var cloud_field := cloud_script.new() as Node3D
+	if cloud_field == null:
+		push_error("The 3D sky cloud field could not be created.")
+		return
+
+	cloud_field.name = "SkyCloudField"
+	add_child(cloud_field)
+
+
 func _create_world_environment() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
