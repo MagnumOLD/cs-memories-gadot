@@ -271,7 +271,7 @@ func _audit_model(model_name: String, import_audit: Dictionary) -> Dictionary:
 		})
 
 	model_root.free()
-	var passed := failure_reason.is_empty() and model_max_position_error <= POSITION_TOLERANCE and model_max_rotation_error <= ROTATION_TOLERANCE_DEGREES and sequence_results.size() == sequence_count
+	var passed := failure_reason.is_empty() and model_max_position_error <= POSITION_TOLERANCE and model_max_rotation_error <= ROTATION_TOLERANCE_DEGREES and sequence_results.size() == expected_blend_count
 	if failure_reason.is_empty() and model_max_position_error > POSITION_TOLERANCE:
 		failure_reason = "position interpolation error %.7f exceeds %.7f Godot units" % [model_max_position_error, POSITION_TOLERANCE]
 	if failure_reason.is_empty() and model_max_rotation_error > ROTATION_TOLERANCE_DEGREES:
