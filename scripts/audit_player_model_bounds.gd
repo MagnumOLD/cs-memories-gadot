@@ -33,6 +33,7 @@ func _initialize() -> void:
 			return
 
 		var size: Vector3 = bounds["max"] - bounds["min"]
+		var hitbox_bounds := _measure_hitbox_bounds(model_root)
 		results.append({
 			"name": model_name,
 			"mesh_instance_count": bounds["mesh_count"],
@@ -42,6 +43,7 @@ func _initialize() -> void:
 			"size_per_axis_goldsrc_units_at_provisional_0_025": _vector_to_array(size / PROVISIONAL_GOLDSRC_TO_GODOT),
 			"mesh_bounds": bounds["mesh_details"],
 			"skeleton_rest_bounds": bounds["skeletons"],
+			"hitbox_bounds": hitbox_bounds,
 		})
 
 	var report := {
@@ -136,6 +138,61 @@ func _collect_mesh_bounds(node: Node, parent_transform: Transform3D, state: Dict
 
 	for child in node.get_children():
 		_collect_mesh_bounds(child, current_transform, state)
+
+
+func _measure_hitbox_bounds(model_root: Node3D) -> Dictionary:
+	var skeleton := model_root.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skeleton == null:
+		return {"hitbox_count": 0, "available": false}
+
+	var root_to_skeleton := model_root.transform * skeleton.transform
+	var has_bounds := false
+	var bounds_min := Vector3(INF, INF, INF)
+	var bounds_max := Vector3(-INF, -INF, -INF)
+	var hitbox_count := 0
+
+	for attachment_node in skeleton.get_children():
+		if not (attachment_node is BoneAttachment3D):
+			continue
+		var attachment := attachment_node as BoneAttachment3D
+		var bone_index := attachment.bone_idx
+		if bone_index < 0 or bone_index >= skeleton.get_bone_count():
+			continue
+		var attachment_transform := root_to_skeleton * skeleton.get_bone_global_rest(bone_index) * attachment.transform
+		for area_node in attachment.get_children():
+			if not (area_node is Area3D):
+				continue
+			var area := area_node as Area3D
+			var area_transform := attachment_transform * area.transform
+			for shape_node in area.get_children():
+				if not (shape_node is CollisionShape3D):
+					continue
+				var collision := shape_node as CollisionShape3D
+				var box := collision.shape as BoxShape3D
+				if box == null:
+					continue
+				var shape_transform := area_transform * collision.transform
+				var half_size := box.size * 0.5
+				for x in [-half_size.x, half_size.x]:
+					for y in [-half_size.y, half_size.y]:
+						for z in [-half_size.z, half_size.z]:
+							var point := shape_transform * Vector3(x, y, z)
+							bounds_min = bounds_min.min(point)
+							bounds_max = bounds_max.max(point)
+				hitbox_count += 1
+				has_bounds = true
+
+	if not has_bounds:
+		return {"hitbox_count": hitbox_count, "available": false}
+	var size := bounds_max - bounds_min
+	return {
+		"available": true,
+		"hitbox_count": hitbox_count,
+		"min_godot": _vector_to_array(bounds_min),
+		"max_godot": _vector_to_array(bounds_max),
+		"size_godot": _vector_to_array(size),
+		"size_per_axis_goldsrc_units_at_provisional_0_025": _vector_to_array(size / PROVISIONAL_GOLDSRC_TO_GODOT),
+	}
 
 
 func _vector_to_array(value: Vector3) -> Array[float]:
