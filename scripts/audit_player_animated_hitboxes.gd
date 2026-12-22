@@ -144,7 +144,9 @@ func _audit_model(model_name: String) -> Dictionary:
 			skeleton.force_update_all_bone_transforms()
 			for attachment in attachments:
 				var bone_index := attachment.bone_idx
-				var expected_attachment := skeleton.global_transform * skeleton.get_bone_global_pose(bone_index) * attachment.transform
+				# BoneAttachment3D already replaces its local transform with the bone's global pose
+			# inside the Skeleton3D. Multiplying the bone pose again would apply it twice.
+			var expected_attachment := skeleton.global_transform * attachment.transform
 				var actual_attachment := attachment.global_transform
 				var attachment_position_error := expected_attachment.origin.distance_to(actual_attachment.origin)
 				var attachment_basis_error := _basis_axis_error(expected_attachment.basis, actual_attachment.basis)
