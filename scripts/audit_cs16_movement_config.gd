@@ -35,7 +35,9 @@ func _initialize() -> void:
 	state.is_crouched = true
 	state.duck_command_active = true
 	_check(simulation.get_max_speed(state, command) / UNIT, 240.0, "crouch keeps weapon maxspeed")
-	_check(simulation.get_wish_speed(state, command) / UNIT, 56.47, "crouched diagonal walk command")
+	_check(simulation.get_wish_speed(state, command) / UNIT, 56.512, "crouched diagonal walk command")
+	command.move_input = Vector2(1.0, 0.0)
+	_check(simulation.get_wish_speed(state, command) / UNIT, 39.96, "crouched walk forward command")
 	command.walk = false
 	_check(simulation.get_wish_speed(state, command) / UNIT, 133.2, "crouched forward run command")
 

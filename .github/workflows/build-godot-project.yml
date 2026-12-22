@@ -4,25 +4,14 @@ on:
   push:
     branches: [main]
     paths:
-      - "project.godot"
-      - "scenes/**"
-      - "scripts/map_preview.gd"
-      - "scripts/cs16_movement_config.gd"
-      - "scripts/audit_cs16_movement_config.gd"
-      - "addons/pmove/**"
-      - "third_party/licenses/pmove-godot-MIT.txt"
-      - "scripts/sky_cloud_field.gd"
-      - "shaders/**"
+      - "maps/**"
+      - "models/player/**"
+      - "addons/goldsrc/**"
       - "scripts/strip_legacy_sky.gd"
       - "scripts/inspect_bsp_sky_brushes.py"
       - "scripts/audit_bsp_textures.py"
       - "scripts/audit_bsp_geometry.py"
       - "scripts/audit_player_model_bounds.gd"
-      - "README.md"
-      - "docs/DEVELOPMENT_PLAN.md"
-      - "docs/RESOURCE_AUDIT.md"
-      - "docs/GODOT_PROJECT_SETUP.md"
-      - ".github/workflows/build-godot-project.yml"
   workflow_dispatch:
 
 permissions:

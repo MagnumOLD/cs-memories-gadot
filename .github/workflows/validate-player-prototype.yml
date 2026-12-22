@@ -1,0 +1,86 @@
+name: Validate and package CS16 player prototype
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "project.godot"
+      - "scenes/**"
+      - "scripts/**"
+      - "addons/pmove/**"
+      - "shaders/**"
+      - "maps/imported/**"
+      - "models/player/**"
+      - "docs/**"
+      - "third_party/**"
+      - "README.md"
+      - ".github/workflows/validate-player-prototype.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-player-prototype
+  cancel-in-progress: true
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download pinned Godot 4.8
+        run: |
+          curl --fail --location --retry 3 --output godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  godot.zip" | sha256sum --check
+          unzip -q godot.zip -d .godot-bin
+          chmod +x .godot-bin/Godot_v4.8-stable_linux.x86_64
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --version
+
+      - name: Remove temporary importer and stale extension cache
+        run: |
+          rm -rf addons/goldsrc
+          rm -f .godot/extension_list.cfg
+          rm -f maps/de_dust2.bsp.import maps/*.wad.import models/player/*/*.mdl.import
+          test ! -d addons/goldsrc
+          test ! -e .godot/extension_list.cfg
+
+      - name: Audit CS movement constants and crouch transitions
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
+          grep -q 'CS16 movement config audit passed' movement-config-audit.log
+
+      - name: Validate portable main scene without GDExtension
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
+          grep -q 'de_dust2 player prototype ready' godot-run.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' godot-run.log; then
+            echo 'Godot reported an error while starting the portable player scene.'
+            exit 1
+          fi
+
+      - name: Package portable project with native Godot scenes
+        run: |
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models addons/pmove README.md docs third_party
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scenes/player.tscn'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_movement_config.gd'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'addons/pmove/pmove_character_3d.gd'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'third_party/licenses/pmove-godot-MIT.txt'
+          if unzip -Z1 cs-memories-godot-project.zip | grep -q '^addons/goldsrc/'; then
+            echo 'Temporary importer extension must not be included in the runtime package.'
+            exit 1
+          fi
+          sha256sum cs-memories-godot-project.zip
+
+      - name: Upload project package
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs-memories-godot-project
+          path: cs-memories-godot-project.zip
+          if-no-files-found: error
+          retention-days: 14
