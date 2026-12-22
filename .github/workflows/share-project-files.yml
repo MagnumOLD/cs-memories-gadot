@@ -16,6 +16,11 @@ on:
         required: true
         default: "dropmefiles-files"
         type: string
+      commit_to_main:
+        description: "Import de_dust2 map and roof files into main"
+        required: false
+        default: false
+        type: boolean
   push:
     branches:
       - main
@@ -23,7 +28,7 @@ on:
       - ".github/workflows/share-project-files.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   download:
@@ -48,7 +53,7 @@ jobs:
         shell: bash
         env:
           DROPMEFILES_URL: ${{ inputs.share_url || 'https://dropmefiles.com/cV5iQ' }}
-          DROPMEFILES_PASSWORD: ${{ inputs.password }}
+          DROPMEFILES_PASSWORD: ${{ inputs.password || '123' }}
           OUTPUT_DIR: incoming
           MAX_DOWNLOAD_BYTES: "9663676416"
         run: |
@@ -69,3 +74,69 @@ jobs:
           path: incoming/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Preserve de_dust2 and roof assets in main
+        if: github.event_name == 'push' || inputs.commit_to_main
+        shell: bash
+        env:
+          ZIP_PASSWORD: ${{ inputs.password || '123' }}
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+
+          archive="$(find incoming -type f -name '*.zip' -print -quit)"
+          if [[ -z "$archive" ]]; then
+            echo "No ZIP archive found in incoming/"
+            exit 1
+          fi
+
+          mkdir -p "$tmp/outer"
+          unzip -oq "$archive" -d "$tmp/outer"
+
+          protected_zip="$(find "$tmp/outer" -type f -name 'CSM.zip_pass_*.zip' -print -quit)"
+          if [[ -n "$protected_zip" ]]; then
+            mkdir -p "$tmp/protected"
+            unzip -P "$ZIP_PASSWORD" -oq "$protected_zip" -d "$tmp/protected"
+          else
+            mkdir -p "$tmp/protected"
+            cp -a "$tmp/outer/." "$tmp/protected/"
+          fi
+
+          project_zip="$(find "$tmp/protected" -type f -name 'CSM.zip' -print -quit)"
+          if [[ -z "$project_zip" ]]; then
+            echo "CSM.zip was not found inside the downloaded archive"
+            exit 1
+          fi
+
+          mkdir -p "$tmp/project"
+          unzip -oq "$project_zip" -d "$tmp/project"
+          map_file="$(find "$tmp/project" -type f -path '*/maps/imported/de_dust2.scn' -print -quit)"
+          if [[ -z "$map_file" ]]; then
+            echo "maps/imported/de_dust2.scn was not found in CSM.zip"
+            exit 1
+          fi
+          project_root="${map_file%/maps/imported/de_dust2.scn}"
+
+          for path in \
+            maps/imported/de_dust2.scn \
+            maps/imported/de_dust_2_roof_work.tscn \
+            materials/roofs/roof_texture.png \
+            materials/roofs/roof_texture.png.import; do
+            if [[ ! -f "$project_root/$path" ]]; then
+              echo "Required backup file is missing: $path"
+              exit 1
+            fi
+            mkdir -p "$(dirname "$path")"
+            cp "$project_root/$path" "$path"
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add maps/imported/de_dust2.scn maps/imported/de_dust_2_roof_work.tscn materials/roofs/roof_texture.png materials/roofs/roof_texture.png.import
+          if git diff --cached --quiet; then
+            echo "Roof backup already matches main; no commit needed."
+          else
+            git commit -m "maps: preserve de_dust2 with 11 roof sections"
+            git push origin HEAD:main
+          fi
