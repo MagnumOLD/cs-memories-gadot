@@ -196,7 +196,7 @@ def main() -> int:
                         or abs(float(manifest_sequence.get("fps", -1.0)) - original["fps"]) > 0.0001
                         or bool(manifest_sequence.get("looping")) != original["looping"]
                         or list(manifest_sequence.get("blend_type", [])) != original["blend_type"]
-                        or list(manifest_sequence.get("blend_parent", [])) != [original["blend_parent"]]
+                        or int(manifest_sequence.get("blend_parent", -1)) != original["blend_parent"]
                     ):
                         manifest_errors.append(f"manifest metadata mismatch at source sequence {original['index']} blend {blend_index}")
                     for field in ("blend_start", "blend_end", "linear_movement"):
