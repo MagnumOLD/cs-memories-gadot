@@ -88,6 +88,10 @@ def parse_bsp(path: Path, tolerance: float) -> dict:
                 "mins": [min(p[axis] for p in points) for axis in range(3)],
                 "maxs": [max(p[axis] for p in points) for axis in range(3)],
                 "face": face_id,
+                "texture_name": texture,
+                "vertices_goldsrc_units": [
+                    [round(value, 3) for value in point] for point in points
+                ],
             })
         face = {"id": face_id, "normal": normal, "z_max": z_max}
         for a, b in zip(vertex_ids, vertex_ids[1:] + vertex_ids[:1]):
@@ -236,6 +240,7 @@ def parse_bsp(path: Path, tolerance: float) -> dict:
         "closed_upper_perimeter_count": len(closed),
         "closed_upper_perimeters": closed,
         "open_or_incomplete_upper_boundary_components": incomplete,
+        "ordinary_horizontal_faces": horizontal_faces,
         "limitations": [
             "A closed upper wall perimeter is a candidate opening, not proof that a roof is required.",
             "Intentional courtyards, wells, towers, and open structures need architectural review.",
