@@ -208,8 +208,8 @@ func _audit_model(model_name: String) -> Dictionary:
 					float(channels[base + 4]),
 					float(channels[base + 5])
 				)
-				var actual_position: Vector3 = animation.track_interpolate(position_tracks[bone_index], time_seconds)
-				var actual_rotation: Quaternion = animation.track_interpolate(rotation_tracks[bone_index], time_seconds)
+				var actual_position := _sample_vector3_track(animation, position_tracks[bone_index], time_seconds)
+				var actual_rotation := _sample_quaternion_track(animation, rotation_tracks[bone_index], time_seconds)
 				var position_error := expected_position.distance_to(actual_position)
 				var rotation_error := rad_to_deg(expected_rotation.angle_to(actual_rotation))
 				sequence_max_position_error = maxf(sequence_max_position_error, position_error)
@@ -253,6 +253,56 @@ func _audit_model(model_name: String) -> Dictionary:
 		"passed": passed,
 		"failure_reason": failure_reason,
 	}
+
+
+func _sample_vector3_track(animation: Animation, track_index: int, time_seconds: float) -> Vector3:
+	var key_count := animation.track_get_key_count(track_index)
+	if key_count <= 0:
+		return Vector3.ZERO
+	var first_time := animation.track_get_key_time(track_index, 0)
+	if time_seconds <= first_time:
+		return animation.track_get_key_value(track_index, 0)
+	var last_index := key_count - 1
+	var last_time := animation.track_get_key_time(track_index, last_index)
+	if time_seconds >= last_time:
+		return animation.track_get_key_value(track_index, last_index)
+	for key_index in range(1, key_count):
+		var next_time := animation.track_get_key_time(track_index, key_index)
+		if time_seconds <= next_time:
+			var previous_time := animation.track_get_key_time(track_index, key_index - 1)
+			var span := next_time - previous_time
+			if span <= 0.0000001:
+				return animation.track_get_key_value(track_index, key_index)
+			var weight := clampf((time_seconds - previous_time) / span, 0.0, 1.0)
+			var previous_value: Vector3 = animation.track_get_key_value(track_index, key_index - 1)
+			var next_value: Vector3 = animation.track_get_key_value(track_index, key_index)
+			return previous_value.lerp(next_value, weight)
+	return animation.track_get_key_value(track_index, last_index)
+
+
+func _sample_quaternion_track(animation: Animation, track_index: int, time_seconds: float) -> Quaternion:
+	var key_count := animation.track_get_key_count(track_index)
+	if key_count <= 0:
+		return Quaternion.IDENTITY
+	var first_time := animation.track_get_key_time(track_index, 0)
+	if time_seconds <= first_time:
+		return animation.track_get_key_value(track_index, 0)
+	var last_index := key_count - 1
+	var last_time := animation.track_get_key_time(track_index, last_index)
+	if time_seconds >= last_time:
+		return animation.track_get_key_value(track_index, last_index)
+	for key_index in range(1, key_count):
+		var next_time := animation.track_get_key_time(track_index, key_index)
+		if time_seconds <= next_time:
+			var previous_time := animation.track_get_key_time(track_index, key_index - 1)
+			var span := next_time - previous_time
+			if span <= 0.0000001:
+				return animation.track_get_key_value(track_index, key_index)
+			var weight := clampf((time_seconds - previous_time) / span, 0.0, 1.0)
+			var previous_value: Quaternion = animation.track_get_key_value(track_index, key_index - 1)
+			var next_value: Quaternion = animation.track_get_key_value(track_index, key_index)
+			return previous_value.slerp(next_value, weight).normalized()
+	return animation.track_get_key_value(track_index, last_index)
 
 
 func _decode_source_frames(file: FileAccess, sequence: Dictionary, bones: Array[Dictionary]) -> Dictionary:
