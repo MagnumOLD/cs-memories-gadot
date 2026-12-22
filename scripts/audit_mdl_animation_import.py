@@ -115,49 +115,75 @@ def main() -> int:
         ]
         source_name_counts = {}
         for sequence in source["sequences"]:
-            source_name_counts[sequence["name"]] = source_name_counts.get(sequence["name"], 0) + 1
+            safe_base = sequence["name"].replace(" ", "_").replace("/", "_").casefold()
+            source_name_counts[safe_base] = source_name_counts.get(safe_base, 0) + 1
         imported_by_name = {animation["name"].casefold(): animation for animation in imported_animations}
+        used_expected_names = set()
+        expected_blend_count = sum(sequence["blend_count"] for sequence in source["sequences"])
 
         name_matches = []
         missing_sequences = []
         duration_comparisons = []
         loop_matches = []
         for original in source["sequences"]:
-            expected_name = original["name"]
-            if source_name_counts[original["name"]] > 1:
-                expected_name = f"{expected_name}_s{original['index']:03d}"
-            converted = imported_by_name.get(expected_name.casefold())
-            if converted is None:
-                missing_sequences.append({
+            safe_base = original["name"].replace(" ", "_").replace("/", "_").casefold()
+            duplicate = source_name_counts[safe_base] > 1
+            for blend_index in range(original["blend_count"]):
+                width = 3
+                while True:
+                    if original["blend_count"] > 1:
+                        suffix = f"_s{original['index']:0{width}d}_b{blend_index:02d}"
+                    elif duplicate:
+                        suffix = f"_s{original['index']:0{width}d}"
+                    else:
+                        suffix = ""
+                    expected_name = original["name"][:31 - len(suffix)] + suffix if suffix else original["name"]
+                    safe_expected_name = expected_name.replace(" ", "_").replace("/", "_").casefold()
+                    if safe_expected_name not in used_expected_names:
+                        break
+                    if not suffix:
+                        duplicate = True
+                        continue
+                    width += 1
+                    if width > 8:
+                        raise ValueError(f"{name}: cannot generate unique name for sequence {original['index']} blend {blend_index}")
+                used_expected_names.add(safe_expected_name)
+                converted = imported_by_name.get(safe_expected_name)
+                if converted is None:
+                    missing_sequences.append({
+                        "index": original["index"],
+                        "blend_index": blend_index,
+                        "source_name": original["name"],
+                        "expected_import_name": expected_name,
+                    })
+                    continue
+                name_matches.append((original["index"], blend_index))
+                duration = float(converted["length_seconds"])
+                duration_comparisons.append({
                     "index": original["index"],
-                    "source_name": original["name"],
-                    "expected_import_name": expected_name,
+                    "blend_index": blend_index,
+                    "blend_count": original["blend_count"],
+                    "name": original["name"],
+                    "import_name": expected_name,
+                    "source_seconds": round(original["duration_seconds"], 6),
+                    "source_last_key_time_seconds": round(original["last_key_time_seconds"], 6),
+                    "imported_seconds": round(duration, 6),
+                    "difference_seconds": round(duration - original["duration_seconds"], 6),
+                    "source_frames": original["frame_count"],
+                    "source_fps": original["fps"],
                 })
-                continue
-            name_matches.append(original["name"])
-            duration = float(converted["length_seconds"])
-            duration_comparisons.append({
-                "index": original["index"],
-                "name": original["name"],
-                "import_name": expected_name,
-                "source_seconds": round(original["duration_seconds"], 6),
-                "source_last_key_time_seconds": round(original["last_key_time_seconds"], 6),
-                "imported_seconds": round(duration, 6),
-                "difference_seconds": round(duration - original["duration_seconds"], 6),
-                "source_frames": original["frame_count"],
-                "source_fps": original["fps"],
-            })
-            loop_matches.append({
-                "index": original["index"],
-                "name": original["name"],
-                "source_looping": original["looping"],
-                "imported_loop_mode": converted["loop_mode"],
-                "loop_flag_match": bool(converted["loop_mode"] == (1 if original["looping"] else 0)),
-                "track_count": converted["track_count"],
-                "expected_bone_transform_tracks": source["bone_count"] * 2,
-                "track_count_match": converted["track_count"] == source["bone_count"] * 2,
-                "track_types": converted.get("track_types", {}),
-            })
+                loop_matches.append({
+                    "index": original["index"],
+                    "blend_index": blend_index,
+                    "name": original["name"],
+                    "source_looping": original["looping"],
+                    "imported_loop_mode": converted["loop_mode"],
+                    "loop_flag_match": bool(converted["loop_mode"] == (1 if original["looping"] else 0)),
+                    "track_count": converted["track_count"],
+                    "expected_bone_transform_tracks": source["bone_count"] * 2,
+                    "track_count_match": converted["track_count"] == source["bone_count"] * 2,
+                    "track_types": converted.get("track_types", {}),
+                })
 
         source_bone_names = [bone["name"].casefold() for bone in source["bones"]]
         imported_bone_names = [bone.casefold() for bone in imported_bones]
@@ -168,16 +194,17 @@ def main() -> int:
             "imported_bone_count": len(imported_bones),
             "bone_name_order_matches": bone_name_order_matches,
             "source_sequence_count": source["sequence_count"],
+            "source_blend_count": expected_blend_count,
             "imported_animation_count": len(imported_animations),
             "sequence_names_matched": len(name_matches),
-            "sequence_name_match_ratio": round(len(name_matches) / max(1, source["sequence_count"]), 4),
+            "sequence_name_match_ratio": round(len(name_matches) / max(1, expected_blend_count), 4),
             "missing_sequences": missing_sequences,
             "duration_comparisons": duration_comparisons,
             "loop_and_track_metadata": loop_matches,
             "source_sequences": source["sequences"],
             "bone_count_match": skeleton.get("bone_count") == source["bone_count"],
-            "sequence_count_match": len(imported_animations) == source["sequence_count"],
-            "all_source_sequences_matched": len(name_matches) == source["sequence_count"] and not missing_sequences,
+            "sequence_count_match": len(imported_animations) == expected_blend_count,
+            "all_source_sequences_matched": len(name_matches) == expected_blend_count and not missing_sequences,
             "passed": skeleton.get("bone_count") == source["bone_count"],
         })
 
@@ -194,7 +221,7 @@ def main() -> int:
         "total_imported_animations": sum(item["imported_animation_count"] for item in results),
         "all_bone_counts_match": all(item["bone_count_match"] for item in results),
         "all_bone_name_orders_match": all(item["bone_name_order_matches"] for item in results),
-        "all_sequence_counts_match": all(item["sequence_count_match"] for item in results),
+        "all_animation_blend_counts_match": all(item["sequence_count_match"] for item in results),
         "all_sequence_names_imported": all(item["all_source_sequences_matched"] for item in results),
         "all_animation_loop_flags_match": all(
             all(entry["loop_flag_match"] for entry in item["loop_and_track_metadata"])
@@ -219,16 +246,14 @@ def main() -> int:
             failures.append("bone counts")
         if not report["all_bone_name_orders_match"]:
             failures.append("bone name order")
-        if not report["all_sequence_counts_match"]:
-            failures.append("animation counts")
+        if not report["all_animation_blend_counts_match"]:
+            failures.append("animation blend counts")
         if not report["all_sequence_names_imported"]:
             failures.append("sequence names")
         if not report["all_animation_loop_flags_match"]:
             failures.append("loop flags")
         if not report["all_animation_tracks_match_skeleton"]:
             failures.append("animation track counts")
-        if report["multi_blend_sequence_count"] > 0:
-            failures.append("source sequences with multiple blends are not fully represented by the current importer")
         max_duration_error = max(
             (abs(entry["difference_seconds"])
              for model in results for entry in model["duration_comparisons"]),

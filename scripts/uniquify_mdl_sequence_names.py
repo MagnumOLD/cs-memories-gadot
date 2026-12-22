@@ -97,6 +97,10 @@ def patch_model(path: Path) -> dict:
         for blend_index in range(blend_count):
             width = 3
             label = make_label(original_name, index, blend_index, blend_count, duplicate, width)
+            if safe_import_name(label) in used_names and not (blend_count > 1 or duplicate):
+                duplicate = True
+                width = 3
+                label = make_label(original_name, index, blend_index, blend_count, duplicate, width)
             while safe_import_name(label) in used_names:
                 width += 1
                 if width > 8:
