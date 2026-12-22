@@ -40,8 +40,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 
-	var controller_script = load("res://scripts/cs16_animation_blend.gd")
-	var controller = controller_script.new()
+	var controller: CS16AnimationBlend = CS16AnimationBlend.new()
 	if not controller.configure(tested_player, tested_skeleton, manifest):
 		push_error("CS16 animation blend controller configuration failed")
 		quit(1)
@@ -146,7 +145,7 @@ func _initialize() -> void:
 
 
 func _compare_controller_to_animation_player(
-		controller: RefCounted,
+		controller: CS16AnimationBlend,
 		tested_skeleton: Skeleton3D,
 		tested_player: AnimationPlayer,
 		reference_skeleton: Skeleton3D,
