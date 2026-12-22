@@ -176,7 +176,7 @@ def patch_model(path: Path) -> dict:
         "sequences": manifest_sequences,
     }
     manifest_path = path.parent / "animation_blends.json"
-    manifest_path.write_text(json.dumps(model_manifest, indent=2) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(model_manifest, indent=2) + "\n", encoding="utf-8")
     return model_manifest
 
 
