@@ -25,6 +25,7 @@ func _ready() -> void:
 
 	_create_world_environment()
 	_create_cloud_field()
+	_create_cloud_shadow_sun()
 
 	preview_camera = Camera3D.new()
 	preview_camera.name = "PreviewCamera"
@@ -94,6 +95,24 @@ func _create_cloud_field() -> void:
 	cloud_field.name = "SkyCloudField"
 	add_child(cloud_field)
 
+
+
+func _create_cloud_shadow_sun() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.name = "CloudShadowSun"
+	sun.light_color = Color(1.0, 0.96, 0.88)
+	sun.light_energy = 0.28
+	sun.shadow_enabled = true
+	sun.shadow_opacity = 0.42
+	sun.shadow_bias = 0.035
+	sun.shadow_normal_bias = 1.0
+	sun.light_angular_distance = 1.2
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 220.0
+	sun.directional_shadow_fade_start = 0.9
+	var sun_ray_direction := Vector3(-0.42, -0.52, 0.74).normalized()
+	sun.basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
+	add_child(sun)
 
 func _create_world_environment() -> void:
 	var environment := Environment.new()
