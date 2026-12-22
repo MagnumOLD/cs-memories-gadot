@@ -221,7 +221,7 @@ func _safe_import_name(value: String) -> String:
 
 
 func _audit_sequence_transition(
-		controller: CS16AnimationBlend,
+		controller,
 		tested_skeleton: Skeleton3D,
 		tested_player: AnimationPlayer,
 		reference_skeleton: Skeleton3D,
@@ -264,7 +264,7 @@ func _audit_sequence_transition(
 
 
 func _audit_gait_overlay(
-		controller: CS16AnimationBlend,
+		controller,
 		tested_skeleton: Skeleton3D,
 		tested_player: AnimationPlayer,
 		reference_skeleton: Skeleton3D,
