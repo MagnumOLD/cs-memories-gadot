@@ -17,6 +17,7 @@ const MDL_SEQUENCE_SIZE := 176
 func _initialize() -> void:
 	var model_results: Array[Dictionary] = []
 	var total_sequences := 0
+	var total_blend_clips := 0
 	var total_frames := 0
 	var total_bone_samples := 0
 	var global_max_position_error := 0.0
@@ -40,6 +41,7 @@ func _initialize() -> void:
 		var result := _audit_model(model_name, import_audit)
 		model_results.append(result)
 		total_sequences += int(result.get("sequence_count", 0))
+		total_blend_clips += int(result.get("blend_clip_count", 0))
 		total_frames += int(result.get("frame_count", 0))
 		total_bone_samples += int(result.get("bone_sample_count", 0))
 		global_max_position_error = maxf(global_max_position_error, float(result.get("max_position_error", 0.0)))
@@ -53,6 +55,7 @@ func _initialize() -> void:
 		"rotation_tolerance_degrees": ROTATION_TOLERANCE_DEGREES,
 		"models": model_results,
 		"total_sequences_compared": total_sequences,
+		"total_blend_clips_compared": total_blend_clips,
 		"total_source_frames_compared": total_frames,
 		"total_bone_frame_samples_compared": total_bone_samples,
 		"maximum_position_error_godot_units": global_max_position_error,
@@ -127,18 +130,23 @@ func _audit_model(model_name: String, import_audit: Dictionary) -> Dictionary:
 	if source_model_report.is_empty():
 		return {"model": model_name, "passed": false, "failure_reason": "animation metadata report is missing this model"}
 	var sequence_comparisons: Array = source_model_report.get("duration_comparisons", [])
-	if sequence_comparisons.size() != sequence_count:
-		return {"model": model_name, "passed": false, "failure_reason": "metadata report sequence count does not match MDL"}
+	var expected_blend_count := 0
+	for sequence_index in range(sequence_count):
+		file.seek(sequence_offset + sequence_index * MDL_SEQUENCE_SIZE + 120)
+		expected_blend_count += file.get_32()
+	if sequence_comparisons.size() != expected_blend_count:
+		return {"model": model_name, "passed": false, "failure_reason": "metadata report blend count does not match original MDL"}
 
 	var sequences: Array[Dictionary] = []
 	for comparison in sequence_comparisons:
 		var sequence_index := int(comparison["index"])
+		var blend_index := int(comparison["blend_index"])
 		if sequence_index < 0 or sequence_index >= sequence_count:
 			return {"model": model_name, "passed": false, "failure_reason": "metadata report has an invalid sequence index"}
 		var offset := sequence_offset + sequence_index * MDL_SEQUENCE_SIZE
 		file.seek(offset + 120)
 		var blend_count := file.get_32()
-		var animation_offset := file.get_32()
+		var base_animation_offset := file.get_32()
 		file.seek(offset + 156)
 		var sequence_group := file.get_32()
 		file.seek(offset + 56)
@@ -147,12 +155,14 @@ func _audit_model(model_name: String, import_audit: Dictionary) -> Dictionary:
 		var mdl_fps := file.get_float()
 		var frame_count := int(comparison["source_frames"])
 		var fps := float(comparison["source_fps"])
-		if blend_count != 1:
-			return {"model": model_name, "passed": false, "failure_reason": "sequence %d has %d blends; only blend 0 is currently imported" % [sequence_index, blend_count]}
+		if blend_index < 0 or blend_index >= blend_count:
+			return {"model": model_name, "passed": false, "failure_reason": "invalid blend index %d for source sequence %d" % [blend_index, sequence_index]}
 		if mdl_frame_count != frame_count or absf(mdl_fps - fps) > 0.0001:
 			return {"model": model_name, "passed": false, "failure_reason": "source sequence metadata differs at index %d" % sequence_index}
+		var animation_offset := base_animation_offset + blend_index * bone_count * 12
 		sequences.append({
 			"index": sequence_index,
+			"blend_index": blend_index,
 			"name": str(comparison["name"]),
 			"imported_name": str(comparison["import_name"]).to_lower(),
 			"fps": fps,
@@ -249,6 +259,7 @@ func _audit_model(model_name: String, import_audit: Dictionary) -> Dictionary:
 		model_max_rotation_error = maxf(model_max_rotation_error, sequence_max_rotation_error)
 		sequence_results.append({
 			"index": sequence["index"],
+			"blend_index": sequence["blend_index"],
 			"name": sequence["name"],
 			"imported_name": expected_animation_name,
 			"frame_count": frames.size(),
@@ -265,12 +276,13 @@ func _audit_model(model_name: String, import_audit: Dictionary) -> Dictionary:
 		failure_reason = "position interpolation error %.7f exceeds %.7f Godot units" % [model_max_position_error, POSITION_TOLERANCE]
 	if failure_reason.is_empty() and model_max_rotation_error > ROTATION_TOLERANCE_DEGREES:
 		failure_reason = "rotation interpolation error %.6f degrees exceeds %.6f degrees" % [model_max_rotation_error, ROTATION_TOLERANCE_DEGREES]
-	if failure_reason.is_empty() and sequence_results.size() != sequence_count:
-		failure_reason = "not all source sequences were compared"
+	if failure_reason.is_empty() and sequence_results.size() != expected_blend_count:
+		failure_reason = "not all source animation blends were compared"
 	return {
 		"model": model_name,
 		"source_bone_count": bone_count,
-		"sequence_count": sequence_results.size(),
+		"sequence_count": sequence_count,
+		"blend_clip_count": sequence_results.size(),
 		"frame_count": model_frames,
 		"bone_sample_count": model_samples,
 		"max_position_error": model_max_position_error,
