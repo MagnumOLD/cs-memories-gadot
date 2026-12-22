@@ -128,7 +128,7 @@ func _run_route(route: Dictionary) -> Dictionary:
 		" test_motion_blocked=", test_motion_blocked, " test_travel=", motion_result.get_travel())
 
 	for _frame in range(12):
-		await physics_frame
+		await get_tree().physics_frame
 	if not player.on_floor:
 		var spawn_position: Vector3 = player.position
 		var spawn_velocity: Vector3 = player.velocity
@@ -143,7 +143,7 @@ func _run_route(route: Dictionary) -> Dictionary:
 			" pmove_floor=", player.on_floor, " godot_floor=", player.is_on_floor(),
 			" ray_hit=", floor_hit)
 		player.queue_free()
-		await process_frame
+		await get_tree().process_frame
 		return {
 			"team": route["team"], "site": route["site"], "passed": false,
 			"reason": "player did not settle on the floor at the original spawn",
@@ -195,7 +195,7 @@ func _run_route(route: Dictionary) -> Dictionary:
 				player.jump = false
 				jump_release = false
 
-			await physics_frame
+			await get_tree().physics_frame
 			segment_frames += 1
 			total_frames += 1
 			if player.position.y < -20.0:
@@ -206,7 +206,7 @@ func _run_route(route: Dictionary) -> Dictionary:
 		if (target - player.position).length() > 0.45:
 			var final_position: Vector3 = player.position
 			player.queue_free()
-			await process_frame
+			await get_tree().process_frame
 			return {
 				"team": route["team"], "site": route["site"], "passed": false,
 				"failed_waypoint": waypoint_index,
@@ -219,7 +219,7 @@ func _run_route(route: Dictionary) -> Dictionary:
 			}
 
 	player.queue_free()
-	await process_frame
+	await get_tree().process_frame
 	return {
 		"team": route["team"], "site": route["site"], "passed": true,
 		"waypoint_count": waypoints.size(),
