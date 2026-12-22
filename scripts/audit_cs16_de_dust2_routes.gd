@@ -126,24 +126,22 @@ func _run_route(route: Dictionary) -> Dictionary:
 	synthetic_floor_shape.shape = synthetic_floor_box
 	synthetic_floor.add_child(synthetic_floor_shape)
 	world.add_child(synthetic_floor)
-	var synthetic_probe := RuntimeCollisionProbe.new()
-	synthetic_probe.name = "SyntheticFloorRuntimeProbe"
-	synthetic_probe.collision_layer = 2
-	synthetic_probe.collision_mask = 1
-	var synthetic_probe_shape := CollisionShape3D.new()
-	var synthetic_probe_box := BoxShape3D.new()
-	synthetic_probe_box.size = Vector3(0.8, 1.8, 0.8)
-	synthetic_probe_shape.shape = synthetic_probe_box
-	synthetic_probe_shape.position = Vector3(0.0, 0.9, 0.0)
-	synthetic_probe.add_child(synthetic_probe_shape)
-	synthetic_probe.position = spawn_feet
-	world.add_child(synthetic_probe)
+	var synthetic_player = PLAYER_SCENE.instantiate()
+	synthetic_player.config = CONFIG.create()
+	synthetic_player.game_speed_scale = 240.0 / 320.0
+	synthetic_player.read_input = false
+	synthetic_player.move_input = Vector2.ZERO
+	synthetic_player.jump = false
+	synthetic_player.crouch = false
+	synthetic_player.walk = false
+	synthetic_player.position = spawn_feet
+	world.add_child(synthetic_player)
+	synthetic_player.contacts.unit = CONFIG.UNIT_SCALE
 	for _control_frame in range(12):
 		await get_tree().physics_frame
-	print("Synthetic-floor physics-callback control: position=", synthetic_probe.global_position,
-		" on_floor=", synthetic_probe.is_on_floor())
-	synthetic_probe.queue_free()
-	synthetic_floor.queue_free()
+	print("Synthetic-floor CS16 player control: position=", synthetic_player.global_position,
+		" on_floor=", synthetic_player.on_floor, " godot_floor=", synthetic_player.is_on_floor())
+	synthetic_player.queue_free()
 	await get_tree().process_frame
 	_set_concave_collision_disabled(world.get_child(0), false)
 	await get_tree().physics_frame
