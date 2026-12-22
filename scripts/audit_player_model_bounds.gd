@@ -49,7 +49,7 @@ func _initialize() -> void:
 	var report := {
 		"models": results,
 		"provisional_scale_goldsrc_to_godot": PROVISIONAL_GOLDSRC_TO_GODOT,
-		"method": "Static MeshInstance3D AABBs, skeleton rest-bone positions, and imported MDL hitbox boxes transformed through local node and bone-rest transforms. Mesh bounds do not include animated pose envelopes; hitbox bounds are not the standing player hull."
+		"method": "Static MeshInstance3D AABBs, skeleton rest-bone positions, and imported MDL hitbox boxes transformed through local node and bone-rest transforms. Mesh bounds do not include animated pose envelopes; hitbox bounds are not the standing player hull.",
 		"axis_caution": "The report lists extents on all three Godot axes and does not assume which axis is the player's vertical axis. Confirm the MDL-to-Godot axis mapping before using any one extent as player height.",
 	}
 	var file := FileAccess.open("res://player-model-bounds-audit.json", FileAccess.WRITE)
