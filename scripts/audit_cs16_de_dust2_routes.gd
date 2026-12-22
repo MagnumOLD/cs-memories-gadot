@@ -122,6 +122,42 @@ func _run_route(route: Dictionary) -> Dictionary:
 	plain_probe.queue_free()
 	await get_tree().process_frame
 
+	# Control probe: the same body/hull must land on a simple Godot box floor at the same feet origin.
+	var spawn_feet := _goldsrc_to_godot(route["spawn_feet"])
+	var test_floor := StaticBody3D.new()
+	test_floor.name = "SyntheticBoxFloorControl"
+	test_floor.collision_layer = 1
+	test_floor.collision_mask = 1
+	test_floor.position = spawn_feet
+	var test_floor_shape := CollisionShape3D.new()
+	var test_floor_box := BoxShape3D.new()
+	test_floor_box.size = Vector3(8.0, 0.2, 8.0)
+	test_floor_shape.shape = test_floor_box
+	test_floor_shape.position = Vector3(0.0, -0.1, 0.0)
+	test_floor.add_child(test_floor_shape)
+	world.add_child(test_floor)
+	var box_control_probe := CharacterBody3D.new()
+	box_control_probe.name = "SyntheticBoxFloorProbe"
+	box_control_probe.collision_layer = 2
+	box_control_probe.collision_mask = 1
+	var box_control_shape := CollisionShape3D.new()
+	var box_control_hull := BoxShape3D.new()
+	box_control_hull.size = Vector3(0.8, 1.8, 0.8)
+	box_control_shape.shape = box_control_hull
+	box_control_shape.position = Vector3(0.0, 0.9, 0.0)
+	box_control_probe.add_child(box_control_shape)
+	box_control_probe.position = spawn_feet
+	world.add_child(box_control_probe)
+	for _box_frame in range(12):
+		box_control_probe.velocity = Vector3.DOWN * 3.666666
+		box_control_probe.move_and_slide()
+		await get_tree().physics_frame
+	print("Synthetic box floor control: position=", box_control_probe.global_position,
+		" on_floor=", box_control_probe.is_on_floor())
+	box_control_probe.queue_free()
+	test_floor.queue_free()
+	await get_tree().process_frame
+
 	var player = PLAYER_SCENE.instantiate()
 	player.config = CONFIG.create()
 	player.game_speed_scale = 240.0 / 320.0
