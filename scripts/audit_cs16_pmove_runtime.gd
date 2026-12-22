@@ -60,6 +60,7 @@ func _physics_process(_delta: float) -> void:
 		PHASE_SETTLE:
 			if phase_frames >= 7:
 				_check(player.on_floor, "player settles on flat floor")
+				_check_hull(72.0, 36.0, "standing hull is 32x32x72 Units")
 				_check(player._body.has_ground_ahead(Vector3(0.0, 0.0, -1.0), 16.0 * CONFIG.UNIT_SCALE, 34.0 * CONFIG.UNIT_SCALE),
 					"ground-ahead ray detects floor")
 				player.move_input = Vector2(0.0, -1.0)
@@ -98,12 +99,14 @@ func _physics_process(_delta: float) -> void:
 			if phase_frames >= 25:
 				_check(player.is_crouched, "ground crouch switches hull after 0.4 seconds")
 				_check(absf(player.eye_height - 0.75) < 0.02, "ground crouch reaches 30-Unit eye height")
+				_check_hull(50.0, 25.0, "ground crouch hull is 32x32x50 Units")
 				player.crouch = false
 				_set_phase(PHASE_GROUND_UNDUCK)
 		PHASE_GROUND_UNDUCK:
 			if phase_frames >= 1:
 				_check(not player.is_crouched, "ground uncrouch restores hull immediately")
 				_check(absf(player.eye_height - 1.325) < 0.02, "ground uncrouch restores 53-Unit eye height")
+				_check_hull(72.0, 36.0, "ground uncrouch restores 32x32x72 Units hull")
 				player.jump = true
 				_set_phase(PHASE_AIR_JUMP_PRESS)
 		PHASE_AIR_JUMP_PRESS:
@@ -120,11 +123,13 @@ func _physics_process(_delta: float) -> void:
 			if phase_frames >= 1:
 				_check(player.is_crouched, "air crouch switches hull immediately")
 				_check(player.position.y - feet_before_air_duck > 0.40, "air crouch raises feet by 18 Units")
+				_check_hull(50.0, 25.0, "air crouch uses 32x32x50 Units hull")
 				player.crouch = false
 				_set_phase(PHASE_AIR_UNDUCK)
 		PHASE_AIR_UNDUCK:
 			if phase_frames >= 1:
 				_check(not player.is_crouched, "air uncrouch restores hull when headroom exists")
+				_check_hull(72.0, 36.0, "air uncrouch restores 32x32x72 Units hull")
 				_set_phase(PHASE_EDGE)
 		PHASE_EDGE:
 			if phase_frames >= 3:
@@ -166,3 +171,15 @@ func _finish() -> void:
 		return
 	print("CS16 pmove runtime audit passed.")
 	get_tree().quit(0)
+
+
+func _check_hull(height_units: float, center_units: float, label: String) -> void:
+	var collision := player.get_node("CollisionShape3D") as CollisionShape3D
+	var shape := collision.shape as BoxShape3D
+	_check(shape != null, label + " uses BoxShape3D")
+	if shape == null:
+		return
+	_check(absf(shape.size.x / CONFIG.UNIT_SCALE - 32.0) < 0.05, label + " keeps 32-Unit X width")
+	_check(absf(shape.size.z / CONFIG.UNIT_SCALE - 32.0) < 0.05, label + " keeps 32-Unit Z width")
+	_check(absf(shape.size.y / CONFIG.UNIT_SCALE - height_units) < 0.05, label + " has correct height")
+	_check(absf(collision.position.y / CONFIG.UNIT_SCALE - center_units) < 0.05, label + " has correct feet-relative center")
