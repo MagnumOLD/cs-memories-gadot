@@ -9,6 +9,16 @@ const OUTPUT_PATH := "res://de-dust2-physical-route-audit.json"
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CONFIG := preload("res://scripts/cs16_movement_config.gd")
 
+class RuntimeCollisionProbe extends CharacterBody3D:
+	var physics_ticks := 0
+
+	func _physics_process(_delta: float) -> void:
+		velocity = Vector3.DOWN * 3.666666
+		move_and_slide()
+		physics_ticks += 1
+
+
+
 var world: Node3D
 var failures: Array[String] = []
 var route_results: Array[Dictionary] = []
@@ -100,6 +110,26 @@ func _run() -> void:
 
 
 func _run_route(route: Dictionary) -> Dictionary:
+	# This probe moves from _physics_process, isolating Godot collision from the CS16 wrapper.
+	var runtime_probe := RuntimeCollisionProbe.new()
+	runtime_probe.name = "RuntimeCollisionProbe"
+	runtime_probe.collision_layer = 2
+	runtime_probe.collision_mask = 1
+	var runtime_probe_shape := CollisionShape3D.new()
+	var runtime_probe_box := BoxShape3D.new()
+	runtime_probe_box.size = Vector3(0.8, 1.8, 0.8)
+	runtime_probe_shape.shape = runtime_probe_box
+	runtime_probe_shape.position = Vector3(0.0, 0.9, 0.0)
+	runtime_probe.add_child(runtime_probe_shape)
+	runtime_probe.position = _goldsrc_to_godot(route["spawn_feet"])
+	world.add_child(runtime_probe)
+	for _probe_frame in range(12):
+		await get_tree().physics_frame
+	print("Physics-callback CharacterBody3D probe: position=", runtime_probe.global_position,
+		" on_floor=", runtime_probe.is_on_floor())
+	runtime_probe.queue_free()
+	await get_tree().process_frame
+
 	var player = PLAYER_SCENE.instantiate()
 	player.config = CONFIG.create()
 	player.game_speed_scale = 240.0 / 320.0
