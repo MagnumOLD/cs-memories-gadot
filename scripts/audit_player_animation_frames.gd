@@ -23,8 +23,21 @@ func _initialize() -> void:
 	var global_max_rotation_error_degrees := 0.0
 	var failures: Array[String] = []
 
+	var import_audit_file := FileAccess.open("res://player-animation-import-audit.json", FileAccess.READ)
+	if import_audit_file == null:
+		push_error("Animation metadata audit report is missing")
+		quit(1)
+		return
+	var import_audit_variant: Variant = JSON.parse_string(import_audit_file.get_as_text())
+	import_audit_file.close()
+	if not (import_audit_variant is Dictionary):
+		push_error("Animation metadata audit report is invalid")
+		quit(1)
+		return
+	var import_audit: Dictionary = import_audit_variant
+
 	for model_name in MODEL_NAMES:
-		var result := _audit_model(model_name)
+		var result := _audit_model(model_name, import_audit)
 		model_results.append(result)
 		total_sequences += int(result.get("sequence_count", 0))
 		total_frames += int(result.get("frame_count", 0))
@@ -68,7 +81,7 @@ func _initialize() -> void:
 		quit(1)
 
 
-func _audit_model(model_name: String) -> Dictionary:
+func _audit_model(model_name: String, import_audit: Dictionary) -> Dictionary:
 	var mdl_path := "res://models/player/%s/%s.mdl" % [model_name, model_name]
 	var scene_path := "res://models/player/%s/%s.scn" % [model_name, model_name]
 	var file := FileAccess.open(mdl_path, FileAccess.READ)
@@ -106,35 +119,45 @@ func _audit_model(model_name: String) -> Dictionary:
 			scales.append(file.get_float())
 		bones.append({"name": bone_name, "values": values, "scales": scales})
 
+	var source_model_report: Dictionary = {}
+	for model_report in import_audit.get("models", []):
+		if str(model_report.get("model", "")) == model_name:
+			source_model_report = model_report
+			break
+	if source_model_report.is_empty():
+		return {"model": model_name, "passed": false, "failure_reason": "animation metadata report is missing this model"}
+	var sequence_comparisons: Array = source_model_report.get("duration_comparisons", [])
+	if sequence_comparisons.size() != sequence_count:
+		return {"model": model_name, "passed": false, "failure_reason": "metadata report sequence count does not match MDL"}
+
 	var sequences: Array[Dictionary] = []
-	var name_counts: Dictionary = {}
-	for sequence_index in range(sequence_count):
+	for comparison in sequence_comparisons:
+		var sequence_index := int(comparison["index"])
+		if sequence_index < 0 or sequence_index >= sequence_count:
+			return {"model": model_name, "passed": false, "failure_reason": "metadata report has an invalid sequence index"}
 		var offset := sequence_offset + sequence_index * MDL_SEQUENCE_SIZE
-		file.seek(offset)
-		var sequence_name := _read_c_string(file, 32)
-		file.seek(offset + 32)
-		var fps := file.get_float()
-		var flags := file.get_32()
-		file.seek(offset + 56)
-		var frame_count := file.get_32()
 		file.seek(offset + 120)
-		var blend_count := file.get_32()
+		file.get_32() # blend count
 		var animation_offset := file.get_32()
 		file.seek(offset + 156)
 		var sequence_group := file.get_32()
-		if sequence_name.is_empty() or fps <= 0.0 or frame_count <= 0 or blend_count <= 0:
-			return {"model": model_name, "passed": false, "failure_reason": "invalid source sequence at index %d" % sequence_index}
+		file.seek(offset + 56)
+		var mdl_frame_count := file.get_32()
+		file.seek(offset + 32)
+		var mdl_fps := file.get_float()
+		var frame_count := int(comparison["source_frames"])
+		var fps := float(comparison["source_fps"])
+		if mdl_frame_count != frame_count or absf(mdl_fps - fps) > 0.0001:
+			return {"model": model_name, "passed": false, "failure_reason": "source sequence metadata differs at index %d" % sequence_index}
 		sequences.append({
 			"index": sequence_index,
-			"name": sequence_name,
+			"name": str(comparison["name"]),
+			"imported_name": str(comparison["import_name"]),
 			"fps": fps,
-			"flags": flags,
 			"frame_count": frame_count,
-			"blend_count": blend_count,
 			"animation_offset": animation_offset,
 			"sequence_group": sequence_group,
 		})
-		name_counts[sequence_name] = int(name_counts.get(sequence_name, 0)) + 1
 
 	var packed := load(scene_path) as PackedScene
 	if packed == null:
@@ -160,9 +183,7 @@ func _audit_model(model_name: String) -> Dictionary:
 		if int(sequence["sequence_group"]) != 0:
 			failure_reason = "sequence %d uses unsupported external sequence group %d" % [sequence["index"], sequence["sequence_group"]]
 			break
-		var expected_animation_name := str(sequence["name"])
-		if int(name_counts[sequence["name"]]) > 1:
-			expected_animation_name += "_s" + str(sequence["index"]).pad_zeros(3)
+		var expected_animation_name := str(sequence["imported_name"])
 		if not animation_player.has_animation(expected_animation_name):
 			var available_names: Array[String] = []
 			for available_name in animation_player.get_animation_list():
