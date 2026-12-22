@@ -27,6 +27,9 @@ signal landed(impact_speed: float)
 
 ## Shared between characters is fine: nothing here writes to it.
 @export var config: MovementConfig
+## Persistent game-layer multiplier (e.g. active weapon maxspeed / 320).
+## Per-tick contacts and movement modifiers are multiplied by this value.
+@export_range(0.0, 2.0, 0.001) var game_speed_scale: float = 1.0
 
 @export_group("Input")
 ## Off, and the game sets [member move_input], [member jump], [member crouch] and [member walk].

@@ -20,8 +20,8 @@ const PHASE_EDGE := 12
 var phase := PHASE_SETTLE
 var phase_frames := 0
 var failures := 0
-var player: CharacterBody3D
-var edge_player: CharacterBody3D
+var player
+var edge_player
 var feet_before_air_duck := 0.0
 
 
@@ -59,17 +59,17 @@ func _physics_process(_delta: float) -> void:
 	match phase:
 		PHASE_SETTLE:
 			if phase_frames >= 7:
-				_check(player.is_on_floor(), "player settles on flat floor")
+				_check(player.on_floor, "player settles on flat floor")
 				_check(player._body.has_ground_ahead(Vector3(0.0, 0.0, -1.0), 16.0 * CONFIG.UNIT_SCALE, 34.0 * CONFIG.UNIT_SCALE),
 					"ground-ahead ray detects floor")
 				player.move_input = Vector2(0.0, -1.0)
 				_set_phase(PHASE_STEP)
 		PHASE_STEP:
 			if phase_frames >= 60:
-				print("PMOVE step: position=", player.position, " floor=", player.is_on_floor(), " velocity=", player.velocity)
+				print("PMOVE step: position=", player.position, " floor=", player.on_floor, " velocity=", player.velocity)
 				_check(player.position.z < -2.0, "player advances forward")
 				_check(player.position.y > 0.25, "player steps onto a 16-Unit platform")
-				_check(player.is_on_floor(), "player remains grounded on step")
+				_check(player.on_floor, "player remains grounded on step")
 				_check(absf(player.velocity.z) <= 6.1 and absf(player.velocity.z) >= 5.0,
 					"unarmed max speed is 240 Units/s (6 m/s)")
 				player.move_input = Vector2.ZERO
@@ -84,25 +84,25 @@ func _physics_process(_delta: float) -> void:
 				_set_phase(PHASE_JUMP_ASCEND)
 		PHASE_JUMP_ASCEND:
 			if phase_frames >= 20:
-				print("PMOVE jump peak: position=", player.position, " floor=", player.is_on_floor())
+				print("PMOVE jump peak: position=", player.position, " floor=", player.on_floor)
 				_check(player.position.y > 0.8, "jump gains vertical height")
 				_set_phase(PHASE_JUMP_LAND)
 		PHASE_JUMP_LAND:
 			if phase_frames >= 45:
-				print("PMOVE landing: position=", player.position, " floor=", player.is_on_floor())
-				_check(player.is_on_floor(), "jump lands on raised platform")
+				print("PMOVE landing: position=", player.position, " floor=", player.on_floor)
+				_check(player.on_floor, "jump lands on raised platform")
 				_check(absf(player.position.y - 0.4) < 0.08, "landing returns to step top")
 				player.crouch = true
 				_set_phase(PHASE_GROUND_DUCK)
 		PHASE_GROUND_DUCK:
 			if phase_frames >= 25:
-				_check(player.state.is_crouched, "ground crouch switches hull after 0.4 seconds")
+				_check(player.is_crouched, "ground crouch switches hull after 0.4 seconds")
 				_check(absf(player.eye_height - 0.75) < 0.02, "ground crouch reaches 30-Unit eye height")
 				player.crouch = false
 				_set_phase(PHASE_GROUND_UNDUCK)
 		PHASE_GROUND_UNDUCK:
 			if phase_frames >= 1:
-				_check(not player.state.is_crouched, "ground uncrouch restores hull immediately")
+				_check(not player.is_crouched, "ground uncrouch restores hull immediately")
 				_check(absf(player.eye_height - 1.325) < 0.02, "ground uncrouch restores 53-Unit eye height")
 				player.jump = true
 				_set_phase(PHASE_AIR_JUMP_PRESS)
@@ -112,19 +112,19 @@ func _physics_process(_delta: float) -> void:
 				_set_phase(PHASE_AIR_JUMP_ASCEND)
 		PHASE_AIR_JUMP_ASCEND:
 			if phase_frames >= 4:
-				_check(not player.is_on_floor(), "player is airborne before air crouch")
+				_check(not player.on_floor, "player is airborne before air crouch")
 				feet_before_air_duck = player.position.y
 				player.crouch = true
 				_set_phase(PHASE_AIR_DUCK)
 		PHASE_AIR_DUCK:
 			if phase_frames >= 1:
-				_check(player.state.is_crouched, "air crouch switches hull immediately")
+				_check(player.is_crouched, "air crouch switches hull immediately")
 				_check(player.position.y - feet_before_air_duck > 0.40, "air crouch raises feet by 18 Units")
 				player.crouch = false
 				_set_phase(PHASE_AIR_UNDUCK)
 		PHASE_AIR_UNDUCK:
 			if phase_frames >= 1:
-				_check(not player.state.is_crouched, "air uncrouch restores hull when headroom exists")
+				_check(not player.is_crouched, "air uncrouch restores hull when headroom exists")
 				_set_phase(PHASE_EDGE)
 		PHASE_EDGE:
 			if phase_frames >= 3:

@@ -24,13 +24,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: godot-player-prototype
+  group: godot-player-prototype-runtime
   cancel-in-progress: true
 
 jobs:
   validate-and-package:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -65,7 +65,7 @@ jobs:
 
       - name: Exercise movement on synthetic floor, step, and edge geometry
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . res://scenes/tests/pmove_runtime_test.tscn --quit-after 300 2>&1 | tee pmove-runtime-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 300 res://scenes/tests/pmove_runtime_test.tscn 2>&1 | tee pmove-runtime-audit.log
           grep -q 'CS16 pmove runtime audit passed' pmove-runtime-audit.log
 
       - name: Validate portable main scene without GDExtension
