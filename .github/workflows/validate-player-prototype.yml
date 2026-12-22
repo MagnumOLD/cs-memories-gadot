@@ -59,6 +59,19 @@ jobs:
           python scripts/audit_bsp_geometry.py maps/de_dust2.bsp de-dust2-geometry-audit.json
           python scripts/audit_player_spawn_alignment.py de-dust2-geometry-audit.json scripts/map_preview.gd scripts/cs16_movement_config.gd
 
+      - name: Audit upper architectural boundaries from ordinary BSP geometry
+        run: |
+          python scripts/audit_bsp_architecture_caps.py maps/de_dust2.bsp --report de-dust2-architecture-caps-audit.json
+          python -m json.tool de-dust2-architecture-caps-audit.json > /dev/null
+
+      - name: Upload de_dust2 architectural boundary audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-architecture-caps-audit
+          path: de-dust2-architecture-caps-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Audit de_dust2 NAV graph and player spawn routes
         run: |
           python scripts/audit_cs16_nav_routes.py maps/de_dust2.nav maps/de_dust2.bsp cs16-nav-route-audit.json
