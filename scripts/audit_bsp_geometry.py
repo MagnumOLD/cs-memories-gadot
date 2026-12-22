@@ -83,7 +83,7 @@ def inspect(path: Path) -> dict:
                 continue
             if texture_offset + 16 > len(textures_raw):
                 raise ValueError(f"Texture {texture_index} has an invalid miptex offset")
-            raw_name = textures_raw[texture_offset:texture_offset + 16].split(b"\\0", 1)[0]
+            raw_name = textures_raw[texture_offset:texture_offset + 16].split(bytes([0]), 1)[0]
             texture_names.append(raw_name.decode("latin-1", errors="replace").lower())
 
     world_first_face = models[0]["first_face"]
