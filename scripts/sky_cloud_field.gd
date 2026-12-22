@@ -89,6 +89,6 @@ func _add_puff(parent: Node3D, sphere: SphereMesh, offset: Vector3, puff_scale: 
 	puff.position = offset
 	puff.scale = puff_scale
 	puff.material_override = _cloud_material
-	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	puff.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	parent.add_child(puff)
