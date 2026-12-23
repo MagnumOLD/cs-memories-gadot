@@ -21,7 +21,7 @@ BODYPART_RECORD_SIZE = 76
 
 
 def c_string(data: bytes, offset: int, size: int) -> str:
-    return data[offset:offset + size].split(b"\\0", 1)[0].decode("latin-1", errors="replace")
+    return data[offset:offset + size].split(b"\0", 1)[0].decode("latin-1", errors="replace")
 
 
 def inspect_mdl(data: bytes, label: str) -> dict:
