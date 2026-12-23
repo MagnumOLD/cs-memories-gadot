@@ -36,6 +36,14 @@ func _render() -> void:
 		return
 
 	camera.make_current()
+	var active_camera := camera.get_viewport().get_camera_3d()
+	var model_instance := viewmodel.get("model_instance") as Node3D
+	print("LIVE_VIEWMODEL_PLAYER_ROTATION ", player.rotation)
+	print("LIVE_VIEWMODEL_CAMERA_LOCAL_ROTATION ", camera.rotation)
+	print("LIVE_VIEWMODEL_CAMERA_GLOBAL_ROTATION ", camera.global_rotation)
+	print("LIVE_VIEWMODEL_ACTIVE_CAMERA ", active_camera.get_path() if active_camera != null else "none")
+	print("LIVE_VIEWMODEL_HOLDER_TRANSFORM ", viewmodel.transform)
+	print("LIVE_VIEWMODEL_MODEL_TRANSFORM ", model_instance.transform if model_instance != null else Transform3D.IDENTITY)
 	for _frame in range(12):
 		await process_frame
 	_save_capture("usp-idle")
