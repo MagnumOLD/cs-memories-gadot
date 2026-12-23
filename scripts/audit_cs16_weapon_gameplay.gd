@@ -62,6 +62,38 @@ func _run_audit() -> void:
 	if not _aim_at_area(attacker, head_area):
 		_fail("Could not aim at the original animated head hitbox.")
 		return
+	var head_shape: CollisionShape3D
+	for child in head_area.get_children():
+		if child is CollisionShape3D:
+			head_shape = child as CollisionShape3D
+			break
+	var head_attachment := head_area.get_parent() as BoneAttachment3D
+	var camera := attacker.get_node("Camera3D") as Camera3D
+	var debug_query := PhysicsRayQueryParameters3D.create(
+		camera.global_position, camera.global_position - camera.global_basis.z * 100.0,
+		1 | 4, [attacker.get_rid()]
+	)
+	debug_query.collide_with_areas = true
+	var direct_hit := attacker.get_world_3d().direct_space_state.intersect_ray(debug_query)
+	var direct_hit_data := {}
+	if not direct_hit.is_empty():
+		var direct_collider: Object = direct_hit.collider
+		direct_hit_data = {
+			"name": direct_collider.name if direct_collider is Node else str(direct_collider),
+			"type": direct_collider.get_class(),
+			"group": direct_collider.get_meta("hitbox_group", -1) if direct_collider is Area3D else -1,
+			"position": [direct_hit.position.x, direct_hit.position.y, direct_hit.position.z],
+		}
+	print("CS16_HEAD_HITBOX_DEBUG ", JSON.stringify({
+		"target_root": [target.global_position.x, target.global_position.y, target.global_position.z],
+		"head_shape": [head_shape.global_position.x, head_shape.global_position.y, head_shape.global_position.z] if head_shape != null else [],
+		"head_area": [head_area.global_position.x, head_area.global_position.y, head_area.global_position.z],
+		"attachment": [head_attachment.global_position.x, head_attachment.global_position.y, head_attachment.global_position.z],
+		"bone_pose": [target_view.skeleton.get_bone_global_pose(head_attachment.bone_idx).origin.x, target_view.skeleton.get_bone_global_pose(head_attachment.bone_idx).origin.y, target_view.skeleton.get_bone_global_pose(head_attachment.bone_idx).origin.z],
+		"bone_rest": [target_view.skeleton.get_bone_global_rest(head_attachment.bone_idx).origin.x, target_view.skeleton.get_bone_global_rest(head_attachment.bone_idx).origin.y, target_view.skeleton.get_bone_global_rest(head_attachment.bone_idx).origin.z],
+		"camera": [camera.global_position.x, camera.global_position.y, camera.global_position.z],
+		"direct_hit": direct_hit_data,
+	}))
 	if not controller.try_fire():
 		_fail("USP refused its first valid shot.")
 		return
@@ -72,6 +104,7 @@ func _run_audit() -> void:
 		_fail("Weapon recoil must affect camera separately from permanent mouse aim.")
 		return
 	if damageable.last_hitgroup != CS16Damageable.HITGROUP_HEAD:
+		print("CS16_HITGROUP_AFTER_SHOT ", damageable.last_hitgroup, " damage=", damageable.last_health_damage)
 		_fail("USP hitscan did not register the original head hitgroup.")
 		return
 	if damageable.last_armor_damage != 0.0 or damageable.last_health_damage <= 100.0:
