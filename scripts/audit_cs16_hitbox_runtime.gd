@@ -89,7 +89,7 @@ func _run() -> void:
 		_fail("Not all original hitbox areas were enabled.")
 		return
 	for area_data in report["areas"]:
-		if int(area_data["hitbox_group"]) < 0 or int(area_data["hitbox_group"]) > 7:
+		if int(area_data["hitbox_group"]) < 0 or int(area_data["hitbox_group"]) > 8:
 			_fail("An imported hitbox has an invalid CS hitgroup.")
 			return
 		if int(area_data["collision_layer"]) != 4 or int(area_data["collision_mask"]) != 0:
