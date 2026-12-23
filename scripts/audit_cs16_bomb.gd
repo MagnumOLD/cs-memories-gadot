@@ -65,8 +65,12 @@ func _run_audit() -> void:
 		_fail("C4 could not restart planting after returning to the site.")
 		return
 	bomb._complete_plant()
-	if bomb.bomb_state != CS16BombController.BombState.PLANTED or not is_instance_valid(preview.get_node_or_null("CS16PlantedC4")):
+	var planted_device := preview.get_node_or_null("CS16PlantedC4")
+	if bomb.bomb_state != CS16BombController.BombState.PLANTED or not is_instance_valid(planted_device):
 		_fail("C4 did not become a planted world object.")
+		return
+	if planted_device.get_node_or_null("OriginalPlantedC4Model") == null:
+		_fail("Planted C4 did not use the original CS16 w_c4 world model.")
 		return
 
 	if match_state.finish_round(MATCH_STATE.Team.TERRORISTS) <= 0:
