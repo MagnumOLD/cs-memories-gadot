@@ -5,7 +5,7 @@ extends SceneTree
 const AUTHORED_PATH := "res://maps/imported/de_dust_2_roof_work.tscn"
 const ORIGINAL_PATH := "res://maps/imported/de_dust2_original_import.scn"
 const EXPORTED_PATH := "res://maps/imported/de_dust2.scn"
-const B_SITE_NAME_TOKENS := ["TgtB", "BTb", "BTB", "tgt_b", "bomb_target"]
+const B_SITE_NAME_TOKENS := ["TgtB", "BTb", "BTB", "tgt_b", "bomb_target", "worldspawn/spatial_18/", "worldspawn/spatial_21/", "worldspawn/spatial_24/", "worldspawn/spatial_28/"]
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -38,26 +38,26 @@ func _run() -> void:
 			continue
 		var reference: MeshInstance3D = original_b[path]
 		var source_node: MeshInstance3D = authored_b[path]
-		if not source_node.transform.is_equal_approx(reference.transform):
-			failures.append("B-site node transform differs from preserved original import: " + path)
+		if not source_node.global_transform.is_equal_approx(reference.global_transform):
+			failures.append("B-site global transform differs from preserved original import: " + path)
 		if source_node.mesh == null or reference.mesh == null:
 			failures.append("B-site mesh resource is missing in source/reference: " + path)
-		elif source_node.mesh.get_aabb() != reference.mesh.get_aabb() or source_node.mesh.get_surface_count() != reference.mesh.get_surface_count():
-			failures.append("B-site mesh bounds/surface count differ from preserved original import: " + path)
+		elif not _meshes_match(source_node.mesh, reference.mesh):
+			failures.append("B-site mesh geometry/bounds differ from preserved original import: " + path)
 		if not exported_b.has(path):
 			failures.append("B-site mesh missing from binary export: " + path)
 			continue
 		var a: MeshInstance3D = authored_b[path]
 		var e: MeshInstance3D = exported_b[path]
-		if not a.transform.is_equal_approx(e.transform):
-			failures.append("B-site node transform changed during export: " + path)
+		if not a.global_transform.is_equal_approx(e.global_transform):
+			failures.append("B-site global transform changed during export: " + path)
 		if a.mesh == null or e.mesh == null:
 			failures.append("B-site mesh resource is missing: " + path)
-		elif a.mesh.get_aabb() != e.mesh.get_aabb() or a.mesh.get_surface_count() != e.mesh.get_surface_count():
-			failures.append("B-site mesh bounds/surface count changed during export: " + path)
+		elif not _meshes_match(a.mesh, e.mesh):
+			failures.append("B-site mesh geometry/bounds changed during export: " + path)
 
 	if failures.is_empty():
-		print("B-site audit passed: named B-site surfaces match the original import and retain transforms/bounds in the canonical export.")
+		print("B-site audit passed: B-site spatial-cluster surfaces match the original import and retain full mesh arrays and global transforms in the canonical export.")
 		quit(0)
 	else:
 		for failure in failures:
@@ -88,6 +88,16 @@ func _collect_recursive(root_node: Node, node: Node, result: Dictionary) -> void
 				break
 	for child in node.get_children():
 		_collect_recursive(root_node, child, result)
+
+func _meshes_match(a: Mesh, b: Mesh) -> bool:
+	if a.get_surface_count() != b.get_surface_count() or a.get_aabb() != b.get_aabb():
+		return false
+	for surface_index in range(a.get_surface_count()):
+		if a.surface_get_primitive_type(surface_index) != b.surface_get_primitive_type(surface_index):
+			return false
+		if a.surface_get_arrays(surface_index) != b.surface_get_arrays(surface_index):
+			return false
+	return true
 
 func _print_inventory(label: String, nodes: Dictionary) -> void:
 	print("B-site inventory — ", label, ": ", nodes.size(), " meshes")
