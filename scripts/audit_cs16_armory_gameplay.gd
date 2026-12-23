@@ -1,0 +1,93 @@
+extends SceneTree
+## Runtime coverage for all ten original CS16 rifle and sniper weapons.
+
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const ARMORY := ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
+const EXPECTED_MAGAZINES := {
+	"ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30,
+	"sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30,
+}
+
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+
+func _run_audit() -> void:
+	await process_frame
+	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
+	if player == null:
+		_fail("Could not instantiate the live CS16 player.")
+		return
+	get_root().add_child(player)
+	for _frame in range(3):
+		await process_frame
+	var controller := player.get_node("WeaponController") as CS16WeaponController
+	var viewmodel := player.get_node("Camera3D/ViewModel") as CS16ViewModel
+	var camera := player.get_node("Camera3D") as Camera3D
+	if controller == null or viewmodel == null or camera == null:
+		_fail("Live player is missing its weapon controller, viewmodel or camera.")
+		return
+
+	for weapon in ARMORY:
+		var stats := controller.get_weapon_stats(weapon)
+		if stats.is_empty() or int(stats.magazine_size) != EXPECTED_MAGAZINES[weapon]:
+			_fail(weapon + " magazine profile is missing or incorrect.")
+			return
+		if not stats.has("damage") or float(stats.damage) <= 0.0 or not stats.has("fire_interval"):
+			_fail(weapon + " combat profile is incomplete.")
+			return
+		controller.set("action_lock_until", 0.0)
+		controller.set("next_fire_time", 0.0)
+		if not controller.switch_weapon(weapon):
+			_fail("Could not equip original " + weapon + " viewmodel.")
+			return
+		controller.set("action_lock_until", 0.0)
+		controller.set("next_fire_time", 0.0)
+		if not bool(viewmodel.get("animation_ready")) or str(viewmodel.get("weapon_name")) != weapon:
+			_fail(weapon + " original viewmodel failed to initialize.")
+			return
+		if not bool(viewmodel.call("play_fire", false)):
+			_fail(weapon + " original fire animation could not be played.")
+			return
+		if not bool(viewmodel.call("play_reload")):
+			_fail(weapon + " original reload animation could not be played.")
+			return
+		if not bool(viewmodel.call("play_draw")):
+			_fail(weapon + " original draw animation could not be played.")
+			return
+
+		if bool(stats.get("scoped", false)):
+			var initial_fov := camera.fov
+			if not controller.try_secondary() or camera.fov >= initial_fov:
+				_fail(weapon + " scope did not zoom the first-person camera.")
+				return
+			controller.set("action_lock_until", 0.0)
+			controller.set("next_fire_time", 0.0)
+			if not controller.try_secondary() or absf(camera.fov - initial_fov) > 0.01:
+				_fail(weapon + " scope did not return to the default field of view.")
+				return
+		elif bool(stats.get("burst_capable", false)):
+			if not controller.try_secondary() or not bool(controller.get("burst_mode")):
+				_fail("FAMAS burst mode could not be enabled.")
+				return
+			controller.set("action_lock_until", 0.0)
+			controller.set("next_fire_time", 0.0)
+			controller.magazine[weapon] = EXPECTED_MAGAZINES[weapon]
+			if not controller.try_fire() or int(controller.get("burst_shots_remaining")) != 2:
+				_fail("FAMAS three-round burst did not schedule its remaining two shots.")
+				return
+
+		if bool(stats.get("automatic", false)) and weapon not in ["ak47", "m4a1", "galil", "aug", "sg552", "g3sg1", "sg550"]:
+			_fail(weapon + " automatic-fire profile is inconsistent.")
+			return
+
+	print("CS16 armory gameplay audit passed: ten original rifle/sniper viewmodels, animation sequences, ammunition profiles, scopes and FAMAS burst scheduling.")
+	player.queue_free()
+	await process_frame
+	quit(0)
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
