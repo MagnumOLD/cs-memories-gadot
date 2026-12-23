@@ -2,7 +2,7 @@ extends SceneTree
 ## Headless integration audit for the live player scene, classic model loading and movement animation states.
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
-const MODEL_NAMES := ["arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip"]
+const MODEL_NAMES := ["arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban"]
 const WEAPON_NAMES := ["glock18", "usp", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
 const VISUAL_LAYER := 2
 
@@ -94,7 +94,7 @@ func _run_audit() -> void:
 				_fail("Third-person weapon %s is not rendered on player visual layer 2." % weapon_name)
 				return
 
-	print("CS16 player actor audit passed: all 9 classic player models × 12 original third-person weapons, synchronized upper-body/arm bones, visual layers and movement states.")
+	print("CS16 player actor audit passed: all 8 playable classic player models × 12 original third-person weapons, synchronized upper-body/arm bones, visual layers and movement states.")
 	player.queue_free()
 	await process_frame
 	quit(0)
