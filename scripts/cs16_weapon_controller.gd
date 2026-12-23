@@ -70,7 +70,7 @@ const WEAPONS := {
 	},
 	"aug": {
 		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
-		"damage": 32.0, "range": 8192.0, "range_modifier": 0.97,
+		"damage": 32.0, "range": 8192.0, "range_modifier": 0.96,
 		"fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.3, "empty_interval": 0.2,
 		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 215.0,
 		"accuracy_base": 0.3, "accuracy_max": 1.0, "accuracy_reset_delay": 1.9,
