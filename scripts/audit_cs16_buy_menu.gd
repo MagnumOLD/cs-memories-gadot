@@ -1,0 +1,74 @@
+extends SceneTree
+## Integration audit for CT/T selection, original spawns, buyzone signals and B menu.
+
+const PREVIEW_SCENE := preload("res://scenes/de_dust2_preview.tscn")
+const CT := 2
+
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+
+func _run_audit() -> void:
+	await process_frame
+	var preview := PREVIEW_SCENE.instantiate() as Node3D
+	if preview == null:
+		_fail("Could not instantiate de_dust2 preview.")
+		return
+	get_root().add_child(preview)
+	for _frame in range(3):
+		await process_frame
+	var state := preview.get("match_state") as CS16MatchState
+	var purchases := preview.get("buy_system") as CS16BuySystem
+	var menu := preview.get("buy_menu") as CS16BuyMenu
+	var player := preview.get("player") as CharacterBody3D
+	var controller := player.get_node("WeaponController") as CS16WeaponController
+	if state == null or purchases == null or menu == null or player == null:
+		_fail("Preview did not create its team, purchase, menu and player nodes.")
+		return
+	if state.team != CS16MatchState.Team.NONE or player.is_physics_processing():
+		_fail("Player should wait for team selection before the round.")
+		return
+	menu.call("_select_team", CS16MatchState.Team.COUNTER_TERRORISTS)
+	if state.team != CS16MatchState.Team.COUNTER_TERRORISTS or not state.round_active:
+		_fail("CT selection did not start the round.")
+		return
+	if controller.current_weapon != "usp" or controller.owned_weapons != ["usp"]:
+		_fail("CT did not receive only the original USP starting pistol.")
+		return
+	if not player.is_physics_processing():
+		_fail("Player physics did not activate after team selection.")
+		return
+	var buyzone := preview.get_node_or_null("de_dust2/func_buyzone_29/Volume") as Area3D
+	if buyzone == null or not buyzone.monitoring or buyzone.collision_mask != 2:
+		_fail("Original CT buyzone Area3D was not enabled for player detection.")
+		return
+	buyzone.emit_signal("body_entered", player)
+	if not purchases.in_buy_zone or purchases.buy_zone_team != CT:
+		_fail("Original CT buyzone signal did not enable purchases.")
+		return
+	var buy_key := InputEventKey.new()
+	buy_key.keycode = KEY_B
+	buy_key.pressed = true
+	preview.call("_unhandled_input", buy_key)
+	if not menu.visible_menu:
+		_fail("B did not open the buy menu.")
+		return
+	state.add_money(4000)
+	menu.call("_purchase", "m4a1")
+	if controller.current_weapon != "m4a1" or state.money != 1700:
+		_fail("Buy menu did not purchase and equip M4A1 for $3100.")
+		return
+	if controller.owned_weapons != ["usp", "m4a1"]:
+		_fail("Buy menu did not preserve the pistol while adding one primary weapon.")
+		return
+	menu.hide_menu()
+	preview.queue_free()
+	await process_frame
+	print("CS16 buy-menu integration audit passed: CT selection, original spawn, USP loadout, CT buyzone signal, B key, M4A1 purchase and money HUD state.")
+	quit(0)
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
