@@ -21,7 +21,7 @@ var skeleton: Skeleton3D
 var animation_player: AnimationPlayer
 var animation_controller
 var animation_manifest: Dictionary = {}
-var hitboxes_enabled := false
+var hitboxes_enabled := true
 var hitbox_areas: Array[Area3D] = []
 
 var _player: PmoveCharacter3D
