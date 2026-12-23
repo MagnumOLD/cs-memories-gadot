@@ -97,9 +97,17 @@ func fire(space_state: PhysicsDirectSpaceState3D, origin: Vector3, direction: Ve
 			damage_modifier = 0.75
 			distance_modifier = 0.75
 
-		current_source = hit_position + direction * float(penetration_power) * UNIT_SCALE
+		var exit_trace := _trace_past_bsp(
+			space_state, hit_position, direction, remaining_distance_units, collider, exclude_rids
+		)
+		if exit_trace.is_empty():
+			break
+		var wall_thickness_units := float(exit_trace.distance_units)
+		if is_bsp and wall_thickness_units > float(penetration_power):
+			break
+		current_source = exit_trace.position
 		remaining_distance_units = maxf(
-			0.0, (remaining_distance_units - segment_distance_units) * distance_modifier
+			0.0, (remaining_distance_units - segment_distance_units - wall_thickness_units) * distance_modifier
 		)
 		current_damage = int(float(current_damage) * damage_modifier)
 
@@ -110,6 +118,36 @@ func fire(space_state: PhysicsDirectSpaceState3D, origin: Vector3, direction: Ve
 		"hits": registered_hits,
 		"impacts": impacts,
 	}
+
+
+func _trace_past_bsp(
+		space_state: PhysicsDirectSpaceState3D, hit_position: Vector3, direction: Vector3,
+		remaining_distance_units: float, hit_collider: Object, exclude_rids: Array[RID]) -> Dictionary:
+	# Probe through the actual collision volume instead of jumping by the full
+	# penetration-power value. Large fixed offsets can skip a nearby target.
+	const EXIT_PROBE_METERS := 0.025
+	var probe := hit_position + direction * EXIT_PROBE_METERS
+	var travelled_meters := EXIT_PROBE_METERS
+	var ray_end := hit_position + direction * remaining_distance_units * UNIT_SCALE
+	var max_probe_distance := remaining_distance_units * UNIT_SCALE
+	for _step in range(256):
+		if travelled_meters > max_probe_distance:
+			return {}
+		var query := PhysicsRayQueryParameters3D.create(
+			probe, ray_end, WORLD_AND_HITBOX_MASK, exclude_rids
+		)
+		query.collide_with_areas = true
+		query.hit_from_inside = true
+		var next_hit := space_state.intersect_ray(query)
+		if next_hit.is_empty():
+			return {"position": probe, "distance_units": travelled_meters / UNIT_SCALE}
+		var next_collider: Object = next_hit.collider
+		var starts_inside_same_wall := next_collider == hit_collider and probe.distance_to(next_hit.position) <= 0.01
+		if not starts_inside_same_wall:
+			return {"position": probe, "distance_units": travelled_meters / UNIT_SCALE}
+		probe += direction * EXIT_PROBE_METERS
+		travelled_meters += EXIT_PROBE_METERS
+	return {}
 
 
 func _material_penetration_power(material_type: String, power: int) -> int:
