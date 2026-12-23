@@ -162,6 +162,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_hitbox_runtime.gd 2>&1 | tee hitbox-runtime-inspection.log
           grep -q 'CS16 animated hitbox hierarchy inspection passed' hitbox-runtime-inspection.log
 
+      - name: Audit CS16 hitgroup and armor calculations
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_damage_rules.gd 2>&1 | tee damage-rules-audit.log
+          grep -q 'CS16 hitgroup and armor audit passed' damage-rules-audit.log
+
       - name: Audit first-person original CS16 weapon viewmodels
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_runtime.gd 2>&1 | tee viewmodel-runtime-audit.log
