@@ -19,9 +19,13 @@ func configure(value: String, source: CharacterBody3D) -> void:
 func _ready() -> void:
 	name = "CS16_" + grenade_type
 	mass = 0.4
-	gravity_scale = 1.0
+	gravity_scale = 2.04
 	linear_damp = 0.08
 	angular_damp = 0.12
+	var bounce_material := PhysicsMaterial.new()
+	bounce_material.bounce = 0.42
+	bounce_material.friction = 0.68
+	physics_material_override = bounce_material
 	continuous_cd = true
 	collision_layer = 0
 	collision_mask = 1
