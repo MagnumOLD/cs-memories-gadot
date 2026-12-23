@@ -4,7 +4,7 @@ class_name CS16ViewModel
 ## The source MDLs already include both hands. Their imported root orientation is preserved.
 
 const VIEWMODEL_LAYER := 4
-const VIEWMODEL_OFFSET := Vector3(0.0, -0.15, -0.5)
+const VIEWMODEL_OFFSET := Vector3(0.2, -0.15, -0.5)
 const VIEWMODEL_YAW_CORRECTION_DEGREES := 90.0
 const WEAPON_SCENES := {
 	"glock18": "res://models/weapons/glock18/viewmodel.scn",
