@@ -195,9 +195,15 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	var spread := _calculate_spread()
 	var direction := _spread_direction(spread)
 	var max_distance := float(data.range) * UNIT_SCALE
+	var exclude_rids: Array[RID] = [_player.get_rid()]
+	var shooter_visual := _player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+	if shooter_visual != null:
+		for own_hitbox in shooter_visual.hitbox_areas:
+			if is_instance_valid(own_hitbox):
+				exclude_rids.append(own_hitbox.get_rid())
 	var query := PhysicsRayQueryParameters3D.create(
 		_camera.global_position, _camera.global_position + direction * max_distance,
-		WORLD_AND_HITBOX_MASK, [_player.get_rid()]
+		WORLD_AND_HITBOX_MASK, exclude_rids
 	)
 	query.collide_with_areas = true
 	var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
