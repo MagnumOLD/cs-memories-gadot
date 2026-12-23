@@ -51,8 +51,9 @@ func _run_audit() -> void:
 	damageable.armor = 0.0
 	damageable.has_helmet = false
 	var head := _find_hitbox_area(target_view, CS16Damageable.HITGROUP_HEAD)
-	if head == null:
-		_fail("Original animated head hitbox is missing.")
+	var penetration_target := _find_hitbox_area(target_view, CS16Damageable.HITGROUP_CHEST)
+	if head == null or penetration_target == null:
+		_fail("Original animated head or chest hitbox is missing.")
 		return
 
 	var ak := controller.get_weapon_stats("ak47")
@@ -214,7 +215,7 @@ func _run_audit() -> void:
 	]
 	for penetration_case in penetration_cases:
 		if not await _audit_penetration_for_weapon(
-			attacker, controller, head, damageable,
+			attacker, controller, penetration_target, damageable,
 			String(penetration_case.weapon), String(penetration_case.bullet_type),
 			int(penetration_case.power), int(penetration_case.count)
 		):
