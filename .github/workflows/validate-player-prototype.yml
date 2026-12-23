@@ -184,6 +184,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_rifle_gameplay.gd 2>&1 | tee rifle-gameplay-audit.log
           grep -q 'CS16 rifle gameplay audit passed' rifle-gameplay-audit.log
 
+      - name: Audit complete CS16 rifle and sniper armory gameplay
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_armory_gameplay.gd 2>&1 | tee armory-gameplay-audit.log
+          grep -q 'CS16 armory gameplay audit passed' armory-gameplay-audit.log
+
       - name: Audit imported CS16 weapon model scenes
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_import.gd 2>&1 | tee viewmodel-import-audit.log
