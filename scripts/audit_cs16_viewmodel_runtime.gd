@@ -30,6 +30,9 @@ func _run_audit() -> void:
 	if viewmodel == null or not bool(viewmodel.get("animation_ready")):
 		_fail("Original CS16 viewmodel did not initialize under the first-person camera.")
 		return
+	if absf(rad_to_deg(viewmodel.rotation.y) - 90.0) > 0.001:
+		_fail("Viewmodel camera-space yaw correction must be 90 degrees.")
+		return
 	if str(viewmodel.get("weapon_name")) != "usp":
 		_fail("CT first-person default weapon must be the original USP.")
 		return
