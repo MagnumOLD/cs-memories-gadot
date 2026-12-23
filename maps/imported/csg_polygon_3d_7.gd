@@ -6,11 +6,11 @@ extends CSGPolygon3D
 # Three unfinished CSGPolygon3D nodes without polygons are intentionally skipped.
 
 const TEST_SOURCE_NAME: StringName = &"CSGPolygon3D2"
-const AUTHORED_ROOF_NAMES: Array[StringName] = [\
-\t&"CSGPolygon3D", &"CSGPolygon3D2", &"CSGPolygon3D3", &"CSGPolygon3D4",\
-\t&"CSGPolygon3D5", &"CSGPolygon3D6", &"CSGPolygon3D7", &"CSGPolygon3D10",\
-\t&"CSGPolygon3D11", &"CSGPolygon3D12", &"CSGPolygon3D13", &"CSGPolygon3D14",\
-\t&"CSGPolygon3D18", &"CSGPolygon3D19"\
+const AUTHORED_ROOF_NAMES: Array[StringName] = [
+	&"CSGPolygon3D", &"CSGPolygon3D2", &"CSGPolygon3D3", &"CSGPolygon3D4",
+	&"CSGPolygon3D5", &"CSGPolygon3D6", &"CSGPolygon3D7", &"CSGPolygon3D10",
+	&"CSGPolygon3D11", &"CSGPolygon3D12", &"CSGPolygon3D13", &"CSGPolygon3D14",
+	&"CSGPolygon3D18", &"CSGPolygon3D19"
 ]
 const TEST_OUTPUT_NAME: StringName = &"MeshInstance3D"
 const PLANE_EPSILON: float = 0.0001
