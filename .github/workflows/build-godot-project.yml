@@ -9,6 +9,7 @@ on:
       - "maps/imported/csg_polygon_3d_7.gd"
       - "materials/roofs/**"
       - "scripts/**"
+      - "models/items/**"
       - "data/**"
       - "docs/**"
       - "sound/**"
