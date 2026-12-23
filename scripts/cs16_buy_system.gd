@@ -80,6 +80,7 @@ func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 	if not can_purchase(item_id, team_value, match_state, weapon_controller, damageable):
 		return false
 	var item: Dictionary = ITEMS[item_id]
+	var purchase_price := get_price(item_id, weapon_controller, damageable)
 	var succeeded := false
 	match str(item.kind):
 		"weapon":
@@ -98,7 +99,7 @@ func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 			succeeded = weapon_controller.buy_ammo() > 0
 	if not succeeded:
 		return false
-	return match_state.spend_money(get_price(item_id, weapon_controller, damageable))
+	return match_state.spend_money(purchase_price)
 
 func get_items_for_category(category: String, team_value: int) -> Array[String]:
 	var result: Array[String] = []
