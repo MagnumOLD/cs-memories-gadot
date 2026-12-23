@@ -104,12 +104,37 @@ Latest runtime audit results for Arctic:
 
 The accepted 0.09° rotation tolerance matches the established MDL import precision. This is a headless pose comparison, not a visual or networked playtest.
 
+
+
+## First-person weapon viewmodels
+
+The licensed archive contains the original CS 1.6 Glock-18 and USP viewmodels. Both MDLs include the right and left hands as separate bodyparts, so no replacement or separately reconstructed hands are used.
+
+The following original resources are imported as standard Godot scenes:
+
+- Glock-18: 41 bones, 13 source sequences, with matching `viewmodel.scn`, `playermodel.scn`, and `worldmodel.scn`.
+- USP: 45 bones, 16 source sequences, with matching `viewmodel.scn`, `playermodel.scn`, and `worldmodel.scn`.
+
+`scripts/cs16_viewmodel.gd` attaches the viewmodel under the first-person Camera3D. It preserves the imported scene transform and applies a 90° camera-space yaw correction so the original GoldSrc viewmodel forward axis aligns with Godot camera -Z. The current starting camera offset is (0.20, -0.15, -0.50) Godot Units. USP is the default CT weapon; Glock-18 and USP can be switched through the same presenter.
+
+The presenter exposes animation actions for:
+- idle loops;
+- the original Glock-18 and USP firing variants, including empty-magazine sequences;
+- reload and draw;
+- Glock-18 holster;
+- USP silencer attach/detach and silenced/unsilenced idle, fire, reload and draw variants.
+
+The runtime audit checks model switching, camera culling layers, idle looping and the action-to-sequence mapping. CI renders the live first-person camera and stores diagnostic screenshots. The yaw correction was adjusted after inspecting animated captures; the final render shows the weapon horizontally aligned rather than pointing vertically. This is still a CI-side visual check: final scale, screen position and presentation must be checked on the user's PC.
+
+The presenter is only the animation/presentation layer. It does not yet implement ammunition, firing logic, recoil, spread, damage, hit registration, weapon pickup/drop, third-person hand attachment or weapon audio.
+
 ## Remaining implementation work
 
-1. Verify model orientation, floor alignment, animation appearance and transitions visually in Godot on the user's PC; headless checks cannot establish visual fidelity.
-2. Connect weapon-specific aim, shoot, reload, flinch and death sequences when the weapon/damage systems are implemented.
-3. Connect the existing animated hitbox attachments to runtime hit registration; the current audits verify attachment transforms, not actual bullet collision or damage.
-4. Add first-person arms and viewmodels as a separate presentation layer; the full player model is intentionally hidden from the local first-person camera.
+1. Verify the player model and first-person weapon presentation on the user's PC, including model orientation, floor alignment, camera offset and animation transitions.
+2. Connect the viewmodel actions to the future weapon state machine: firing cadence, ammo count, reload timing, weapon switching and silencer state.
+3. Attach the third-person `p_*.mdl` models to the appropriate player hand bones and use `w_*.mdl` for dropped/pickup weapons.
+4. Connect animated hitbox attachments to runtime hit registration; current audits verify attachment transforms, not actual bullet collision or damage.
+5. Add first-person weapon sounds, muzzle flash and impact effects.
 
 ## Source references
 
