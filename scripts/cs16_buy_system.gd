@@ -18,6 +18,9 @@ const ITEMS := {
 	"kevlar": {"name": "Kevlar", "price": 650, "category": "equipment", "teams": [1, 2], "kind": "armor"},
 	"vesthelm": {"name": "Kevlar + Helmet", "price": 1000, "category": "equipment", "teams": [1, 2], "kind": "helmet"},
 	"defuser": {"name": "Defuse Kit", "price": 200, "category": "equipment", "teams": [2], "kind": "defuser"},
+	"hegrenade": {"name": "HE Grenade", "price": 300, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
+	"flashbang": {"name": "Flashbang", "price": 200, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
+	"smokegrenade": {"name": "Smoke Grenade", "price": 300, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
 	"ammo": {"name": "Ammo", "price": 60, "category": "equipment", "teams": [1, 2], "kind": "ammo"}
 }
 
@@ -49,7 +52,7 @@ func get_price(item_id: String, weapon_controller: CS16WeaponController,
 
 func can_purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 		weapon_controller: CS16WeaponController = null,
-		damageable: CS16Damageable = null) -> bool:
+		damageable: CS16Damageable = null, grenade_controller = null) -> bool:
 	if not ITEMS.has(item_id) or not in_buy_zone or buy_zone_team != team_value:
 		return false
 	if not match_state.can_buy() or team_value not in ITEMS[item_id].teams:
@@ -72,12 +75,15 @@ func can_purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 			var stats := weapon_controller.get_weapon_stats(weapon_controller.current_weapon)
 			if weapon_controller.get_reserve() >= int(stats.get("max_reserve", 0)):
 				return false
+		"grenade":
+			if grenade_controller == null or not grenade_controller.can_add_grenade(item_id):
+				return false
 	return true
 
 
 func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
-		weapon_controller: CS16WeaponController, damageable: CS16Damageable) -> bool:
-	if not can_purchase(item_id, team_value, match_state, weapon_controller, damageable):
+		weapon_controller: CS16WeaponController, damageable: CS16Damageable, grenade_controller = null) -> bool:
+	if not can_purchase(item_id, team_value, match_state, weapon_controller, damageable, grenade_controller):
 		return false
 	var item: Dictionary = ITEMS[item_id]
 	var purchase_price := get_price(item_id, weapon_controller, damageable)
@@ -97,6 +103,8 @@ func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 			succeeded = true
 		"ammo":
 			succeeded = weapon_controller.buy_ammo() > 0
+		"grenade":
+			succeeded = grenade_controller.add_grenade(item_id)
 	if not succeeded:
 		return false
 	return match_state.spend_money(purchase_price)
