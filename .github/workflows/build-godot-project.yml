@@ -10,6 +10,7 @@ on:
       - "materials/roofs/**"
       - "scripts/**"
       - "data/**"
+      - "docs/**"
       - "sound/**"
       - "scenes/**"
       - "project.godot"
