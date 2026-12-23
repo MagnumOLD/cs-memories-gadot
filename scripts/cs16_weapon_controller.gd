@@ -414,7 +414,7 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 		hit_registered.emit(target, hitgroup, health_damage, hit_position)
 
 	magazine[current_weapon] = maxi(0, int(magazine[current_weapon]) - 1)
-	if is_rifle:
+	if is_rifle and not (current_weapon == "famas" and is_burst_round):
 		var shots := int(_rifle_shots_fired[current_weapon]) + 1
 		_rifle_shots_fired[current_weapon] = shots
 		if current_weapon in ["ak47", "m4a1", "galil", "famas", "aug", "sg552"]:
@@ -476,7 +476,7 @@ func _calculate_spread() -> float:
 		var weapon_spread := 0.0375
 		var air_spread := 0.3
 		var move_spread := 0.07
-		var burst_spread_bonus := 0.01 if current_weapon == "famas" and burst_mode else 0.0
+		var burst_spread_bonus := 0.0 if current_weapon == "famas" and burst_mode else (0.01 if current_weapon == "famas" else 0.0)
 		if current_weapon == "famas":
 			weapon_spread = 0.02
 			air_spread = 0.3
