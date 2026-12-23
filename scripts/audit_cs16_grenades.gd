@@ -2,7 +2,6 @@ extends SceneTree
 ## Headless integration audit for grenade purchases, inventory, throwing and effects.
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
-const GRENADE_CONTROLLER := preload("res://scripts/cs16_grenade_controller.gd")
 const GRENADE_PROJECTILE := preload("res://scripts/cs16_grenade_projectile.gd")
 const MATCH_STATE := preload("res://scripts/cs16_match_state.gd")
 const BUY_SYSTEM := preload("res://scripts/cs16_buy_system.gd")
@@ -25,7 +24,7 @@ func _run_audit() -> void:
 	target.position = Vector3(0.0, 0.0, -1.0)
 	get_root().add_child(player)
 	get_root().add_child(target)
-	var controller := GRENADE_CONTROLLER.new()
+	var controller := CS16GrenadeController.new()
 	controller.name = "GrenadeController"
 	player.add_child(controller)
 	for _frame in range(4):
