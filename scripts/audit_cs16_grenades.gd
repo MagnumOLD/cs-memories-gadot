@@ -31,13 +31,15 @@ func _run_audit() -> void:
 	for _frame in range(4):
 		await physics_frame
 
+	var weapon_controller := player.get_node("WeaponController") as CS16WeaponController
+	var damageable := player.get_node("CS16Damageable") as CS16Damageable
 	var state := MATCH_STATE.new()
 	var purchases := BUY_SYSTEM.new()
 	if not state.select_team(MATCH_STATE.Team.COUNTER_TERRORISTS) or not state.start_round():
 		_fail("Could not initialize CT round for grenade purchases.")
 		return
 	purchases.set_buy_zone(MATCH_STATE.Team.COUNTER_TERRORISTS, true)
-	if not purchases.purchase("hegrenade", state.team, state, player.get_node("WeaponController"), player.get_node("CS16Damageable"), controller):
+	if not purchases.purchase("hegrenade", state.team, state, weapon_controller, damageable, controller):
 		_fail("HE grenade purchase failed.")
 		return
 	if not purchases.purchase("flashbang", state.team, state, player.get_node("WeaponController"), player.get_node("CS16Damageable"), controller):
@@ -92,7 +94,7 @@ func _run_audit() -> void:
 	flash.set_script(GRENADE_PROJECTILE)
 	flash.call("configure", "flashbang", player)
 	get_root().add_child(flash)
-	flash.global_position = target.global_position + Vector3(0.0, 0.0, 0.5)
+	flash.global_position = (target.get_node("Camera3D") as Camera3D).global_position + Vector3(0.0, 0.0, -0.5)
 	await physics_frame
 	flash.call("_detonate_flash")
 	if target.get_node_or_null("CS16FlashOverlay") == null:
