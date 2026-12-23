@@ -4,6 +4,9 @@ extends Node3D
 const MAP_PATH := "res://maps/imported/de_dust2.scn"
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
+const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
+const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
+const BUY_MENU_SCRIPT := preload("res://scripts/cs16_buy_menu.gd")
 
 # First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
 # GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
@@ -20,6 +23,10 @@ var weapon_controller: CS16WeaponController
 var surface_query: CS16SurfaceQuery
 var preview_camera: Camera3D
 var debug_camera_active := false
+var map_instance: Node3D
+var match_state: CS16MatchState
+var buy_system: CS16BuySystem
+var buy_menu: CS16BuyMenu
 
 
 func _ready() -> void:
@@ -32,7 +39,7 @@ func _ready() -> void:
 		push_error("The imported de_dust2 scene could not be loaded.")
 		return
 
-	var map_instance := packed_map.instantiate()
+	map_instance = packed_map.instantiate()
 	map_instance.name = "de_dust2"
 	add_child(map_instance)
 	_configure_sun_light()
@@ -50,9 +57,89 @@ func _ready() -> void:
 	_create_input_actions()
 	_create_player()
 	_create_preview_camera()
+	_setup_buy_zones(map_instance)
+	_create_match_and_buy_ui()
 
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire, RMB secondary, R reload, E pickup, G drop. 1 USP, 2 Glock, 3 AK-47, 4 M4A1, 5 Galil, 6 FAMAS, 7 AUG, 8 SG552, 9 AWP, 0 Scout, - G3SG1, = SG550, F1 free-fly.")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire, RMB secondary, R reload, E pickup, G drop, F1 free-fly.")
+
+
+
+func _create_match_and_buy_ui() -> void:
+	match_state = MATCH_STATE_SCRIPT.new()
+	match_state.name = "CS16MatchState"
+	add_child(match_state)
+	buy_system = BUY_SYSTEM_SCRIPT.new()
+	buy_system.name = "CS16BuySystem"
+	add_child(buy_system)
+	buy_menu = BUY_MENU_SCRIPT.new()
+	buy_menu.name = "CS16BuyMenu"
+	add_child(buy_menu)
+	buy_menu.configure(match_state, buy_system, weapon_controller,
+		player.get_node("CS16Damageable") as CS16Damageable, player)
+	buy_menu.team_selected.connect(_on_team_selected)
+
+
+func _on_team_selected(team_value: int) -> void:
+	player.set_physics_process(true)
+	var spawn_class := "info_player_start" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "info_player_deathmatch"
+	var spawn := _find_entity_by_class(map_instance, spawn_class)
+	if spawn == null:
+		push_error("Could not find original de_dust2 spawn for selected team: " + spawn_class)
+		return
+	var entity: Dictionary = spawn.get_meta("entity", {})
+	var origin_values := str(entity.get("origin", "")).split(" ", false)
+	if origin_values.size() < 3:
+		push_error("Selected team spawn has no valid GoldSrc origin.")
+		return
+	var origin := Vector3(float(origin_values[0]), float(origin_values[1]), float(origin_values[2]))
+	player.global_position = _goldsrc_spawn_to_godot_feet(origin)
+	var angles := str(entity.get("angles", "0 0 0")).split(" ", false)
+	if angles.size() >= 2:
+		player.rotation.y = deg_to_rad(float(angles[1]) + BSP_IMPORTER_YAW_OFFSET_DEGREES)
+	player.velocity = Vector3.ZERO
+
+
+func _find_entity_by_class(node: Node, class_name: String) -> Node:
+	var entity: Dictionary = node.get_meta("entity", {})
+	if str(entity.get("classname", "")) == class_name:
+		return node
+	for child in node.get_children():
+		var found := _find_entity_by_class(child, class_name)
+		if found != null:
+			return found
+	return null
+
+
+func _setup_buy_zones(node: Node) -> void:
+	if node.name.begins_with("func_buyzone"):
+		var entity: Dictionary = node.get_meta("entity", {})
+		var team_value := int(entity.get("team", "0"))
+		var volume := node.get_node_or_null("Volume") as Area3D
+		if volume != null and team_value in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
+			volume.collision_layer = 0
+			volume.collision_mask = 2
+			volume.monitoring = true
+			volume.monitorable = true
+			volume.body_entered.connect(_on_buy_zone_entered.bind(team_value))
+			volume.body_exited.connect(_on_buy_zone_exited.bind(team_value))
+			print("Enabled original buy zone: ", node.name, " team=", team_value)
+	for child in node.get_children():
+		_setup_buy_zones(child)
+
+
+func _on_buy_zone_entered(body: Node3D, team_value: int) -> void:
+	if body == player and buy_system != null:
+		buy_system.set_buy_zone(team_value, true)
+		if buy_menu != null and buy_menu.visible_menu:
+			buy_menu.call("_refresh_items")
+
+
+func _on_buy_zone_exited(body: Node3D, team_value: int) -> void:
+	if body == player and buy_system != null and buy_system.buy_zone_team == team_value:
+		buy_system.set_buy_zone(team_value, false)
+		if buy_menu != null and buy_menu.visible_menu:
+			buy_menu.call("_refresh_items")
 
 
 func _configure_sun_light() -> void:
@@ -150,6 +237,7 @@ func _create_player() -> void:
 	player.action_crouch = &"cs_crouch"
 	player.action_walk = &"cs_walk"
 	add_child(player)
+	player.set_physics_process(false)
 	weapon_controller = player.get_node("WeaponController") as CS16WeaponController
 	if weapon_controller != null:
 		weapon_controller.set_surface_query(surface_query)
@@ -196,12 +284,18 @@ func _ensure_key_action(action: StringName, keycode: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+			if buy_menu != null and buy_menu.visible_menu:
+				buy_menu.hide_menu()
+			else:
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+			return
+		if event.keycode == KEY_B and not debug_camera_active and buy_menu != null:
+			buy_menu.toggle_buy_menu()
 			return
 		if event.keycode == KEY_F1:
 			_toggle_debug_camera()
 			return
-		if not debug_camera_active and weapon_controller != null:
+		if not debug_camera_active and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu == null or not buy_menu.visible_menu):
 			if event.keycode == KEY_E:
 				weapon_controller.try_pickup_nearby()
 				return
@@ -248,7 +342,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				weapon_controller.switch_weapon("sg550")
 				return
 
-	if event is InputEventMouseButton and event.pressed and not debug_camera_active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null:
+	if event is InputEventMouseButton and event.pressed and not debug_camera_active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			weapon_controller.try_fire()
 			return
