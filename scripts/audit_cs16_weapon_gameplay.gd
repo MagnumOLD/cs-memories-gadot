@@ -78,6 +78,7 @@ func _run_audit() -> void:
 		return
 
 	# Complete the reload deterministically without sleeping through the full animation time.
+	controller.set("next_fire_time", 0.0)
 	if not controller.try_reload():
 		_fail("USP reload did not start with reserve ammunition.")
 		return
