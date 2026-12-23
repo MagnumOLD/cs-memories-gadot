@@ -221,7 +221,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.rotation.y -= event.relative.x * 0.0025
 			player.pitch = clampf(player.pitch - event.relative.y * 0.0025,
 					deg_to_rad(-89.0), deg_to_rad(89.0))
-			player_camera.rotation.x = player.pitch
+			player_camera.rotation.x = player.pitch + (weapon_controller.get_recoil_pitch() if weapon_controller != null else 0.0)
 
 
 func _toggle_debug_camera() -> void:
