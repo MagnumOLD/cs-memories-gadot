@@ -74,6 +74,7 @@ func _run_audit() -> void:
 
 	controller.magazine["usp"] = 7
 	controller.reserve["usp"] = 13
+	_clear_action_lock(controller)
 	if not controller.drop_current_weapon():
 		_fail("Could not drop the currently equipped USP.")
 		return
@@ -118,11 +119,13 @@ func _run_audit() -> void:
 		return
 
 	# Dropping the primary frees that slot; the replacement pickup then succeeds.
+	_clear_action_lock(controller)
 	if not controller.switch_weapon("ak47"):
 		_fail("Could not switch to the primary before dropping it.")
 		return
 	controller.magazine["ak47"] = 5
 	controller.reserve["ak47"] = 17
+	_clear_action_lock(controller)
 	if not controller.drop_current_weapon():
 		_fail("Could not drop the primary weapon.")
 		return
@@ -161,6 +164,11 @@ func _run_audit() -> void:
 	player.queue_free()
 	await process_frame
 	quit(0)
+
+
+func _clear_action_lock(controller: CS16WeaponController) -> void:
+	controller.set("action_lock_until", 0.0)
+	controller.set("next_fire_time", 0.0)
 
 
 func _fail(message: String) -> void:
