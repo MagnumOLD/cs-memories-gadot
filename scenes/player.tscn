@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://addons/pmove/pmove_character_3d.gd" id="1_pmove"]
+[ext_resource type="Script" path="res://scripts/cs16_player_visual.gd" id="2_player_visual"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_player"]
 size = Vector3(0.8, 1.8, 0.8)
@@ -18,3 +19,7 @@ shape = SubResource("BoxShape_player")
 position = Vector3(0, 1.325, 0)
 current = false
 fov = 90.0
+
+[node name="CharacterVisual" type="Node3D" parent="."]
+script = ExtResource("2_player_visual")
+model_name = "urban"
