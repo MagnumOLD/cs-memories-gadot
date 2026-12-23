@@ -23,6 +23,11 @@ func _run_audit() -> void:
 	var damageable := player.get_node("CS16Damageable") as CS16Damageable
 	var state := MATCH_STATE.new()
 	var purchases := BUY_SYSTEM.new()
+	if state.money != 16000:
+		_fail("Default starting money must be $16000.")
+		return
+	# Keep purchase-accounting checks independent from the default starting balance.
+	state.money = 5800
 	if controller == null or damageable == null:
 		_fail("Player is missing weapon controller or damageable.")
 		return
