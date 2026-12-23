@@ -20,7 +20,7 @@ func _run_audit() -> void:
 	await process_frame
 	await process_frame
 
-	var visual := player.get_node_or_null("CharacterVisual")
+	var visual: Node = player.get_node_or_null("CharacterVisual")
 	if visual == null or not bool(visual.get("animation_ready")):
 		_fail("Live player scene did not initialize its classic model and animation controller.")
 		return
