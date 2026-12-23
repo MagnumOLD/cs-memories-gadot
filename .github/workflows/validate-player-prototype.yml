@@ -151,6 +151,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_player_actor.gd 2>&1 | tee player-actor-audit.log
           grep -q 'CS16 player actor audit passed' player-actor-audit.log
 
+      - name: Audit first-person original CS16 weapon viewmodels
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_runtime.gd 2>&1 | tee viewmodel-runtime-audit.log
+          grep -q 'CS16 first-person viewmodel audit passed' viewmodel-runtime-audit.log
+
       - name: Audit CS movement constants and crouch transitions
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
