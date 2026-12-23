@@ -7,6 +7,14 @@ const EXPECTED_MAGAZINES := {
 	"ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30,
 	"sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30,
 }
+const EXPECTED_FIRE_INTERVALS := {
+	"galil": 0.0875, "famas": 0.0825, "aug": 0.0825, "sg552": 0.0825,
+	"awp": 1.45, "scout": 1.25, "g3sg1": 0.25, "sg550": 0.25,
+}
+const EXPECTED_RELOADS := {
+	"galil": 2.45, "famas": 3.3, "aug": 3.3, "sg552": 3.0,
+	"awp": 2.5, "scout": 2.0, "g3sg1": 3.5, "sg550": 3.35,
+}
 
 
 func _initialize() -> void:
@@ -36,6 +44,12 @@ func _run_audit() -> void:
 			return
 		if not stats.has("damage") or float(stats.damage) <= 0.0 or not stats.has("fire_interval"):
 			_fail(weapon + " combat profile is incomplete.")
+			return
+		if EXPECTED_FIRE_INTERVALS.has(weapon) and absf(float(stats.fire_interval) - EXPECTED_FIRE_INTERVALS[weapon]) > 0.0001:
+			_fail(weapon + " firing interval differs from the ReGameDLL reference.")
+			return
+		if EXPECTED_RELOADS.has(weapon) and absf(float(stats.reload_time) - EXPECTED_RELOADS[weapon]) > 0.001:
+			_fail(weapon + " reload duration differs from the ReGameDLL reference.")
 			return
 		controller.set("action_lock_until", 0.0)
 		controller.set("next_fire_time", 0.0)
@@ -81,6 +95,9 @@ func _run_audit() -> void:
 			controller.magazine[weapon] = EXPECTED_MAGAZINES[weapon]
 			if not controller.try_fire() or int(controller.get("burst_shots_remaining")) != 2:
 				_fail("FAMAS three-round burst did not schedule its remaining two shots.")
+				return
+			if absf(float(controller.get_weapon_stats("famas").burst_damage) - 34.0) > 0.001:
+				_fail("FAMAS burst damage does not match the ReGameDLL reference.")
 				return
 
 		if bool(stats.get("automatic", false)) and weapon not in ["ak47", "m4a1", "galil", "aug", "sg552", "g3sg1", "sg550"]:
