@@ -175,6 +175,22 @@ jobs:
             exit 1
           fi
 
+      - name: Render live first-person weapon presentation
+        run: |
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_player_viewmodel.gd 2>&1 | tee live-viewmodel-render.log
+          grep -q 'Live CS16 first-person viewmodel captures completed' live-viewmodel-render.log
+          for image in usp-idle.png usp-fire.png usp-reload.png glock18-idle.png; do
+            test -s "cs16-viewmodel-live-captures/$image"
+          done
+
+      - name: Upload live first-person weapon captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs16-live-first-person-viewmodels
+          path: cs16-viewmodel-live-captures/*.png
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Package portable project with authored map scene
         run: |
           zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models materials addons/pmove README.md docs third_party -x 'scenes/tests/*'
