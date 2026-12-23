@@ -187,7 +187,7 @@ func _run_audit() -> void:
 	if not controller.try_secondary() or not controller.silenced:
 		_fail("M4A1 secondary attack did not attach the original silencer.")
 		return
-	await create_timer(2.2).timeout
+	await viewmodel.animation_player.animation_finished
 	if not viewmodel.silenced:
 		_fail("M4A1 silencer animation did not finish in the silenced state.")
 		return
