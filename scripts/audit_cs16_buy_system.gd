@@ -53,29 +53,29 @@ func _run_audit() -> void:
 	if damageable.armor != 100.0 or state.money != 2050:
 		_fail("Kevlar purchase did not apply 100 armor and deduct $650.")
 		return
-\tif purchases.get_price("vesthelm", controller, damageable) != 350:
-\t\t_fail("Helmet upgrade price must be $350 when Kevlar is already owned.")
-\t\treturn
-\tif not purchases.purchase("vesthelm", state.team, state, controller, damageable):
-\t\t_fail("CT could not upgrade Kevlar to a helmet.")
-\t\treturn
-\tif not damageable.has_helmet or state.money != 1700:
-\t\t_fail("Helmet upgrade did not apply the helmet and deduct $350.")
-\t\treturn
-\tif not purchases.purchase("defuser", state.team, state, controller, damageable):
-\t\t_fail("CT could not buy a defuse kit.")
-\t\treturn
-\tif purchases.purchase("defuser", state.team, state, controller, damageable):
-\t\t_fail("A second defuse kit purchase was allowed.")
-\t\treturn
-\tcontroller.reserve["m4a1"] = 0
-\tif purchases.get_price("ammo", controller, damageable) != 60 or not purchases.purchase("ammo", state.team, state, controller, damageable):
-\t\t_fail("Primary ammunition purchase failed or used an incorrect price.")
-\t\treturn
-\tcontroller.set_starting_weapon("usp")
-\tif purchases.get_price("ammo", controller, damageable) != 20:
-\t\t_fail("Pistol ammunition price must be $20.")
-\t\treturn
+	if purchases.get_price("vesthelm", controller, damageable) != 350:
+		_fail("Helmet upgrade price must be $350 when Kevlar is already owned.")
+		return
+	if not purchases.purchase("vesthelm", state.team, state, controller, damageable):
+		_fail("CT could not upgrade Kevlar to a helmet.")
+		return
+	if not damageable.has_helmet or state.money != 1700:
+		_fail("Helmet upgrade did not apply the helmet and deduct $350.")
+		return
+	if not purchases.purchase("defuser", state.team, state, controller, damageable):
+		_fail("CT could not buy a defuse kit.")
+		return
+	if purchases.purchase("defuser", state.team, state, controller, damageable):
+		_fail("A second defuse kit purchase was allowed.")
+		return
+	controller.reserve["m4a1"] = 0
+	if purchases.get_price("ammo", controller, damageable) != 60 or not purchases.purchase("ammo", state.team, state, controller, damageable):
+		_fail("Primary ammunition purchase failed or used an incorrect price.")
+		return
+	controller.set_starting_weapon("usp")
+	if purchases.get_price("ammo", controller, damageable) != 20:
+		_fail("Pistol ammunition price must be $20.")
+		return
 	purchases.set_buy_zone(MATCH_STATE.Team.TERRORISTS, true)
 	if purchases.purchase("m4a1", state.team, state, controller, damageable):
 		_fail("Purchase was allowed from the opposing team's buy zone.")
