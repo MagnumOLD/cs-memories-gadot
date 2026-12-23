@@ -47,6 +47,13 @@ func _run_audit() -> void:
 	if attacker_view.get_hitbox_count() != 21:
 		_fail("Attacker player must retain all 21 imported hitboxes.")
 		return
+	if not attacker_view.hitboxes_enabled:
+		_fail("Every player, including the local shooter, must expose live hitboxes.")
+		return
+	for own_hitbox in attacker_view.hitbox_areas:
+		if own_hitbox.collision_layer != 4:
+			_fail("Local player hitbox is not active on the dedicated collision layer.")
+			return
 	if int(target_view.call("set_hitboxes_enabled", true)) != 21:
 		_fail("Target player did not enable all 21 original animated hitboxes.")
 		return
