@@ -299,6 +299,10 @@ func _aim_at_area(attacker: CharacterBody3D, area: Area3D, aim_offset: Vector3 =
 	return true
 
 
+func _near(actual: float, expected: float) -> bool:
+	return absf(actual - expected) <= 0.001
+
+
 func _fail(message: String) -> void:
 	push_error(message)
 	quit(1)
