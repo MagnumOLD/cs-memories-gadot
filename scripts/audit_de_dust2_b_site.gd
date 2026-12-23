@@ -5,7 +5,7 @@ extends SceneTree
 const AUTHORED_PATH := "res://maps/imported/de_dust_2_roof_work.tscn"
 const ORIGINAL_PATH := "res://maps/imported/de_dust2_original_import.scn"
 const EXPORTED_PATH := "res://maps/imported/de_dust2.scn"
-const B_SITE_NAME_TOKENS := ["TgtB", "BTb", "BTB"]
+const B_SITE_NAME_TOKENS := ["TgtB", "BTb", "BTB", "tgt_b", "bomb_target"]
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -81,10 +81,10 @@ func _collect_b_site_meshes(node: Node) -> Dictionary:
 func _collect_recursive(root_node: Node, node: Node, result: Dictionary) -> void:
 	if node is MeshInstance3D:
 		var mesh_node := node as MeshInstance3D
-		var node_name := String(mesh_node.name)
+		var relative_path := String(root_node.get_path_to(mesh_node))
 		for token in B_SITE_NAME_TOKENS:
-			if node_name.contains(token):
-				result[String(root_node.get_path_to(mesh_node))] = mesh_node
+			if relative_path.contains(token):
+				result[relative_path] = mesh_node
 				break
 	for child in node.get_children():
 		_collect_recursive(root_node, child, result)
