@@ -17,7 +17,7 @@ SEQUENCE_COUNT_OFFSET = 164
 
 
 def read_name(data: bytes, offset: int) -> str:
-    return data[offset:offset + 32].split(b"\\0", 1)[0].decode("latin-1", errors="replace")
+    return data[offset:offset + 32].split(b"\0", 1)[0].decode("latin-1", errors="replace")
 
 
 def patch(path: Path, backup_dir: Path) -> dict:
@@ -54,7 +54,7 @@ def patch(path: Path, backup_dir: Path) -> dict:
             raise ValueError(f"{path}: generated duplicate sequence label {imported_name}")
         used.add(imported_name.lower())
         record = bytearray(data[offset:offset + SEQUENCE_RECORD_SIZE])
-        record[:32] = imported_name.encode("latin-1").ljust(32, b"\\0")
+        record[:32] = imported_name.encode("latin-1").ljust(32, b"\0")
         new_records.append(bytes(record))
         manifest.append({"index": index, "original_name": name, "imported_name": imported_name})
 
@@ -62,7 +62,7 @@ def patch(path: Path, backup_dir: Path) -> dict:
         raise ValueError(f"{path}: sequence count unexpectedly changed")
     new_offset = (len(data) + 3) & ~3
     if new_offset > len(data):
-        data.extend(b"\\0" * (new_offset - len(data)))
+        data.extend(b"\0" * (new_offset - len(data)))
     data.extend(b"".join(new_records))
     struct.pack_into("<i", data, SEQUENCE_COUNT_OFFSET, len(new_records))
     struct.pack_into("<i", data, SEQUENCE_COUNT_OFFSET + 4, new_offset)
