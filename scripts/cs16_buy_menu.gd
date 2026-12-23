@@ -5,6 +5,8 @@ class_name CS16BuyMenu
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
 const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
 
+signal team_selected(team_value: int)
+
 var match_state: CS16MatchState
 var buy_system: CS16BuySystem
 var weapon_controller: CS16WeaponController
@@ -158,6 +160,7 @@ func _select_team(team_value: int) -> void:
 	var starting_weapon := "usp" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
 	weapon_controller.set_starting_weapon(starting_weapon)
 	team_panel.visible = false
+	team_selected.emit(team_value)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	status_label.text = "Раунд начался. Закупка доступна 15 секунд в своей зоне."
 
