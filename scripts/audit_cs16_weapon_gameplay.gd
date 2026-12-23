@@ -222,8 +222,32 @@ func _run_audit() -> void:
 		return
 	controller.set("action_lock_until", 0.0)
 	controller.set("next_fire_time", 0.0)
-	if not controller.try_secondary() or not controller.silenced:
-		_fail("USP secondary fire did not toggle the silencer.")
+	if not controller.try_secondary() or not controller.silenced or not viewmodel.silenced:
+		_fail("USP secondary fire did not toggle the silencer in gameplay and the viewmodel.")
+		return
+
+	# A new round must reset the actual viewmodel, ammo, accuracy and movement speed,
+	# even when the starting weapon is the same USP model used in the previous round.
+	if not controller.set_starting_weapon("usp"):
+		_fail("Could not restore the CT starting USP for a new round.")
+		return
+	if controller.silenced or viewmodel.silenced or controller.get_magazine() != 12 or controller.get_reserve() != 24:
+		_fail("New-round USP reset did not restore its unsilenced 12/24 starting state.")
+		return
+	if viewmodel.get_current_animation_name() != "idle_unsil":
+		_fail("New-round USP reset did not restore the original unsilenced idle animation.")
+		return
+	if not is_equal_approx(controller.accuracy, float(controller.get_weapon_stats("usp").accuracy_start)):
+		_fail("New-round USP reset did not restore the weapon's configured starting accuracy.")
+		return
+	if not controller.set_starting_weapon("glock18"):
+		_fail("Could not restore the T starting Glock-18 for the movement-speed reset test.")
+		return
+	if not is_equal_approx(float(attacker.get("game_speed_scale")), float(controller.get_weapon_stats("glock18").max_speed) / 320.0):
+		_fail("New-round Glock-18 reset did not restore its original movement speed.")
+		return
+	if not controller.set_starting_weapon("usp"):
+		_fail("Could not restore USP after the new-round movement-speed test.")
 		return
 
 	# ReGameDLL gives USP and Glock iPenetration=1: their first BSP wall stops the shot.
