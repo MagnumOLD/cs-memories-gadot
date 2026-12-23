@@ -240,6 +240,12 @@ func _run_audit() -> void:
 	if not is_equal_approx(controller.accuracy, float(controller.get_weapon_stats("usp").accuracy_start)):
 		_fail("New-round USP reset did not restore the weapon's configured starting accuracy.")
 		return
+	if not controller.set_starting_weapon("ak47"):
+		_fail("Could not set a slower rifle before testing the T starting movement speed.")
+		return
+	if not is_equal_approx(float(attacker.get("game_speed_scale")), float(controller.get_weapon_stats("ak47").max_speed) / 320.0):
+		_fail("Starting AK-47 did not apply its original movement speed.")
+		return
 	if not controller.set_starting_weapon("glock18"):
 		_fail("Could not restore the T starting Glock-18 for the movement-speed reset test.")
 		return
