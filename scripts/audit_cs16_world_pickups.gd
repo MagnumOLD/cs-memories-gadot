@@ -50,7 +50,10 @@ func _run_audit() -> void:
 		_fail("Death did not drop exactly one carried primary weapon.")
 		return
 	var dropped_weapon := dropped_weapons[0] as CS16WorldWeapon
-	if dropped_weapon == null or dropped_weapon.weapon_name != "ak47" or dropped_weapon.magazine_ammo != 17 or dropped_weapon.reserve_ammo != 23:
+	if dropped_weapon == null or not dropped_weapon.model_ready or dropped_weapon.get_node_or_null("OriginalWorldModel") == null:
+		_fail("Death-dropped primary weapon did not load its original CS16 world model.")
+		return
+	if dropped_weapon.weapon_name != "ak47" or dropped_weapon.magazine_ammo != 17 or dropped_weapon.reserve_ammo != 23:
 		_fail("Death-dropped primary weapon did not preserve its original model and ammunition.")
 		return
 	if weapons.owned_weapons.has("ak47") or weapons.current_weapon != "glock18":
@@ -69,6 +72,9 @@ func _run_audit() -> void:
 	var item_counts := {"hegrenade": 0, "flashbang": 0, "smokegrenade": 0, "c4": 0}
 	for item in world_items:
 		if item is CS16WorldItem and item_counts.has(item.item_type):
+			if not item.model_ready or item.get_node_or_null("OriginalWorldModel") == null:
+				_fail("Dropped item did not load its original CS16 world model: " + item.item_type)
+				return
 			item_counts[item.item_type] += 1
 	if item_counts != {"hegrenade": 1, "flashbang": 2, "smokegrenade": 1, "c4": 1}:
 		_fail("Death did not spawn the exact original grenade and C4 world pickups: " + str(item_counts))
