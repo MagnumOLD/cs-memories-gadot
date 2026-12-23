@@ -52,14 +52,21 @@ func _run_audit() -> void:
 	player.velocity = Vector3.ZERO
 	player.position = Vector3.ZERO
 	get_root().add_child(player)
-	await process_frame
-	await physics_frame
+	for _frame in range(4):
+		await process_frame
+		await physics_frame
 	var controller := player.get_node_or_null("WeaponController") as CS16WeaponController
 	if controller == null:
 		_fail("Player weapon controller is missing.")
 		return
-	if not controller.set_starting_weapon("usp") or not controller.purchase_weapon("ak47") or not controller.switch_weapon("usp"):
-		_fail("Could not prepare a legal CS16 pistol + primary inventory.")
+	if not controller.set_starting_weapon("usp"):
+		_fail("Could not initialize the original USP as the starting pistol.")
+		return
+	if not controller.purchase_weapon("ak47"):
+		_fail("Could not add an AK-47 primary weapon to the test inventory.")
+		return
+	if not controller.switch_weapon("usp"):
+		_fail("Could not equip the USP before testing its drop.")
 		return
 
 	controller.magazine["usp"] = 7
