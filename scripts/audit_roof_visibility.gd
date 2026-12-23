@@ -1,10 +1,13 @@
 extends SceneTree
 
 const SCENE_PATH: String = "res://maps/imported/de_dust_2_roof_work.tscn"
-const SOURCE_PATH: NodePath = ^"Roofs/CSGPolygon3D2"
-const OUTPUT_PATH: NodePath = ^"Roofs/MeshInstance3D"
+const ROOFS_PATH: NodePath = ^"Roofs"
+const TEST_SOURCE_NAME: StringName = &"CSGPolygon3D2"
+const TEST_OUTPUT_NAME: StringName = &"MeshInstance3D"
 const EPSILON: float = 0.0001
 const MIN_UP_DOT: float = 0.99
+const EXPECTED_ROOF_COUNT: int = 17
+const EXPECTED_AUTHORED_POLYGON_COUNT: int = 14
 
 func _initialize() -> void:
 	call_deferred("_run_audit")
@@ -20,75 +23,112 @@ func _run_audit() -> void:
 	await process_frame
 	await process_frame
 
-	var source := scene.get_node_or_null(SOURCE_PATH) as CSGPolygon3D
-	var output := scene.get_node_or_null(OUTPUT_PATH) as MeshInstance3D
-	if source == null or output == null:
-		_fail("The test source roof or output MeshInstance3D is missing.")
+	var roofs := scene.get_node_or_null(ROOFS_PATH)
+	if roofs == null:
+		_fail("The Roofs parent node is missing.")
 		return
 
-	if source.visible:
-		_fail("The original test roof was not hidden after successful extraction.")
+	var roof_nodes: Array[CSGPolygon3D] = []
+	var expected_roofs: Array[CSGPolygon3D] = []
+	for child in roofs.get_children():
+		if child is CSGPolygon3D:
+			roof_nodes.append(child)
+			if not child.polygon.is_empty():
+				expected_roofs.append(child)
+
+	if roof_nodes.size() != EXPECTED_ROOF_COUNT:
+		_fail("Expected %d original CSGPolygon3D nodes, found %d." % [EXPECTED_ROOF_COUNT, roof_nodes.size()])
 		return
-	if output.mesh == null or output.mesh.get_surface_count() == 0:
-		_fail("The one-sided roof mesh was not generated.")
+	if expected_roofs.size() != EXPECTED_AUTHORED_POLYGON_COUNT:
+		_fail("Expected %d authored roof polygons, found %d." % [EXPECTED_AUTHORED_POLYGON_COUNT, expected_roofs.size()])
 		return
 
-	var expected_up := (source.global_transform.basis.inverse().transposed() * Vector3(0.0, 0.0, -1.0)).normalized()
-	if expected_up.dot(Vector3.UP) < MIN_UP_DOT:
-		_fail("The extracted negative-Z cap is not facing upward in world space.")
-		return
+	var processed := 0
+	for source in expected_roofs:
+		var output_name := StringName("OneSided_" + String(source.name))
+		var output: MeshInstance3D
+		if source.name == TEST_SOURCE_NAME:
+			output = roofs.get_node_or_null(NodePath(String(TEST_OUTPUT_NAME))) as MeshInstance3D
+		else:
+			output = roofs.get_node_or_null(NodePath(String(output_name))) as MeshInstance3D
 
-	var total_vertices := 0
-	for surface_index in range(output.mesh.get_surface_count()):
-		var arrays: Array = output.mesh.surface_get_arrays(surface_index)
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var uvs := PackedVector2Array()
-		var normals := PackedVector3Array()
-		if arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
-			uvs = arrays[Mesh.ARRAY_TEX_UV]
-		if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
-			normals = arrays[Mesh.ARRAY_NORMAL]
-		if vertices.is_empty() or uvs.size() != vertices.size():
-			_fail("The generated roof surface is missing vertices or original UV coordinates.")
+		if output == null:
+			_fail("The one-sided output for %s is missing." % source.name)
 			return
-		if normals.size() != vertices.size():
-			_fail("The generated roof surface is missing vertex normals.")
+		if source.visible:
+			_fail("The original CSG roof %s was not hidden after extraction." % source.name)
 			return
-
-		var material := output.mesh.surface_get_material(surface_index)
-		if material == null:
-			_fail("The generated roof surface has no material.")
+		if output.mesh == null or output.mesh.get_surface_count() == 0:
+			_fail("The one-sided mesh for %s was not generated." % source.name)
 			return
-		if material is BaseMaterial3D and material.cull_mode != BaseMaterial3D.CULL_BACK:
-			_fail("The generated roof material must use back-face culling.")
+		if not output.transform.is_equal_approx(source.transform):
+			_fail("The output transform does not match the untouched source roof %s." % source.name)
 			return
 
-		for vertex_index in range(vertices.size()):
-			var vertex: Vector3 = vertices[vertex_index]
-			if absf(vertex.z + source.depth) > EPSILON:
-				_fail("The generated mesh contains geometry outside the upper cap plane.")
-				return
-			var world_normal := (source.global_transform.basis.inverse().transposed() * normals[vertex_index]).normalized()
-			if world_normal.dot(Vector3.UP) < MIN_UP_DOT:
-				_fail("The generated roof contains a normal that does not face upward.")
-				return
+		var expected_up := (source.global_transform.basis.inverse().transposed() * Vector3(0.0, 0.0, -1.0)).normalized()
+		if expected_up.dot(Vector3.UP) < MIN_UP_DOT:
+			_fail("The extracted negative-Z cap of %s does not face upward in world space." % source.name)
+			return
 
-		for triangle_start in range(0, vertices.size() - 2, 3):
-			var edge_a: Vector3 = vertices[triangle_start + 1] - vertices[triangle_start]
-			var edge_b: Vector3 = vertices[triangle_start + 2] - vertices[triangle_start]
-			var local_face_normal := edge_a.cross(edge_b).normalized()
-			var world_face_normal := (source.global_transform.basis.inverse().transposed() * local_face_normal).normalized()
-			if world_face_normal.dot(Vector3.UP) < MIN_UP_DOT:
-				_fail("The generated roof contains a triangle with reversed or downward-facing winding.")
+		var roof_vertices := 0
+		for surface_index in range(output.mesh.get_surface_count()):
+			if output.mesh.surface_get_primitive_type(surface_index) != Mesh.PRIMITIVE_TRIANGLES:
+				_fail("%s contains a non-triangle output surface." % source.name)
 				return
 
-		total_vertices += vertices.size()
+			var arrays: Array = output.mesh.surface_get_arrays(surface_index)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var uvs := PackedVector2Array()
+			var normals := PackedVector3Array()
+			if arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+				uvs = arrays[Mesh.ARRAY_TEX_UV]
+			if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+				normals = arrays[Mesh.ARRAY_NORMAL]
+			if vertices.is_empty() or uvs.size() != vertices.size():
+				_fail("%s is missing vertices or original UV coordinates." % source.name)
+				return
+			if normals.size() != vertices.size() or vertices.size() % 3 != 0:
+				_fail("%s is missing normals or has incomplete triangles." % source.name)
+				return
 
-	if total_vertices < 3:
-		_fail("The generated roof surface has too few vertices.")
+			var material := output.mesh.surface_get_material(surface_index)
+			if material == null:
+				_fail("%s has no output material." % source.name)
+				return
+			if material is BaseMaterial3D and material.cull_mode != BaseMaterial3D.CULL_BACK:
+				_fail("%s does not use back-face culling." % source.name)
+				return
+
+			for vertex_index in range(vertices.size()):
+				var vertex: Vector3 = vertices[vertex_index]
+				if absf(vertex.z + source.depth) > EPSILON:
+					_fail("%s output contains geometry outside its upper cap plane." % source.name)
+					return
+				var world_normal := (source.global_transform.basis.inverse().transposed() * normals[vertex_index]).normalized()
+				if world_normal.dot(Vector3.UP) < MIN_UP_DOT:
+					_fail("%s contains a normal that does not face upward." % source.name)
+					return
+
+			for triangle_start in range(0, vertices.size(), 3):
+				var edge_a: Vector3 = vertices[triangle_start + 1] - vertices[triangle_start]
+				var edge_b: Vector3 = vertices[triangle_start + 2] - vertices[triangle_start]
+				var local_face_normal := edge_a.cross(edge_b).normalized()
+				var world_face_normal := (source.global_transform.basis.inverse().transposed() * local_face_normal).normalized()
+				if world_face_normal.dot(Vector3.UP) < MIN_UP_DOT:
+					_fail("%s contains a triangle with reversed or downward-facing winding." % source.name)
+					return
+			roof_vertices += vertices.size()
+
+		if roof_vertices < 3:
+			_fail("%s has too few output vertices." % source.name)
+			return
+		processed += 1
+
+	if processed != EXPECTED_AUTHORED_POLYGON_COUNT:
+		_fail("Only %d of %d authored roofs were processed." % [processed, EXPECTED_AUTHORED_POLYGON_COUNT])
 		return
 
-	print("Roof visibility audit passed: upper cap only, upward-facing normals and winding, back-face culling, original UVs/material retained; source CSG geometry untouched.")
+	print("Roof visibility audit passed: %d authored roofs rendered one-sided; 3 unfinished roofs untouched; source transforms, polygons, depth, UVs and textures preserved." % processed)
 	quit(0)
 
 func _fail(message: String) -> void:
