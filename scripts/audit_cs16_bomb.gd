@@ -37,7 +37,7 @@ func _run_audit() -> void:
 		_fail("Could not start T round for C4 audit.")
 		return
 	preview.call("_on_team_selected", MATCH_STATE.Team.TERRORISTS)
-	if not bomb.has_bomb or bomb.bomb_state != BOMB_CONTROLLER.BombState.CARRIED:
+	if not bomb.has_bomb or bomb.bomb_state != CS16BombController.BombState.CARRIED:
 		_fail("Terrorist player did not receive the C4.")
 		return
 	if bomb.begin_plant():
@@ -57,7 +57,7 @@ func _run_audit() -> void:
 		return
 	player.global_position += Vector3(0.35, 0.0, 0.0)
 	bomb._process(0.0)
-	if bomb.bomb_state != BOMB_CONTROLLER.BombState.CARRIED:
+	if bomb.bomb_state != CS16BombController.BombState.CARRIED:
 		_fail("C4 planting did not cancel after the player moved.")
 		return
 	player.global_position = site_b.global_position
@@ -65,7 +65,7 @@ func _run_audit() -> void:
 		_fail("C4 could not restart planting after returning to the site.")
 		return
 	bomb._complete_plant()
-	if bomb.bomb_state != BOMB_CONTROLLER.BombState.PLANTED or not is_instance_valid(preview.get_node_or_null("CS16PlantedC4")):
+	if bomb.bomb_state != CS16BombController.BombState.PLANTED or not is_instance_valid(preview.get_node_or_null("CS16PlantedC4")):
 		_fail("C4 did not become a planted world object.")
 		return
 
@@ -76,17 +76,17 @@ func _run_audit() -> void:
 		_fail("Could not start CT defuse test round.")
 		return
 	buy_system.defuse_kit_owned = false
-	if not bomb.try_interact() or bomb._defuse_duration != BOMB_CONTROLLER.DEFUSE_SECONDS:
+	if not bomb.try_interact() or bomb._defuse_duration != CS16BombController.DEFUSE_SECONDS:
 		_fail("Defuse without a kit did not use the 10-second duration.")
 		return
-	bomb._set_state(BOMB_CONTROLLER.BombState.PLANTED)
+	bomb._set_state(CS16BombController.BombState.PLANTED)
 	buy_system.defuse_kit_owned = true
-	if not bomb.try_interact() or bomb._defuse_duration != BOMB_CONTROLLER.DEFUSE_WITH_KIT_SECONDS:
+	if not bomb.try_interact() or bomb._defuse_duration != CS16BombController.DEFUSE_WITH_KIT_SECONDS:
 		_fail("Defuse kit did not reduce defuse time to 5 seconds.")
 		return
 	bomb._defuse_started_at_msec = Time.get_ticks_msec() - 5000
 	bomb._process(0.0)
-	if bomb.bomb_state != BOMB_CONTROLLER.BombState.DEFUSED or match_state.round_active:
+	if bomb.bomb_state != CS16BombController.BombState.DEFUSED or match_state.round_active:
 		_fail("Successful defuse did not end the round for CT.")
 		return
 
@@ -107,7 +107,7 @@ func _run_audit() -> void:
 	explosion_bomb._complete_plant()
 	explosion_bomb._planted_at_msec = Time.get_ticks_msec() - 35000
 	explosion_bomb._process(0.0)
-	if explosion_bomb.bomb_state != BOMB_CONTROLLER.BombState.EXPLODED or explosion_state.round_active:
+	if explosion_bomb.bomb_state != CS16BombController.BombState.EXPLODED or explosion_state.round_active:
 		_fail("C4 fuse did not explode and award the round to T.")
 		return
 
