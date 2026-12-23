@@ -61,8 +61,17 @@ func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D) -> void:
 	var world := player.get_parent()
 	if world == null:
 		return
+
+	# Timed-out casings may already be freed while their references remain in the array.
+	# Prune them before reading a typed element from the array.
+	var valid_casings: Array[RigidBody3D] = []
+	for casing_ref in _live_casings:
+		if is_instance_valid(casing_ref):
+			valid_casings.append(casing_ref)
+	_live_casings = valid_casings
+
 	while _live_casings.size() >= MAX_LIVE_CASINGS:
-		var oldest: RigidBody3D = _live_casings.pop_front()
+		var oldest = _live_casings.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()
 
