@@ -62,7 +62,28 @@ func _run() -> void:
 		_fail("Insufficient armor must convert remaining armor capacity using ARMOR_BONUS.")
 		return
 
-	print("CS16 hitgroup and armor audit passed: head, chest, stomach, leg, helmet and depleted armor.")
+	target.health = 1000.0
+	target.armor = 100.0
+	target.has_helmet = false
+	target.has_shield = false
+	target.shield_drawn = false
+	var exposed_shield_hit := float(target.call("apply_damage", 34.0, Vector3.ZERO, Vector3.FORWARD, null,
+			CS16Damageable.HITGROUP_SHIELD))
+	if not _near(exposed_shield_hit, 34.0) or not _near(target.armor, 100.0):
+		_fail("Shield hitgroup without an equipped, drawn shield must not absorb damage.")
+		return
+
+	target.health = 1000.0
+	target.armor = 100.0
+	target.has_shield = true
+	target.shield_drawn = true
+	var blocked_shield_hit := float(target.call("apply_damage", 34.0, Vector3.ZERO, Vector3.FORWARD, null,
+			CS16Damageable.HITGROUP_SHIELD))
+	if not _near(blocked_shield_hit, 0.0) or not _near(target.health, 1000.0) or not _near(target.armor, 100.0):
+		_fail("A drawn CS16 shield must block hits registered on the shield hitgroup.")
+		return
+
+	print("CS16 hitgroup and armor audit passed: head, chest, stomach, leg, helmet, depleted armor and shield.")
 	target.free()
 	quit(0)
 
