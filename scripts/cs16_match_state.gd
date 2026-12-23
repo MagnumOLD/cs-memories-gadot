@@ -1,0 +1,87 @@
+extends Node
+class_name CS16MatchState
+## Single-player match rules foundation. Only the classic CT and T teams exist.
+
+signal team_changed(team: int)
+signal money_changed(amount: int)
+signal round_started(round_number: int)
+signal round_finished(winner: int, reward: int)
+
+enum Team {
+	NONE,
+	TERRORISTS,
+	COUNTER_TERRORISTS,
+}
+
+const STARTING_MONEY := 800
+const MAX_MONEY := 16000
+const ROUND_WIN_REWARD := 3250
+const LOSS_BONUSES := [1400, 1900, 2400, 2900, 3400]
+
+var team: Team = Team.NONE
+var money := STARTING_MONEY
+var round_number := 0
+var loss_streak := 0
+var round_active := false
+
+
+func select_team(value: Team) -> bool:
+	if value not in [Team.TERRORISTS, Team.COUNTER_TERRORISTS]:
+		return false
+	if round_active:
+		return false
+	team = value
+	team_changed.emit(team)
+	return true
+
+
+func can_buy() -> bool:
+	return team != Team.NONE and round_active
+
+
+func can_afford(price: int) -> bool:
+	return price >= 0 and money >= price
+
+
+func spend_money(price: int) -> bool:
+	if price <= 0 or not can_afford(price):
+		return false
+	money -= price
+	money_changed.emit(money)
+	return true
+
+
+func add_money(amount: int) -> int:
+	if amount <= 0:
+		return 0
+	var previous := money
+	money = mini(MAX_MONEY, money + amount)
+	var added := money - previous
+	if added > 0:
+		money_changed.emit(money)
+	return added
+
+
+func start_round() -> bool:
+	if team == Team.NONE or round_active:
+		return false
+	round_number += 1
+	round_active = true
+	round_started.emit(round_number)
+	return true
+
+
+func finish_round(winner: Team) -> int:
+	if not round_active or winner not in [Team.TERRORISTS, Team.COUNTER_TERRORISTS]:
+		return 0
+	round_active = false
+	var reward := 0
+	if winner == team:
+		reward = ROUND_WIN_REWARD
+		loss_streak = 0
+	else:
+		reward = LOSS_BONUSES[mini(loss_streak, LOSS_BONUSES.size() - 1)]
+		loss_streak = mini(loss_streak + 1, LOSS_BONUSES.size() - 1)
+	add_money(reward)
+	round_finished.emit(winner, reward)
+	return reward
