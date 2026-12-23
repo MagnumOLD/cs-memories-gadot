@@ -5,6 +5,15 @@ const SOURCE_PATH := "res://maps/imported/de_dust_2_roof_work.tscn"
 const TARGET_PATH := "res://maps/imported/de_dust2.scn"
 const EXPECTED_ROOF_NODES := 17
 const EXPECTED_COMPLETED_ROOFS := 14
+const AUTHORED_ROOF_NAMES: Array[StringName] = [
+	&"CSGPolygon3D", &"CSGPolygon3D2", &"CSGPolygon3D3", &"CSGPolygon3D4",
+	&"CSGPolygon3D5", &"CSGPolygon3D6", &"CSGPolygon3D7", &"CSGPolygon3D10",
+	&"CSGPolygon3D11", &"CSGPolygon3D12", &"CSGPolygon3D13", &"CSGPolygon3D14",
+	&"CSGPolygon3D18", &"CSGPolygon3D19"
+]
+const UNFINISHED_ROOF_NAMES: Array[StringName] = [
+	&"CSGPolygon3D15", &"CSGPolygon3D16", &"CSGPolygon3D17"
+]
 func _initialize() -> void:
 	call_deferred("_export_authored_map")
 func _export_authored_map() -> void:
@@ -22,19 +31,43 @@ func _export_authored_map() -> void:
 		return
 	var source_nodes: Dictionary = {}
 	var roof_count := 0
-	var completed_count := 0
 	for child in source_roofs.get_children():
 		if child is CSGPolygon3D:
-			var roof := child as CSGPolygon3D
 			roof_count += 1
-			source_nodes[String(roof.name)] = roof
-			if not roof.polygon.is_empty():
-				completed_count += 1
+			source_nodes[String(child.name)] = child as CSGPolygon3D
 	if roof_count != EXPECTED_ROOF_NODES:
 		_fail("Expected %d authored CSG roof nodes, found %d." % [EXPECTED_ROOF_NODES, roof_count])
 		return
+
+	var source_file := FileAccess.open(SOURCE_PATH, FileAccess.READ)
+	if source_file == null:
+		_fail("Could not read the authoritative text scene for authored-polygon checks.")
+		return
+	var source_text := source_file.get_as_text()
+	source_file.close()
+
+	var completed_count := 0
+	for roof_name in AUTHORED_ROOF_NAMES:
+		if not source_nodes.has(String(roof_name)):
+			_fail("A completed user roof is missing: " + String(roof_name))
+			return
+		var authored_block := _get_node_block(source_text, roof_name)
+		if authored_block.is_empty() or not authored_block.contains("polygon = PackedVector2Array("):
+			_fail("The authored polygon data is missing for " + String(roof_name))
+			return
+		completed_count += 1
+
+	for roof_name in UNFINISHED_ROOF_NAMES:
+		if not source_nodes.has(String(roof_name)):
+			_fail("An unfinished user roof node is missing: " + String(roof_name))
+			return
+		var unfinished_block := _get_node_block(source_text, roof_name)
+		if unfinished_block.is_empty() or unfinished_block.contains("polygon ="):
+			_fail("The unfinished roof was modified unexpectedly: " + String(roof_name))
+			return
+
 	if completed_count != EXPECTED_COMPLETED_ROOFS:
-		_fail("Expected %d completed roof polygons, found %d." % [EXPECTED_COMPLETED_ROOFS, completed_count])
+		_fail("Expected %d explicitly authored roof polygons, found %d." % [EXPECTED_COMPLETED_ROOFS, completed_count])
 		return
 	if source_roofs.get_node_or_null("CSGPolygon3D7") == null:
 		_fail("The roof controller node is missing.")
@@ -84,3 +117,11 @@ func _export_authored_map() -> void:
 func _fail(message: String) -> void:
 	push_error("de_dust2 binary export failed: " + message)
 	quit(1)
+
+func _get_node_block(scene_text: String, roof_name: StringName) -> String:
+	var marker := '[node name="%s" type="CSGPolygon3D" parent="Roofs"' % String(roof_name)
+	var start := scene_text.find(marker)
+	if start < 0:
+		return ""
+	var end := scene_text.find("\n[node ", start + 1)
+	return scene_text.substr(start) if end < 0 else scene_text.substr(start, end - start)
