@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://addons/pmove/pmove_character_3d.gd" id="1_pmove"]
 [ext_resource type="Script" path="res://scripts/cs16_player_visual.gd" id="2_player_visual"]
 [ext_resource type="Script" path="res://scripts/cs16_viewmodel.gd" id="3_viewmodel"]
+[ext_resource type="Script" path="res://scripts/cs16_weapon_controller.gd" id="4_weapon_controller"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_player"]
 size = Vector3(0.8, 1.8, 0.8)
@@ -28,3 +29,6 @@ model_name = "urban"
 [node name="ViewModel" type="Node3D" parent="Camera3D"]
 script = ExtResource("3_viewmodel")
 weapon_name = "usp"
+
+[node name="WeaponController" type="Node" parent="."]
+script = ExtResource("4_weapon_controller")
