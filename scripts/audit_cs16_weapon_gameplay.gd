@@ -135,7 +135,7 @@ func _run_audit() -> void:
 
 	var armor_before_leg := damageable.armor
 	var leg_area := _find_hitbox_area(target_view, CS16Damageable.HITGROUP_LEFT_LEG)
-	if leg_area == null or not _aim_at_area(attacker, leg_area):
+	if leg_area == null or not _aim_at_area(attacker, leg_area, Vector3.DOWN * 0.12):
 		_fail("Could not aim at the original animated leg hitbox.")
 		return
 	var leg_shape: CollisionShape3D
@@ -236,7 +236,7 @@ func _find_hitbox_area(visual: CS16PlayerVisual, hitgroup: int) -> Area3D:
 	return null
 
 
-func _aim_at_area(attacker: CharacterBody3D, area: Area3D) -> bool:
+func _aim_at_area(attacker: CharacterBody3D, area: Area3D, aim_offset: Vector3 = Vector3.ZERO) -> bool:
 	var collision: CollisionShape3D
 	for child in area.get_children():
 		if child is CollisionShape3D:
@@ -245,7 +245,7 @@ func _aim_at_area(attacker: CharacterBody3D, area: Area3D) -> bool:
 	if collision == null:
 		return false
 	var camera := attacker.get_node("Camera3D") as Camera3D
-	camera.look_at(collision.global_position, Vector3.UP)
+	camera.look_at(collision.global_position + aim_offset, Vector3.UP)
 	return true
 
 
