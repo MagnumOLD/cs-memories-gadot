@@ -46,7 +46,7 @@ def inspect_mdl(data: bytes, label: str) -> dict:
     sequence_names = []
     for index in range(sequences):
         offset = sequence_offset + index * 176
-        name = data[offset:offset + 32].split(b"\\0", 1)[0].decode("latin-1", errors="replace")
+        name = data[offset:offset + 32].split(b"\0", 1)[0].decode("latin-1", errors="replace")
         fps = struct.unpack_from("<f", data, offset + 32)[0]
         frames = struct.unpack_from("<i", data, offset + 56)[0]
         if not name or fps <= 0 or frames <= 0:
