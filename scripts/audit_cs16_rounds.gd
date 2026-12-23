@@ -28,8 +28,20 @@ func _run_audit() -> void:
 		return
 
 	menu.call("_select_team", CS16MatchState.Team.TERRORISTS)
+	var player_visual := player.get_node("CharacterVisual") as CS16PlayerVisual
 	if not state.round_active or not bomb.has_bomb or not player.is_in_group("cs16_team_t"):
 		_fail("T round did not start with the correct team group and C4.")
+		return
+	if weapons.current_weapon != "glock18" or player_visual.model_name != "leet":
+		_fail("Initial T selection must equip the original Glock-18 and a classic T player model.")
+		return
+	preview.call("_on_team_selected", CS16MatchState.Team.COUNTER_TERRORISTS)
+	if weapons.current_weapon != "usp" or player_visual.model_name != "urban" or not player.is_in_group("cs16_team_ct"):
+		_fail("CT selection must equip the original USP and a classic CT player model.")
+		return
+	preview.call("_on_team_selected", CS16MatchState.Team.TERRORISTS)
+	if weapons.current_weapon != "glock18" or player_visual.model_name != "leet" or not bomb.has_bomb:
+		_fail("Returning to T must restore the Glock-18, T model and C4.")
 		return
 	state.money = 1000
 	grenades.add_grenade("hegrenade")
