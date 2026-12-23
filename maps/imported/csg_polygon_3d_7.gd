@@ -1,50 +1,73 @@
 extends CSGPolygon3D
 
-# Temporary one-sided roof test controller.
-# The CI headless audit loads this scene and checks the generated upper cap.
-# This script is attached to CSGPolygon3D7, but tests CSGPolygon3D2.
-# It never changes the source roof's polygon, transform, scale, rotation, or depth.
+# Runtime controller for one-sided roof rendering.
+# The editor scene and all source CSG geometry remain unchanged.
+# At runtime, each roof with an authored polygon gets a top-only mesh.
+# Three unfinished CSGPolygon3D nodes without polygons are intentionally skipped.
 
-const SOURCE_ROOF_PATH: NodePath = ^"../CSGPolygon3D2"
-const OUTPUT_PATH: NodePath = ^"../MeshInstance3D"
+const TEST_SOURCE_NAME: StringName = &"CSGPolygon3D2"
+const TEST_OUTPUT_NAME: StringName = &"MeshInstance3D"
 const PLANE_EPSILON: float = 0.0001
 
 func _ready() -> void:
 	await get_tree().process_frame
-	_build_test_surface()
+	_build_one_sided_roofs()
 
-func _build_test_surface() -> void:
-	var source_roof := get_node_or_null(SOURCE_ROOF_PATH) as CSGPolygon3D
-	var output := get_node_or_null(OUTPUT_PATH) as MeshInstance3D
-
-	if source_roof == null or output == null:
-		push_error("Roof visibility test: source roof or output MeshInstance3D was not found.")
+func _build_one_sided_roofs() -> void:
+	var roofs_root := get_parent()
+	if roofs_root == null:
+		push_error("Roof visibility: roofs parent was not found.")
 		return
 
-	if not source_roof.is_root_shape():
-		push_error("Roof visibility test: source roof must be a root CSG shape.")
-		return
+	var sources: Array[CSGPolygon3D] = []
+	for child in roofs_root.get_children():
+		if child is CSGPolygon3D and not child.polygon.is_empty():
+			sources.append(child)
 
-	var mesh_data: Array = source_roof.get_meshes()
-	if mesh_data.size() != 2:
-		push_error("Roof visibility test: CSGPolygon3D did not provide its generated mesh.")
-		return
+	var processed := 0
+	for source_roof in sources:
+		if not source_roof.is_root_shape():
+			push_error("Roof visibility: %s is not a root CSG shape." % source_roof.name)
+			continue
 
-	var source_mesh := mesh_data[1] as Mesh
-	if source_mesh == null:
-		push_error("Roof visibility test: generated source mesh is empty.")
-		return
+		var mesh_data: Array = source_roof.get_meshes()
+		if mesh_data.size() != 2 or not (mesh_data[1] is Mesh):
+			push_error("Roof visibility: generated mesh is missing for %s." % source_roof.name)
+			continue
 
-	var one_sided_mesh := _extract_top_cap(source_mesh, source_roof.depth, source_roof.material)
-	if one_sided_mesh == null or one_sided_mesh.get_surface_count() == 0:
-		push_error("Roof visibility test: failed to extract the upper roof surface.")
-		return
+		var source_mesh := mesh_data[1] as Mesh
+		var one_sided_mesh := _extract_top_cap(source_mesh, source_roof.depth, source_roof.material)
+		if one_sided_mesh == null or one_sided_mesh.get_surface_count() == 0:
+			push_error("Roof visibility: upper cap extraction failed for %s." % source_roof.name)
+			continue
 
-	output.mesh = one_sided_mesh
-	output.transform = source_roof.transform
-	output.visible = true
-	source_roof.visible = false
-	print("Roof visibility test: upper surface generated for CSGPolygon3D2; source geometry preserved.")
+		var output := _get_output_node(roofs_root, source_roof)
+		if output == null:
+			push_error("Roof visibility: output node could not be created for %s." % source_roof.name)
+			continue
+
+		output.mesh = one_sided_mesh
+		output.transform = source_roof.transform
+		output.visible = true
+		source_roof.visible = false
+		processed += 1
+
+	if processed == sources.size():
+		print("Roof visibility: generated one-sided upper surfaces for %d roofs; source geometry preserved." % processed)
+	else:
+		push_error("Roof visibility: processed %d of %d roofs." % [processed, sources.size()])
+
+func _get_output_node(roofs_root: Node, source_roof: CSGPolygon3D) -> MeshInstance3D:
+	if source_roof.name == TEST_SOURCE_NAME:
+		return roofs_root.get_node_or_null(NodePath(String(TEST_OUTPUT_NAME))) as MeshInstance3D
+
+	var output_name := StringName("OneSided_" + String(source_roof.name))
+	var output := roofs_root.get_node_or_null(NodePath(String(output_name))) as MeshInstance3D
+	if output == null:
+		output = MeshInstance3D.new()
+		output.name = output_name
+		roofs_root.add_child(output)
+	return output
 
 func _extract_top_cap(source_mesh: Mesh, depth: float, fallback_material: Material) -> ArrayMesh:
 	var result := ArrayMesh.new()
@@ -84,9 +107,8 @@ func _extract_top_cap(source_mesh: Mesh, depth: float, fallback_material: Materi
 			if absf(a.z + depth) > PLANE_EPSILON or absf(b.z + depth) > PLANE_EPSILON or absf(c.z + depth) > PLANE_EPSILON:
 				continue
 
-			# The CSG mesh's upper-cap normals face upward, but its emitted
-			# triangle winding is reversed for this extracted surface. Reverse
-			# the second and third vertices so back-face culling keeps the top.
+			# Reverse the second and third vertices: this makes the extracted
+			# top cap's triangle winding agree with its upward-facing normals.
 			for vertex_index in [ia, ic, ib]:
 				output_vertices.append(source_vertices[vertex_index])
 				if source_uvs.size() == source_vertices.size():
@@ -109,6 +131,12 @@ func _extract_top_cap(source_mesh: Mesh, depth: float, fallback_material: Materi
 
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, output_arrays)
 		var material := source_mesh.surface_get_material(surface_index)
-		result.surface_set_material(result.get_surface_count() - 1, material if material != null else fallback_material)
+		if material == null:
+			material = fallback_material
+		if material is BaseMaterial3D:
+			var one_sided_material := (material as BaseMaterial3D).duplicate() as BaseMaterial3D
+			one_sided_material.cull_mode = BaseMaterial3D.CULL_BACK
+			material = one_sided_material
+		result.surface_set_material(result.get_surface_count() - 1, material)
 
 	return result if result.get_surface_count() > 0 else null
