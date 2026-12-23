@@ -111,6 +111,8 @@ func _on_round_started(_round_number: int) -> void:
 
 func _restart_round() -> void:
 	_restart_remaining = -1.0
+	if host != null and host.has_method("_clear_round_drops"):
+		host.call("_clear_round_drops")
 	if bomb_controller != null:
 		bomb_controller.reset_for_new_round()
 	if grenade_controller != null:
