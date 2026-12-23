@@ -3,6 +3,7 @@ class_name CS16GrenadeController
 ## Inventory and throwing controls for the three classic CS16 grenade types.
 
 const PROJECTILE_SCRIPT := preload("res://scripts/cs16_grenade_projectile.gd")
+const WORLD_ITEM_SCENE := preload("res://scenes/world_item.tscn")
 const GRENADE_ORDER := ["hegrenade", "flashbang", "smokegrenade"]
 const MAX_COUNTS := {"hegrenade": 1, "flashbang": 2, "smokegrenade": 1}
 const THROW_SPEED := 16.5
@@ -51,6 +52,36 @@ func reset_inventory() -> void:
 
 func get_grenade_count(grenade_type: String) -> int:
 	return int(inventory.get(grenade_type, 0))
+
+
+func drop_all() -> int:
+	if _player == null:
+		return 0
+	var world := _player.get_parent()
+	if world == null:
+		return 0
+	var forward := -_player.global_basis.z
+	var dropped_count := 0
+	var offset_index := 0
+	for grenade_type in GRENADE_ORDER:
+		var count := int(inventory[grenade_type])
+		for _item_index in range(count):
+			var dropped := WORLD_ITEM_SCENE.instantiate() as CS16WorldItem
+			if dropped == null:
+				continue
+			dropped.configure(grenade_type)
+			world.add_child(dropped)
+			var side := _player.global_basis.x * (0.12 if offset_index % 2 == 0 else -0.12)
+			dropped.global_position = _player.global_position + forward * 0.55 + Vector3.UP * 0.18 + side
+			dropped.apply_central_impulse(forward * 0.055 + Vector3.UP * 0.045 + side * 0.08)
+			dropped_count += 1
+			offset_index += 1
+		if count > 0 and dropped_count > 0:
+			inventory[grenade_type] = 0
+			inventory_changed.emit(grenade_type, 0)
+	selected_grenade = ""
+	selected_grenade_changed.emit(selected_grenade)
+	return dropped_count
 
 
 func cycle_grenade() -> bool:
