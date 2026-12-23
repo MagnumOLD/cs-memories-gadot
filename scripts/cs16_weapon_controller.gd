@@ -360,11 +360,56 @@ func _spread_direction(spread: float) -> Vector3:
 
 
 func _apply_recoil(degrees: float, _is_burst_round: bool) -> void:
-	# GoldSrc USP applies a 2-degree upward punch per shot. Glock's client punch is
-	# represented as a small provisional camera impulse until its event curve is ported.
+	if current_weapon in ["ak47", "m4a1"]:
+		_apply_rifle_kickback()
+		return
+	# GoldSrc USP punch is retained; Glock remains a small provisional client impulse.
 	var amount := deg_to_rad(degrees)
 	_recoil_pitch = minf(_recoil_pitch + amount, deg_to_rad(8.0))
 	_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
+
+
+func _apply_rifle_kickback() -> void:
+	var state: Variant = _player.get("state")
+	var on_floor := bool(state.on_floor) if state != null else false
+	var crouched := bool(state.is_crouched) if state != null else false
+	var horizontal_speed := Vector2(_player.velocity.x, _player.velocity.z).length() / UNIT_SCALE
+	var params: Array[float]
+	if current_weapon == "ak47":
+		if horizontal_speed > 0.001:
+			params = [1.5, 0.45, 0.225, 0.05, 6.5, 2.5, 7.0]
+		elif not on_floor:
+			params = [2.0, 1.0, 0.5, 0.35, 9.0, 6.0, 5.0]
+		elif crouched:
+			params = [0.9, 0.35, 0.15, 0.025, 5.5, 1.5, 9.0]
+		else:
+			params = [1.0, 0.375, 0.175, 0.0375, 5.75, 1.75, 8.0]
+	else:
+		if horizontal_speed > 0.001:
+			params = [1.0, 0.45, 0.28, 0.045, 3.75, 3.0, 7.0]
+		elif not on_floor:
+			params = [1.2, 0.5, 0.23, 0.15, 5.5, 3.5, 6.0]
+		elif crouched:
+			params = [0.6, 0.3, 0.2, 0.0125, 3.25, 2.0, 7.0]
+		else:
+			params = [0.65, 0.35, 0.25, 0.015, 3.5, 2.25, 7.0]
+
+	var shots := int(_rifle_shots_fired[current_weapon])
+	var kick_up := params[0] if shots == 1 else float(shots) * params[2] + params[0]
+	var kick_lateral := params[1] if shots == 1 else float(shots) * params[3] + params[1]
+	var up_max := params[4]
+	var lateral_max := params[5]
+	var direction := int(_rifle_recoil_direction[current_weapon])
+	if direction == 1:
+		_recoil_yaw_degrees = minf(_recoil_yaw_degrees + kick_lateral, lateral_max)
+	else:
+		_recoil_yaw_degrees = maxf(_recoil_yaw_degrees - kick_lateral, -lateral_max)
+	if _rng.randi_range(0, int(params[6])) == 0:
+		direction = 1 - direction
+	_rifle_recoil_direction[current_weapon] = direction
+	_recoil_pitch = minf(_recoil_pitch + deg_to_rad(kick_up), deg_to_rad(up_max))
+	_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
+	_camera.rotation.y = -deg_to_rad(_recoil_yaw_degrees)
 
 
 func _find_damageable(collider: Object) -> Node:
