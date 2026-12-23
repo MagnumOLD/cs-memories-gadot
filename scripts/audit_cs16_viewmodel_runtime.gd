@@ -36,7 +36,7 @@ func _run_audit() -> void:
 	if str(viewmodel.get("weapon_name")) != "usp":
 		_fail("CT first-person default weapon must be the original USP.")
 		return
-	if str(viewmodel.call("get_current_animation_name")) != "idle":
+	if str(viewmodel.call("get_current_animation_name")) != "idle_unsil":
 		_fail("USP idle animation did not start.")
 		return
 
@@ -52,13 +52,13 @@ func _run_audit() -> void:
 		_fail("Viewmodel geometry is not isolated on visual layer 3.")
 		return
 
-	if not bool(viewmodel.call("play_fire", false)) or str(viewmodel.call("get_current_animation_name")) != "shoot1":
+	if not bool(viewmodel.call("play_fire", false)) or str(viewmodel.call("get_current_animation_name")) != "shoot1_unsil":
 		_fail("USP fire animation mapping failed.")
 		return
-	if not bool(viewmodel.call("play_reload")) or str(viewmodel.call("get_current_animation_name")) != "reload":
+	if not bool(viewmodel.call("play_reload")) or str(viewmodel.call("get_current_animation_name")) != "reload_unsil":
 		_fail("USP reload animation mapping failed.")
 		return
-	if not bool(viewmodel.call("play_draw")) or str(viewmodel.call("get_current_animation_name")) != "draw":
+	if not bool(viewmodel.call("play_draw")) or str(viewmodel.call("get_current_animation_name")) != "draw_unsil":
 		_fail("USP draw animation mapping failed.")
 		return
 	if not bool(viewmodel.call("set_silenced", true)) or str(viewmodel.call("get_current_animation_name")) != "add_silencer":
