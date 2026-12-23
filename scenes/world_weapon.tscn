@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/cs16_world_weapon.gd" id="1_world_weapon"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_pickup"]
+radius = 1.0
+
+[node name="WorldWeapon" type="Node3D"]
+script = ExtResource("1_world_weapon")
+
+[node name="PickupArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickupArea"]
+position = Vector3(0, 0.3, 0)
+shape = SubResource("SphereShape_pickup")

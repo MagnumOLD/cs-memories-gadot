@@ -130,8 +130,10 @@ const WEAPONS := {
 	},
 }
 const WORLD_AND_HITBOX_MASK := 1 | 4
+const WORLD_WEAPON_SCENE := preload("res://scenes/world_weapon.tscn")
 
 var current_weapon := "usp"
+var owned_weapons: Array[String] = ["usp", "glock18", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
 var surface_query: CS16SurfaceQuery
 var magazine := {"usp": 12, "glock18": 20, "ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30, "sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30}
 var reserve := {"usp": 24, "glock18": 40, "ak47": 90, "m4a1": 90, "galil": 90, "famas": 90, "aug": 90, "sg552": 90, "awp": 30, "scout": 90, "g3sg1": 90, "sg550": 90}
@@ -259,7 +261,7 @@ func try_reload() -> bool:
 
 
 func switch_weapon(value: String) -> bool:
-	if not WEAPONS.has(value) or value == current_weapon:
+	if not WEAPONS.has(value) or not owned_weapons.has(value) or value == current_weapon:
 		return false
 	var now := _now()
 	if reload_finishes_at >= 0.0 or now < action_lock_until:
@@ -338,6 +340,64 @@ func try_secondary() -> bool:
 func set_surface_query(value: CS16SurfaceQuery) -> void:
 	surface_query = value
 	_bullet_solver.surface_query = value
+
+
+func drop_current_weapon() -> bool:
+	var now := _now()
+	if not _ready_for_action(now) or owned_weapons.size() <= 1:
+		return false
+	var dropped_name := current_weapon
+	var fallback := ""
+	if dropped_name != "usp" and owned_weapons.has("usp"):
+		fallback = "usp"
+	else:
+		for candidate in owned_weapons:
+			if candidate != dropped_name:
+				fallback = candidate
+				break
+	if fallback.is_empty():
+		return false
+
+	var dropped := WORLD_WEAPON_SCENE.instantiate()
+	if dropped == null:
+		return false
+	dropped.call("configure", dropped_name, get_magazine(), get_reserve())
+	if not switch_weapon(fallback):
+		dropped.free()
+		return false
+	owned_weapons.erase(dropped_name)
+	var world := _player.get_parent()
+	if world == null:
+		dropped.free()
+		return false
+	world.add_child(dropped)
+	var forward := -_player.global_basis.z
+	dropped.global_position = _player.global_position + forward * 0.8 + Vector3.UP * 0.3
+	dropped.global_rotation.y = _player.global_rotation.y
+	return true
+
+
+func pickup_weapon(value: String, magazine_ammo: int, reserve_ammo: int) -> bool:
+	if not WEAPONS.has(value) or owned_weapons.has(value) or not _ready_for_action(_now()):
+		return false
+	owned_weapons.append(value)
+	var stats: Dictionary = WEAPONS[value]
+	magazine[value] = clampi(magazine_ammo, 0, int(stats.magazine_size))
+	reserve[value] = clampi(reserve_ammo, 0, int(stats.max_reserve))
+	if not switch_weapon(value):
+		owned_weapons.erase(value)
+		return false
+	return true
+
+
+func try_pickup_nearby() -> bool:
+	if _player == null:
+		return false
+	for candidate in get_tree().get_nodes_in_group("cs16_world_weapons"):
+		if is_instance_valid(candidate) and candidate.has_method("try_pickup"):
+			if bool(candidate.call("try_pickup", _player)):
+				return true
+	return false
 
 
 func get_magazine() -> int:

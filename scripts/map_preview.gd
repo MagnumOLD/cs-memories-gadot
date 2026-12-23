@@ -52,7 +52,7 @@ func _ready() -> void:
 	_create_preview_camera()
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire, RMB secondary, R reload. 1 USP, 2 Glock, 3 AK-47, 4 M4A1, 5 Galil, 6 FAMAS, 7 AUG, 8 SG552, 9 AWP, 0 Scout, - G3SG1, = SG550, F1 free-fly.")
+	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire, RMB secondary, R reload, E pickup, G drop. 1 USP, 2 Glock, 3 AK-47, 4 M4A1, 5 Galil, 6 FAMAS, 7 AUG, 8 SG552, 9 AWP, 0 Scout, - G3SG1, = SG550, F1 free-fly.")
 
 
 func _configure_sun_light() -> void:
@@ -201,6 +201,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_debug_camera()
 			return
 		if not debug_camera_active and weapon_controller != null:
+			if event.keycode == KEY_E:
+				weapon_controller.try_pickup_nearby()
+				return
+			if event.keycode == KEY_G:
+				weapon_controller.drop_current_weapon()
+				return
 			if event.keycode == KEY_R:
 				weapon_controller.try_reload()
 				return
