@@ -74,27 +74,25 @@ func _run_audit() -> void:
 		if bool(stats.get("scoped", false)):
 			var initial_fov := camera.fov
 			var scope_steps := 2 if weapon in ["aug", "sg552"] else 3
-			for step in range(scope_steps):
+			controller.set("action_lock_until", 0.0)
+			controller.set("next_fire_time", 0.0)
+			if not controller.try_secondary() or camera.fov >= initial_fov:
+				_fail(weapon + " scope did not enter its first zoom level.")
+				return
+			var expected_scoped_speed := float(stats.get("max_speed_scoped", stats.max_speed))
+			if absf(float(player.game_speed_scale) - expected_scoped_speed / 320.0) > 0.001:
+				_fail(weapon + " scoped movement speed does not match the ReGameDLL reference.")
+				return
+			for step in range(1, scope_steps):
 				controller.set("action_lock_until", 0.0)
 				controller.set("next_fire_time", 0.0)
 				if not controller.try_secondary():
 					_fail(weapon + " scope transition was rejected.")
 					return
-				if step < scope_steps - 1 and camera.fov >= initial_fov:
-					_fail(weapon + " scope did not advance to the next magnification.")
-					return
 			if absf(camera.fov - initial_fov) > 0.01:
 				_fail(weapon + " scope cycle did not restore the default field of view.")
 				return
-			var expected_scoped_speed := float(stats.get("max_speed_scoped", stats.max_speed))
-			controller.set("action_lock_until", 0.0)
-			controller.set("next_fire_time", 0.0)
-			if not controller.try_secondary() or absf(float(player.game_speed_scale) - expected_scoped_speed / 320.0) > 0.001:
-				_fail(weapon + " scoped movement speed does not match the ReGameDLL reference.")
-				return
-			controller.set("action_lock_until", 0.0)
-			controller.set("next_fire_time", 0.0)
-			if not controller.try_secondary() or absf(float(player.game_speed_scale) - float(stats.max_speed) / 320.0) > 0.001:
+			if absf(float(player.game_speed_scale) - float(stats.max_speed) / 320.0) > 0.001:
 				_fail(weapon + " default movement speed was not restored after unscoping.")
 				return
 		elif bool(stats.get("burst_capable", false)):
