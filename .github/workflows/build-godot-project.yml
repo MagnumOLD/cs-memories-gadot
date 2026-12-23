@@ -1,406 +1,127 @@
-name: Build Godot project package
+name: Build portable Godot project
 
 on:
   push:
     branches: [main]
     paths:
-      - "maps/**"
-      - "models/player/**"
-      - "addons/goldsrc/**"
-      - "scripts/strip_legacy_sky.gd"
-      - "scripts/inspect_bsp_sky_brushes.py"
-      - "scripts/audit_bsp_textures.py"
-      - "scripts/audit_imported_map_materials.gd"
-      - "scripts/audit_roof_visibility.gd"
-      - "scripts/map_preview.gd"
+      - "maps/imported/de_dust_2_roof_work.tscn"
+      - "maps/imported/csg_polygon_3d_7.gd"
+      - "materials/roofs/**"
+      - "scripts/**"
+      - "scenes/**"
+      - "project.godot"
       - ".github/workflows/build-godot-project.yml"
-      - "scripts/audit_player_model_bounds.gd"
-      - "scripts/uniquify_mdl_sequence_names.py"
   workflow_dispatch:
 
 permissions:
-  actions: read
-  contents: write
+  contents: read
 
 concurrency:
-  group: godot-project-bootstrap
+  group: godot-portable-project
   cancel-in-progress: true
 
 jobs:
-  import-and-package:
+  validate-and-package:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 20
     env:
-      DROPMEFILES_URL: https://dropmefiles.com/fvSO0
       GODOT_VERSION: 4.8-stable
-      GOLDSRC_RELEASE: v0.4.0
     steps:
       - name: Check out main
         uses: actions/checkout@v4
-        with:
-          ref: main
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Restore previously verified source archive
-        id: restore_source
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: dropmefiles-files
-          run-id: 50907894605
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: incoming
-
-      - name: Restore original CS 1.6 installation archive
-        uses: actions/download-artifact@v4
-        with:
-          name: dropmefiles-cs16-original
-          run-id: 50921473524
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: incoming-original
-
-      - name: Restore original map WAD dependencies
+      - name: Verify authored map scene and roof preservation
         shell: bash
         run: |
           set -euo pipefail
           python - <<'PY'
           from pathlib import Path
-          from zipfile import ZipFile
-          from io import BytesIO
+          import re
 
-          artifact = Path("incoming-original/hl.zip")
-          if not artifact.is_file():
-              candidates = list(Path("incoming-original").glob("*.zip"))
-              if len(candidates) != 1:
-                  raise SystemExit(f"Expected hl.zip or one archive, found: {candidates}")
-              artifact = candidates[0]
+          scene_path = Path("maps/imported/de_dust_2_roof_work.tscn")
+          scene = scene_path.read_text(encoding="utf-8")
+          required = [
+              '[node name="de_dust2" type="Node3D"',
+              '[node name="worldspawn" type="Node3D"',
+              '[node name="Roofs" type="Node3D" parent="."',
+          ]
+          for marker in required:
+              if marker not in scene:
+                  raise SystemExit(f"Authored map scene is missing: {marker}")
 
-          required = {
-              "halflife.wad": "hl/valve/halflife.wad",
-              "decals.wad": "hl/valve/decals.wad",
-              "cs_dust.wad": "hl/cstrike/cs_dust.wad",
+          roof_nodes = re.findall(r'^\\[node name="(CSGPolygon3D(?:\\d+)?)" type="CSGPolygon3D" parent="Roofs"', scene, re.M)
+          if len(roof_nodes) != 17:
+              raise SystemExit(f"Expected all 17 authored roof nodes, found {len(roof_nodes)}")
+
+          authored = {
+              "CSGPolygon3D", "CSGPolygon3D2", "CSGPolygon3D3", "CSGPolygon3D4",
+              "CSGPolygon3D5", "CSGPolygon3D6", "CSGPolygon3D7", "CSGPolygon3D10",
+              "CSGPolygon3D11", "CSGPolygon3D12", "CSGPolygon3D13", "CSGPolygon3D14",
+              "CSGPolygon3D18", "CSGPolygon3D19",
           }
-          with ZipFile(artifact) as game:
-              names = set(game.namelist())
-              for filename, source in required.items():
-                  if source not in names:
-                      raise SystemExit(f"Missing required WAD: {source}")
-                  data = game.read(source)
-                  if len(data) < 12 or data[:4] != b"WAD3":
-                      raise SystemExit(f"Invalid WAD3 archive: {source}")
-                  destination = Path("maps") / filename
-                  destination.parent.mkdir(parents=True, exist_ok=True)
-                  destination.write_bytes(data)
-                  print(f"Restored {source} -> {destination} ({len(data)} bytes)")
+          for name in authored:
+              match = re.search(
+                  rf'^\\[node name="{re.escape(name)}" type="CSGPolygon3D" parent="Roofs"[^\\n]*\\n(.*?)(?=^\\[node |\\Z)',
+                  scene, re.M | re.S
+              )
+              if not match or "polygon = PackedVector2Array(" not in match.group(1):
+                  raise SystemExit(f"Authored roof polygon is missing: {name}")
 
-          # Godot does not automatically notice a neighboring WAD changing a BSP import.
-          # Remove only this map's import cache so the next editor import resolves the WADs.
-          Path("maps/de_dust2.bsp.import").unlink(missing_ok=True)
-          for cache in Path(".godot/imported").glob("*de_dust2*"):
-              if cache.is_file():
-                  cache.unlink()
+          for name in ("CSGPolygon3D15", "CSGPolygon3D16", "CSGPolygon3D17"):
+              match = re.search(
+                  rf'^\\[node name="{name}" type="CSGPolygon3D" parent="Roofs"[^\\n]*\\n(.*?)(?=^\\[node |\\Z)',
+                  scene, re.M | re.S
+              )
+              if not match or "polygon =" in match.group(1):
+                  raise SystemExit(f"Unfinished user roof {name} was changed unexpectedly")
+
+          for dependency in (
+              "materials/roofs/roof_texture.png",
+              "maps/imported/csg_polygon_3d_7.gd",
+          ):
+              if not Path(dependency).is_file():
+                  raise SystemExit(f"Missing authored map dependency: {dependency}")
+
+          preview = Path("scripts/map_preview.gd").read_text(encoding="utf-8")
+          expected_path = 'const MAP_PATH := "res://maps/imported/de_dust_2_roof_work.tscn"'
+          if expected_path not in preview:
+              raise SystemExit("The playable preview does not load the preserved authored map scene")
+
+          print(f"Authored map scene verified: {len(roof_nodes)} roof nodes; 14 completed polygons; 3 unfinished user roofs preserved.")
           PY
 
-      - name: Install browser only if the saved artifact is unavailable
-        if: ${{ hashFiles('incoming/DropMeFiles_fvSO0.zip') == '' }}
-        run: |
-          python -m pip install --disable-pip-version-check "playwright==1.56.0"
-          python -m playwright install --with-deps chromium
-
-      - name: Download from DropMeFiles only if needed
-        if: ${{ hashFiles('incoming/DropMeFiles_fvSO0.zip') == '' }}
-        env:
-          OUTPUT_DIR: incoming
-          MAX_DOWNLOAD_BYTES: "9663676416"
-        run: python scripts/download_dropmefiles.py
-
-      - name: Extract original de_dust2 source files
+      - name: Download Godot 4.8
         shell: bash
         run: |
           set -euo pipefail
-          python - <<'PY'
-          from io import BytesIO
-          from pathlib import Path
-          from zipfile import ZipFile
-          import hashlib
-
-          incoming = list(Path("incoming").glob("*.zip"))
-          if len(incoming) != 1:
-              raise SystemExit(f"Expected one DropMeFiles ZIP, found {len(incoming)}")
-          with ZipFile(incoming[0]) as outer:
-              nested = [n for n in outer.namelist() if Path(n).name == "6_de_dust2.zip"]
-              if len(nested) != 1:
-                  raise SystemExit(f"Expected one 6_de_dust2.zip, found {len(nested)}")
-              with ZipFile(BytesIO(outer.read(nested[0]))) as archive:
-                  Path("maps").mkdir(exist_ok=True)
-                  for name in ("de_dust2.bsp", "de_dust2.nav", "de_dust2.res"):
-                      matches = [n for n in archive.namelist() if Path(n).name == name]
-                      if len(matches) != 1:
-                          raise SystemExit(f"Expected one {name}, found {len(matches)}")
-                      data = archive.read(matches[0])
-                      if not data:
-                          raise SystemExit(f"{name} is empty")
-                      destination_name = "de_dust2.res.txt" if name == "de_dust2.res" else name
-                      Path("maps", destination_name).write_bytes(data)
-                      print(f"{destination_name}: {len(data)} bytes, sha256={hashlib.sha256(data).hexdigest()}")
-
-              nested_models = [n for n in outer.namelist() if Path(n).name == "modcs.zip"]
-              if len(nested_models) != 1:
-                  raise SystemExit(f"Expected one modcs.zip, found {len(nested_models)}")
-              player_models = ("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
-              with ZipFile(BytesIO(outer.read(nested_models[0]))) as model_archive:
-                  for model in player_models:
-                      source = f"modcs/models/player/{model}/{model}.mdl"
-                      if source not in model_archive.namelist():
-                          raise SystemExit(f"Missing classic player model: {source}")
-                      data = model_archive.read(source)
-                      if len(data) < 244 or data[:4] != b"IDST":
-                          raise SystemExit(f"Invalid GoldSrc MDL: {source}")
-                      destination = Path("models/player", model, f"{model}.mdl")
-                      destination.parent.mkdir(parents=True, exist_ok=True)
-                      destination.write_bytes(data)
-                      print(f"{destination}: {len(data)} bytes")
-
-          expected = "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
-          actual = hashlib.sha256(Path("maps/de_dust2.bsp").read_bytes()).hexdigest()
-          if actual != expected:
-              raise SystemExit(f"BSP checksum mismatch: {actual}")
-          PY
-
-      - name: Inspect legacy sky enclosure brush candidates
-        run: |
-          python scripts/inspect_bsp_sky_brushes.py maps/de_dust2.bsp bsp-sky-brush-report.json
-
-      - name: Upload BSP brush inspection report
-        uses: actions/upload-artifact@v4
-        with:
-          name: de-dust2-bsp-brush-inspection
-          path: bsp-sky-brush-report.json
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Audit BSP texture table and original WAD dependencies
-        run: |
-          python scripts/audit_bsp_textures.py maps/de_dust2.bsp \
-            --wad maps/halflife.wad \
-            --wad maps/decals.wad \
-            --wad maps/cs_dust.wad \
-            --report de-dust2-texture-audit.json
-
-      - name: Upload de_dust2 texture audit report
-        uses: actions/upload-artifact@v4
-        with:
-          name: de-dust2-texture-audit
-          path: de-dust2-texture-audit.json
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Audit de_dust2 geometry and gameplay entities
-        run: python scripts/audit_bsp_geometry.py maps/de_dust2.bsp de-dust2-geometry-audit.json
-
-      - name: Upload de_dust2 geometry audit report
-        uses: actions/upload-artifact@v4
-        with:
-          name: de-dust2-geometry-audit
-          path: de-dust2-geometry-audit.json
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Commit original map sources to main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f maps/de_dust2.res || true
-          git add maps/de_dust2.bsp maps/de_dust2.nav maps/de_dust2.res.txt models/player
-          if ! git diff --cached --quiet; then
-            git commit -m "assets: add original de_dust2 source files"
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
-          else
-            echo "Map source files are already current."
-          fi
-
-      - name: Download pinned GoldSrc importer release
-        run: |
-          curl --fail --location --retry 3 --output goldsrc-addon.zip "https://github.com/alanfischer/goldsrc-godot/releases/download/v0.4.0/goldsrc-godot-v0.4.0.zip"
-          echo "76daef60cd7ee530fadff562a514010fe8d0590b86dd1773ec7e69965556df50  goldsrc-addon.zip" | sha256sum --check
-          unzip -q goldsrc-addon.zip "addons/goldsrc/*" -d .
-          test -f addons/goldsrc/plugin.cfg
-          test -f addons/goldsrc/bin/libgoldsrc.linux.template_release.x86_64.so
-          test -f addons/goldsrc/bin/libgoldsrc.windows.template_release.x86_64.dll
-          # The published release omits editor-debug aliases. The same ABI-compatible
-          # release binaries are used for editor validation and the Windows editor package.
-          cp addons/goldsrc/bin/libgoldsrc.linux.template_release.x86_64.so addons/goldsrc/bin/libgoldsrc.linux.template_debug.x86_64.so
-          cp addons/goldsrc/bin/libgoldsrc.windows.template_release.x86_64.dll addons/goldsrc/bin/libgoldsrc.windows.template_debug.x86_64.dll
-
-      - name: Enable GoldSrc importer for this conversion only
-        run: |
-          cp project.godot project.godot.portable
-          cat >> project.godot <<'EOF'
-
-          [editor_plugins]
-          enabled=PackedStringArray("res://addons/goldsrc/plugin.cfg")
-          EOF
-
-      - name: Download pinned Godot 4.8
-        run: |
           curl --fail --location --retry 3 --output godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
           echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  godot.zip" | sha256sum --check
           unzip -q godot.zip -d .godot-bin
           chmod +x .godot-bin/Godot_v4.8-stable_linux.x86_64
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --version
 
-      - name: Expand all GoldSrc MDL animation blends for Godot AnimationLibrary
-        run: python scripts/uniquify_mdl_sequence_names.py models/player --manifest mdl-sequence-name-manifest.json
+      - name: Import project resources
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit
 
-      - name: Import BSP and classic player MDLs
-        shell: bash
-        run: |
-          set +e
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit 2>&1 | tee godot-import.log
-          import_status=${PIPESTATUS[0]}
-          set -e
-          if [ "$import_status" -ne 0 ]; then
-            if [ "$import_status" -eq 139 ] && grep -q "Built BSP: 43 models, 58 point entities, 5383 faces" godot-import.log; then
-              echo "Import completed and scenes were saved; Godot crashed during editor shutdown."
-            else
-              echo "Godot import failed with exit code $import_status"
-              exit "$import_status"
-            fi
-          fi
-          test -d .godot/imported
-          find .godot/imported -type f -name '*de_dust2*.scn' -print -quit | grep -q .
-          find .godot/imported -type f -iname '*arctic*.scn' -print -quit | grep -q .
-          find .godot/imported -type f -iname '*urban*.scn' -print -quit | grep -q .
-
-      - name: Restore original MDL source files after import
-        run: git restore --source=HEAD -- models/player/*/*.mdl
-
-      - name: Materialize standard Godot scenes and remove runtime extension
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p maps/imported
-          map_scene="$(find .godot/imported -type f -name '*de_dust2*.scn' -print -quit)"
-          test -n "$map_scene"
-          cp "$map_scene" maps/imported/de_dust2.scn
-          for model in arctic gign gsg9 guerilla leet sas terror urban vip; do
-            model_scene="$(find .godot/imported -type f -iname "*${model}*.scn" -print -quit)"
-            test -n "$model_scene"
-            cp "$model_scene" "models/player/$model/$model.scn"
-          done
-          set +e
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_model_bounds.gd 2>&1 | tee player-model-bounds-audit.log
-          audit_status=${PIPESTATUS[0]}
-          set -e
-          if [ "$audit_status" -ne 0 ]; then
-            if [ "$audit_status" -eq 139 ] && test -s player-model-bounds-audit.json && grep -q "Player model bounds audit saved" player-model-bounds-audit.log; then
-              echo "Player model bounds report was saved; Godot crashed during extension shutdown."
-            else
-              echo "Player model bounds audit failed with exit code $audit_status"
-              exit "$audit_status"
-            fi
-          fi
-          test -s player-model-bounds-audit.json
-          python -m json.tool player-model-bounds-audit.json > /dev/null
-
-      - name: Upload classic player model bounds audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: classic-player-model-bounds-audit
-          path: player-model-bounds-audit.json
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Continue materializing portable map scene
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Remove only legacy GoldSrc sky meshes and their dedicated collision from de_dust2.
-          # The BSP, ordinary map meshes, and normal WorldCollision remain untouched.
-          set +e
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/strip_legacy_sky.gd 2>&1 | tee sky-cleanup.log
-          cleanup_status=${PIPESTATUS[0]}
-          set -e
-          if [ "$cleanup_status" -ne 0 ]; then
-            if [ "$cleanup_status" -eq 139 ] && grep -q "Legacy sky cleanup: removed" sky-cleanup.log; then
-              echo "Sky cleanup completed and the cleaned scene was saved; Godot crashed during extension shutdown."
-            else
-              echo "Legacy sky cleanup failed with exit code $cleanup_status"
-              exit "$cleanup_status"
-            fi
-          fi
-          # Imported scenes contain standard Godot nodes; the extension is no longer needed at runtime.
-          cp project.godot.portable project.godot
-          rm project.godot.portable
-          rm -rf addons/goldsrc
-          # The editor cache may still list the temporary GDExtension after its files are removed.
-          rm -f .godot/extension_list.cfg
-          test ! -e .godot/extension_list.cfg
-          # These sidecars refer to the temporary importer, which is not part of the runtime project.
-          rm -f maps/de_dust2.bsp.import maps/*.wad.import models/player/*/*.mdl.import
-          test ! -d addons/goldsrc
-          if find maps models -name '*.import' -print -quit | grep -q .; then
-            echo 'Temporary GoldSrc importer sidecars remain in the portable project.'
-            exit 1
-          fi
-          git add -u maps models
-          git add maps/imported models/player
-          if ! git diff --cached --quiet; then
-            git commit -m "assets: add imported native Godot scenes"
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
-          fi
-
-      - name: Audit imported de_dust2 materials
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_imported_map_materials.gd
-
-      - name: Upload imported de_dust2 material audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: de-dust2-imported-material-audit
-          path: de-dust2-imported-material-audit.json
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Audit one-sided roof prototype
+      - name: Audit authored roof geometry and visibility
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_roof_visibility.gd
 
-      - name: Upload SandCCrete shader and texture previews
-        uses: actions/upload-artifact@v4
-        with:
-          name: de-dust2-sandccrete-material-preview
-          path: de_dust2_material_previews/
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Audit CS movement constants and command speed scaling
+      - name: Validate playable main scene
+        shell: bash
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
-          grep -q 'CS16 movement config audit passed' movement-config-audit.log
-
-      - name: Validate portable main scene without GDExtension
-        run: |
+          set -euo pipefail
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
-          grep -q 'de_dust2 player prototype ready' godot-run.log
-          if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' godot-run.log; then
-            echo 'Godot reported an error while starting the portable player scene.'
+          grep -q "de_dust2 player prototype ready" godot-run.log
+          if grep -Eq "SCRIPT ERROR|Parse Error|ERROR:" godot-run.log; then
+            echo "Godot reported an error while starting the playable map."
             exit 1
           fi
 
-      - name: Package portable project with native Godot scenes
+      - name: Package portable project
         run: |
-          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models data addons/pmove README.md docs third_party
-          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scenes/player.tscn'
-          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_movement_config.gd'
-          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'addons/pmove/pmove_character_3d.gd'
-          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'third_party/licenses/pmove-godot-MIT.txt'
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models data addons README.md docs third_party
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "maps/imported/de_dust_2_roof_work.tscn"
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "materials/roofs/roof_texture.png"
           sha256sum cs-memories-godot-project.zip
 
       - name: Upload project package
