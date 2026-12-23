@@ -113,6 +113,9 @@ jobs:
       - name: Audit authored roof geometry and visibility
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_roof_visibility.gd
 
+      - name: Audit de_dust2 B-site surface placement and export
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_de_dust2_b_site.gd
+
       - name: Validate playable main scene
         shell: bash
         run: |
