@@ -26,6 +26,7 @@ func fire(space_state: PhysicsDirectSpaceState3D, origin: Vector3, direction: Ve
 	var damage_modifier := 0.5
 	var current_source := origin
 	var any_hit := false
+	var previous_hit_was_bsp := false
 	var total_health_damage := 0.0
 	var registered_hits: Array[Dictionary] = []
 	var impacts: Array[Dictionary] = []
@@ -36,9 +37,8 @@ func fire(space_state: PhysicsDirectSpaceState3D, origin: Vector3, direction: Ve
 			current_source, ray_end, WORLD_AND_HITBOX_MASK, exclude_rids
 		)
 		query.collide_with_areas = true
-		# GoldSrc advances the trace origin by material penetration power.
-		# Detect an origin still inside the same Godot collider so thick panels do not vanish.
-		query.hit_from_inside = true
+		# Only the post-BSP trace may begin inside a wall; do not re-hit players from inside hitboxes.
+		query.hit_from_inside = previous_hit_was_bsp
 		var hit := space_state.intersect_ray(query)
 		if hit.is_empty():
 			break
@@ -48,6 +48,7 @@ func fire(space_state: PhysicsDirectSpaceState3D, origin: Vector3, direction: Ve
 		var hit_position: Vector3 = hit.position
 		var segment_distance_units := current_source.distance_to(hit_position) / UNIT_SCALE
 		var is_bsp := _is_bsp_hit(collider)
+		previous_hit_was_bsp = is_bsp
 		var material_type := "C"
 		if is_bsp:
 			if collider != null and collider.has_meta("cs16_material_type"):
