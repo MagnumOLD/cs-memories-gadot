@@ -38,7 +38,7 @@ func _render() -> void:
 	camera.make_current()
 
 	for weapon in ["glock18", "usp"]:
-		var angles := [0.0, 90.0, 180.0, 270.0] if weapon == "glock18" else [90.0]
+		var angles := [-60.0, -45.0, -30.0, 0.0, 30.0, 45.0, 60.0] if weapon == "glock18" else [-45.0, 45.0]
 		for angle in angles:
 			var packed := load("res://models/weapons/%s/viewmodel.scn" % weapon) as PackedScene
 			if packed == null:
@@ -63,7 +63,7 @@ func _render() -> void:
 			if image == null or image.is_empty():
 				_fail("Could not capture " + weapon + " yaw " + str(angle))
 				return
-			var path := "%s/%s-yaw-%03d.png" % [OUTPUT_DIR, weapon, int(angle)]
+			var path := "%s/%s-yaw-%s.png" % [OUTPUT_DIR, weapon, str(int(angle)).replace("-", "m")]
 			var error := image.save_png(ProjectSettings.globalize_path(path))
 			if error != OK:
 				_fail("Could not save diagnostic image: " + path)
