@@ -82,12 +82,24 @@ jobs:
           set -euo pipefail
           cp project.godot /tmp/cs16-project.godot
           printf '\n[editor_plugins]\nenabled=PackedStringArray("res://addons/goldsrc/plugin.cfg")\n' >> project.godot
+          set +e
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit 2>&1 | tee rifle-mdl-import.log
+          godot_status=${PIPESTATUS[0]}
+          set -e
+          # goldsrc-godot v0.4.0 can segfault while unloading its editor plugin after a completed import.
+          if [[ "$godot_status" -ne 0 && "$godot_status" -ne 139 ]]; then
+            exit "$godot_status"
+          fi
           if grep -Eq 'SCRIPT ERROR|Parse Error|MDL Importer: Failed|Failed to import' rifle-mdl-import.log; then
             echo "Godot reported an MDL import failure."
             exit 1
           fi
           grep -q 'Finalizing Asset Import' rifle-mdl-import.log
+          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550; do
+            find .godot/imported -type f -name "v_${weapon}.mdl-*.scn" -print -quit | grep -q .
+            find .godot/imported -type f -name "p_${weapon}.mdl-*.scn" -print -quit | grep -q .
+            find .godot/imported -type f -name "w_${weapon}.mdl-*.scn" -print -quit | grep -q .
+          done
 
       - name: Pack native viewmodel, playermodel and worldmodel scenes
         run: |
