@@ -12,14 +12,15 @@ func play_shot(camera: Camera3D, player: CharacterBody3D, weapon_name: String, i
 	_spawn_muzzle_flash(camera)
 	_spawn_shell_casing(camera, player)
 	for impact in impacts:
-		if not bool(impact.get("is_bsp", false)):
-			continue
-		_spawn_surface_impact(
-			player.get_parent(),
-			impact.get("position", Vector3.ZERO),
-			impact.get("normal", Vector3.UP),
-			String(impact.get("material", "C"))
-		)
+		var impact_position: Vector3 = impact.get("position", Vector3.ZERO)
+		var impact_normal: Vector3 = impact.get("normal", Vector3.UP)
+		if bool(impact.get("is_bsp", false)):
+			_spawn_surface_impact(
+				player.get_parent(), impact_position, impact_normal,
+				String(impact.get("material", "C"))
+			)
+		elif int(impact.get("hitgroup", 0)) > 0:
+			_spawn_player_hit_effect(player.get_parent(), impact_position, impact_normal)
 
 
 func _spawn_muzzle_flash(camera: Camera3D) -> void:
@@ -98,6 +99,34 @@ func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D) -> void:
 	casing.apply_torque_impulse(Vector3(randf_range(-0.08, 0.08), randf_range(-0.08, 0.08), randf_range(-0.08, 0.08)))
 	_live_casings.append(casing)
 	get_tree().create_timer(2.5).timeout.connect(casing.queue_free)
+
+
+func _spawn_player_hit_effect(world: Node, position: Vector3, normal: Vector3) -> void:
+	if world == null:
+		return
+	var particles := CPUParticles3D.new()
+	particles.name = "CS16BloodImpact"
+	particles.amount = 5
+	particles.lifetime = 0.24
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.emitting = true
+	particles.direction = normal.normalized() if normal.length_squared() > 0.01 else Vector3.UP
+	particles.spread = 38.0
+	particles.initial_velocity_min = 0.45
+	particles.initial_velocity_max = 1.15
+	particles.gravity = Vector3(0.0, -2.5, 0.0)
+	var blood_mesh := SphereMesh.new()
+	blood_mesh.radius = 0.009
+	blood_mesh.height = 0.018
+	var blood_material := StandardMaterial3D.new()
+	blood_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	blood_material.albedo_color = Color(0.42, 0.012, 0.018)
+	blood_mesh.material = blood_material
+	particles.mesh = blood_mesh
+	world.add_child(particles)
+	particles.global_position = position
+	get_tree().create_timer(particles.lifetime + 0.1).timeout.connect(particles.queue_free)
 
 
 func _spawn_surface_impact(world: Node, position: Vector3, normal: Vector3, material_type: String) -> void:
