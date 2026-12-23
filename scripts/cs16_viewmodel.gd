@@ -1,0 +1,237 @@
+extends Node3D
+class_name CS16ViewModel
+## First-person viewmodel presenter for the original GoldSrc CS 1.6 weapon models.
+## The source MDLs already include both hands. Their imported root orientation is preserved.
+
+const VIEWMODEL_LAYER := 4
+const VIEWMODEL_OFFSET := Vector3(0.0, -0.15, -0.5)
+const WEAPON_SCENES := {
+	"glock18": "res://models/weapons/glock18/viewmodel.scn",
+	"usp": "res://models/weapons/usp/viewmodel.scn",
+}
+
+@export_enum("glock18", "usp")
+var weapon_name: String = "usp"
+
+var animation_ready := false
+var silenced := false
+
+var model_instance: Node3D
+var skeleton: Skeleton3D
+var animation_player: AnimationPlayer
+
+var _camera: Camera3D
+var _current_action := "idle"
+var _current_action_animation := ""
+var _pending_silenced: Variant = null
+var _shot_variant_index := 0
+
+
+func _ready() -> void:
+	_camera = get_parent() as Camera3D
+	if _camera == null:
+		push_error("CS16ViewModel must be a child of Camera3D.")
+		return
+
+	# Keep the world visible, hide the local third-person body, and render the viewmodel.
+	_camera.cull_mask = 1 | VIEWMODEL_LAYER
+	position = VIEWMODEL_OFFSET
+	if not set_weapon(weapon_name):
+		push_error("Could not initialize CS 1.6 viewmodel: " + weapon_name)
+
+
+func set_weapon(value: String) -> bool:
+	if not WEAPON_SCENES.has(value):
+		push_warning("Unsupported CS 1.6 viewmodel: " + value)
+		return false
+	if value == weapon_name and animation_ready and model_instance != null:
+		return true
+
+	var packed := load(WEAPON_SCENES[value]) as PackedScene
+	if packed == null:
+		push_error("CS 1.6 viewmodel scene is missing or invalid: " + WEAPON_SCENES[value])
+		return false
+	var next_instance := packed.instantiate() as Node3D
+	if next_instance == null:
+		push_error("CS 1.6 viewmodel root is not Node3D: " + value)
+		return false
+
+	var next_skeleton := _find_skeleton(next_instance)
+	var next_animation_player := _find_animation_player(next_instance)
+	if next_skeleton == null or next_animation_player == null:
+		next_instance.free()
+		push_error("CS 1.6 viewmodel has no Skeleton3D or AnimationPlayer: " + value)
+		return false
+
+	if model_instance != null:
+		remove_child(model_instance)
+		model_instance.queue_free()
+
+	weapon_name = value
+	model_instance = next_instance
+	model_instance.name = value.capitalize() + "ViewModel"
+	_set_visual_layers(model_instance, VIEWMODEL_LAYER)
+	_disable_shadows(model_instance)
+	add_child(model_instance)
+
+	skeleton = next_skeleton
+	animation_player = next_animation_player
+	animation_player.animation_finished.connect(_on_animation_finished)
+	animation_ready = true
+	silenced = false
+	_pending_silenced = null
+	_shot_variant_index = 0
+	_current_action = "idle"
+	_current_action_animation = _idle_animation_name()
+	_prepare_idle_loops()
+	return _play_idle()
+	
+
+func play_fire(empty_magazine: bool = false) -> bool:
+	if not animation_ready:
+		return false
+	var animation_name: String
+	if weapon_name == "glock18":
+		if empty_magazine:
+			animation_name = "shoot_empty"
+		else:
+			var variants := ["shoot", "shoot2", "shoot3"]
+			animation_name = variants[_shot_variant_index % variants.size()]
+			_shot_variant_index += 1
+	else:
+		var suffix := "_unsil" if silenced else ""
+		if empty_magazine:
+			animation_name = "shootlast" + suffix
+		else:
+			var variants := ["shoot1", "shoot2", "shoot3"]
+			animation_name = variants[_shot_variant_index % variants.size()] + suffix
+			_shot_variant_index += 1
+	return _play_action(animation_name, "fire")
+
+
+func play_reload() -> bool:
+	if not animation_ready:
+		return false
+	var animation_name := "reload"
+	if weapon_name == "usp" and silenced:
+		animation_name = "reload_unsil"
+	return _play_action(animation_name, "reload")
+
+
+func play_draw() -> bool:
+	if not animation_ready:
+		return false
+	var animation_name := "draw"
+	if weapon_name == "usp" and silenced:
+		animation_name = "draw_unsil"
+	return _play_action(animation_name, "draw")
+
+
+func play_holster() -> bool:
+	if not animation_ready or weapon_name != "glock18":
+		return false
+	return _play_action("holster", "holster")
+
+
+func set_silenced(enabled: bool) -> bool:
+	if not animation_ready or weapon_name != "usp":
+		return false
+	if silenced == enabled and _current_action != "silencer":
+		return true
+	_pending_silenced = enabled
+	var animation_name := "add_silencer" if enabled else "detach_silencer"
+	return _play_action(animation_name, "silencer")
+
+
+func get_current_animation_name() -> String:
+	if animation_player == null:
+		return ""
+	return String(animation_player.current_animation)
+
+
+func get_available_animation_names() -> PackedStringArray:
+	if animation_player == null:
+		return PackedStringArray()
+	return animation_player.get_animation_list()
+
+
+func _play_action(animation_name: String, action: String) -> bool:
+	if animation_player == null or not animation_player.has_animation(animation_name):
+		push_warning("Viewmodel animation is unavailable: " + weapon_name + "/" + animation_name)
+		return false
+	_current_action = action
+	_current_action_animation = animation_name
+	animation_player.play(animation_name, 0.08, 1.0, false)
+	return true
+
+
+func _play_idle() -> bool:
+	if animation_player == null:
+		return false
+	var animation_name := _idle_animation_name()
+	if not animation_player.has_animation(animation_name):
+		return false
+	_current_action = "idle"
+	_current_action_animation = animation_name
+	animation_player.play(animation_name, 0.08, 1.0, false)
+	return true
+
+
+func _idle_animation_name() -> String:
+	if weapon_name == "glock18":
+		return "idle1"
+	return "idle_unsil" if silenced else "idle"
+
+
+func _prepare_idle_loops() -> void:
+	if animation_player == null:
+		return
+	for animation_name in ["idle", "idle1", "idle2", "idle3", "idle_unsil"]:
+		if animation_player.has_animation(animation_name):
+			var animation := animation_player.get_animation(animation_name)
+			if animation != null:
+				animation.loop_mode = Animation.LOOP_LINEAR
+
+
+func _on_animation_finished(animation_name: StringName) -> void:
+	if String(animation_name) != _current_action_animation:
+		return
+	if _current_action == "silencer" and _pending_silenced != null:
+		silenced = bool(_pending_silenced)
+		_pending_silenced = null
+	_prepare_idle_loops()
+	_play_idle()
+
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
+func _set_visual_layers(node: Node, layer_mask: int) -> void:
+	if node is VisualInstance3D:
+		(node as VisualInstance3D).layers = layer_mask
+	for child in node.get_children():
+		_set_visual_layers(child, layer_mask)
+
+
+func _disable_shadows(node: Node) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child in node.get_children():
+		_disable_shadows(child)
