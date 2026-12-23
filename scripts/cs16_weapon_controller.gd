@@ -312,37 +312,51 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 
 func _calculate_spread() -> float:
 	var horizontal_speed := Vector2(_player.velocity.x, _player.velocity.z).length() / UNIT_SCALE
-	var airborne := not bool(_player.get("on_floor"))
-	var moving := horizontal_speed > 0.01
-	var crouched := bool(_player.get("is_crouched"))
-	var factor: float
+	var movement_state: Variant = _player.get("state")
+	var on_floor := bool(movement_state.on_floor) if movement_state != null else false
+	var crouched := bool(movement_state.is_crouched) if movement_state != null else false
+	var airborne := not on_floor
+	var moving := horizontal_speed > 140.0
+
+	if current_weapon == "ak47":
+		if airborne:
+			return 0.04 + (0.4 * accuracy)
+		if moving:
+			return 0.04 + (0.07 * accuracy)
+		return 0.0275 * accuracy
+
+	if current_weapon == "m4a1":
+		if airborne:
+			return 0.035 + (0.4 * accuracy)
+		if moving:
+			return 0.035 + (0.07 * accuracy)
+		return (0.025 if silenced else 0.02) * accuracy
+
 	if current_weapon == "usp":
 		if airborne:
-			factor = 1.3 if silenced else 1.2
-		elif moving:
-			factor = 0.25 if silenced else 0.225
-		elif crouched:
-			factor = 0.125 if silenced else 0.08
-		else:
-			factor = 0.15 if silenced else 0.1
-	else:
-		if airborne:
-			factor = 1.2 if burst_mode else 1.0
-		elif moving:
-			factor = 0.185 if burst_mode else 0.165
-		elif crouched:
-			factor = 0.095 if burst_mode else 0.075
-		else:
-			factor = 0.3 if burst_mode else 0.1
-	return factor * (1.0 - accuracy)
+			return (1.3 if silenced else 1.2) * (1.0 - accuracy)
+		if horizontal_speed > 0.01:
+			return (0.25 if silenced else 0.225) * (1.0 - accuracy)
+		if crouched:
+			return (0.125 if silenced else 0.08) * (1.0 - accuracy)
+		return (0.15 if silenced else 0.1) * (1.0 - accuracy)
+
+	if airborne:
+		return (1.2 if burst_mode else 1.0) * (1.0 - accuracy)
+	if horizontal_speed > 0.01:
+		return (0.185 if burst_mode else 0.165) * (1.0 - accuracy)
+	if crouched:
+		return (0.095 if burst_mode else 0.075) * (1.0 - accuracy)
+	return (0.3 if burst_mode else 0.1) * (1.0 - accuracy)
 
 
 func _spread_direction(spread: float) -> Vector3:
-	var radius := sqrt(_rng.randf()) * spread
-	var angle := _rng.randf_range(0.0, TAU)
+	# FireBullets3 uses the sum of two uniform samples per axis (a triangular spread).
+	var horizontal := _rng.randf_range(-0.5, 0.5) + _rng.randf_range(-0.5, 0.5)
+	var vertical := _rng.randf_range(-0.5, 0.5) + _rng.randf_range(-0.5, 0.5)
 	var right := _camera.global_basis.x
 	var up := _camera.global_basis.y
-	return (-_camera.global_basis.z + right * cos(angle) * radius + up * sin(angle) * radius).normalized()
+	return (-_camera.global_basis.z + right * horizontal * spread + up * vertical * spread).normalized()
 
 
 func _apply_recoil(degrees: float, _is_burst_round: bool) -> void:
