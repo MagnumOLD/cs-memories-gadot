@@ -476,12 +476,10 @@ func _calculate_spread() -> float:
 		var weapon_spread := 0.0375
 		var air_spread := 0.3
 		var move_spread := 0.07
+		var burst_spread_bonus := 0.01 if current_weapon == "famas" and burst_mode else 0.0
 		if current_weapon == "famas":
 			weapon_spread = 0.02
 			air_spread = 0.3
-			if burst_mode:
-				weapon_spread += 0.01
-				air_spread += 0.01
 		elif current_weapon == "aug":
 			weapon_spread = 0.02
 			air_spread = 0.4
@@ -490,10 +488,10 @@ func _calculate_spread() -> float:
 			air_spread = 0.45
 			move_spread = 0.075
 		if airborne:
-			return (0.03 if current_weapon == "famas" else 0.035 if current_weapon in ["aug", "sg552"] else 0.04) + air_spread * accuracy
+			return (0.03 if current_weapon == "famas" else 0.035 if current_weapon in ["aug", "sg552"] else 0.04) + air_spread * accuracy + burst_spread_bonus
 		if moving:
-			return (0.03 if current_weapon == "famas" else 0.035 if current_weapon in ["aug", "sg552"] else 0.04) + move_spread * accuracy
-		return weapon_spread * accuracy
+			return (0.03 if current_weapon == "famas" else 0.035 if current_weapon in ["aug", "sg552"] else 0.04) + move_spread * accuracy + burst_spread_bonus
+		return weapon_spread * accuracy + burst_spread_bonus
 	if current_weapon == "ak47":
 		if airborne:
 			return 0.04 + (0.4 * accuracy)
