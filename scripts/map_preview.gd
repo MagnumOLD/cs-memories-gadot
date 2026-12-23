@@ -16,6 +16,7 @@ const LOOK_PITCH := -0.08
 
 var player
 var player_camera: Camera3D
+var weapon_controller: CS16WeaponController
 var preview_camera: Camera3D
 var debug_camera_active := false
 
@@ -45,7 +46,7 @@ func _ready() -> void:
 	_create_preview_camera()
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. F1 toggles free-fly inspection.")
+	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire, RMB secondary, R reload, 1 USP, 2 Glock-18, F1 free-fly.")
 
 
 func _configure_sun_light() -> void:
@@ -189,6 +190,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event.keycode == KEY_F1:
 			_toggle_debug_camera()
+			return
+		if not debug_camera_active and weapon_controller != null:
+			if event.keycode == KEY_R:
+				weapon_controller.try_reload()
+				return
+			if event.keycode == KEY_1:
+				weapon_controller.switch_weapon("usp")
+				return
+			if event.keycode == KEY_2:
+				weapon_controller.switch_weapon("glock18")
+				return
+
+	if event is InputEventMouseButton and event.pressed and not debug_camera_active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			weapon_controller.try_fire()
+			return
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			weapon_controller.try_secondary()
 			return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
