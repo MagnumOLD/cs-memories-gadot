@@ -95,7 +95,7 @@ func _run_audit() -> void:
 	if not controller.switch_weapon("usp"):
 		_fail("Could not switch back to USP.")
 		return
-	if not controller.try_secondary() or not controller.silenced:
+	controller.set("action_lock_until", 0.0)\n\tcontroller.set("next_fire_time", 0.0)\n\tif not controller.try_secondary() or not controller.silenced:
 		_fail("USP secondary fire did not toggle the silencer.")
 		return
 
