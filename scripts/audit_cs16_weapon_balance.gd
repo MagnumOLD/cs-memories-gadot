@@ -58,7 +58,6 @@ func _run_audit() -> void:
 				_fail("%s %s mismatch: expected %s, got %s." % [weapon_name, field, expected_value, actual_value])
 				return
 
-	var movement_state: Variant = player.get("state")
 	if movement_state == null:
 		_fail("GoldSrc movement state is missing from player.")
 		return
