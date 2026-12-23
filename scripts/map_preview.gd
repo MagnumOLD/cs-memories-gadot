@@ -340,6 +340,9 @@ func _create_player() -> void:
 	grenade_controller = GRENADE_CONTROLLER_SCRIPT.new()
 	grenade_controller.name = "GrenadeController"
 	player.add_child(grenade_controller)
+	var damageable := player.get_node_or_null("CS16Damageable") as CS16Damageable
+	if damageable != null and not damageable.died.is_connected(_on_player_died):
+		damageable.died.connect(_on_player_died)
 	player.set_physics_process(false)
 	weapon_controller = player.get_node("WeaponController") as CS16WeaponController
 	if weapon_controller != null:
@@ -351,6 +354,43 @@ func _create_player() -> void:
 	player_camera = player.get_node("Camera3D") as Camera3D
 	player_camera.position.y = player.eye_height
 	player_camera.make_current()
+
+
+func _on_player_died(_source: Node) -> void:
+	if player == null:
+		return
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(false)
+	if weapon_controller != null:
+		weapon_controller.drop_primary_on_death()
+	if grenade_controller != null:
+		grenade_controller.drop_all()
+	if bomb_controller != null:
+		bomb_controller.drop_carried_bomb()
+
+
+func _is_player_alive() -> bool:
+	if player == null:
+		return false
+	var damageable := player.get_node_or_null("CS16Damageable") as CS16Damageable
+	return damageable != null and damageable.is_alive
+
+
+func _try_pickup_world_items() -> bool:
+	if not _is_player_alive():
+		return false
+	for candidate in get_tree().get_nodes_in_group("cs16_world_items"):
+		if is_instance_valid(candidate) and candidate.has_method("try_pickup"):
+			if bool(candidate.call("try_pickup", player)):
+				return true
+	return false
+
+
+func _clear_round_drops() -> void:
+	for group_name in ["cs16_world_weapons", "cs16_world_items"]:
+		for item in get_tree().get_nodes_in_group(group_name):
+			if is_instance_valid(item):
+				item.queue_free()
 
 
 func _create_preview_camera() -> void:
@@ -405,11 +445,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_F1:
 			_toggle_debug_camera()
 			return
-		if not debug_camera_active and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu == null or not buy_menu.visible_menu):
+		if not debug_camera_active and _is_player_alive() and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu == null or not buy_menu.visible_menu):
 			if event.keycode == KEY_E:
 				if bomb_controller != null and bomb_controller.try_interact():
 					return
-				weapon_controller.try_pickup_nearby()
+				if weapon_controller.try_pickup_nearby():
+					return
+				_try_pickup_world_items()
 				return
 			if event.keycode == KEY_G:
 				weapon_controller.drop_current_weapon()
@@ -462,7 +504,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				weapon_controller.switch_weapon("sg550")
 				return
 
-	if event is InputEventMouseButton and event.pressed and not debug_camera_active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
+	if event is InputEventMouseButton and event.pressed and not debug_camera_active and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if bomb_controller != null and bomb_controller.has_selected_bomb():
 				if not bomb_controller.begin_plant():
