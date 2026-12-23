@@ -262,6 +262,8 @@ func _audit_penetration_for_weapon(
 		damageable: CS16Damageable, weapon: String, bullet_type: String,
 		bullet_power: int, penetration_count: int) -> bool:
 	var stats := controller.get_weapon_stats(weapon)
+	controller.set("action_lock_until", 0.0)
+	controller.set("next_fire_time", 0.0)
 	if not controller.switch_weapon(weapon):
 		_fail("Could not equip " + weapon + " for its penetration audit.")
 		return false
