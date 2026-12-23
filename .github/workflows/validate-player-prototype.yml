@@ -189,6 +189,22 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_armory_gameplay.gd 2>&1 | tee armory-gameplay-audit.log
           grep -q 'CS16 armory gameplay audit passed' armory-gameplay-audit.log
 
+      - name: Render live CS16 optic overlays
+        run: |
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_scope_overlay.gd 2>&1 | tee optic-overlay-render.log
+          grep -q 'CS16 optic overlay captures completed' optic-overlay-render.log
+          for image in awp-scope.png aug-scope.png; do
+            test -s "cs16-optic-captures/$image"
+          done
+
+      - name: Upload live CS16 optic captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs16-live-optic-overlays
+          path: cs16-optic-captures/*.png
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Audit CS16 optical scope overlays
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_scope_overlay.gd 2>&1 | tee scope-overlay-audit.log
@@ -243,7 +259,7 @@ jobs:
         run: |
           xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_player_viewmodel.gd 2>&1 | tee live-viewmodel-render.log
           grep -q 'Live CS16 first-person viewmodel captures completed' live-viewmodel-render.log
-          for image in usp-idle.png usp-fire.png usp-reload.png glock18-idle.png awp-scope.png aug-scope.png; do
+          for image in usp-idle.png usp-fire.png usp-reload.png glock18-idle.png; do
             test -s "cs16-viewmodel-live-captures/$image"
           done
 

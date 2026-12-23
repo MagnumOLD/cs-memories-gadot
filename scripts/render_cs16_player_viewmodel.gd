@@ -63,39 +63,7 @@ func _render() -> void:
 		await process_frame
 	_save_capture("glock18-idle")
 
-	var controller := player.get_node_or_null("WeaponController") as CS16WeaponController
-	if controller == null:
-		_fail("The live CS16 weapon controller is missing for optic captures.")
-		return
-	controller.set("action_lock_until", 0.0)
-	controller.set("next_fire_time", 0.0)
-	if not controller.switch_weapon("awp"):
-		_fail("Could not equip AWP for the live scope capture.")
-		return
-	controller.set("action_lock_until", 0.0)
-	controller.set("next_fire_time", 0.0)
-	if not controller.try_secondary():
-		_fail("AWP scope did not activate for the live capture.")
-		return
-	for _frame in range(5):
-		await process_frame
-	_save_capture("awp-scope")
-
-	controller.set("action_lock_until", 0.0)
-	controller.set("next_fire_time", 0.0)
-	if not controller.switch_weapon("aug"):
-		_fail("Could not equip AUG for the live optic capture.")
-		return
-	controller.set("action_lock_until", 0.0)
-	controller.set("next_fire_time", 0.0)
-	if not controller.try_secondary():
-		_fail("AUG optic did not activate for the live capture.")
-		return
-	for _frame in range(5):
-		await process_frame
-	_save_capture("aug-scope")
-
-	print("Live CS16 first-person viewmodel and optic captures completed.")
+	print("Live CS16 first-person viewmodel captures completed.")
 	quit(0)
 
 
