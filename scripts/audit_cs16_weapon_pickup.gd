@@ -79,6 +79,7 @@ func _run_audit() -> void:
 	if not controller.try_pickup_nearby():
 		_fail("Player could not pick up the dropped USP.")
 		return
+	await process_frame
 	if controller.current_weapon != "usp" or not controller.owned_weapons.has("usp"):
 		_fail("Picked-up USP was not restored to the player's inventory and equipped.")
 		return
