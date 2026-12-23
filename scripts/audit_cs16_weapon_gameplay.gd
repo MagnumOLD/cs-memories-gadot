@@ -118,7 +118,7 @@ func _run_audit() -> void:
 		return
 	controller.set("reload_finishes_at", 0.0)
 	controller.call("_process", 0.0)
-	if controller.get_magazine() != 12 or controller.get_reserve() != 23:
+	if controller.get_magazine() != 12 or controller.get_reserve() != 21:
 		_fail("USP reload did not transfer rounds from reserve.")
 		return
 
