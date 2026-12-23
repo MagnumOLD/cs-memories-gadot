@@ -64,6 +64,9 @@ func _run_audit() -> void:
 				"animation_count": animation_names.size(),
 				"animation_names": animation_names,
 				"mesh_count": mesh_count,
+				"root_transform": _transform_to_dictionary(instance.transform),
+				"skeleton_transform": _transform_to_dictionary(skeleton.transform),
+				"mesh_details": _collect_mesh_details(instance, instance.global_transform.affine_inverse()),
 				"bounds": _measure_bounds(instance),
 			}
 			instance.free()
@@ -104,6 +107,34 @@ func _count_meshes(node: Node) -> int:
 	for child in node.get_children():
 		count += _count_meshes(child)
 	return count
+
+
+func _collect_mesh_details(root: Node, root_inverse: Transform3D) -> Array[Dictionary]:
+	var details: Array[Dictionary] = []
+	_collect_mesh_details_recursive(root, root_inverse, details)
+	return details
+
+
+func _collect_mesh_details_recursive(node: Node, root_inverse: Transform3D, details: Array[Dictionary]) -> void:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mesh_node := node as MeshInstance3D
+		details.append({
+			"name": String(mesh_node.name),
+			"transform": _transform_to_dictionary(root_inverse * mesh_node.global_transform),
+			"local_aabb_min": _vector_to_array(mesh_node.get_aabb().position),
+			"local_aabb_max": _vector_to_array(mesh_node.get_aabb().end),
+		})
+	for child in node.get_children():
+		_collect_mesh_details_recursive(child, root_inverse, details)
+
+
+func _transform_to_dictionary(value: Transform3D) -> Dictionary:
+	return {
+		"basis_x": _vector_to_array(value.basis.x),
+		"basis_y": _vector_to_array(value.basis.y),
+		"basis_z": _vector_to_array(value.basis.z),
+		"origin": _vector_to_array(value.origin),
+	}
 
 
 func _measure_bounds(root: Node3D) -> Dictionary:
