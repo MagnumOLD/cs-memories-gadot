@@ -167,7 +167,7 @@ func update_animation(delta: float) -> bool:
 		_gait_frame = 0.0
 
 	current_gait_sequence_index = gait_sequence
-	var applied := animation_controller.apply_sequence(
+	var applied: bool = animation_controller.apply_sequence(
 		base_sequence,
 		_sequence_time,
 		yaw_blend,
