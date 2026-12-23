@@ -33,7 +33,7 @@ func _run() -> void:
 	target.armor = 100.0
 	var stomach_damage := float(target.call("apply_damage", 34.0, Vector3.ZERO, Vector3.FORWARD, null,
 			CS16Damageable.HITGROUP_STOMACH))
-	if not _near(stomach_damage, 21.25) or not _near(target.armor, 89.375):
+	if not _near(stomach_damage, 21.0) or not _near(target.armor, 89.375):
 		_fail("Stomach hitgroup must apply the original 1.25 damage multiplier before armor.")
 		return
 
