@@ -4,7 +4,7 @@ class_name CS16Damageable
 
 signal damaged(health_damage: float, remaining_health: float, source: Node)
 signal armor_damaged(armor_damage: float, remaining_armor: float, source: Node)
-signal headshot(source: Node, helmet_stopped: bool)
+signal headshot(source: Node, helmet_hit: bool)
 signal died(source: Node)
 signal shield_blocked(source: Node)
 
@@ -64,10 +64,10 @@ func apply_damage(amount: float, hit_position: Vector3 = Vector3.ZERO,
 	var damage := amount * float(HITGROUP_MULTIPLIERS[last_hitgroup])
 	var health_damage := damage
 	var armor_damage := 0.0
-	var helmet_stopped := false
+	var helmet_hit := false
 
 	if last_hitgroup == HITGROUP_HEAD and has_helmet and armor > 0.0:
-		helmet_stopped = true
+		helmet_hit = true
 	if _is_armored_hitgroup(last_hitgroup) and armor > 0.0:
 		health_damage = damage * ARMOR_RATIO
 		armor_damage = (damage - health_damage) * ARMOR_BONUS
@@ -85,7 +85,7 @@ func apply_damage(amount: float, hit_position: Vector3 = Vector3.ZERO,
 	if armor_damage > 0.0:
 		armor_damaged.emit(armor_damage, armor, source)
 	if last_hitgroup == HITGROUP_HEAD:
-		headshot.emit(source, helmet_stopped)
+		headshot.emit(source, helmet_hit)
 	damaged.emit(health_damage, health, source)
 	if health <= 0.0:
 		is_alive = false
