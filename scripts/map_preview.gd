@@ -52,7 +52,7 @@ func _ready() -> void:
 	_create_preview_camera()
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire, RMB secondary, R reload, 1 USP, 2 Glock, 3 AK-47, 4 M4A1, F1 free-fly.")
+	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire, RMB secondary, R reload. 1 USP, 2 Glock, 3 AK-47, 4 M4A1, 5 Galil, 6 FAMAS, 7 AUG, 8 SG552, 9 AWP, 0 Scout, - G3SG1, = SG550, F1 free-fly.")
 
 
 func _configure_sun_light() -> void:
@@ -215,6 +215,30 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			if event.keycode == KEY_4:
 				weapon_controller.switch_weapon("m4a1")
+				return
+			if event.keycode == KEY_5:
+				weapon_controller.switch_weapon("galil")
+				return
+			if event.keycode == KEY_6:
+				weapon_controller.switch_weapon("famas")
+				return
+			if event.keycode == KEY_7:
+				weapon_controller.switch_weapon("aug")
+				return
+			if event.keycode == KEY_8:
+				weapon_controller.switch_weapon("sg552")
+				return
+			if event.keycode == KEY_9:
+				weapon_controller.switch_weapon("awp")
+				return
+			if event.keycode == KEY_0:
+				weapon_controller.switch_weapon("scout")
+				return
+			if event.keycode == KEY_MINUS:
+				weapon_controller.switch_weapon("g3sg1")
+				return
+			if event.keycode == KEY_EQUAL:
+				weapon_controller.switch_weapon("sg550")
 				return
 
 	if event is InputEventMouseButton and event.pressed and not debug_camera_active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null:
