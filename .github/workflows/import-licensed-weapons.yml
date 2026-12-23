@@ -146,11 +146,9 @@ jobs:
         run: |
           xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_viewmodel_diagnostics.gd 2>&1 | tee viewmodel-render.log
           grep -q 'CS16 viewmodel orientation captures completed' viewmodel-render.log
-          test -s cs16-viewmodel-diagnostics/glock18-yaw-000.png
-          test -s cs16-viewmodel-diagnostics/glock18-yaw-090.png
-          test -s cs16-viewmodel-diagnostics/glock18-yaw-180.png
-          test -s cs16-viewmodel-diagnostics/glock18-yaw-270.png
-          test -s cs16-viewmodel-diagnostics/usp-yaw-090.png
+          for image in glock18-yaw-m60.png glock18-yaw-m45.png glock18-yaw-m30.png glock18-yaw-0.png glock18-yaw-30.png glock18-yaw-45.png glock18-yaw-60.png usp-yaw-m45.png usp-yaw-45.png; do
+            test -s "cs16-viewmodel-diagnostics/$image"
+          done
 
       - name: Upload viewmodel orientation captures
         uses: actions/upload-artifact@v4
