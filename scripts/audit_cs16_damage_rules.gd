@@ -31,6 +31,22 @@ func _run() -> void:
 
 	target.health = 1000.0
 	target.armor = 100.0
+	var arm_damage := float(target.call("apply_damage", 34.0, Vector3.ZERO, Vector3.FORWARD, null,
+			CS16Damageable.HITGROUP_LEFT_ARM))
+	if not _near(arm_damage, 17.0) or not _near(target.armor, 91.5):
+		_fail("Kevlar must protect the arms with the standard 50% damage ratio.")
+		return
+
+	target.health = 1000.0
+	target.armor = 100.0
+	var generic_damage := float(target.call("apply_damage", 34.0, Vector3.ZERO, Vector3.FORWARD, null,
+			CS16Damageable.HITGROUP_GENERIC))
+	if not _near(generic_damage, 17.0) or not _near(target.armor, 91.5):
+		_fail("Generic hitgroup damage must use the original kevlar armor path.")
+		return
+
+	target.health = 1000.0
+	target.armor = 100.0
 	var stomach_damage := float(target.call("apply_damage", 34.0, Vector3.ZERO, Vector3.FORWARD, null,
 			CS16Damageable.HITGROUP_STOMACH))
 	if not _near(stomach_damage, 21.0) or not _near(target.armor, 89.375):
@@ -83,7 +99,7 @@ func _run() -> void:
 		_fail("A drawn CS16 shield must block hits registered on the shield hitgroup.")
 		return
 
-	print("CS16 hitgroup and armor audit passed: head, chest, stomach, leg, helmet, depleted armor and shield.")
+	print("CS16 hitgroup and armor audit passed: head, chest, stomach, arms, legs, generic, helmet, depleted armor and shield.")
 	target.free()
 	quit(0)
 
