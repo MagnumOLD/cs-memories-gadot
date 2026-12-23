@@ -85,7 +85,7 @@ The controller samples the imported `AnimationPlayer` clips directly and writes 
 - Gait overlay copies the gait pose onto lower-body bones up to `Bip01 Spine`, while restoring direct children of `Bip01 Pelvis` to the gait pose. GoldSrc's exclusions are preserved for death sequences 101–159, emotion sequences 198–207, and swim sequences 8 and 9.
 - Walk gait applies the original 26-unit yaw blend adjustment. Yaw reversal reports the movement sign so the caller can reverse gait distance.
 
-The controller is a reusable module; it has not yet been wired into the live player scene or visually checked in-game. The runtime audit currently uses the Arctic model as a representative model. All nine models are separately covered by source-MDL import and frame-accuracy audits.
+The controller is now connected to the live player through `scripts/cs16_player_visual.gd` and `scenes/player.tscn`. The de_dust2 CT spawn uses the original Urban model by default; `set_model()` can load any of the nine classic player models without replacing their source assets. The actor selects idle, run gait, walk gait, crouch idle/movement, jump, swim and tread-water states from the existing pmove state. It advances gait frames from actual horizontal travel distance, calculates GoldSrc yaw/pitch blend inputs, and uses the existing 0.2-second sequence crossfade and lower-body gait overlay. The player model is isolated on render layer 2 so the local first-person camera does not render its own body; the inspection camera includes that layer. The headless actor integration audit passes for all nine model choices and the listed movement states. Visual inspection on the user's PC is still pending.
 
 ## Runtime verification
 
@@ -106,11 +106,10 @@ The accepted 0.09° rotation tolerance matches the established MDL import precis
 
 ## Remaining implementation work
 
-1. Connect the reusable controller to the player/model actor when the player presentation layer is introduced.
-2. Validate animated hitbox transforms against the skeleton through representative animation frames.
-3. Extend the runtime audit from the representative Arctic model to all nine classic models.
-4. Add sequence-time advancement and animation state selection to the gameplay actor, using the movement state and active weapon.
-5. Verify the resulting model presentation visually in Godot; headless tests cannot establish visual fidelity.
+1. Verify model orientation, floor alignment, animation appearance and transitions visually in Godot on the user's PC; headless checks cannot establish visual fidelity.
+2. Connect weapon-specific aim, shoot, reload, flinch and death sequences when the weapon/damage systems are implemented.
+3. Connect the existing animated hitbox attachments to runtime hit registration; the current audits verify attachment transforms, not actual bullet collision or damage.
+4. Add first-person arms and viewmodels as a separate presentation layer; the full player model is intentionally hidden from the local first-person camera.
 
 ## Source references
 
