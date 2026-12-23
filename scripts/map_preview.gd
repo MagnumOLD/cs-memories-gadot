@@ -157,6 +157,7 @@ func _create_preview_camera() -> void:
 	preview_camera.position = _goldsrc_spawn_to_godot_feet(PLAYER_START_ORIGIN_GOLDSRC) + Vector3.UP * (53.0 * CS16_CONFIG.UNIT_SCALE)
 	preview_camera.rotation = Vector3(LOOK_PITCH, LOOK_YAW, 0.0)
 	preview_camera.fov = 90.0
+	preview_camera.cull_mask = 3
 	add_child(preview_camera)
 
 
