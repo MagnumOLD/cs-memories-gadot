@@ -179,6 +179,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_buy_menu.gd 2>&1 | tee buy-menu-audit.log
           grep -q 'CS16 buy-menu integration audit passed' buy-menu-audit.log
 
+      - name: Audit CS16 grenade purchases and gameplay
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_grenades.gd 2>&1 | tee grenade-audit.log
+          grep -q 'CS16 grenade audit passed' grenade-audit.log
+
       - name: Audit CS16 hitgroup and armor calculations
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_damage_rules.gd 2>&1 | tee damage-rules-audit.log
