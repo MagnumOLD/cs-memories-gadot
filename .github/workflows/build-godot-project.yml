@@ -86,7 +86,7 @@ jobs:
           if expected_path not in preview:
               raise SystemExit("The playable preview does not load the preserved authored map scene")
 
-          print(f"Authored map scene verified: {len(roof_nodes)} roof nodes; 14 completed polygons; 3 unfinished user roofs preserved.")
+          print(f"Authored map scene verified: {len(roof_names)} roof nodes; 14 completed polygons; 3 unfinished user roofs preserved.")
           PY
 
       - name: Download Godot 4.8
