@@ -146,6 +146,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Audit live CS16 player model and animation integration
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_player_actor.gd 2>&1 | tee player-actor-audit.log
+          grep -q 'CS16 player actor audit passed' player-actor-audit.log
+
       - name: Audit CS movement constants and crouch transitions
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
