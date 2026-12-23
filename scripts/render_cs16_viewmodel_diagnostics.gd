@@ -38,7 +38,7 @@ func _render() -> void:
 	camera.make_current()
 
 	for weapon in ["glock18", "usp"]:
-		var angles := [-60.0, -45.0, -30.0, 0.0, 30.0, 45.0, 60.0] if weapon == "glock18" else [-45.0, 45.0]
+		var angles := [0.0, 90.0, 180.0, 270.0]
 		for angle in angles:
 			var packed := load("res://models/weapons/%s/viewmodel.scn" % weapon) as PackedScene
 			if packed == null:
@@ -47,7 +47,7 @@ func _render() -> void:
 			var holder := Node3D.new()
 			holder.name = "ViewModelHolder"
 			holder.rotation.y = deg_to_rad(angle)
-			holder.position = Vector3(0.0, 0.0, -0.5)
+			holder.position = Vector3(0.0, -0.15, -0.5)
 			camera.add_child(holder)
 			var model := packed.instantiate() as Node3D
 			if model == null:
@@ -56,14 +56,20 @@ func _render() -> void:
 			_set_visual_layers(model, VIEWMODEL_LAYER)
 			_disable_shadows(model)
 			holder.add_child(model)
+			var animation_player := _find_animation_player(model)
+			if animation_player == null:
+				_fail("Viewmodel AnimationPlayer is missing for " + weapon)
+				return
+			var idle_name := "idle1" if weapon == "glock18" else "idle"
+			animation_player.play(idle_name)
 
-			for _frame in range(4):
+			for _frame in range(12):
 				await process_frame
 			var image := root.get_texture().get_image()
 			if image == null or image.is_empty():
 				_fail("Could not capture " + weapon + " yaw " + str(angle))
 				return
-			var path := "%s/%s-yaw-%s.png" % [OUTPUT_DIR, weapon, str(int(angle)).replace("-", "m")]
+			var path := "%s/%s-idle-yaw-%03d.png" % [OUTPUT_DIR, weapon, int(angle)]
 			var error := image.save_png(ProjectSettings.globalize_path(path))
 			if error != OK:
 				_fail("Could not save diagnostic image: " + path)
@@ -74,6 +80,16 @@ func _render() -> void:
 
 	print("CS16 viewmodel orientation captures completed.")
 	quit(0)
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
 
 
 func _set_visual_layers(node: Node, layer_mask: int) -> void:
