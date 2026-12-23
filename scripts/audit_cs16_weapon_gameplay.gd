@@ -138,12 +138,38 @@ func _run_audit() -> void:
 	if leg_area == null or not _aim_at_area(attacker, leg_area):
 		_fail("Could not aim at the original animated leg hitbox.")
 		return
+	var leg_shape: CollisionShape3D
+	for child in leg_area.get_children():
+		if child is CollisionShape3D:
+			leg_shape = child as CollisionShape3D
+			break
+	var leg_camera := attacker.get_node("Camera3D") as Camera3D
+	var leg_query := PhysicsRayQueryParameters3D.create(
+		leg_camera.global_position, leg_camera.global_position - leg_camera.global_basis.z * 100.0,
+		1 | 4, [attacker.get_rid()]
+	)
+	leg_query.collide_with_areas = true
+	var leg_direct_hit := attacker.get_world_3d().direct_space_state.intersect_ray(leg_query)
+	var leg_direct_data := {}
+	if not leg_direct_hit.is_empty():
+		var leg_collider: Object = leg_direct_hit.collider
+		leg_direct_data = {
+			"name": leg_collider.name if leg_collider is Node else str(leg_collider),
+			"group": leg_collider.get_meta("hitbox_group", -1) if leg_collider is Area3D else -1,
+			"position": [leg_direct_hit.position.x, leg_direct_hit.position.y, leg_direct_hit.position.z],
+		}
+	print("CS16_LEG_HITBOX_DEBUG ", JSON.stringify({
+		"leg_center": [leg_shape.global_position.x, leg_shape.global_position.y, leg_shape.global_position.z] if leg_shape != null else [],
+		"direct_hit": leg_direct_data,
+		"armor_before": damageable.armor,
+	}))
 	controller.set("next_fire_time", 0.0)
 	controller.accuracy = float(controller.get_weapon_stats("usp").accuracy_start)
 	if not controller.try_fire():
 		_fail("USP refused a valid leg shot.")
 		return
 	if damageable.last_hitgroup != CS16Damageable.HITGROUP_LEFT_LEG or not is_equal_approx(damageable.armor, armor_before_leg):
+		print("CS16_LEG_AFTER_SHOT group=", damageable.last_hitgroup, " armor_before=", armor_before_leg, " armor_after=", damageable.armor, " damage=", damageable.last_health_damage)
 		_fail("Leg hit must use the 0.75 multiplier and bypass kevlar.")
 		return
 
