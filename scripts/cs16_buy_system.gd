@@ -109,6 +109,11 @@ func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 		return false
 	return match_state.spend_money(purchase_price)
 
+func reset_for_new_round() -> void:
+	defuse_kit_owned = false
+	set_buy_zone(0, false)
+
+
 func get_items_for_category(category: String, team_value: int) -> Array[String]:
 	var result: Array[String] = []
 	for item_id in ITEMS:
