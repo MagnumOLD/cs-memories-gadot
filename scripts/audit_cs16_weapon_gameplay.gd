@@ -17,7 +17,7 @@ func _run_audit() -> void:
 		return
 	attacker.position = Vector3.ZERO
 	attacker.rotation = Vector3.ZERO
-	target.position = Vector3(0.0, 0.0, -4.0)
+	target.position = Vector3(0.0, 0.0, -2.5)
 	target.rotation = Vector3.ZERO
 	get_root().add_child(attacker)
 	get_root().add_child(target)
