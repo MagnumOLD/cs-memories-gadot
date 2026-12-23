@@ -9,6 +9,7 @@ const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
 const BUY_MENU_SCRIPT := preload("res://scripts/cs16_buy_menu.gd")
 const GRENADE_CONTROLLER_SCRIPT := preload("res://scripts/cs16_grenade_controller.gd")
 const BOMB_CONTROLLER_SCRIPT := preload("res://scripts/cs16_bomb_controller.gd")
+const ROUND_CONTROLLER_SCRIPT := preload("res://scripts/cs16_round_controller.gd")
 
 # First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
 # GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
@@ -31,6 +32,7 @@ var buy_system: CS16BuySystem
 var buy_menu: CS16BuyMenu
 var grenade_controller
 var bomb_controller
+var round_controller
 
 
 func _ready() -> void:
@@ -81,11 +83,15 @@ func _create_match_and_buy_ui() -> void:
 	bomb_controller.name = "BombController"
 	add_child(bomb_controller)
 	bomb_controller.configure(match_state, buy_system, player)
+	round_controller = ROUND_CONTROLLER_SCRIPT.new()
+	round_controller.name = "RoundController"
+	add_child(round_controller)
+	round_controller.configure(match_state, buy_system, bomb_controller, grenade_controller, player, self)
 	buy_menu = BUY_MENU_SCRIPT.new()
 	buy_menu.name = "CS16BuyMenu"
 	add_child(buy_menu)
 	buy_menu.configure(match_state, buy_system, weapon_controller,
-		player.get_node("CS16Damageable") as CS16Damageable, player, grenade_controller, bomb_controller)
+		player.get_node("CS16Damageable") as CS16Damageable, player, grenade_controller, bomb_controller, round_controller)
 	buy_menu.team_selected.connect(_on_team_selected)
 
 
@@ -107,11 +113,53 @@ func _on_team_selected(team_value: int) -> void:
 	if angles.size() >= 2:
 		player.rotation.y = deg_to_rad(float(angles[1]) + BSP_IMPORTER_YAW_OFFSET_DEGREES)
 	player.velocity = Vector3.ZERO
+	_register_player_team(team_value)
 	if bomb_controller != null:
 		if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS:
 			bomb_controller.assign_bomb(player)
 		else:
 			bomb_controller.clear_carried_bomb()
+
+
+
+func _register_player_team(team_value: int) -> void:
+	player.remove_from_group("cs16_team_t")
+	player.remove_from_group("cs16_team_ct")
+	if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS:
+		player.add_to_group("cs16_team_t")
+	elif team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS:
+		player.add_to_group("cs16_team_ct")
+
+
+func _respawn_for_round() -> void:
+	if match_state == null or player == null:
+		return
+	var team_value := match_state.team
+	var spawn_class := "info_player_start" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "info_player_deathmatch"
+	var spawn := _find_entity_by_class(map_instance, spawn_class)
+	if spawn != null:
+		var entity: Dictionary = spawn.get_meta("entity", {})
+		var origin_values := str(entity.get("origin", "")).split(" ", false)
+		if origin_values.size() >= 3:
+			var origin := Vector3(float(origin_values[0]), float(origin_values[1]), float(origin_values[2]))
+			player.global_position = _goldsrc_spawn_to_godot_feet(origin)
+		var angles := str(entity.get("angles", "0 0 0")).split(" ", false)
+		if angles.size() >= 2:
+			player.rotation.y = deg_to_rad(float(angles[1]) + BSP_IMPORTER_YAW_OFFSET_DEGREES)
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(true)
+	var damageable := player.get_node("CS16Damageable") as CS16Damageable
+	damageable.health = 100.0
+	damageable.is_alive = true
+	damageable.armor = 0.0
+	damageable.has_helmet = false
+	var starting_weapon := "usp" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
+	weapon_controller.set_starting_weapon(starting_weapon)
+	_register_player_team(team_value)
+	if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS and bomb_controller != null:
+		bomb_controller.assign_bomb(player)
+	if buy_menu != null and buy_menu.visible_menu:
+		buy_menu.hide_menu()
 
 
 func _find_entity_by_class(node: Node, entity_class: String) -> Node:
