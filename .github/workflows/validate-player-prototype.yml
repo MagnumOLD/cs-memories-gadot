@@ -7,6 +7,8 @@ on:
       - "project.godot"
       - "scenes/**"
       - "scripts/**"
+      - "data/**"
+      - "sound/**"
       - "addons/pmove/**"
       - "shaders/**"
       - "maps/imported/**"
@@ -176,6 +178,11 @@ jobs:
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_gameplay.gd 2>&1 | tee weapon-gameplay-audit.log
           grep -q 'CS16 pistol gameplay audit passed' weapon-gameplay-audit.log
+
+      - name: Audit live CS16 AK-47 and M4A1 gameplay and penetration
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_rifle_gameplay.gd 2>&1 | tee rifle-gameplay-audit.log
+          grep -q 'CS16 rifle gameplay audit passed' rifle-gameplay-audit.log
 
       - name: Audit imported CS16 weapon model scenes
         run: |
