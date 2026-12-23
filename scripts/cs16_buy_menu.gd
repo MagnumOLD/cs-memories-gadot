@@ -160,7 +160,7 @@ func _build_ui() -> void:
 
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if match_state == null or hud_label == null:
 		return
 	if match_state.team == MATCH_STATE_SCRIPT.Team.NONE:
@@ -169,11 +169,16 @@ func _process(delta: float) -> void:
 		var team_name := "CT" if match_state.team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "T"
 		hud_label.text = "%s   $%d" % [team_name, match_state.money]
 	if visible_menu:
-		_refresh_elapsed += delta
-		if _refresh_elapsed >= 0.35:
-			_refresh_elapsed = 0.0
-			_refresh_items()
-
+		money_label.text = "$%d" % match_state.money
+		var time_left := match_state.get_buy_time_remaining()
+		if not buy_system.in_buy_zone:
+			status_label.text = "Покупка доступна только в зоне закупки."
+		elif buy_system.buy_zone_team != match_state.team:
+			status_label.text = "Это зона закупки другой команды."
+		elif time_left <= 0.0:
+			status_label.text = "Время закупки закончилось."
+		else:
+			status_label.text = "Время закупки: %.1f сек." % time_left
 
 func _select_team(team_value: int) -> void:
 	if not match_state.select_team(team_value):
