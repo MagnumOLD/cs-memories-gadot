@@ -286,7 +286,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE:
 			if buy_menu != null and buy_menu.visible_menu:
 				buy_menu.hide_menu()
-			else:
+			elif match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 			return
 		if event.keycode == KEY_B and not debug_camera_active and buy_menu != null:
