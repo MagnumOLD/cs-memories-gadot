@@ -15,6 +15,7 @@ on:
       - "materials/**"
       - "models/player/**"
       - "models/weapons/**"
+      - "models/items/**"
       - "third_party/**"
       - "README.md"
       - ".github/workflows/validate-player-prototype.yml"
@@ -184,6 +185,12 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_grenades.gd 2>&1 | tee grenade-audit.log
           grep -q 'CS16 grenade audit passed' grenade-audit.log
 
+      - name: Audit original CS16 grenade and C4 world model imports
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_equipment_import.gd 2>&1 | tee equipment-import-audit.log
+          grep -q 'CS16 equipment import audit passed' equipment-import-audit.log
+          python -m json.tool cs16-equipment-import-audit.json > /dev/null
+
       - name: Audit CS16 C4 planting, defusing and round outcomes
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_bomb.gd 2>&1 | tee bomb-audit.log
@@ -249,6 +256,11 @@ jobs:
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_pickup.gd 2>&1 | tee world-weapon-audit.log
           grep -q 'CS16 world weapon pickup/drop audit passed' world-weapon-audit.log
+
+      - name: Audit CS16 death drops, grenade pickups and C4 transfer
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_world_pickups.gd 2>&1 | tee world-pickups-audit.log
+          grep -q 'CS16 world pickup audit passed' world-pickups-audit.log
 
       - name: Audit imported CS16 weapon model scenes
         run: |
