@@ -72,6 +72,9 @@ jobs:
           cp -R "$importer_addon" addons/goldsrc
           test -s addons/goldsrc/goldsrc.gdextension
           test -s addons/goldsrc/plugin.cfg
+          test -s addons/goldsrc/bin/libgoldsrc.linux.template_release.x86_64.so
+          # The pinned release ships the release binary only; editor import loads the debug config.
+          cp addons/goldsrc/bin/libgoldsrc.linux.template_release.x86_64.so addons/goldsrc/bin/libgoldsrc.linux.template_debug.x86_64.so
 
       - name: Enable the importer temporarily and import all original rifle MDLs
         shell: bash
