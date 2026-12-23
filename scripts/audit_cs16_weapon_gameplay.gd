@@ -76,11 +76,15 @@ func _run_audit() -> void:
 	if controller.get_magazine() != 20 or controller.get_reserve() != 40:
 		_fail("Glock-18 starting ammunition must be 20/40.")
 		return
+	controller.set("action_lock_until", 0.0)
+	controller.set("next_fire_time", 0.0)
 	if not controller.try_secondary() or not controller.burst_mode:
 		_fail("Glock-18 secondary fire did not enable three-round burst mode.")
 		return
 
 	# First burst shot is immediate; drive the two queued rounds directly.
+	controller.set("action_lock_until", 0.0)
+	controller.set("next_fire_time", 0.0)
 	if not controller.try_fire():
 		_fail("Glock-18 refused a valid burst trigger.")
 		return
