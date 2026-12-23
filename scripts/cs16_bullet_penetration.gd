@@ -36,6 +36,9 @@ func fire(space_state: PhysicsDirectSpaceState3D, origin: Vector3, direction: Ve
 			current_source, ray_end, WORLD_AND_HITBOX_MASK, exclude_rids
 		)
 		query.collide_with_areas = true
+		# GoldSrc advances the trace origin by material penetration power.
+		# Detect an origin still inside the same Godot collider so thick panels do not vanish.
+		query.hit_from_inside = true
 		var hit := space_state.intersect_ray(query)
 		if hit.is_empty():
 			break
