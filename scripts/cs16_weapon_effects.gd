@@ -61,7 +61,7 @@ func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D) -> void:
 	if world == null:
 		return
 	while _live_casings.size() >= MAX_LIVE_CASINGS:
-		var oldest := _live_casings.pop_front()
+		var oldest: RigidBody3D = _live_casings.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()
 
