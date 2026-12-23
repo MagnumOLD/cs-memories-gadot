@@ -26,12 +26,33 @@ const WEAPONS := {
 		"accuracy_recovery_interval": 0.325, "accuracy_recovery_rate": 0.275,
 		"recoil_degrees": 1.0,
 	},
+	"ak47": {
+		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
+		"damage": 36.0, "range": 8192.0, "range_modifier": 0.98,
+		"fire_interval": 0.0955, "reload_time": 2.45, "empty_interval": 0.2,
+		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 200.0,
+		"accuracy_base": 0.35, "accuracy_max": 1.25,
+		"penetration_count": 2, "bullet_type": "762mm",
+		"penetration_power": 39, "penetration_distance": 5000.0,
+		"recoil_degrees": 0.0, "max_speed": 221.0,
+	},
+	"m4a1": {
+		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
+		"damage": 32.0, "silenced_damage": 33.0, "range": 8192.0,
+		"range_modifier": 0.97, "silenced_range_modifier": 0.95,
+		"fire_interval": 0.0875, "reload_time": 3.05, "empty_interval": 0.2,
+		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 220.0,
+		"accuracy_base": 0.3, "accuracy_max": 1.0,
+		"penetration_count": 2, "bullet_type": "556mm",
+		"penetration_power": 35, "penetration_distance": 4000.0,
+		"recoil_degrees": 0.0, "max_speed": 230.0,
+	},
 }
 const WORLD_AND_HITBOX_MASK := 1 | 4
 
 var current_weapon := "usp"
-var magazine := {"usp": 12, "glock18": 20}
-var reserve := {"usp": 24, "glock18": 40}
+var magazine := {"usp": 12, "glock18": 20, "ak47": 30, "m4a1": 30}
+var reserve := {"usp": 24, "glock18": 40, "ak47": 90, "m4a1": 90}
 var burst_mode := false
 var silenced := false
 var accuracy := 0.92
@@ -42,6 +63,12 @@ var reload_finishes_at := -1.0
 var burst_shots_remaining := 0
 var burst_next_shot_at := 0.0
 var _recoil_pitch := 0.0
+var _recoil_yaw_degrees := 0.0
+var _rifle_shots_fired := {"ak47": 0, "m4a1": 0}
+var _rifle_recoil_direction := {"ak47": 1, "m4a1": 1}
+var _weapon_audio: AudioStreamPlayer
+var _reload_sound_midpoint_at := -1.0
+var _reload_sound_midpoint_played := false
 
 var _player: CharacterBody3D
 var _camera: Camera3D
