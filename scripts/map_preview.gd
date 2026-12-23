@@ -1,7 +1,7 @@
 extends Node3D
 ## First-person de_dust2 prototype with an optional free-fly inspection camera.
 
-const MAP_PATH := "res://maps/imported/de_dust2.scn"
+const MAP_PATH := "res://maps/imported/de_dust_2_roof_work.tscn"
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
 
