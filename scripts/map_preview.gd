@@ -17,6 +17,7 @@ const LOOK_PITCH := -0.08
 var player
 var player_camera: Camera3D
 var weapon_controller: CS16WeaponController
+var surface_query: CS16SurfaceQuery
 var preview_camera: Camera3D
 var debug_camera_active := false
 
@@ -39,6 +40,11 @@ func _ready() -> void:
 	print("de_dust2 non-solid buyzone brushes: ", disabled_buyzones)
 	var two_sided_collision_shapes := _enable_concave_backface_collision(map_instance)
 	print("de_dust2 two-sided collision enabled: ", two_sided_collision_shapes, " concave shapes")
+	surface_query = CS16SurfaceQuery.new()
+	surface_query.name = "CS16SurfaceQuery"
+	add_child(surface_query)
+	var material_proxy_count := surface_query.build_from_map(map_instance)
+	print("de_dust2 special bullet material surfaces: ", material_proxy_count)
 
 	_create_world_environment()
 	_create_input_actions()
@@ -46,7 +52,7 @@ func _ready() -> void:
 	_create_preview_camera()
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire, RMB secondary, R reload, 1 USP, 2 Glock-18, F1 free-fly.")
+	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire, RMB secondary, R reload, 1 USP, 2 Glock, 3 AK-47, 4 M4A1, F1 free-fly.")
 
 
 func _configure_sun_light() -> void:
@@ -143,6 +149,9 @@ func _create_player() -> void:
 	player.action_crouch = &"cs_crouch"
 	player.action_walk = &"cs_walk"
 	add_child(player)
+	weapon_controller = player.get_node("WeaponController") as CS16WeaponController
+	if weapon_controller != null:
+		weapon_controller.set_surface_query(surface_query)
 
 	# No active weapon: CS ResetMaxSpeed uses 240 Units/s.
 	player.contacts.unit = CS16_CONFIG.UNIT_SCALE
@@ -200,6 +209,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			if event.keycode == KEY_2:
 				weapon_controller.switch_weapon("glock18")
+				return
+			if event.keycode == KEY_3:
+				weapon_controller.switch_weapon("ak47")
+				return
+			if event.keycode == KEY_4:
+				weapon_controller.switch_weapon("m4a1")
 				return
 
 	if event is InputEventMouseButton and event.pressed and not debug_camera_active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null:
