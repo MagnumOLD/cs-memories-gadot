@@ -86,7 +86,7 @@ const WEAPONS := {
 		"accuracy_base": 0.3, "accuracy_max": 1.0,
 		"penetration_count": 2, "bullet_type": "556mm",
 		"penetration_power": 35, "penetration_distance": 4000.0,
-		"recoil_degrees": 0.0, "max_speed": 235.0, "automatic": true, "scoped": true,
+		"recoil_degrees": 0.0, "max_speed": 235.0, "max_speed_scoped": 200.0, "automatic": true, "scoped": true,
 	},
 	"awp": {
 		"magazine_size": 10, "max_reserve": 30, "starting_reserve": 30,
