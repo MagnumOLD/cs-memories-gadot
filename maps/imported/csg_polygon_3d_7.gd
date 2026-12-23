@@ -57,9 +57,15 @@ func _extract_top_cap(source_mesh: Mesh, depth: float, fallback_material: Materi
 		if source_vertices.is_empty():
 			continue
 
-		var source_uvs: PackedVector2Array = source_arrays[Mesh.ARRAY_TEX_UV]
-		var source_normals: PackedVector3Array = source_arrays[Mesh.ARRAY_NORMAL]
-		var source_indices: PackedInt32Array = source_arrays[Mesh.ARRAY_INDEX]
+		var source_uvs := PackedVector2Array()
+		var source_normals := PackedVector3Array()
+		var source_indices := PackedInt32Array()
+		if source_arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+			source_uvs = source_arrays[Mesh.ARRAY_TEX_UV]
+		if source_arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+			source_normals = source_arrays[Mesh.ARRAY_NORMAL]
+		if source_arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			source_indices = source_arrays[Mesh.ARRAY_INDEX]
 
 		var output_vertices := PackedVector3Array()
 		var output_uvs := PackedVector2Array()
