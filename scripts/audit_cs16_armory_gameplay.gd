@@ -133,6 +133,10 @@ func _run_audit() -> void:
 			if absf(float(controller.get_weapon_stats("famas").burst_damage) - 34.0) > 0.001:
 				_fail("FAMAS burst damage does not match the ReGameDLL reference.")
 				return
+			await create_timer(0.25).timeout
+			if controller.get_magazine() != EXPECTED_MAGAZINES[weapon] - 3 or int(controller.get("burst_shots_remaining")) != 0:
+				_fail("FAMAS burst did not execute exactly three shots and consume three rounds.")
+				return
 
 		if bool(stats.get("automatic", false)) and weapon not in ["ak47", "m4a1", "galil", "aug", "sg552", "g3sg1", "sg550"]:
 			_fail(weapon + " automatic-fire profile is inconsistent.")
