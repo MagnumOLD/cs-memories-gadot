@@ -71,6 +71,23 @@ func _run_audit() -> void:
 			_fail(weapon + " original draw animation could not be played.")
 			return
 
+		controller.magazine[weapon] = EXPECTED_MAGAZINES[weapon]
+		controller.reserve[weapon] = 10
+		controller.set("action_lock_until", 0.0)
+		controller.set("next_fire_time", 0.0)
+		if not controller.try_fire() or controller.get_magazine() != EXPECTED_MAGAZINES[weapon] - 1:
+			_fail(weapon + " did not fire or consume exactly one round.")
+			return
+		controller.set("action_lock_until", 0.0)
+		controller.set("next_fire_time", 0.0)
+		if not controller.try_reload():
+			_fail(weapon + " reload action was rejected.")
+			return
+		controller.call("_finish_reload")
+		if controller.get_magazine() != EXPECTED_MAGAZINES[weapon] or controller.get_reserve() != 9:
+			_fail(weapon + " reload did not transfer one reserve round into the magazine.")
+			return
+
 		if bool(stats.get("scoped", false)):
 			var initial_fov := camera.fov
 			var scope_steps := 2 if weapon in ["aug", "sg552"] else 3
@@ -113,7 +130,7 @@ func _run_audit() -> void:
 			_fail(weapon + " automatic-fire profile is inconsistent.")
 			return
 
-	print("CS16 armory gameplay audit passed: ten original rifle/sniper viewmodels, animation sequences, ammunition profiles, scopes and FAMAS burst scheduling.")
+	print("CS16 armory gameplay audit passed: ten original rifle/sniper viewmodels, fire/reload cycles, ammunition profiles, scopes, zoom movement speeds and FAMAS burst scheduling.")
 	player.queue_free()
 	await process_frame
 	quit(0)
