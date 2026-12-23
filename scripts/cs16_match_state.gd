@@ -18,10 +18,13 @@ const MAX_MONEY := 16000
 const ROUND_WIN_REWARD := 3250
 const LOSS_BONUSES := [1400, 1900, 2400, 2900, 3400]
 const BUY_TIME_SECONDS := 15.0
+const ROUND_TIME_SECONDS := 115.0
 
 var team: Team = Team.NONE
 var money := STARTING_MONEY
 var round_number := 0
+var round_winner: Team = Team.NONE
+var team_wins := {Team.TERRORISTS: 0, Team.COUNTER_TERRORISTS: 0}
 var loss_streak := 0
 var round_active := false
 var round_started_at_msec := 0
@@ -35,6 +38,16 @@ func select_team(value: Team) -> bool:
 	team = value
 	team_changed.emit(team)
 	return true
+
+
+func get_round_time_remaining() -> float:
+	if not round_active:
+		return 0.0
+	return maxf(0.0, ROUND_TIME_SECONDS - float(Time.get_ticks_msec() - round_started_at_msec) / 1000.0)
+
+
+func get_score_text() -> String:
+	return "T %d : %d CT" % [int(team_wins[Team.TERRORISTS]), int(team_wins[Team.COUNTER_TERRORISTS])]
 
 
 func can_buy() -> bool:
@@ -74,6 +87,7 @@ func start_round() -> bool:
 	if team == Team.NONE or round_active:
 		return false
 	round_number += 1
+	round_winner = Team.NONE
 	round_active = true
 	round_started_at_msec = Time.get_ticks_msec()
 	round_started.emit(round_number)
@@ -84,6 +98,8 @@ func finish_round(winner: Team) -> int:
 	if not round_active or winner not in [Team.TERRORISTS, Team.COUNTER_TERRORISTS]:
 		return 0
 	round_active = false
+	round_winner = winner
+	team_wins[winner] = int(team_wins.get(winner, 0)) + 1
 	var reward := 0
 	if winner == team:
 		reward = ROUND_WIN_REWARD
