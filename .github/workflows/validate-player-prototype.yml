@@ -169,6 +169,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_state.gd 2>&1 | tee match-state-audit.log
           grep -q 'CS16 match economy audit passed' match-state-audit.log
 
+      - name: Audit CS16 team-specific buy system
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_buy_system.gd 2>&1 | tee buy-system-audit.log
+          grep -q 'CS16 buy-system audit passed' buy-system-audit.log
+
       - name: Audit CS16 hitgroup and armor calculations
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_damage_rules.gd 2>&1 | tee damage-rules-audit.log
