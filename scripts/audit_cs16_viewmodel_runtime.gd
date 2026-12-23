@@ -64,6 +64,10 @@ func _run_audit() -> void:
 	if not bool(viewmodel.call("set_silenced", true)) or str(viewmodel.call("get_current_animation_name")) != "add_silencer":
 		_fail("USP silencer attachment animation mapping failed.")
 		return
+	await create_timer(2.2).timeout
+	if not bool(viewmodel.get("silenced")):
+		_fail("USP silencer state did not update after its original attachment animation.")
+		return
 
 	if not bool(viewmodel.call("set_weapon", "glock18")):
 		_fail("Could not switch to the original Glock-18 viewmodel.")
