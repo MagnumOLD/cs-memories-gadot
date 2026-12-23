@@ -203,6 +203,9 @@ func _run_audit() -> void:
 
 	# Verify the original ReGameDLL material penetration and damage modifiers.
 	var solver := CS16BulletPenetration.new()
+	if not _near(float(solver.BULLET_TYPES["45acp"].distance), 500.0):
+		_fail("45 ACP penetration distance does not match ReGameDLL.")
+		return
 	if int(solver.call("_material_penetration_power", "C", 39)) != 9:
 		_fail("Concrete penetration power does not match ReGameDLL integer truncation.")
 		return
