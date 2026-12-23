@@ -3,6 +3,7 @@ extends SceneTree
 
 const PREVIEW_SCENE := preload("res://scenes/de_dust2_preview.tscn")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const WORLD_ITEM_SCENE := preload("res://scenes/world_item.tscn")
 
 
 func _initialize() -> void:
@@ -87,6 +88,7 @@ func _run_audit() -> void:
 	ct.add_to_group("cs16_team_ct")
 	ct.set_physics_process(false)
 	preview.add_child(ct)
+	ct.global_position = c4_item.global_position
 	await process_frame
 	if c4_item.try_pickup(ct):
 		_fail("Counter-Terrorist was allowed to pick up the dropped C4.")
