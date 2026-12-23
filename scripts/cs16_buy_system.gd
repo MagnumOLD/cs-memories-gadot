@@ -35,17 +35,49 @@ func set_buy_zone(team_value: int, inside: bool) -> void:
 		buy_zone_team = 0
 
 
-func can_purchase(item_id: String, team_value: int, match_state: CS16MatchState) -> bool:
+func get_price(item_id: String, weapon_controller: CS16WeaponController,
+		damageable: CS16Damageable) -> int:
+	if not ITEMS.has(item_id):
+		return 0
+	var price := int(ITEMS[item_id].price)
+	if item_id == "ammo" and weapon_controller.current_weapon in ["usp", "glock18"]:
+		price = 20
+	elif item_id == "vesthelm" and damageable.armor >= 100.0 and not damageable.has_helmet:
+		price = 350
+	return price
+
+
+func can_purchase(item_id: String, team_value: int, match_state: CS16MatchState,
+		weapon_controller: CS16WeaponController = null,
+		damageable: CS16Damageable = null) -> bool:
 	if not ITEMS.has(item_id) or not in_buy_zone or buy_zone_team != team_value:
 		return false
-	if not match_state.can_buy() or not match_state.can_afford(int(ITEMS[item_id].price)):
+	if not match_state.can_buy() or team_value not in ITEMS[item_id].teams:
 		return false
-	return team_value in ITEMS[item_id].teams
+	if weapon_controller == null or damageable == null:
+		return false
+	if not match_state.can_afford(get_price(item_id, weapon_controller, damageable)):
+		return false
+	match str(ITEMS[item_id].kind):
+		"armor":
+			if damageable.armor >= 100.0:
+				return false
+		"helmet":
+			if damageable.has_helmet:
+				return false
+		"defuser":
+			if defuse_kit_owned:
+				return false
+		"ammo":
+			var stats := weapon_controller.get_weapon_stats(weapon_controller.current_weapon)
+			if weapon_controller.get_reserve() >= int(stats.get("max_reserve", 0)):
+				return false
+	return true
 
 
 func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 		weapon_controller: CS16WeaponController, damageable: CS16Damageable) -> bool:
-	if not can_purchase(item_id, team_value, match_state):
+	if not can_purchase(item_id, team_value, match_state, weapon_controller, damageable):
 		return false
 	var item: Dictionary = ITEMS[item_id]
 	var succeeded := false
@@ -66,8 +98,7 @@ func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 			succeeded = weapon_controller.buy_ammo() > 0
 	if not succeeded:
 		return false
-	return match_state.spend_money(int(item.price))
-
+	return match_state.spend_money(get_price(item_id, weapon_controller, damageable))
 
 func get_items_for_category(category: String, team_value: int) -> Array[String]:
 	var result: Array[String] = []
