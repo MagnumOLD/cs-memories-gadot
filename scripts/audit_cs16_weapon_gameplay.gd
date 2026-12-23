@@ -222,8 +222,8 @@ func _run_audit() -> void:
 		return
 	controller.set("action_lock_until", 0.0)
 	controller.set("next_fire_time", 0.0)
-	if not controller.try_secondary() or not controller.silenced or not viewmodel.silenced:
-		_fail("USP secondary fire did not toggle the silencer in gameplay and the viewmodel.")
+	if not controller.try_secondary() or not controller.silenced or viewmodel.get_current_animation_name() != "add_silencer":
+		_fail("USP secondary fire did not toggle gameplay state and start the original silencer animation.")
 		return
 
 	# A new round must reset the actual viewmodel, ammo, accuracy and movement speed,
