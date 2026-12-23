@@ -223,7 +223,7 @@ func try_fire() -> bool:
 		return true
 
 	_fire_one(now, false)
-	if bool(WEAPONS[current_weapon].get("burst_capable", false)) and burst_mode:
+	if (current_weapon == "glock18" or bool(WEAPONS[current_weapon].get("burst_capable", false))) and burst_mode:
 		burst_shots_remaining = mini(2, int(magazine[current_weapon]))
 		burst_next_shot_at = now + 0.1
 		next_fire_time = now + 0.5
