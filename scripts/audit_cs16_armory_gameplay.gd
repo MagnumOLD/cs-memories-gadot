@@ -75,8 +75,16 @@ func _run_audit() -> void:
 		controller.reserve[weapon] = 10
 		controller.set("action_lock_until", 0.0)
 		controller.set("next_fire_time", 0.0)
+		controller.set("_recoil_pitch", 0.0)
+		controller.set("_recoil_yaw_degrees", 0.0)
+		controller._rifle_shots_fired[weapon] = 0
 		if not controller.try_fire() or controller.get_magazine() != EXPECTED_MAGAZINES[weapon] - 1:
 			_fail(weapon + " did not fire or consume exactly one round.")
+			return
+		var recoil_pitch := controller.get_recoil_pitch()
+		var recoil_yaw := absf(float(controller.get("_recoil_yaw_degrees")))
+		if recoil_pitch <= 0.0 and recoil_yaw <= 0.001:
+			_fail(weapon + " fired without applying a recoil impulse.")
 			return
 		controller.set("action_lock_until", 0.0)
 		controller.set("next_fire_time", 0.0)
