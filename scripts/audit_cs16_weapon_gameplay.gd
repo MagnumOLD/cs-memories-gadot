@@ -1,8 +1,7 @@
 extends SceneTree
-## Headless integration audit for live USP/Glock-18 gameplay, ammo, reload and damage.
+## Headless integration audit for real animated player hitboxes and CS16 pistol damage.
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
-const DAMAGEABLE_SCRIPT := preload("res://scripts/cs16_damageable.gd")
 
 
 func _initialize() -> void:
@@ -11,73 +10,108 @@ func _initialize() -> void:
 
 func _run_audit() -> void:
 	await process_frame
-	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
-	if player == null:
-		_fail("Could not instantiate the live player scene.")
+	var attacker := PLAYER_SCENE.instantiate() as CharacterBody3D
+	var target := PLAYER_SCENE.instantiate() as CharacterBody3D
+	if attacker == null or target == null:
+		_fail("Could not instantiate attacker and target player scenes.")
 		return
-	player.position = Vector3.ZERO
-	player.rotation = Vector3.ZERO
-	get_root().add_child(player)
-
-	var target := StaticBody3D.new()
-	target.name = "WeaponAuditTarget"
-	target.position = Vector3(0.0, 1.325, -10.0)
-	target.collision_layer = 2
-	target.collision_mask = 0
-	var target_shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 0.4
-	target_shape.shape = sphere
-	target.add_child(target_shape)
-	var damageable := Node.new()
-	damageable.name = "CS16Damageable"
-	damageable.set_script(DAMAGEABLE_SCRIPT)
-	target.add_child(damageable)
+	attacker.position = Vector3.ZERO
+	attacker.rotation = Vector3.ZERO
+	target.position = Vector3(0.0, 0.0, -4.0)
+	target.rotation = Vector3.ZERO
+	get_root().add_child(attacker)
 	get_root().add_child(target)
-
 	for _frame in range(4):
 		await physics_frame
-	var movement_state: Variant = player.get("state")
-	movement_state.on_floor = true
-	player.velocity = Vector3.ZERO
 
-	var controller := player.get_node_or_null("WeaponController") as CS16WeaponController
-	var viewmodel := player.get_node_or_null("Camera3D/ViewModel") as CS16ViewModel
-	if controller == null or viewmodel == null:
-		_fail("Player weapon controller or viewmodel is missing.")
+	var attacker_state: Variant = attacker.get("state")
+	attacker_state.on_floor = true
+	attacker.velocity = Vector3.ZERO
+	var target_state: Variant = target.get("state")
+	target_state.on_floor = true
+	target.velocity = Vector3.ZERO
+
+	var controller := attacker.get_node_or_null("WeaponController") as CS16WeaponController
+	var attacker_view := attacker.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+	var target_view := target.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+	var damageable := target.get_node_or_null("CS16Damageable") as CS16Damageable
+	var viewmodel := attacker.get_node_or_null("Camera3D/ViewModel") as CS16ViewModel
+	if controller == null or viewmodel == null or attacker_view == null or target_view == null or damageable == null:
+		_fail("Live player weapon, viewmodel, visual or damageable component is missing.")
 		return
 	if controller.current_weapon != "usp" or controller.get_magazine() != 12 or controller.get_reserve() != 24:
 		_fail("USP starting weapon state must be 12/24.")
 		return
-	var audit_ray := PhysicsRayQueryParameters3D.create(
-		player.get_node("Camera3D").global_position,
-		player.get_node("Camera3D").global_position + Vector3(0.0, 0.0, -20.0),
-		3, [player.get_rid()]
-	)
-	print("Weapon audit target=", target.global_position, " camera=", player.get_node("Camera3D").global_position,
-		" direct_ray=", player.get_world_3d().direct_space_state.intersect_ray(audit_ray))
+	if attacker_view.get_hitbox_count() != 21:
+		_fail("Attacker player must retain all 21 imported hitboxes.")
+		return
+	if int(target_view.call("set_hitboxes_enabled", true)) != 21:
+		_fail("Target player did not enable all 21 original animated hitboxes.")
+		return
+	target_view.call("update_animation", 1.0 / 60.0)
+	await physics_frame
 
+	damageable.max_health = 1000.0
+	damageable.health = 1000.0
+	damageable.armor = 100.0
+	damageable.has_helmet = false
+	var head_area := _find_hitbox_area(target_view, CS16Damageable.HITGROUP_HEAD)
+	if head_area == null:
+		_fail("Original player model has no head hitbox area.")
+		return
+	if not _aim_at_area(attacker, head_area):
+		_fail("Could not aim at the original animated head hitbox.")
+		return
 	if not controller.try_fire():
 		_fail("USP refused its first valid shot.")
 		return
 	if controller.get_magazine() != 11:
 		_fail("USP shot did not consume exactly one round.")
 		return
-	if controller.get_recoil_pitch() <= 0.0 or absf(float(player.get("pitch"))) > 0.001:
+	if controller.get_recoil_pitch() <= 0.0 or absf(float(attacker.get("pitch"))) > 0.001:
 		_fail("Weapon recoil must affect camera separately from permanent mouse aim.")
+		return
+	if damageable.last_hitgroup != CS16Damageable.HITGROUP_HEAD:
+		_fail("USP hitscan did not register the original head hitgroup.")
+		return
+	if damageable.last_armor_damage != 0.0 or damageable.last_health_damage <= 100.0:
+		_fail("Unhelmeted headshot must bypass kevlar and apply the 4x head multiplier.")
 		return
 	controller.call("_process", 1.0)
 	if controller.get_recoil_pitch() > 0.001:
 		_fail("Weapon recoil did not recover toward the original aim.")
 		return
-	if float(damageable.get("health")) >= 100.0:
-		_fail("USP hitscan did not damage the test target.")
+
+	var stomach_area := _find_hitbox_area(target_view, CS16Damageable.HITGROUP_STOMACH)
+	if stomach_area == null or not _aim_at_area(attacker, stomach_area):
+		_fail("Could not aim at the original animated stomach hitbox.")
 		return
-	if controller.get_magazine() + controller.get_reserve() != 35:
-		_fail("USP ammunition accounting changed unexpectedly.")
+	controller.set("next_fire_time", 0.0)
+	controller.accuracy = float(controller.get_weapon_stats("usp").accuracy_start)
+	if not controller.try_fire():
+		_fail("USP refused a valid stomach shot.")
+		return
+	if damageable.last_hitgroup != CS16Damageable.HITGROUP_STOMACH or damageable.last_armor_damage <= 0.0:
+		_fail("Stomach hit did not apply the original hitgroup and kevlar rules.")
 		return
 
-	# Complete the reload deterministically without sleeping through the full animation time.
+	var armor_before_leg := damageable.armor
+	var leg_area := _find_hitbox_area(target_view, CS16Damageable.HITGROUP_LEFT_LEG)
+	if leg_area == null or not _aim_at_area(attacker, leg_area):
+		_fail("Could not aim at the original animated leg hitbox.")
+		return
+	controller.set("next_fire_time", 0.0)
+	controller.accuracy = float(controller.get_weapon_stats("usp").accuracy_start)
+	if not controller.try_fire():
+		_fail("USP refused a valid leg shot.")
+		return
+	if damageable.last_hitgroup != CS16Damageable.HITGROUP_LEFT_LEG or not is_equal_approx(damageable.armor, armor_before_leg):
+		_fail("Leg hit must use the 0.75 multiplier and bypass kevlar.")
+		return
+
+	if controller.get_magazine() + controller.get_reserve() != 33:
+		_fail("USP ammunition accounting changed unexpectedly.")
+		return
 	controller.set("next_fire_time", 0.0)
 	if not controller.try_reload():
 		_fail("USP reload did not start with reserve ammunition.")
@@ -85,7 +119,7 @@ func _run_audit() -> void:
 	controller.set("reload_finishes_at", 0.0)
 	controller.call("_process", 0.0)
 	if controller.get_magazine() != 12 or controller.get_reserve() != 23:
-		_fail("USP reload did not transfer one round from reserve.")
+		_fail("USP reload did not transfer rounds from reserve.")
 		return
 
 	if not controller.switch_weapon("glock18"):
@@ -99,8 +133,6 @@ func _run_audit() -> void:
 	if not controller.try_secondary() or not controller.burst_mode:
 		_fail("Glock-18 secondary fire did not enable three-round burst mode.")
 		return
-
-	# First burst shot is immediate; drive the two queued rounds directly.
 	controller.set("action_lock_until", 0.0)
 	controller.set("next_fire_time", 0.0)
 	if not controller.try_fire():
@@ -123,11 +155,34 @@ func _run_audit() -> void:
 		_fail("USP secondary fire did not toggle the silencer.")
 		return
 
-	print("CS16 pistol gameplay audit passed: USP/Glock state, hitscan damage, magazine accounting, reload transfer, weapon switching, Glock burst and USP silencer toggle.")
-	player.queue_free()
+	print("CS16 pistol gameplay audit passed: animated head/stomach/leg hitgroups, armor, hitscan, ammo, reload, weapon switching, Glock burst and USP silencer.")
+	attacker.queue_free()
 	target.queue_free()
 	await process_frame
 	quit(0)
+
+
+func _find_hitbox_area(visual: CS16PlayerVisual, hitgroup: int) -> Area3D:
+	for attachment in visual.skeleton.get_children():
+		if not (attachment is BoneAttachment3D):
+			continue
+		for child in attachment.get_children():
+			if child is Area3D and int(child.get_meta("hitbox_group", -1)) == hitgroup:
+				return child as Area3D
+	return null
+
+
+func _aim_at_area(attacker: CharacterBody3D, area: Area3D) -> bool:
+	var collision: CollisionShape3D
+	for child in area.get_children():
+		if child is CollisionShape3D:
+			collision = child as CollisionShape3D
+			break
+	if collision == null:
+		return false
+	var camera := attacker.get_node("Camera3D") as Camera3D
+	camera.look_at(collision.global_position, Vector3.UP)
+	return true
 
 
 func _fail(message: String) -> void:
