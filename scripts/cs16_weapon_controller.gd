@@ -806,7 +806,8 @@ func _spread_direction(spread: float) -> Vector3:
 	var vertical := _rng.randf_range(-0.5, 0.5) + _rng.randf_range(-0.5, 0.5)
 	var right := _camera.global_basis.x
 	var up := _camera.global_basis.y
-	return (-_camera.global_basis.z + right * horizontal * spread + up * vertical * spread).normalized()
+	# GoldSrc FireBullets3 adds the random spread axes without normalizing the result.
+	return -_camera.global_basis.z + right * horizontal * spread + up * vertical * spread
 
 
 func _apply_recoil(degrees: float, is_burst_round: bool) -> void:
