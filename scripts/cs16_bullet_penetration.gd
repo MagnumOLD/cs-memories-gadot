@@ -6,7 +6,7 @@ const UNIT_SCALE := 0.025
 const WORLD_AND_HITBOX_MASK := 1 | 4
 const BULLET_TYPES := {
 	"9mm": {"power": 21, "distance": 8000.0},
-	"45acp": {"power": 15, "distance": 2000.0},
+	"45acp": {"power": 15, "distance": 500.0},
 	"762mm": {"power": 39, "distance": 5000.0},
 	"556mm": {"power": 35, "distance": 4000.0},
 }
@@ -51,7 +51,6 @@ func fire(space_state: PhysicsDirectSpaceState3D, origin: Vector3, direction: Ve
 				material_type = String(collider.get_meta("cs16_material_type"))
 			elif surface_query != null:
 				material_type = surface_query.resolve_material_type(hit, current_source, ray_end)
-			_apply_material(material_type, penetration_power, damage_modifier)
 			penetration_power = _material_penetration_power(material_type, penetration_power)
 			damage_modifier = _material_damage_modifier(material_type, damage_modifier)
 
