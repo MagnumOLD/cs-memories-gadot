@@ -9,9 +9,19 @@ const VIEWMODEL_YAW_CORRECTION_DEGREES := 90.0
 const WEAPON_SCENES := {
 	"glock18": "res://models/weapons/glock18/viewmodel.scn",
 	"usp": "res://models/weapons/usp/viewmodel.scn",
+	"ak47": "res://models/weapons/ak47/viewmodel.scn",
+	"m4a1": "res://models/weapons/m4a1/viewmodel.scn",
+	"galil": "res://models/weapons/galil/viewmodel.scn",
+	"famas": "res://models/weapons/famas/viewmodel.scn",
+	"aug": "res://models/weapons/aug/viewmodel.scn",
+	"sg552": "res://models/weapons/sg552/viewmodel.scn",
+	"awp": "res://models/weapons/awp/viewmodel.scn",
+	"scout": "res://models/weapons/scout/viewmodel.scn",
+	"g3sg1": "res://models/weapons/g3sg1/viewmodel.scn",
+	"sg550": "res://models/weapons/sg550/viewmodel.scn",
 }
 
-@export_enum("glock18", "usp")
+@export_enum("glock18", "usp", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550")
 var weapon_name: String = "usp"
 
 var animation_ready := false
@@ -26,6 +36,7 @@ var _current_action := "idle"
 var _current_action_animation := ""
 var _pending_silenced: Variant = null
 var _shot_variant_index := 0
+var _silencer_states := {"usp": false, "m4a1": false}
 
 
 func _ready() -> void:
@@ -48,6 +59,8 @@ func set_weapon(value: String) -> bool:
 		return false
 	if value == weapon_name and animation_ready and model_instance != null:
 		return true
+	if _silencer_states.has(weapon_name):
+		_silencer_states[weapon_name] = silenced
 
 	var packed := load(WEAPON_SCENES[value]) as PackedScene
 	if packed == null:
@@ -80,7 +93,7 @@ func set_weapon(value: String) -> bool:
 	animation_player = next_animation_player
 	animation_player.animation_finished.connect(_on_animation_finished)
 	animation_ready = true
-	silenced = false
+	silenced = bool(_silencer_states.get(value, false))
 	_pending_silenced = null
 	_shot_variant_index = 0
 	_current_action = "idle"
@@ -92,30 +105,47 @@ func set_weapon(value: String) -> bool:
 func play_fire(empty_magazine: bool = false) -> bool:
 	if not animation_ready:
 		return false
-	var animation_name: String
-	if weapon_name == "glock18":
-		if empty_magazine:
-			animation_name = "shoot_empty"
-		else:
-			var variants := ["shoot", "shoot2", "shoot3"]
-			animation_name = variants[_shot_variant_index % variants.size()]
-			_shot_variant_index += 1
-	else:
-		var suffix := "_unsil" if silenced else ""
-		if empty_magazine:
-			animation_name = "shootlast" + suffix
-		else:
+	var animation_name := ""
+	match weapon_name:
+		"glock18":
+			if empty_magazine:
+				animation_name = "shoot_empty"
+			else:
+				var variants := ["shoot", "shoot2", "shoot3"]
+				animation_name = variants[_shot_variant_index % variants.size()]
+				_shot_variant_index += 1
+		"usp":
+			if empty_magazine:
+				animation_name = "shoot_empty"
+			else:
+				var suffix := "" if silenced else "_unsil"
+				var variants := ["shoot1", "shoot2", "shoot3"]
+				animation_name = variants[_shot_variant_index % variants.size()] + suffix
+				_shot_variant_index += 1
+		"m4a1":
+			var suffix := "" if silenced else "_unsil"
 			var variants := ["shoot1", "shoot2", "shoot3"]
 			animation_name = variants[_shot_variant_index % variants.size()] + suffix
 			_shot_variant_index += 1
+		"scout":
+			var variants := ["shoot_s001", "shoot_s002"]
+			animation_name = variants[_shot_variant_index % variants.size()]
+			_shot_variant_index += 1
+		"g3sg1", "sg550":
+			var variants := ["shoot", "shoot2"]
+			animation_name = variants[_shot_variant_index % variants.size()]
+			_shot_variant_index += 1
+		_:
+			var variants := ["shoot1", "shoot2", "shoot3"]
+			animation_name = variants[_shot_variant_index % variants.size()]
+			_shot_variant_index += 1
 	return _play_action(animation_name, "fire")
-
 
 func play_reload() -> bool:
 	if not animation_ready:
 		return false
 	var animation_name := "reload"
-	if weapon_name == "usp" and silenced:
+	if weapon_name in ["usp", "m4a1"] and not silenced:
 		animation_name = "reload_unsil"
 	return _play_action(animation_name, "reload")
 
@@ -124,7 +154,7 @@ func play_draw() -> bool:
 	if not animation_ready:
 		return false
 	var animation_name := "draw"
-	if weapon_name == "usp" and silenced:
+	if weapon_name in ["usp", "m4a1"] and not silenced:
 		animation_name = "draw_unsil"
 	return _play_action(animation_name, "draw")
 
@@ -136,7 +166,7 @@ func play_holster() -> bool:
 
 
 func set_silenced(enabled: bool) -> bool:
-	if not animation_ready or weapon_name != "usp":
+	if not animation_ready or weapon_name not in ["usp", "m4a1"]:
 		return false
 	if silenced == enabled and _current_action != "silencer":
 		return true
@@ -180,15 +210,19 @@ func _play_idle() -> bool:
 
 
 func _idle_animation_name() -> String:
-	if weapon_name == "glock18":
-		return "idle1"
-	return "idle_unsil" if silenced else "idle"
+	match weapon_name:
+		"glock18", "ak47", "awp", "scout", "g3sg1", "sg550":
+			return "idle1"
+		"m4a1", "usp":
+			return "idle" if silenced else "idle_unsil"
+		_:
+			return "idle"
 
 
 func _prepare_idle_loops() -> void:
 	if animation_player == null:
 		return
-	for animation_name in ["idle", "idle1", "idle2", "idle3", "idle_unsil"]:
+	for animation_name in ["idle", "idle1", "idle_unsil"]:
 		if animation_player.has_animation(animation_name):
 			var animation := animation_player.get_animation(animation_name)
 			if animation != null:
@@ -200,6 +234,8 @@ func _on_animation_finished(animation_name: StringName) -> void:
 		return
 	if _current_action == "silencer" and _pending_silenced != null:
 		silenced = bool(_pending_silenced)
+		if _silencer_states.has(weapon_name):
+			_silencer_states[weapon_name] = silenced
 		_pending_silenced = null
 	_prepare_idle_loops()
 	_play_idle()
