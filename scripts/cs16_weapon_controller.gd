@@ -1,0 +1,297 @@
+extends Node
+class_name CS16WeaponController
+## Single-player CS 1.6 pistol gameplay. GoldSrc units are converted through UNIT_SCALE.
+
+signal weapon_changed(weapon_name: String)
+signal ammo_changed(weapon_name: String, magazine: int, reserve: int)
+signal shot_fired(weapon_name: String, hit: bool, damage: float)
+signal target_damaged(target: Node, amount: float)
+
+const UNIT_SCALE := 0.025
+const WEAPONS := {
+	"usp": {
+		"magazine_size": 12, "max_reserve": 100, "starting_reserve": 24,
+		"damage": 34.0, "silenced_damage": 30.0, "range": 4096.0,
+		"range_modifier": 0.79, "fire_interval": 0.15, "reload_time": 2.7,
+		"empty_interval": 0.2, "accuracy_start": 0.92, "accuracy_min": 0.6,
+		"accuracy_recovery_interval": 0.3, "accuracy_recovery_rate": 0.275,
+		"silencer_time": 3.13, "recoil_degrees": 2.0,
+	},
+	"glock18": {
+		"magazine_size": 20, "max_reserve": 120, "starting_reserve": 40,
+		"damage": 25.0, "range": 8192.0, "range_modifier": 0.75,
+		"fire_interval": 0.15, "reload_time": 2.2, "empty_interval": 0.2,
+		"accuracy_start": 0.9, "accuracy_min": 0.6,
+		"accuracy_recovery_interval": 0.325, "accuracy_recovery_rate": 0.275,
+		"recoil_degrees": 1.0,
+	},
+}
+const PLAYER_AND_WORLD_MASK := 1 | 2
+
+var current_weapon := "usp"
+var magazine := {"usp": 12, "glock18": 20}
+var reserve := {"usp": 24, "glock18": 40}
+var burst_mode := false
+var silenced := false
+var accuracy := 0.92
+var last_fire_time := -1.0
+var next_fire_time := 0.0
+var action_lock_until := 0.0
+var reload_finishes_at := -1.0
+var burst_shots_remaining := 0
+var burst_next_shot_at := 0.0
+
+var _player: CharacterBody3D
+var _camera: Camera3D
+var _viewmodel: CS16ViewModel
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_player = get_parent() as CharacterBody3D
+	if _player == null:
+		push_error("CS16WeaponController must be a child of the player CharacterBody3D.")
+		return
+	_camera = _player.get_node_or_null("Camera3D") as Camera3D
+	if _camera == null:
+		push_error("CS16WeaponController requires the player's Camera3D.")
+		return
+	_viewmodel = _camera.get_node_or_null("ViewModel") as CS16ViewModel
+	if _viewmodel == null:
+		push_error("CS16WeaponController requires the existing CS16ViewModel.")
+		return
+	_rng.randomize()
+	accuracy = float(WEAPONS[current_weapon].accuracy_start)
+	_emit_ammo()
+
+
+func _process(_delta: float) -> void:
+	var now := _now()
+	if reload_finishes_at >= 0.0 and now >= reload_finishes_at:
+		_finish_reload()
+	if burst_shots_remaining > 0 and now >= burst_next_shot_at and now >= action_lock_until:
+		_fire_one(now, true)
+		burst_shots_remaining -= 1
+		burst_next_shot_at = now + 0.1
+		if burst_shots_remaining == 0:
+			next_fire_time = maxf(next_fire_time, now + 0.5)
+
+
+func try_fire() -> bool:
+	var now := _now()
+	if not _ready_for_action(now):
+		return false
+	if now < next_fire_time:
+		return false
+	if int(magazine[current_weapon]) <= 0:
+		_viewmodel.play_fire(true)
+		next_fire_time = now + float(WEAPONS[current_weapon].empty_interval)
+		return true
+
+	_fire_one(now, false)
+	if current_weapon == "glock18" and burst_mode:
+		burst_shots_remaining = mini(2, int(magazine[current_weapon]))
+		burst_next_shot_at = now + 0.1
+		next_fire_time = now + 0.5
+	else:
+		next_fire_time = now + float(WEAPONS[current_weapon].fire_interval)
+	return true
+
+
+func try_reload() -> bool:
+	var now := _now()
+	if not _ready_for_action(now) or now < next_fire_time:
+		return false
+	var data: Dictionary = WEAPONS[current_weapon]
+	var missing := int(data.magazine_size) - int(magazine[current_weapon])
+	if missing <= 0 or int(reserve[current_weapon]) <= 0:
+		return false
+	if not _viewmodel.play_reload():
+		return false
+	burst_shots_remaining = 0
+	reload_finishes_at = now + float(data.reload_time)
+	action_lock_until = reload_finishes_at
+	return true
+
+
+func switch_weapon(value: String) -> bool:
+	if not WEAPONS.has(value) or value == current_weapon:
+		return false
+	var now := _now()
+	if reload_finishes_at >= 0.0 or now < action_lock_until:
+		return false
+	burst_shots_remaining = 0
+	var old_weapon := current_weapon
+	if old_weapon == "glock18":
+		_viewmodel.play_holster()
+	current_weapon = value
+	burst_mode = false
+	silenced = false
+	accuracy = float(WEAPONS[current_weapon].accuracy_start)
+	last_fire_time = -1.0
+	if not _viewmodel.set_weapon(current_weapon):
+		current_weapon = old_weapon
+		_viewmodel.set_weapon(old_weapon)
+		return false
+	_viewmodel.play_draw()
+	action_lock_until = now + 0.45
+	next_fire_time = action_lock_until
+	weapon_changed.emit(current_weapon)
+	_emit_ammo()
+	return true
+
+
+func try_secondary() -> bool:
+	var now := _now()
+	if not _ready_for_action(now) or now < next_fire_time:
+		return false
+	burst_shots_remaining = 0
+	if current_weapon == "usp":
+		var desired := not silenced
+		if not _viewmodel.set_silenced(desired):
+			return false
+		action_lock_until = now + float(WEAPONS.usp.silencer_time)
+		next_fire_time = action_lock_until
+		silenced = desired
+		return true
+	if current_weapon == "glock18":
+		burst_mode = not burst_mode
+		action_lock_until = now + 0.3
+		next_fire_time = action_lock_until
+		return true
+	return false
+
+
+func get_magazine() -> int:
+	return int(magazine[current_weapon])
+
+
+func get_reserve() -> int:
+	return int(reserve[current_weapon])
+
+
+func get_weapon_stats(value: String) -> Dictionary:
+	return WEAPONS.get(value, {}).duplicate(true)
+
+
+func _fire_one(now: float, is_burst_round: bool) -> void:
+	var data: Dictionary = WEAPONS[current_weapon]
+	if int(magazine[current_weapon]) <= 0:
+		return
+	if last_fire_time >= 0.0:
+		accuracy -= (float(data.accuracy_recovery_interval) - (now - last_fire_time)) * float(data.accuracy_recovery_rate)
+	accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_start))
+	last_fire_time = now
+
+	var spread := _calculate_spread()
+	var direction := _spread_direction(spread)
+	var max_distance := float(data.range) * UNIT_SCALE
+	var query := PhysicsRayQueryParameters3D.create(
+		_camera.global_position, _camera.global_position + direction * max_distance,
+		PLAYER_AND_WORLD_MASK, [_player.get_rid()]
+	)
+	query.collide_with_areas = true
+	var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
+	var dealt := 0.0
+	if not hit.is_empty():
+		var collider: Object = hit.collider
+		var damageable := _find_damageable(collider)
+		if damageable != null and damageable.has_method("apply_damage"):
+			var distance_units := _camera.global_position.distance_to(hit.position) / UNIT_SCALE
+			var base_damage := float(data.damage)
+			if current_weapon == "usp" and silenced:
+				base_damage = float(data.silenced_damage)
+			dealt = base_damage * pow(float(data.range_modifier), distance_units / 500.0)
+			var result: Variant = damageable.call("apply_damage", dealt, hit.position, direction, _player)
+			if result is float or result is int:
+				dealt = float(result)
+			target_damaged.emit(damageable, dealt)
+
+	magazine[current_weapon] = maxi(0, int(magazine[current_weapon]) - 1)
+	_viewmodel.play_fire(int(magazine[current_weapon]) == 0)
+	_apply_recoil(float(data.recoil_degrees), is_burst_round)
+	_emit_ammo()
+	shot_fired.emit(current_weapon, not hit.is_empty(), dealt)
+
+
+func _calculate_spread() -> float:
+	var horizontal_speed := Vector2(_player.velocity.x, _player.velocity.z).length() / UNIT_SCALE
+	var airborne := not bool(_player.get("on_floor"))
+	var moving := horizontal_speed > 0.01
+	var crouched := bool(_player.get("is_crouched"))
+	var factor: float
+	if current_weapon == "usp":
+		if airborne:
+			factor = 1.3 if silenced else 1.2
+		elif moving:
+			factor = 0.25 if silenced else 0.225
+		elif crouched:
+			factor = 0.125 if silenced else 0.08
+		else:
+			factor = 0.15 if silenced else 0.1
+	else:
+		if airborne:
+			factor = 1.2 if burst_mode else 1.0
+		elif moving:
+			factor = 0.185 if burst_mode else 0.165
+		elif crouched:
+			factor = 0.095 if burst_mode else 0.075
+		else:
+			factor = 0.3 if burst_mode else 0.1
+	return factor * (1.0 - accuracy)
+
+
+func _spread_direction(spread: float) -> Vector3:
+	var radius := sqrt(_rng.randf()) * spread
+	var angle := _rng.randf_range(0.0, TAU)
+	var right := _camera.global_basis.x
+	var up := _camera.global_basis.y
+	return (-_camera.global_basis.z + right * cos(angle) * radius + up * sin(angle) * radius).normalized()
+
+
+func _apply_recoil(degrees: float, _is_burst_round: bool) -> void:
+	# GoldSrc USP applies a 2-degree upward punch per shot. Glock's client punch is
+	# represented as a small provisional camera impulse until its event curve is ported.
+	var amount := degrees_to_radians(degrees)
+	_player.set("pitch", clampf(float(_player.get("pitch")) + amount, deg_to_rad(-89.0), deg_to_rad(89.0)))
+	_camera.rotation.x = float(_player.get("pitch"))
+
+
+func _find_damageable(collider: Object) -> Node:
+	if collider is Node:
+		var node := collider as Node
+		if node.has_method("apply_damage"):
+			return node
+		var child := node.get_node_or_null("CS16Damageable")
+		if child != null and child.has_method("apply_damage"):
+			return child
+		var parent := node.get_parent()
+		while parent != null:
+			if parent.has_method("apply_damage"):
+				return parent
+			parent = parent.get_parent()
+	return null
+
+
+func _finish_reload() -> void:
+	var data: Dictionary = WEAPONS[current_weapon]
+	var needed := int(data.magazine_size) - int(magazine[current_weapon])
+	var transferred := mini(needed, int(reserve[current_weapon]))
+	magazine[current_weapon] = int(magazine[current_weapon]) + transferred
+	reserve[current_weapon] = int(reserve[current_weapon]) - transferred
+	reload_finishes_at = -1.0
+	action_lock_until = 0.0
+	_emit_ammo()
+
+
+func _ready_for_action(now: float) -> bool:
+	return _player != null and _viewmodel != null and reload_finishes_at < 0.0 and now >= action_lock_until
+
+
+func _emit_ammo() -> void:
+	if WEAPONS.has(current_weapon):
+		ammo_changed.emit(current_weapon, get_magazine(), get_reserve())
+
+
+func _now() -> float:
+	return float(Time.get_ticks_msec()) / 1000.0
