@@ -211,7 +211,7 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 			var base_damage := float(data.damage)
 			if current_weapon == "usp" and silenced:
 				base_damage = float(data.silenced_damage)
-			dealt = base_damage * pow(float(data.range_modifier), distance_units / 500.0)
+			dealt = float(int(base_damage * pow(float(data.range_modifier), distance_units / 500.0)))
 			var result: Variant = damageable.call("apply_damage", dealt, hit.position, direction, _player, hitgroup)
 			if result is float or result is int:
 				dealt = float(result)
