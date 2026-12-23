@@ -40,6 +40,7 @@ var action_lock_until := 0.0
 var reload_finishes_at := -1.0
 var burst_shots_remaining := 0
 var burst_next_shot_at := 0.0
+var _recoil_pitch := 0.0
 
 var _player: CharacterBody3D
 var _camera: Camera3D
@@ -65,7 +66,10 @@ func _ready() -> void:
 	_emit_ammo()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_recoil_pitch = move_toward(_recoil_pitch, 0.0, deg_to_rad(8.0) * delta)
+	if _camera != null and _player != null:
+		_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 	var now := _now()
 	if reload_finishes_at >= 0.0 and now >= reload_finishes_at:
 		_finish_reload()
@@ -170,6 +174,10 @@ func get_reserve() -> int:
 	return int(reserve[current_weapon])
 
 
+func get_recoil_pitch() -> float:
+	return _recoil_pitch
+
+
 func get_weapon_stats(value: String) -> Dictionary:
 	return WEAPONS.get(value, {}).duplicate(true)
 
@@ -253,8 +261,8 @@ func _apply_recoil(degrees: float, _is_burst_round: bool) -> void:
 	# GoldSrc USP applies a 2-degree upward punch per shot. Glock's client punch is
 	# represented as a small provisional camera impulse until its event curve is ported.
 	var amount := deg_to_rad(degrees)
-	_player.set("pitch", clampf(float(_player.get("pitch")) + amount, deg_to_rad(-89.0), deg_to_rad(89.0)))
-	_camera.rotation.x = float(_player.get("pitch"))
+	_recoil_pitch = minf(_recoil_pitch + amount, deg_to_rad(8.0))
+	_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 
 
 func _find_damageable(collider: Object) -> Node:
