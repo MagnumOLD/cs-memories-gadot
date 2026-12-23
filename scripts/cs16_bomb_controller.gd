@@ -1,10 +1,14 @@
 extends Node
 class_name CS16BombController
+
+const WORLD_ITEM_SCENE := preload("res://scenes/world_item.tscn")
+const PLANTED_C4_SCENE := preload("res://models/items/c4_planted/worldmodel.scn")
 ## Classic single-carrier C4 planting, fuse and defuse rules for the de_dust2 prototype.
 
 enum BombState {
 	NONE,
 	CARRIED,
+	DROPPED,
 	PLANTING,
 	PLANTED,
 	DEFUSING,
@@ -51,7 +55,7 @@ func configure(state: CS16MatchState, purchases: CS16BuySystem, controlled_playe
 func assign_bomb(carrier: CharacterBody3D) -> bool:
 	if match_state == null or match_state.team != CS16MatchState.Team.TERRORISTS:
 		return false
-	if bomb_state not in [BombState.NONE, BombState.CARRIED]:
+	if bomb_state not in [BombState.NONE, BombState.CARRIED, BombState.DROPPED]:
 		return false
 	player = carrier
 	has_bomb = true
@@ -65,6 +69,39 @@ func clear_carried_bomb() -> void:
 		has_bomb = false
 		bomb_selected = false
 		_set_state(BombState.NONE)
+
+
+func drop_carried_bomb() -> bool:
+	if not has_bomb or bomb_state not in [BombState.CARRIED, BombState.PLANTING] or player == null:
+		return false
+	var world := get_parent()
+	if world == null:
+		return false
+	var dropped := WORLD_ITEM_SCENE.instantiate() as CS16WorldItem
+	if dropped == null:
+		return false
+	dropped.configure("c4")
+	world.add_child(dropped)
+	var forward := -player.global_basis.z
+	dropped.global_position = player.global_position + forward * 0.55 + Vector3.UP * 0.2
+	dropped.global_rotation.y = player.global_rotation.y
+	dropped.apply_central_impulse(forward * 0.06 + Vector3.UP * 0.06)
+	has_bomb = false
+	bomb_selected = false
+	_plant_started_at_msec = 0
+	_set_state(BombState.DROPPED)
+	return true
+
+
+func try_pickup_bomb(carrier: CharacterBody3D) -> bool:
+	if bomb_state != BombState.DROPPED or carrier == null or match_state == null:
+		return false
+	if match_state.team != CS16MatchState.Team.TERRORISTS or not carrier.is_in_group("cs16_team_t"):
+		return false
+	var damageable := carrier.get_node_or_null("CS16Damageable") as CS16Damageable
+	if damageable == null or not damageable.is_alive:
+		return false
+	return assign_bomb(carrier)
 
 
 func toggle_selection() -> bool:
@@ -119,6 +156,8 @@ func get_hud_text() -> String:
 	match bomb_state:
 		BombState.CARRIED:
 			return "C4 — нажми C, чтобы взять в руки" if not bomb_selected else ("C4 — зона " + current_bomb_site if in_bomb_zone() else "C4 — иди на точку A/B")
+		BombState.DROPPED:
+			return "C4 — бомба на земле"
 		BombState.PLANTING:
 			var elapsed := float(Time.get_ticks_msec() - _plant_started_at_msec) / 1000.0
 			return "УСТАНОВКА C4: %.1f сек." % maxf(0.0, PLANT_SECONDS - elapsed)
@@ -186,16 +225,12 @@ func _spawn_planted_device() -> void:
 		return
 	_planted_device = Node3D.new()
 	_planted_device.name = "CS16PlantedC4"
-	var case_mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.28, 0.075, 0.19)
-	var case_material := StandardMaterial3D.new()
-	case_material.albedo_color = Color(0.12, 0.14, 0.13)
-	case_material.metallic = 0.42
-	case_material.roughness = 0.62
-	box.material = case_material
-	case_mesh.mesh = box
-	_planted_device.add_child(case_mesh)
+	var original_model := PLANTED_C4_SCENE.instantiate() as Node3D
+	if original_model == null:
+		push_error("Could not instantiate the original CS16 planted C4 world model.")
+		return
+	original_model.name = "OriginalPlantedC4Model"
+	_planted_device.add_child(original_model)
 	var led := OmniLight3D.new()
 	led.name = "C4StatusLight"
 	led.position = Vector3(0.0, 0.08, 0.0)
