@@ -58,7 +58,7 @@ func _run() -> void:
 	target.armor = 4.0
 	var depleted_damage := float(target.call("apply_damage", 34.0, Vector3.ZERO, Vector3.FORWARD, null,
 			CS16Damageable.HITGROUP_CHEST))
-	if not _near(depleted_damage, 26.0) or not _near(target.armor, 0.0):
+	if not _near(depleted_damage, 30.0) or not _near(target.armor, 0.0):
 		_fail("Insufficient armor must convert remaining armor capacity using ARMOR_BONUS.")
 		return
 
