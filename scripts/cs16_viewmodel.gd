@@ -53,14 +53,18 @@ func _ready() -> void:
 		push_error("Could not initialize CS 1.6 viewmodel: " + weapon_name)
 
 
-func set_weapon(value: String) -> bool:
+func set_weapon(value: String, reset_state: bool = false) -> bool:
 	if not WEAPON_SCENES.has(value):
 		push_warning("Unsupported CS 1.6 viewmodel: " + value)
 		return false
-	if value == weapon_name and animation_ready and model_instance != null:
+	if value == weapon_name and animation_ready and model_instance != null and not reset_state:
 		return true
-	if _silencer_states.has(weapon_name):
-		_silencer_states[weapon_name] = silenced
+	if reset_state:
+		if _silencer_states.has(value):
+			_silencer_states[value] = false
+	else:
+		if _silencer_states.has(weapon_name):
+			_silencer_states[weapon_name] = silenced
 
 	var packed := load(WEAPON_SCENES[value]) as PackedScene
 	if packed == null:
