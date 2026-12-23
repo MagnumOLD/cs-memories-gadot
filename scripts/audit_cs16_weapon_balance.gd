@@ -1,0 +1,158 @@
+extends SceneTree
+## Verifies weapon constants and timing against the pinned GoldSrc/ReGameDLL reference.
+
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const EXPECTED_WEAPONS := {
+	"usp": {"magazine_size": 12, "max_reserve": 100, "damage": 34.0, "silenced_damage": 30.0, "range_modifier": 0.79, "fire_interval": 0.15, "reload_time": 2.7, "max_speed": 250.0, "penetration_count": 1, "bullet_type": "45acp"},
+	"glock18": {"magazine_size": 20, "max_reserve": 120, "damage": 25.0, "range_modifier": 0.75, "fire_interval": 0.15, "reload_time": 2.2, "max_speed": 250.0, "penetration_count": 1, "bullet_type": "9mm", "recoil_degrees": 0.0, "burst_cycle_time": 0.5, "burst_shot_interval": 0.1},
+	"ak47": {"magazine_size": 30, "max_reserve": 90, "damage": 36.0, "range_modifier": 0.98, "fire_interval": 0.0955, "reload_time": 2.45, "max_speed": 221.0, "penetration_count": 2, "bullet_type": "762mm", "accuracy_divisor": 200.0, "accuracy_reset_delay": 1.9},
+	"m4a1": {"magazine_size": 30, "max_reserve": 90, "damage": 32.0, "silenced_damage": 33.0, "range_modifier": 0.97, "silenced_range_modifier": 0.95, "fire_interval": 0.0875, "reload_time": 3.05, "max_speed": 230.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 220.0, "accuracy_reset_delay": 1.5},
+	"galil": {"magazine_size": 35, "max_reserve": 90, "damage": 30.0, "range_modifier": 0.98, "fire_interval": 0.0875, "reload_time": 2.45, "max_speed": 240.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 200.0, "accuracy_reset_delay": 1.28},
+	"famas": {"magazine_size": 25, "max_reserve": 90, "damage": 30.0, "burst_damage": 34.0, "range_modifier": 0.96, "fire_interval": 0.0825, "reload_time": 3.3, "max_speed": 240.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 215.0, "accuracy_reset_delay": 1.1, "burst_cycle_time": 0.55, "burst_shot_interval": 0.1},
+	"aug": {"magazine_size": 30, "max_reserve": 90, "damage": 32.0, "range_modifier": 0.96, "fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.3, "max_speed": 240.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 215.0, "accuracy_reset_delay": 1.9},
+	"sg552": {"magazine_size": 30, "max_reserve": 90, "damage": 33.0, "range_modifier": 0.955, "fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.0, "max_speed": 235.0, "max_speed_scoped": 200.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 220.0, "accuracy_reset_delay": 2.0},
+	"awp": {"magazine_size": 10, "max_reserve": 30, "damage": 115.0, "range_modifier": 0.99, "fire_interval": 1.45, "reload_time": 2.5, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 3, "bullet_type": "338magnum", "recoil_degrees": 0.0},
+	"scout": {"magazine_size": 10, "max_reserve": 90, "damage": 75.0, "range_modifier": 0.98, "fire_interval": 1.25, "reload_time": 2.0, "max_speed": 260.0, "max_speed_scoped": 220.0, "penetration_count": 3, "bullet_type": "762mm", "recoil_degrees": 0.0},
+	"g3sg1": {"magazine_size": 20, "max_reserve": 90, "damage": 80.0, "range_modifier": 0.98, "fire_interval": 0.25, "reload_time": 3.5, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 3, "bullet_type": "762mm", "accuracy_start": 0.98, "accuracy_max": 0.98},
+	"sg550": {"magazine_size": 30, "max_reserve": 90, "damage": 70.0, "range_modifier": 0.98, "fire_interval": 0.25, "reload_time": 3.35, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 2, "bullet_type": "556mm"},
+}
+
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+
+func _run_audit() -> void:
+	await process_frame
+	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
+	root.add_child(player)
+	player.set_physics_process(false)
+	await process_frame
+	var controller := player.get_node_or_null("WeaponController") as CS16WeaponController
+	if controller == null:
+		_fail("Could not instantiate CS16 weapon controller.")
+		return
+
+	for weapon_name in EXPECTED_WEAPONS:
+		if not CS16WeaponController.WEAPONS.has(weapon_name):
+			_fail("Missing weapon configuration: " + weapon_name)
+			return
+		var actual: Dictionary = CS16WeaponController.WEAPONS[weapon_name]
+		var expected: Dictionary = EXPECTED_WEAPONS[weapon_name]
+		for field in expected:
+			if not actual.has(field):
+				_fail("%s is missing reference field %s." % [weapon_name, field])
+				return
+			var expected_value: Variant = expected[field]
+			var actual_value: Variant = actual[field]
+			if typeof(expected_value) == TYPE_FLOAT:
+				if not _close(float(actual_value), float(expected_value)):
+					_fail("%s %s mismatch: expected %s, got %s." % [weapon_name, field, expected_value, actual_value])
+					return
+			elif actual_value != expected_value:
+				_fail("%s %s mismatch: expected %s, got %s." % [weapon_name, field, expected_value, actual_value])
+				return
+
+	var movement_state: Variant = player.get("state")
+	if movement_state == null:
+		_fail("GoldSrc movement state is missing from player.")
+		return
+	movement_state.on_floor = true
+	movement_state.is_crouched = false
+	player.velocity = Vector3.ZERO
+	controller._scope_enabled = false
+	controller.current_weapon = "awp"
+	if not _close(controller._calculate_spread(), 0.081):
+		_fail("Unscoped AWP standing spread does not include the original 0.08 penalty.")
+		return
+	controller._scope_enabled = true
+	if not _close(controller._calculate_spread(), 0.001):
+		_fail("Scoped AWP standing spread does not match the original 0.001 base.")
+		return
+	controller.current_weapon = "scout"
+	controller._scope_enabled = false
+	if not _close(controller._calculate_spread(), 0.032):
+		_fail("Unscoped Scout standing spread does not include the original 0.025 penalty.")
+		return
+	controller._scope_enabled = true
+	if not _close(controller._calculate_spread(), 0.007):
+		_fail("Scoped Scout standing spread does not match the original 0.007 base.")
+		return
+	controller.current_weapon = "g3sg1"
+	controller.accuracy = 0.98
+	controller._scope_enabled = false
+	if not _close(controller._calculate_spread(), 0.0261):
+		_fail("Unscoped G3SG1 standing spread does not match the original accuracy/zoom formula.")
+		return
+	controller._scope_enabled = true
+	if not _close(controller._calculate_spread(), 0.0011):
+		_fail("Scoped G3SG1 standing spread does not match the original accuracy formula.")
+		return
+	controller.current_weapon = "sg550"
+	controller.accuracy = 0.9
+	controller._scope_enabled = false
+	if not _close(controller._calculate_spread(), 0.03):
+		_fail("Unscoped SG550 standing spread does not match the original accuracy/zoom formula.")
+		return
+	controller._scope_enabled = true
+	if not _close(controller._calculate_spread(), 0.005):
+		_fail("Scoped SG550 standing spread does not match the original accuracy formula.")
+		return
+
+	for weapon_name in ["ak47", "m4a1", "galil", "famas", "aug", "sg552"]:
+		controller.current_weapon = weapon_name
+		controller._rifle_shots_fired[weapon_name] = 5
+		controller.accuracy = 1.25
+		controller.last_fire_time = controller._now() - float(CS16WeaponController.WEAPONS[weapon_name].accuracy_reset_delay) - 0.1
+		controller._process(0.016)
+		if int(controller._rifle_shots_fired[weapon_name]) != 0 or not _close(controller.accuracy, float(CS16WeaponController.WEAPONS[weapon_name].accuracy_start)) or controller.last_fire_time >= 0.0:
+			_fail(weapon_name + " did not recover its original accuracy after the GoldSrc idle-reset delay.")
+			return
+
+	controller.set_starting_weapon("glock18")
+	controller.burst_mode = true
+	var glock_started := controller._now()
+	if not controller.try_fire():
+		_fail("Glock18 burst test could not fire its first shot.")
+		return
+	if controller.burst_shots_remaining != 2 or not _close(controller.next_fire_time - controller.last_fire_time, 0.5) or not _close(controller.burst_next_shot_at - controller.last_fire_time, 0.1):
+		_fail("Glock18 burst cadence or cycle delay does not match GoldSrc.")
+		return
+
+	controller.set_starting_weapon("famas")
+	controller.burst_mode = true
+	if not controller.try_fire():
+		_fail("FAMAS burst test could not fire its first shot.")
+		return
+	if controller.burst_shots_remaining != 2 or not _close(controller.next_fire_time - controller.last_fire_time, 0.55) or not _close(controller.burst_next_shot_at - controller.last_fire_time, 0.1):
+		_fail("FAMAS burst cadence or cycle delay does not match GoldSrc.")
+		return
+
+	controller.set_starting_weapon("awp")
+	controller._scope_level = 1
+	controller._scope_enabled = true
+	controller._camera.fov = 40.0
+	var scope_start := controller._now()
+	controller._begin_scope_resume(scope_start)
+	if controller._scope_enabled or not _close(controller._camera.fov, controller._default_camera_fov) or not _close(controller._player.game_speed_scale, float(CS16WeaponController.WEAPONS.awp.max_speed) / 320.0):
+		_fail("Scoped AWP did not temporarily return to default FOV/speed after firing.")
+		return
+	controller._scope_resume_at = controller._now() - 0.01
+	controller._process(0.016)
+	if not controller._scope_enabled or not _close(controller._camera.fov, 40.0) or not _close(controller._player.game_speed_scale, float(CS16WeaponController.WEAPONS.awp.max_speed_scoped) / 320.0):
+		_fail("AWP did not resume its previous zoom level after its original fire delay.")
+		return
+
+	player.queue_free()
+	await process_frame
+	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; scoped spread, accuracy recovery, Glock/FAMAS burst cadence and AWP zoom recovery are verified.")
+	quit(0)
+
+
+func _close(actual: float, expected: float) -> bool:
+	return absf(actual - expected) <= 0.0001
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
