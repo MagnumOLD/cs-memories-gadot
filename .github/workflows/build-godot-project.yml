@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: godot-portable-project
+  group: godot-project-bootstrap
   cancel-in-progress: true
 
 jobs:
