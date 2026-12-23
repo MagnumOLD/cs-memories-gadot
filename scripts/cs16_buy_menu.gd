@@ -43,7 +43,8 @@ func show_team_selection() -> void:
 	buy_panel.visible = false
 	team_panel.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	team_panel.get_child(0).get_child(2).grab_focus()
+	var first_team_button := team_panel.get_child(0).get_child(2) as Button
+	first_team_button.grab_focus()
 
 
 func show_buy_menu() -> void:
