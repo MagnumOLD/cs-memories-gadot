@@ -317,15 +317,32 @@ func set_starting_weapon(weapon_name: String) -> bool:
 	var stats: Dictionary = WEAPONS[weapon_name]
 	magazine[weapon_name] = int(stats.magazine_size)
 	reserve[weapon_name] = int(stats.starting_reserve)
+	burst_mode = false
+	silenced = false
+	accuracy = 0.92
+	last_fire_time = -1.0
+	next_fire_time = 0.0
+	action_lock_until = 0.0
+	reload_finishes_at = -1.0
+	burst_shots_remaining = 0
+	burst_next_shot_at = 0.0
+	_recoil_pitch = 0.0
+	_recoil_yaw_degrees = 0.0
+	_reload_sound_midpoint_at = -1.0
+	_reload_sound_midpoint_played = false
+	for rifle in _rifle_shots_fired:
+		_rifle_shots_fired[rifle] = 0
+		_rifle_recoil_direction[rifle] = 1
+	_scope_enabled = false
+	_scope_level = 0
+	if _camera != null:
+		_camera.fov = _default_camera_fov
 	if current_weapon != weapon_name:
 		current_weapon = weapon_name
-		_scope_enabled = false
-		_scope_level = 0
-		_camera.fov = _default_camera_fov
 		if not _viewmodel.set_weapon(weapon_name):
 			return false
 		weapon_changed.emit(current_weapon)
-		_emit_ammo()
+	_emit_ammo()
 	return true
 
 
