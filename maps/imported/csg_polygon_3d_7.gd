@@ -1,6 +1,7 @@
 extends CSGPolygon3D
 
 # Temporary one-sided roof test controller.
+# The CI headless audit loads this scene and checks the generated upper cap.
 # This script is attached to CSGPolygon3D7, but tests CSGPolygon3D2.
 # It never changes the source roof's polygon, transform, scale, rotation, or depth.
 
