@@ -112,7 +112,7 @@ const WEAPONS := {
 		"magazine_size": 20, "max_reserve": 90, "starting_reserve": 90,
 		"damage": 80.0, "range": 8192.0, "range_modifier": 0.98,
 		"fire_interval": 0.25, "reload_time": 3.5, "empty_interval": 0.2,
-		"accuracy_start": 0.98, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
+		"accuracy_start": 0.2, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
 		"accuracy_base": 0.0, "accuracy_max": 0.98,
 		"penetration_count": 3, "bullet_type": "762mm",
 		"penetration_power": 39, "penetration_distance": 5000.0,
@@ -637,8 +637,8 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	if not is_burst_round:
 		if not is_rifle and last_fire_time >= 0.0:
 			accuracy -= (float(data.accuracy_recovery_interval) - (now - last_fire_time)) * float(data.accuracy_recovery_rate)
-		elif current_weapon == "g3sg1" and last_fire_time >= 0.0:
-			accuracy = minf((now - last_fire_time) * 0.3 + 0.55, 0.98)
+		elif current_weapon == "g3sg1":
+			accuracy = minf((now - last_fire_time) * 0.3 + 0.55, 0.98) if last_fire_time >= 0.0 else 0.98
 		elif current_weapon == "sg550" and last_fire_time >= 0.0:
 			accuracy = minf((now - last_fire_time) * 0.35 + 0.65, 0.98)
 		if is_rifle:
