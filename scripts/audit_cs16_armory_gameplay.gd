@@ -15,6 +15,16 @@ const EXPECTED_RELOADS := {
 	"galil": 2.45, "famas": 3.3, "aug": 3.3, "sg552": 3.0,
 	"awp": 2.5, "scout": 2.0, "g3sg1": 3.5, "sg550": 3.35,
 }
+const EXPECTED_STANDING_RECOIL := {
+	"ak47": {"up": 1.0, "lateral": 0.375},
+	"m4a1": {"up": 0.65, "lateral": 0.35},
+	"galil": {"up": 0.65, "lateral": 0.35},
+	"famas": {"up": 0.625, "lateral": 0.375},
+	"aug": {"up": 0.625, "lateral": 0.375},
+	"sg552": {"up": 0.625, "lateral": 0.375},
+	"awp": {"up": 2.0, "lateral": 0.0},
+	"scout": {"up": 2.0, "lateral": 0.0},
+}
 
 
 func _initialize() -> void:
@@ -36,6 +46,12 @@ func _run_audit() -> void:
 	if controller == null or viewmodel == null or camera == null:
 		_fail("Live player is missing its weapon controller, viewmodel or camera.")
 		return
+	player.set_physics_process(false)
+	player.velocity = Vector3.ZERO
+	var player_state: Variant = player.get("state")
+	if player_state != null:
+		player_state.on_floor = true
+		player_state.is_crouched = false
 
 	for weapon in ARMORY:
 		var stats := controller.get_weapon_stats(weapon)
@@ -78,14 +94,22 @@ func _run_audit() -> void:
 		controller.set("_recoil_pitch", 0.0)
 		controller.set("_recoil_yaw_degrees", 0.0)
 		controller._rifle_shots_fired[weapon] = 0
+		controller._rifle_recoil_direction[weapon] = 1
 		if not controller.try_fire() or controller.get_magazine() != EXPECTED_MAGAZINES[weapon] - 1:
 			_fail(weapon + " did not fire or consume exactly one round.")
 			return
 		var recoil_pitch := controller.get_recoil_pitch()
-		var recoil_yaw := absf(float(controller.get("_recoil_yaw_degrees")))
-		if recoil_pitch <= 0.0 and recoil_yaw <= 0.001:
-			_fail(weapon + " fired without applying a recoil impulse.")
-			return
+		var recoil_yaw := float(controller.get("_recoil_yaw_degrees"))
+		var recoil_up_degrees := rad_to_deg(recoil_pitch)
+		if weapon in ["g3sg1", "sg550"]:
+			if recoil_up_degrees < 0.74 or recoil_up_degrees > 1.76 or absf(recoil_yaw) > 0.76:
+				_fail(weapon + " random recoil does not match the ReGameDLL CS16 range.")
+				return
+		else:
+			var expected_recoil: Dictionary = EXPECTED_STANDING_RECOIL[weapon]
+			if absf(recoil_up_degrees - float(expected_recoil.up)) > 0.01 or absf(recoil_yaw - float(expected_recoil.lateral)) > 0.01:
+				_fail(weapon + " standing recoil does not match the pinned ReGameDLL CS16 profile.")
+				return
 		controller.set("action_lock_until", 0.0)
 		controller.set("next_fire_time", 0.0)
 		if not controller.try_reload():
