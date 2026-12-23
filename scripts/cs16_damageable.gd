@@ -6,6 +6,7 @@ signal damaged(health_damage: float, remaining_health: float, source: Node)
 signal armor_damaged(armor_damage: float, remaining_armor: float, source: Node)
 signal headshot(source: Node, helmet_stopped: bool)
 signal died(source: Node)
+signal shield_blocked(source: Node)
 
 const HITGROUP_GENERIC := 0
 const HITGROUP_HEAD := 1
@@ -15,6 +16,7 @@ const HITGROUP_LEFT_ARM := 4
 const HITGROUP_RIGHT_ARM := 5
 const HITGROUP_LEFT_LEG := 6
 const HITGROUP_RIGHT_LEG := 7
+const HITGROUP_SHIELD := 8
 
 const ARMOR_RATIO := 0.5
 const ARMOR_BONUS := 0.5
@@ -27,11 +29,14 @@ const HITGROUP_MULTIPLIERS := {
 	HITGROUP_RIGHT_ARM: 1.0,
 	HITGROUP_LEFT_LEG: 0.75,
 	HITGROUP_RIGHT_LEG: 0.75,
+	HITGROUP_SHIELD: 1.0,
 }
 
 @export_range(1.0, 10000.0, 1.0) var max_health := 100.0
 @export_range(0.0, 100.0, 1.0) var armor := 0.0
 @export var has_helmet := false
+@export var has_shield := false
+@export var shield_drawn := false
 
 var health := 100.0
 var is_alive := true
@@ -51,6 +56,11 @@ func apply_damage(amount: float, hit_position: Vector3 = Vector3.ZERO,
 		return 0.0
 
 	last_hitgroup = hitgroup if HITGROUP_MULTIPLIERS.has(hitgroup) else HITGROUP_GENERIC
+	if last_hitgroup == HITGROUP_SHIELD and has_shield and shield_drawn:
+		last_health_damage = 0.0
+		last_armor_damage = 0.0
+		shield_blocked.emit(source)
+		return 0.0
 	var damage := amount * float(HITGROUP_MULTIPLIERS[last_hitgroup])
 	var health_damage := damage
 	var armor_damage := 0.0
@@ -68,6 +78,7 @@ func apply_damage(amount: float, hit_position: Vector3 = Vector3.ZERO,
 		else:
 			armor = maxf(0.0, armor - armor_damage)
 
+	health_damage = float(int(health_damage))
 	last_health_damage = health_damage
 	last_armor_damage = armor_damage
 	health = maxf(0.0, health - health_damage)
