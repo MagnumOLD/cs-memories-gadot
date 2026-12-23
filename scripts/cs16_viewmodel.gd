@@ -5,6 +5,7 @@ class_name CS16ViewModel
 
 const VIEWMODEL_LAYER := 4
 const VIEWMODEL_OFFSET := Vector3(0.0, -0.15, -0.5)
+const VIEWMODEL_YAW_CORRECTION_DEGREES := 90.0
 const WEAPON_SCENES := {
 	"glock18": "res://models/weapons/glock18/viewmodel.scn",
 	"usp": "res://models/weapons/usp/viewmodel.scn",
@@ -36,6 +37,7 @@ func _ready() -> void:
 	# Keep the world visible, hide the local third-person body, and render the viewmodel.
 	_camera.cull_mask = 1 | VIEWMODEL_LAYER
 	position = VIEWMODEL_OFFSET
+	rotation.y = deg_to_rad(VIEWMODEL_YAW_CORRECTION_DEGREES)
 	if not set_weapon(weapon_name):
 		push_error("Could not initialize CS 1.6 viewmodel: " + weapon_name)
 
