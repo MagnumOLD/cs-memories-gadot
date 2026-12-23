@@ -307,6 +307,70 @@ func switch_weapon(value: String) -> bool:
 	return true
 
 
+func set_starting_weapon(weapon_name: String) -> bool:
+	if not WEAPONS.has(weapon_name):
+		return false
+	owned_weapons = [weapon_name]
+	for weapon in WEAPONS:
+		magazine[weapon] = 0
+		reserve[weapon] = 0
+	var stats: Dictionary = WEAPONS[weapon_name]
+	magazine[weapon_name] = int(stats.magazine_size)
+	reserve[weapon_name] = int(stats.starting_reserve)
+	if current_weapon != weapon_name:
+		current_weapon = weapon_name
+		_scope_enabled = false
+		_scope_level = 0
+		_camera.fov = _default_camera_fov
+		if not _viewmodel.set_weapon(weapon_name):
+			return false
+		weapon_changed.emit(current_weapon)
+		_emit_ammo()
+	return true
+
+
+func purchase_weapon(weapon_name: String) -> bool:
+	if not WEAPONS.has(weapon_name):
+		return false
+	var primary_weapons := ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
+	var is_primary := weapon_name in primary_weapons
+	var replaced: Array[String] = []
+	for owned in owned_weapons:
+		if (is_primary and owned in primary_weapons) or (not is_primary and owned in ["usp", "glock18"]):
+			replaced.append(owned)
+	for old_weapon in replaced:
+		owned_weapons.erase(old_weapon)
+	if not owned_weapons.has(weapon_name):
+		owned_weapons.append(weapon_name)
+	var stats: Dictionary = WEAPONS[weapon_name]
+	magazine[weapon_name] = int(stats.magazine_size)
+	reserve[weapon_name] = int(stats.starting_reserve)
+	var previous_action_lock := action_lock_until
+	var previous_next_fire := next_fire_time
+	action_lock_until = 0.0
+	next_fire_time = 0.0
+	if not switch_weapon(weapon_name):
+		action_lock_until = previous_action_lock
+		next_fire_time = previous_next_fire
+		for old_weapon in replaced:
+			if not owned_weapons.has(old_weapon):
+				owned_weapons.append(old_weapon)
+		return false
+	return true
+
+
+func buy_ammo() -> int:
+	if not WEAPONS.has(current_weapon):
+		return 0
+	var stats: Dictionary = WEAPONS[current_weapon]
+	var previous := int(reserve[current_weapon])
+	reserve[current_weapon] = int(stats.max_reserve)
+	var added := int(reserve[current_weapon]) - previous
+	if added > 0:
+		_emit_ammo()
+	return added
+
+
 func try_secondary() -> bool:
 	var now := _now()
 	if not _ready_for_action(now) or now < next_fire_time:
