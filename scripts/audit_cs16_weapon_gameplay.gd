@@ -46,6 +46,13 @@ func _run_audit() -> void:
 	if controller.current_weapon != "usp" or controller.get_magazine() != 12 or controller.get_reserve() != 24:
 		_fail("USP starting weapon state must be 12/24.")
 		return
+	var audit_ray := PhysicsRayQueryParameters3D.create(
+		player.get_node("Camera3D").global_position,
+		player.get_node("Camera3D").global_position + Vector3(0.0, 0.0, -20.0),
+		3, [player.get_rid()]
+	)
+	print("Weapon audit target=", target.global_position, " camera=", player.get_node("Camera3D").global_position,
+		" direct_ray=", player.get_world_3d().direct_space_state.intersect_ray(audit_ray))
 
 	if not controller.try_fire():
 		_fail("USP refused its first valid shot.")
