@@ -252,7 +252,7 @@ func _spread_direction(spread: float) -> Vector3:
 func _apply_recoil(degrees: float, _is_burst_round: bool) -> void:
 	# GoldSrc USP applies a 2-degree upward punch per shot. Glock's client punch is
 	# represented as a small provisional camera impulse until its event curve is ported.
-	var amount := degrees_to_radians(degrees)
+	var amount := deg_to_rad(degrees)
 	_player.set("pitch", clampf(float(_player.get("pitch")) + amount, deg_to_rad(-89.0), deg_to_rad(89.0)))
 	_camera.rotation.x = float(_player.get("pitch"))
 
