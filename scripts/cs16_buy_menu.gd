@@ -22,6 +22,8 @@ var team_panel: PanelContainer
 var buy_panel: PanelContainer
 var selected_category := "pistols"
 var visible_menu := false
+var hud_label: Label
+var _refresh_elapsed := 0.0
 
 
 func configure(state: CS16MatchState, purchases: CS16BuySystem,
@@ -72,7 +74,12 @@ func toggle_buy_menu() -> void:
 func _build_ui() -> void:
 	var full_rect := Control.new()
 	full_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	full_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(full_rect)
+	hud_label = Label.new()
+	hud_label.position = Vector2(18, 18)
+	hud_label.add_theme_font_size_override("font_size", 18)
+	full_rect.add_child(hud_label)
 
 	team_panel = PanelContainer.new()
 	team_panel.custom_minimum_size = Vector2(360, 190)
@@ -150,6 +157,22 @@ func _build_ui() -> void:
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	buy_box.add_child(footer)
 	buy_panel.visible = false
+
+
+
+func _process(delta: float) -> void:
+	if match_state == null or hud_label == null:
+		return
+	if match_state.team == MATCH_STATE_SCRIPT.Team.NONE:
+		hud_label.text = ""
+	else:
+		var team_name := "CT" if match_state.team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "T"
+		hud_label.text = "%s   $%d" % [team_name, match_state.money]
+	if visible_menu:
+		_refresh_elapsed += delta
+		if _refresh_elapsed >= 0.35:
+			_refresh_elapsed = 0.0
+			_refresh_items()
 
 
 func _select_team(team_value: int) -> void:
