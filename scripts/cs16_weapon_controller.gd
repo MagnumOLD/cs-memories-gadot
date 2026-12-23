@@ -490,6 +490,50 @@ func drop_current_weapon() -> bool:
 	return true
 
 
+func drop_primary_on_death() -> bool:
+	var dropped_name := ""
+	if current_weapon in PRIMARY_WEAPONS:
+		dropped_name = current_weapon
+	else:
+		for owned in owned_weapons:
+			if owned in PRIMARY_WEAPONS:
+				dropped_name = owned
+				break
+	if dropped_name.is_empty() or _player == null:
+		return false
+	var world := _player.get_parent()
+	if world == null:
+		return false
+	var dropped := WORLD_WEAPON_SCENE.instantiate() as CS16WorldWeapon
+	if dropped == null:
+		return false
+	dropped.configure(dropped_name, int(magazine[dropped_name]), int(reserve[dropped_name]))
+	world.add_child(dropped)
+	var forward := -_player.global_basis.z
+	dropped.global_position = _player.global_position + forward * 0.8 + Vector3.UP * 0.3
+	dropped.global_rotation.y = _player.global_rotation.y
+	dropped.apply_central_impulse(forward * 0.12 + Vector3.UP * 0.04)
+	owned_weapons.erase(dropped_name)
+	if current_weapon == dropped_name:
+		var fallback := ""
+		for owned in owned_weapons:
+			if owned in PISTOL_WEAPONS:
+				fallback = owned
+				break
+		if not fallback.is_empty() and _viewmodel != null and _viewmodel.set_weapon(fallback, true):
+			current_weapon = fallback
+			silenced = _viewmodel.silenced
+			accuracy = float(WEAPONS[current_weapon].accuracy_start)
+			_scope_enabled = false
+			_scope_level = 0
+			if _camera != null:
+				_camera.fov = _default_camera_fov
+			_update_scope_overlay()
+			weapon_changed.emit(current_weapon)
+			_emit_ammo()
+	return true
+
+
 func pickup_weapon(value: String, magazine_ammo: int, reserve_ammo: int) -> bool:
 	if not WEAPONS.has(value) or owned_weapons.has(value):
 		return false
@@ -919,7 +963,10 @@ func _play_sound(filename: String) -> void:
 
 
 func _ready_for_action(now: float) -> bool:
-	return _player != null and _viewmodel != null and reload_finishes_at < 0.0 and now >= action_lock_until
+	if _player == null or _viewmodel == null or reload_finishes_at >= 0.0 or now < action_lock_until:
+		return false
+	var damageable := _player.get_node_or_null("CS16Damageable") as CS16Damageable
+	return damageable == null or damageable.is_alive
 
 
 func _emit_ammo() -> void:
