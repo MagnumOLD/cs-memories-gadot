@@ -17,12 +17,14 @@ const STARTING_MONEY := 800
 const MAX_MONEY := 16000
 const ROUND_WIN_REWARD := 3250
 const LOSS_BONUSES := [1400, 1900, 2400, 2900, 3400]
+const BUY_TIME_SECONDS := 15.0
 
 var team: Team = Team.NONE
 var money := STARTING_MONEY
 var round_number := 0
 var loss_streak := 0
 var round_active := false
+var round_started_at_msec := 0
 
 
 func select_team(value: Team) -> bool:
@@ -36,7 +38,13 @@ func select_team(value: Team) -> bool:
 
 
 func can_buy() -> bool:
-	return team != Team.NONE and round_active
+	return team != Team.NONE and round_active and get_buy_time_remaining() > 0.0
+
+
+func get_buy_time_remaining() -> float:
+	if not round_active:
+		return 0.0
+	return maxf(0.0, BUY_TIME_SECONDS - float(Time.get_ticks_msec() - round_started_at_msec) / 1000.0)
 
 
 func can_afford(price: int) -> bool:
@@ -67,6 +75,7 @@ func start_round() -> bool:
 		return false
 	round_number += 1
 	round_active = true
+	round_started_at_msec = Time.get_ticks_msec()
 	round_started.emit(round_number)
 	return true
 
