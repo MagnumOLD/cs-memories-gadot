@@ -157,7 +157,12 @@ func _run_audit() -> void:
 			if absf(float(controller.get_weapon_stats("famas").burst_damage) - 34.0) > 0.001:
 				_fail("FAMAS burst damage does not match the ReGameDLL reference.")
 				return
-			await create_timer(0.25).timeout
+			# Advance the scheduled burst deterministically in headless CI.
+			# The runtime controller still uses its normal 100 ms cadence; the audit
+			# forces each due timestamp to avoid wall-clock scheduling jitter.
+			for _burst_round in range(2):
+				controller.set("burst_next_shot_at", 0.0)
+				controller.call("_process", 0.0)
 			if controller.get_magazine() != EXPECTED_MAGAZINES[weapon] - 3 or int(controller.get("burst_shots_remaining")) != 0:
 				_fail("FAMAS burst did not execute exactly three shots and consume three rounds.")
 				return
