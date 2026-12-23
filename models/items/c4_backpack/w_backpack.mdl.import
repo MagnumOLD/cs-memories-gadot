@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://cqanyyruvbcid"
+path="res://.godot/imported/w_backpack.mdl-f13dec1390e10020fa85132b09877864.scn"
+
+[deps]
+
+source_file="res://models/items/c4_backpack/w_backpack.mdl"
+dest_files=["res://.godot/imported/w_backpack.mdl-f13dec1390e10020fa85132b09877864.scn"]
+
+[params]
+
+scale_factor=0.025
