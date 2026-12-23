@@ -24,3 +24,17 @@
 - The playable preview loads `res://maps/imported/de_dust_2_roof_work.tscn`.
 - The old imported `maps/imported/de_dust2.scn` is no longer the playable map source.
 - The portable build workflow validates the authored scene, runs the roof audit, and packages the project. It does not download, import, inspect, or rebuild from the original BSP.
+
+## Original CS 1.6 map: reference-only policy
+
+The original CS 1.6 map and its source assets remain useful reference material. They may be consulted to measure or verify gameplay characteristics against the user's authored map, including:
+
+- player movement speed, directions, jump height, jump distance, and traversal distances;
+- numeric scale, clearances, passage widths, heights, and distances between gameplay landmarks;
+- route connectivity, accessible areas, and intended player traversal;
+- gameplay point placement and the behavior or interaction of map objects;
+- collision and movement behavior where the original game provides a useful baseline.
+
+This is a reference-only use. The user's authored map remains authoritative for all current geometry and visual design. Do not copy, restore, replace, or regenerate its geometry from the original BSP or imported original-map scenes. In particular, never replace user-authored roofs, walls, surfaces, modified structures, or other edited elements with their original counterparts. Numerical measurements and behavioral observations may inform deliberate future edits, but any actual map change must preserve the user's authored work and follow the project's approval rules.
+
+CI may inspect original reference resources for comparison or validation when needed, but must not use them to rebuild or overwrite the playable map. The runtime map path remains res://maps/imported/de_dust_2_roof_work.tscn.
