@@ -1,0 +1,76 @@
+extends SceneTree
+## Runtime integration audit for team-specific CS16 purchases.
+
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const MATCH_STATE := preload("res://scripts/cs16_match_state.gd")
+const BUY_SYSTEM := preload("res://scripts/cs16_buy_system.gd")
+
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+
+func _run_audit() -> void:
+	await process_frame
+	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
+	if player == null:
+		_fail("Could not instantiate player for buy-system audit.")
+		return
+	get_root().add_child(player)
+	for _frame in range(3):
+		await process_frame
+	var controller := player.get_node("WeaponController") as CS16WeaponController
+	var damageable := player.get_node("CS16Damageable") as CS16Damageable
+	var state := MATCH_STATE.new()
+	var purchases := BUY_SYSTEM.new()
+	if controller == null or damageable == null:
+		_fail("Player is missing weapon controller or damageable.")
+		return
+	if not state.select_team(MATCH_STATE.Team.COUNTER_TERRORISTS) or not state.start_round():
+		_fail("Could not initialize CT round.")
+		return
+	controller.set_starting_weapon("usp")
+	state.add_money(5000)
+	purchases.set_buy_zone(MATCH_STATE.Team.COUNTER_TERRORISTS, true)
+	if not purchases.purchase("m4a1", state.team, state, controller, damageable):
+		_fail("CT could not buy an affordable M4A1 in its buy zone.")
+		return
+	if state.money != 2700 or controller.current_weapon != "m4a1":
+		_fail("M4A1 purchase did not equip weapon and deduct $3100.")
+		return
+	if controller.owned_weapons != ["m4a1"]:
+		_fail("Primary weapon purchase did not replace the previous primary slot.")
+		return
+	if purchases.purchase("ak47", state.team, state, controller, damageable):
+		_fail("CT was allowed to buy the T-only AK-47.")
+		return
+	if purchases.purchase("defuser", MATCH_STATE.Team.TERRORISTS, state, controller, damageable):
+		_fail("Defuse kit was allowed for the T team.")
+		return
+	if not purchases.purchase("kevlar", state.team, state, controller, damageable):
+		_fail("CT could not buy Kevlar.")
+		return
+	if damageable.armor != 100.0 or state.money != 2050:
+		_fail("Kevlar purchase did not apply 100 armor and deduct $650.")
+		return
+	purchases.set_buy_zone(MATCH_STATE.Team.TERRORISTS, true)
+	if purchases.purchase("m4a1", state.team, state, controller, damageable):
+		_fail("Purchase was allowed from the opposing team's buy zone.")
+		return
+	purchases.set_buy_zone(MATCH_STATE.Team.COUNTER_TERRORISTS, false)
+	if purchases.purchase("awp", state.team, state, controller, damageable):
+		_fail("Purchase was allowed outside a buy zone.")
+		return
+	state.finish_round(MATCH_STATE.Team.COUNTER_TERRORISTS)
+	if purchases.purchase("awp", state.team, state, controller, damageable):
+		_fail("Purchase was allowed after the round ended.")
+		return
+	print("CS16 buy-system audit passed: CT/T restrictions, buy zone, round buy time, money deduction, primary slot replacement and Kevlar.")
+	player.queue_free()
+	await process_frame
+	quit(0)
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
