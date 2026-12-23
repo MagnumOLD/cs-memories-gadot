@@ -90,23 +90,38 @@ func _ready() -> void:
 		push_error("CS16WeaponController requires the existing CS16ViewModel.")
 		return
 	_rng.randomize()
+	_weapon_audio = AudioStreamPlayer.new()
+	_weapon_audio.name = "WeaponAudio"
+	_weapon_audio.volume_db = -2.0
+	add_child(_weapon_audio)
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
 	_emit_ammo()
 
 
 func _process(delta: float) -> void:
-	_recoil_pitch = move_toward(_recoil_pitch, 0.0, deg_to_rad(8.0) * delta)
+	var rifle_recovery := current_weapon in ["ak47", "m4a1"]
+	var recovery_rate := 20.0 if rifle_recovery else 8.0
+	_recoil_pitch = move_toward(_recoil_pitch, 0.0, deg_to_rad(recovery_rate) * delta)
+	_recoil_yaw_degrees = move_toward(_recoil_yaw_degrees, 0.0, recovery_rate * delta)
 	if _camera != null and _player != null:
 		_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
+		_camera.rotation.y = -deg_to_rad(_recoil_yaw_degrees)
 	var now := _now()
-	if reload_finishes_at >= 0.0 and now >= reload_finishes_at:
-		_finish_reload()
+	if reload_finishes_at >= 0.0:
+		if not _reload_sound_midpoint_played and now >= _reload_sound_midpoint_at:
+			_reload_sound_midpoint_played = true
+			_play_reload_insert_sound()
+		if now >= reload_finishes_at:
+			_finish_reload()
 	if burst_shots_remaining > 0 and now >= burst_next_shot_at and now >= action_lock_until:
 		_fire_one(now, true)
 		burst_shots_remaining -= 1
 		burst_next_shot_at = now + 0.1
 		if burst_shots_remaining == 0:
 			next_fire_time = maxf(next_fire_time, now + 0.5)
+	if current_weapon in ["ak47", "m4a1"] and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and now >= next_fire_time:
+			try_fire()
 
 
 func try_fire() -> bool:
