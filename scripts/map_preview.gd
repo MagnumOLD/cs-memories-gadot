@@ -56,7 +56,7 @@ func _configure_sun_light() -> void:
 	if directional_lights.is_empty():
 		sun = DirectionalLight3D.new()
 		sun.name = "SunLight"
-		map_instance.add_child(sun)
+		add_child(sun)
 	else:
 		# Prefer the explicitly named map light; otherwise reuse the first
 		# existing directional light instead of creating a duplicate.
