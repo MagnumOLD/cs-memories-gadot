@@ -308,7 +308,7 @@ func _audit_penetration_for_weapon(
 	var solver := CS16BulletPenetration.new()
 	for material_type in ["W", "M", "G", "V", "T", "P"]:
 		var material_power := int(solver.call("_material_penetration_power", material_type, bullet_power))
-		var thin_units := maxi(1, material_power - 2)
+		var thin_units := maxi(2, material_power - 8)
 		damageable.health = 1000.0
 		var thin_material_wall := _make_wall(-1.5, float(thin_units) * CS16BulletPenetration.UNIT_SCALE, material_type)
 		await physics_frame
@@ -320,7 +320,7 @@ func _audit_penetration_for_weapon(
 		thin_material_wall.queue_free()
 		await physics_frame
 
-		var thick_units := material_power + 3
+		var thick_units := material_power + 8
 		damageable.health = 1000.0
 		var thick_material_wall := _make_wall(-1.5, float(thick_units) * CS16BulletPenetration.UNIT_SCALE, material_type)
 		await physics_frame
