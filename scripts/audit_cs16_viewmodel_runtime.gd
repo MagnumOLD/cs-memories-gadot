@@ -1,0 +1,110 @@
+extends SceneTree
+## Headless integration audit for the first-person camera and original CS16 weapon viewmodels.
+
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const VIEWMODEL_LAYER := 4
+
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+
+func _run_audit() -> void:
+	await process_frame
+	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
+	if player == null:
+		_fail("Could not instantiate the live player scene.")
+		return
+	get_root().add_child(player)
+	for _frame in range(3):
+		await process_frame
+
+	var camera := player.get_node_or_null("Camera3D") as Camera3D
+	if camera == null:
+		_fail("Live player camera is missing.")
+		return
+	if camera.cull_mask != (1 | VIEWMODEL_LAYER):
+		_fail("First-person camera cull mask must include world and viewmodel, but exclude the local body.")
+		return
+	var viewmodel: Node = camera.get_node_or_null("ViewModel")
+	if viewmodel == null or not bool(viewmodel.get("animation_ready")):
+		_fail("Original CS16 viewmodel did not initialize under the first-person camera.")
+		return
+	if str(viewmodel.get("weapon_name")) != "usp":
+		_fail("CT first-person default weapon must be the original USP.")
+		return
+	if str(viewmodel.call("get_current_animation_name")) != "idle":
+		_fail("USP idle animation did not start.")
+		return
+
+	var animation_player := viewmodel.get("animation_player") as AnimationPlayer
+	if animation_player == null:
+		_fail("Viewmodel AnimationPlayer is missing.")
+		return
+	var idle := animation_player.get_animation("idle")
+	if idle == null or idle.loop_mode != Animation.LOOP_LINEAR:
+		_fail("USP idle animation must loop.")
+		return
+	if not _visual_layers_match(viewmodel):
+		_fail("Viewmodel geometry is not isolated on visual layer 3.")
+		return
+
+	if not bool(viewmodel.call("play_fire", false)) or str(viewmodel.call("get_current_animation_name")) != "shoot1":
+		_fail("USP fire animation mapping failed.")
+		return
+	if not bool(viewmodel.call("play_reload")) or str(viewmodel.call("get_current_animation_name")) != "reload":
+		_fail("USP reload animation mapping failed.")
+		return
+	if not bool(viewmodel.call("play_draw")) or str(viewmodel.call("get_current_animation_name")) != "draw":
+		_fail("USP draw animation mapping failed.")
+		return
+	if not bool(viewmodel.call("set_silenced", true)) or str(viewmodel.call("get_current_animation_name")) != "add_silencer":
+		_fail("USP silencer attachment animation mapping failed.")
+		return
+
+	if not bool(viewmodel.call("set_weapon", "glock18")):
+		_fail("Could not switch to the original Glock-18 viewmodel.")
+		return
+	if str(viewmodel.call("get_current_animation_name")) != "idle1":
+		_fail("Glock-18 idle animation did not start.")
+		return
+	if not bool(viewmodel.call("play_fire", false)) or str(viewmodel.call("get_current_animation_name")) != "shoot":
+		_fail("Glock-18 fire animation mapping failed.")
+		return
+	if not bool(viewmodel.call("play_fire", true)) or str(viewmodel.call("get_current_animation_name")) != "shoot_empty":
+		_fail("Glock-18 empty-fire animation mapping failed.")
+		return
+	if not bool(viewmodel.call("play_reload")) or str(viewmodel.call("get_current_animation_name")) != "reload":
+		_fail("Glock-18 reload animation mapping failed.")
+		return
+	if not bool(viewmodel.call("play_holster")) or str(viewmodel.call("get_current_animation_name")) != "holster":
+		_fail("Glock-18 holster animation mapping failed.")
+		return
+
+	if not bool(viewmodel.call("set_weapon", "usp")):
+		_fail("Could not switch back to the original USP viewmodel.")
+		return
+	if str(viewmodel.call("get_current_animation_name")) != "idle":
+		_fail("USP idle did not restore after weapon switching.")
+		return
+
+	print("CS16 first-person viewmodel audit passed: camera layers, USP/Glock18 models, idle, fire, empty-fire, reload, draw, holster and silencer sequences.")
+	player.queue_free()
+	await process_frame
+	quit(0)
+
+
+func _visual_layers_match(node: Node) -> bool:
+	if node is VisualInstance3D and (node as VisualInstance3D).layers != VIEWMODEL_LAYER:
+		return false
+	if node is GeometryInstance3D and (node as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		return false
+	for child in node.get_children():
+		if not _visual_layers_match(child):
+			return false
+	return true
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
