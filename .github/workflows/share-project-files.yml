@@ -21,11 +21,6 @@ on:
         required: false
         default: false
         type: boolean
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/share-project-files.yml"
 
 permissions:
   contents: write
