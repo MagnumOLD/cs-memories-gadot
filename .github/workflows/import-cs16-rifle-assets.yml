@@ -1,0 +1,136 @@
+name: Import original CS16 rifle assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-cs16-rifle-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: cs16-rifle-asset-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: 4.8-stable
+      SOURCE_RUN_ID: "51322961272"
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download the user's licensed CS 1.6 archive artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p incoming
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name licensed-cs16-archive --dir incoming
+          test -s incoming/hl.zip
+
+      - name: Extract and validate original rifle models, sounds and material table
+        run: |
+          set -euo pipefail
+          python scripts/import_cs16_rifle_assets.py incoming/hl.zip
+
+      - name: Back up and temporarily disambiguate duplicate MDL sequence names
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cs16-rifle-mdl-backup
+          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550; do
+            cp "models/weapons/$weapon/v_$weapon.mdl" "/tmp/cs16-rifle-mdl-backup/v_$weapon.mdl"
+          done
+          python scripts/patch_cs16_rifle_sequences.py models/weapons --backup-dir /tmp/cs16-rifle-mdl-backup/patcher-backup --manifest data/cs16_weapon_animation_manifest.json
+
+      - name: Download pinned GoldSrc MDL importer and Godot 4.8
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  godot.zip" | sha256sum --check
+          unzip -q godot.zip -d .godot-bin
+          chmod +x .godot-bin/Godot_v4.8-stable_linux.x86_64
+          curl --fail --location --retry 3 --output goldsrc-godot.zip "https://github.com/alanfischer/goldsrc-godot/releases/download/v0.4.0/goldsrc-godot-v0.4.0.zip"
+          mkdir -p /tmp/goldsrc-importer
+          unzip -q goldsrc-godot.zip -d /tmp/goldsrc-importer
+          importer_cfg="$(find /tmp/goldsrc-importer -path '*/addons/goldsrc/plugin.cfg' -print -quit)"
+          if [[ -z "$importer_cfg" ]]; then
+            echo "Pinned GoldSrc importer release does not contain its editor plugin."
+            exit 1
+          fi
+          importer_addon="${importer_cfg%/plugin.cfg}"
+          mkdir -p addons
+          cp -R "$importer_addon" addons/goldsrc
+          test -s addons/goldsrc/goldsrc.gdextension
+          test -s addons/goldsrc/plugin.cfg
+
+      - name: Enable the importer temporarily and import all original rifle MDLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp project.godot /tmp/cs16-project.godot
+          printf '\n[editor_plugins]\nenabled=PackedStringArray("res://addons/goldsrc/plugin.cfg")\n' >> project.godot
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit 2>&1 | tee rifle-mdl-import.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' rifle-mdl-import.log; then
+            echo "Godot reported an error while importing original rifle MDLs."
+            exit 1
+          fi
+
+      - name: Pack native viewmodel, playermodel and worldmodel scenes
+        run: |
+          set -euo pipefail
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_cs16_rifle_scenes.gd 2>&1 | tee rifle-scene-export.log
+          grep -q 'CS16 rifle model scene export passed' rifle-scene-export.log
+          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550; do
+            test -s "models/weapons/$weapon/viewmodel.scn"
+            test -s "models/weapons/$weapon/playermodel.scn"
+            test -s "models/weapons/$weapon/worldmodel.scn"
+          done
+
+      - name: Restore byte-identical original MDLs and remove temporary importer
+        run: |
+          set -euo pipefail
+          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550; do
+            cp "/tmp/cs16-rifle-mdl-backup/v_$weapon.mdl" "models/weapons/$weapon/v_$weapon.mdl"
+          done
+          cp /tmp/cs16-project.godot project.godot
+          rm -rf addons/goldsrc
+          rm -f .godot/extension_list.cfg
+          test ! -d addons/goldsrc
+          test ! -e .godot/extension_list.cfg
+
+      - name: Verify the original rifle MDLs were restored
+        run: |
+          set -euo pipefail
+          python scripts/import_cs16_rifle_assets.py incoming/hl.zip --root /tmp/cs16-rifle-source-check
+          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550; do
+            cmp "models/weapons/$weapon/v_$weapon.mdl" "/tmp/cs16-rifle-source-check/models/weapons/$weapon/v_$weapon.mdl"
+          done
+
+      - name: Commit imported original rifle resources to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
+            echo "main advanced during import; refusing to publish stale rifle assets."
+            exit 1
+          fi
+          git add models/weapons sound/weapons data/cs16_materials.txt data/cs16_rifle_source_audit.json data/cs16_weapon_animation_manifest.json
+          if git diff --cached --quiet; then
+            echo "Original rifle resources are already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "assets: import original CS16 rifle models and sounds"
+          git push origin HEAD:main
