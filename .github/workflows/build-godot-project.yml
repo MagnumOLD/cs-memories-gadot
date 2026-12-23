@@ -110,6 +110,9 @@ jobs:
       - name: Export authoritative authored map as binary de_dust2.scn
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
 
+      - name: Test shadows-only roof mode on an isolated scene copy
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/test_roof_shadows_only_isolated.gd
+
       - name: Audit authored roof geometry and visibility
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_roof_visibility.gd
 
