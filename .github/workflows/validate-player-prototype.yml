@@ -259,7 +259,9 @@ jobs:
       - name: Validate playable main scene without GDExtension
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
-          grep -q 'de_dust2 player prototype ready' godot-run.log
+          grep -q 'de_dust2 buy prototype ready' godot-run.log
+          grep -q 'Enabled original buy zone: func_buyzone_29 team=2' godot-run.log
+          grep -q 'Enabled original buy zone: func_buyzone_30 team=1' godot-run.log
           if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' godot-run.log; then
             echo 'Godot reported an error while starting the authored de_dust2 scene.'
             exit 1
