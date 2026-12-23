@@ -79,10 +79,14 @@ func _load_material_table() -> void:
 		push_warning("Original CS16 materials.txt is unavailable; BSP surfaces default to concrete.")
 		return
 	while not file.eof_reached():
-		var line := file.get_line().split("//", false)[0].strip_edges()
+		var line := file.get_line()
+		var comment_start := line.find("//")
+		if comment_start >= 0:
+			line = line.substr(0, comment_start)
+		line = line.strip_edges()
 		if line.is_empty():
 			continue
-		var fields := line.split(" ", false)
+		var fields := line.replace("\t", " ").split(" ", false)
 		if fields.size() < 2:
 			continue
 		var material_type := String(fields[0]).substr(0, 1).to_upper()
