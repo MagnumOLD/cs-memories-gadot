@@ -113,6 +113,15 @@ func _on_team_selected(team_value: int) -> void:
 	if angles.size() >= 2:
 		player.rotation.y = deg_to_rad(float(angles[1]) + BSP_IMPORTER_YAW_OFFSET_DEGREES)
 	player.velocity = Vector3.ZERO
+	var starting_weapon := "usp" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
+	if weapon_controller != null and not weapon_controller.set_starting_weapon(starting_weapon):
+		push_error("Could not initialize the selected team's CS 1.6 starting weapon: " + starting_weapon)
+		return
+	var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+	var starting_model := "urban" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "leet"
+	if player_visual != null and not player_visual.set_model(starting_model):
+		push_error("Could not initialize the selected team's classic player model: " + starting_model)
+		return
 	_register_player_team(team_value)
 	if bomb_controller != null:
 		if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS:
