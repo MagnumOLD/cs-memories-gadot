@@ -38,8 +38,8 @@ func _run_audit() -> void:
 	if state.money != 2700 or controller.current_weapon != "m4a1":
 		_fail("M4A1 purchase did not equip weapon and deduct $3100.")
 		return
-	if controller.owned_weapons != ["m4a1"]:
-		_fail("Primary weapon purchase did not replace the previous primary slot.")
+	if controller.owned_weapons != ["usp", "m4a1"]:
+		_fail("Primary purchase did not preserve the pistol and equip one primary slot.")
 		return
 	if purchases.purchase("ak47", state.team, state, controller, damageable):
 		_fail("CT was allowed to buy the T-only AK-47.")
