@@ -204,6 +204,7 @@ func _refresh_items() -> void:
 	if item_list == null:
 		return
 	for child in item_list.get_children():
+		item_list.remove_child(child)
 		child.queue_free()
 	money_label.text = "$%d" % match_state.money
 	var time_left := match_state.get_buy_time_remaining()
