@@ -1,0 +1,276 @@
+extends Node
+class_name CS16BombController
+## Classic single-carrier C4 planting, fuse and defuse rules for the de_dust2 prototype.
+
+enum BombState {
+	NONE,
+	CARRIED,
+	PLANTING,
+	PLANTED,
+	DEFUSING,
+	EXPLODED,
+	DEFUSED,
+}
+
+const PLANT_SECONDS := 3.0
+const BOMB_FUSE_SECONDS := 35.0
+const DEFUSE_SECONDS := 10.0
+const DEFUSE_WITH_KIT_SECONDS := 5.0
+const INTERACTION_RADIUS := 1.6
+const PLANT_MOVE_TOLERANCE := 0.18
+const EXPLOSION_RADIUS := 20.0
+
+signal bomb_state_changed(state: int)
+signal bomb_planted(site: String)
+signal bomb_timer_changed(seconds_left: float)
+signal round_result(winner: int)
+
+var match_state: CS16MatchState
+var buy_system: CS16BuySystem
+var player: CharacterBody3D
+var bomb_state := BombState.NONE
+var has_bomb := false
+var bomb_selected := false
+var current_bomb_site := ""
+var planted_position := Vector3.ZERO
+var _plant_started_at_msec := 0
+var _plant_origin := Vector3.ZERO
+var _planted_at_msec := 0
+var _defuse_started_at_msec := 0
+var _defuse_duration := DEFUSE_SECONDS
+var _planted_device: Node3D
+var _last_timer_second := -1
+
+
+func configure(state: CS16MatchState, purchases: CS16BuySystem, controlled_player: CharacterBody3D) -> void:
+	match_state = state
+	buy_system = purchases
+	player = controlled_player
+
+
+func assign_bomb(carrier: CharacterBody3D) -> bool:
+	if match_state == null or match_state.team != CS16MatchState.Team.TERRORISTS:
+		return false
+	if bomb_state not in [BombState.NONE, BombState.CARRIED]:
+		return false
+	player = carrier
+	has_bomb = true
+	bomb_selected = false
+	_set_state(BombState.CARRIED)
+	return true
+
+
+func clear_carried_bomb() -> void:
+	if bomb_state == BombState.CARRIED:
+		has_bomb = false
+		bomb_selected = false
+		_set_state(BombState.NONE)
+
+
+func toggle_selection() -> bool:
+	if not has_bomb or bomb_state != BombState.CARRIED:
+		return false
+	bomb_selected = not bomb_selected
+	return true
+
+
+func has_selected_bomb() -> bool:
+	return has_bomb and bomb_selected and bomb_state == BombState.CARRIED
+
+
+func set_bomb_zone(site: String, inside: bool) -> void:
+	if inside:
+		current_bomb_site = site
+	elif current_bomb_site == site:
+		current_bomb_site = ""
+
+
+func begin_plant() -> bool:
+	if not has_selected_bomb() or not in_bomb_zone() or match_state == null:
+		return false
+	if not match_state.round_active or match_state.team != CS16MatchState.Team.TERRORISTS:
+		return false
+	_plant_started_at_msec = Time.get_ticks_msec()
+	_plant_origin = player.global_position
+	_set_state(BombState.PLANTING)
+	return true
+
+
+func in_bomb_zone() -> bool:
+	return not current_bomb_site.is_empty()
+
+
+func try_interact() -> bool:
+	if bomb_state not in [BombState.PLANTED, BombState.DEFUSING] or player == null or match_state == null:
+		return false
+	if match_state.team != CS16MatchState.Team.COUNTER_TERRORISTS:
+		return false
+	if player.global_position.distance_to(planted_position) > INTERACTION_RADIUS:
+		return false
+	if bomb_state == BombState.DEFUSING:
+		return true
+	_defuse_started_at_msec = Time.get_ticks_msec()
+	_defuse_duration = DEFUSE_WITH_KIT_SECONDS if buy_system != null and buy_system.defuse_kit_owned else DEFUSE_SECONDS
+	_set_state(BombState.DEFUSING)
+	return true
+
+
+func get_hud_text() -> String:
+	match bomb_state:
+		BombState.CARRIED:
+			return "C4 — нажми C, чтобы взять в руки" if not bomb_selected else ("C4 — зона " + current_bomb_site if in_bomb_zone() else "C4 — иди на точку A/B")
+		BombState.PLANTING:
+			var elapsed := float(Time.get_ticks_msec() - _plant_started_at_msec) / 1000.0
+			return "УСТАНОВКА C4: %.1f сек." % maxf(0.0, PLANT_SECONDS - elapsed)
+		BombState.PLANTED, BombState.DEFUSING:
+			var elapsed_bomb := float(Time.get_ticks_msec() - _planted_at_msec) / 1000.0
+			var remaining := maxf(0.0, BOMB_FUSE_SECONDS - elapsed_bomb)
+			return ("РАЗМИНИРОВАНИЕ — " if bomb_state == BombState.DEFUSING else "БОМБА — ") + "%.1f сек." % remaining
+		BombState.EXPLODED:
+			return "C4 ВЗОРВАНА"
+		BombState.DEFUSED:
+			return "C4 ОБЕЗВРЕЖЕНА"
+		_:
+			return ""
+
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_msec()
+	if bomb_state == BombState.PLANTING:
+		if player == null or not in_bomb_zone() or player.global_position.distance_to(_plant_origin) > PLANT_MOVE_TOLERANCE:
+			_cancel_plant()
+			return
+		var plant_elapsed := float(now - _plant_started_at_msec) / 1000.0
+		if plant_elapsed >= PLANT_SECONDS:
+			_complete_plant()
+	elif bomb_state in [BombState.PLANTED, BombState.DEFUSING]:
+		var elapsed := float(now - _planted_at_msec) / 1000.0
+		var remaining := maxf(0.0, BOMB_FUSE_SECONDS - elapsed)
+		var second := int(ceil(remaining))
+		if second != _last_timer_second:
+			_last_timer_second = second
+			bomb_timer_changed.emit(remaining)
+		if remaining <= 0.0:
+			_explode_bomb()
+			return
+		if bomb_state == BombState.DEFUSING:
+			if player == null or player.global_position.distance_to(planted_position) > INTERACTION_RADIUS:
+				_set_state(BombState.PLANTED)
+				return
+			var defuse_elapsed := float(now - _defuse_started_at_msec) / 1000.0
+			if defuse_elapsed >= _defuse_duration:
+				_complete_defuse()
+
+
+func _cancel_plant() -> void:
+	_plant_started_at_msec = 0
+	_set_state(BombState.CARRIED)
+
+
+func _complete_plant() -> void:
+	if bomb_state != BombState.PLANTING or player == null:
+		return
+	planted_position = player.global_position + Vector3.UP * 0.08
+	has_bomb = false
+	bomb_selected = false
+	_planted_at_msec = Time.get_ticks_msec()
+	_last_timer_second = -1
+	_spawn_planted_device()
+	_set_state(BombState.PLANTED)
+	bomb_planted.emit(current_bomb_site)
+
+
+func _spawn_planted_device() -> void:
+	var world := get_parent()
+	if world == null:
+		return
+	_planted_device = Node3D.new()
+	_planted_device.name = "CS16PlantedC4"
+	var case_mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.28, 0.075, 0.19)
+	var case_material := StandardMaterial3D.new()
+	case_material.albedo_color = Color(0.12, 0.14, 0.13)
+	case_material.metallic = 0.42
+	case_material.roughness = 0.62
+	box.material = case_material
+	case_mesh.mesh = box
+	_planted_device.add_child(case_mesh)
+	var led := OmniLight3D.new()
+	led.name = "C4StatusLight"
+	led.position = Vector3(0.0, 0.08, 0.0)
+	led.light_color = Color(1.0, 0.04, 0.025)
+	led.light_energy = 0.65
+	led.omni_range = 1.1
+	led.shadow_enabled = false
+	_planted_device.add_child(led)
+	world.add_child(_planted_device)
+	_planted_device.global_position = planted_position
+
+
+func _complete_defuse() -> void:
+	_set_state(BombState.DEFUSED)
+	_remove_planted_device()
+	if match_state != null:
+		match_state.finish_round(CS16MatchState.Team.COUNTER_TERRORISTS)
+	round_result.emit(CS16MatchState.Team.COUNTER_TERRORISTS)
+
+
+func _explode_bomb() -> void:
+	if bomb_state not in [BombState.PLANTED, BombState.DEFUSING]:
+		return
+	_set_state(BombState.EXPLODED)
+	_apply_bomb_damage()
+	_spawn_bomb_blast()
+	_remove_planted_device()
+	if match_state != null:
+		match_state.finish_round(CS16MatchState.Team.TERRORISTS)
+	round_result.emit(CS16MatchState.Team.TERRORISTS)
+
+
+func _apply_bomb_damage() -> void:
+	if player == null:
+		return
+	for candidate in get_tree().get_nodes_in_group("cs16_players"):
+		if not is_instance_valid(candidate) or not (candidate is CharacterBody3D):
+			continue
+		var target := candidate as CharacterBody3D
+		var damageable := target.get_node_or_null("CS16Damageable") as CS16Damageable
+		if damageable == null or not damageable.is_alive:
+			continue
+		var target_position := target.global_position + Vector3.UP * 0.85
+		var distance := planted_position.distance_to(target_position)
+		if distance > EXPLOSION_RADIUS:
+			continue
+		var amount := 500.0 * (1.0 - distance / EXPLOSION_RADIUS)
+		damageable.apply_damage(amount, target_position, (target_position - planted_position).normalized(), player, CS16Damageable.HITGROUP_GENERIC)
+
+
+func _spawn_bomb_blast() -> void:
+	var world := get_parent()
+	if world == null:
+		return
+	var light := OmniLight3D.new()
+	light.name = "CS16BombBlast"
+	light.light_color = Color(1.0, 0.52, 0.2)
+	light.light_energy = 8.0
+	light.omni_range = 20.0
+	light.shadow_enabled = false
+	world.add_child(light)
+	light.global_position = planted_position
+	var tween := get_tree().create_tween()
+	tween.tween_property(light, "light_energy", 0.0, 0.35)
+	tween.tween_callback(light.queue_free)
+
+
+func _remove_planted_device() -> void:
+	if is_instance_valid(_planted_device):
+		_planted_device.queue_free()
+	_planted_device = null
+
+
+func _set_state(value: BombState) -> void:
+	if bomb_state == value:
+		return
+	bomb_state = value
+	bomb_state_changed.emit(bomb_state)
