@@ -155,6 +155,7 @@ var _scope_level := 0
 var _default_camera_fov := 90.0
 var _weapon_audio: AudioStreamPlayer
 var _effects: CS16WeaponEffects
+var _scope_overlay: CS16ScopeOverlay
 var _reload_sound_midpoint_at := -1.0
 var _reload_sound_midpoint_played := false
 
@@ -186,6 +187,14 @@ func _ready() -> void:
 	_effects = CS16WeaponEffects.new()
 	_effects.name = "WeaponEffects"
 	add_child(_effects)
+	var overlay_layer := CanvasLayer.new()
+	overlay_layer.name = "ScopeOverlayLayer"
+	overlay_layer.layer = 20
+	add_child(overlay_layer)
+	_scope_overlay = CS16ScopeOverlay.new()
+	_scope_overlay.name = "ScopeOverlay"
+	_scope_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_layer.add_child(_scope_overlay)
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
 	_default_camera_fov = _camera.fov
 	_emit_ammo()
@@ -275,6 +284,7 @@ func switch_weapon(value: String) -> bool:
 	_scope_enabled = false
 	_scope_level = 0
 	_camera.fov = _default_camera_fov
+	_update_scope_overlay()
 	if old_weapon == "glock18":
 		_viewmodel.play_holster()
 	current_weapon = value
@@ -324,6 +334,7 @@ func try_secondary() -> bool:
 		_scope_level = (_scope_level + 1) % (scope_fovs.size() + 1)
 		_scope_enabled = _scope_level > 0
 		_camera.fov = _default_camera_fov if not _scope_enabled else scope_fovs[_scope_level - 1]
+		_update_scope_overlay()
 		var scoped_speed := float(WEAPONS[current_weapon].get("max_speed_scoped", WEAPONS[current_weapon].max_speed))
 		_player.game_speed_scale = scoped_speed / 320.0 if _scope_enabled else float(WEAPONS[current_weapon].max_speed) / 320.0
 		action_lock_until = now + 0.3
@@ -339,6 +350,11 @@ func try_secondary() -> bool:
 		next_fire_time = action_lock_until
 		return true
 	return false
+
+
+func _update_scope_overlay() -> void:
+	if _scope_overlay != null:
+		_scope_overlay.set_scope(_scope_enabled, current_weapon, _scope_level)
 
 
 func set_surface_query(value: CS16SurfaceQuery) -> void:

@@ -189,6 +189,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_armory_gameplay.gd 2>&1 | tee armory-gameplay-audit.log
           grep -q 'CS16 armory gameplay audit passed' armory-gameplay-audit.log
 
+      - name: Audit CS16 optical scope overlays
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_scope_overlay.gd 2>&1 | tee scope-overlay-audit.log
+          grep -q 'CS16 optic overlay audit passed' scope-overlay-audit.log
+
       - name: Audit CS16 muzzle flash, shell casing and impact effects
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_effects.gd 2>&1 | tee weapon-effects-audit.log
