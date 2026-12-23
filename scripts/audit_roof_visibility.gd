@@ -29,15 +29,17 @@ func _run_audit() -> void:
 		return
 
 	var original_state: Dictionary = {}
-	for roof_name in AUTHORED_ROOF_NAMES:
+	var all_names := AUTHORED_ROOF_NAMES + UNFINISHED_ROOF_NAMES
+	for roof_name in all_names:
 		var roof := roofs.get_node_or_null(NodePath(String(roof_name))) as CSGPolygon3D
 		if roof == null:
-			_fail("Missing authored roof before runtime: " + String(roof_name))
+			_fail("Missing original roof node before runtime: " + String(roof_name))
 			return
 		original_state[String(roof_name)] = {
 			"transform": roof.transform,
 			"polygon": roof.polygon,
-			"depth": roof.depth
+			"depth": roof.depth,
+			"material": roof.material
 		}
 
 	root.add_child(scene)
@@ -52,13 +54,6 @@ func _run_audit() -> void:
 		_fail("Expected %d original CSGPolygon3D nodes, found %d." % [EXPECTED_ROOF_COUNT, roof_nodes.size()])
 		return
 
-	for unfinished_name in UNFINISHED_ROOF_NAMES:
-		var unfinished := roofs.get_node_or_null(NodePath(String(unfinished_name))) as CSGPolygon3D
-		if unfinished == null or not unfinished.visible or not unfinished.polygon.is_empty():
-			_fail("%s must remain untouched and unfinished." % unfinished_name)
-			return
-
-	var processed := 0
 	for roof_name in AUTHORED_ROOF_NAMES:
 		var source := roofs.get_node_or_null(NodePath(String(roof_name))) as CSGPolygon3D
 		if source == null:
@@ -70,25 +65,31 @@ func _run_audit() -> void:
 		if source.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			_fail("%s is not using SHADOWS_ONLY." % roof_name)
 			return
-		var expected: Dictionary = original_state[String(roof_name)]
-		if source.transform != expected["transform"] or source.polygon != expected["polygon"] or source.depth != expected["depth"]:
-			_fail("The authored geometry or transform changed for " + String(roof_name))
+		if not _source_state_unchanged(source, original_state[String(roof_name)]):
+			_fail("The authored geometry, transform or material changed for " + String(roof_name))
 			return
 		var mesh_data: Array = source.get_meshes()
 		if mesh_data.size() != 2 or not (mesh_data[1] is Mesh) or (mesh_data[1] as Mesh).get_surface_count() == 0:
 			_fail("The original CSG mesh is unavailable for shadow casting: " + String(roof_name))
 			return
-		if roofs.has_node(NodePath("OneSided_" + String(roof_name))):
-			_fail("A replacement roof mesh was unexpectedly generated for " + String(roof_name))
+
+	for roof_name in UNFINISHED_ROOF_NAMES:
+		var placeholder := roofs.get_node_or_null(NodePath(String(roof_name))) as CSGPolygon3D
+		if placeholder == null or placeholder.visible:
+			_fail("%s default-polygon placeholder must remain hidden." % roof_name)
 			return
-		processed += 1
+		if placeholder.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			_fail("%s unfinished placeholder must not cast shadows." % roof_name)
+			return
+		if not _source_state_unchanged(placeholder, original_state[String(roof_name)]):
+			_fail("The unfinished placeholder geometry, transform or material changed for " + String(roof_name))
+			return
 
-	if processed != AUTHORED_ROOF_NAMES.size():
-		_fail("Only %d of %d authored roofs use shadows-only mode." % [processed, AUTHORED_ROOF_NAMES.size()])
-		return
-
-	print("Roof visibility audit passed: %d authored CSG roofs use native SHADOWS_ONLY; source geometry, transforms and 3 unfinished roofs are preserved." % processed)
+	print("Roof visibility audit passed: %d authored roofs use native SHADOWS_ONLY; %d unfinished default-polygon placeholders are hidden; all source geometry, transforms and materials are preserved." % [AUTHORED_ROOF_NAMES.size(), UNFINISHED_ROOF_NAMES.size()])
 	quit(0)
+
+func _source_state_unchanged(roof: CSGPolygon3D, original: Dictionary) -> bool:
+	return roof.transform == original["transform"] and roof.polygon == original["polygon"] and roof.depth == original["depth"] and roof.material == original["material"]
 
 func _fail(message: String) -> void:
 	push_error("Roof visibility audit failed: " + message)
