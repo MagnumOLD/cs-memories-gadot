@@ -43,6 +43,7 @@ func show_team_selection() -> void:
 	buy_panel.visible = false
 	team_panel.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	team_panel.get_child(0).get_child(2).grab_focus()
 
 
 func show_buy_menu() -> void:
@@ -233,6 +234,8 @@ func _refresh_items() -> void:
 		buy_button.disabled = not buy_system.can_purchase(item_id, match_state.team, match_state)
 		buy_button.pressed.connect(_purchase.bind(item_id))
 		row.add_child(buy_button)
+		if item_list.get_child_count() == 1:
+			buy_button.grab_focus()
 
 
 func _purchase(item_id: String) -> void:
