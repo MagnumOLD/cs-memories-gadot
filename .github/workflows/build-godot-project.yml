@@ -130,6 +130,13 @@ jobs:
             exit 1
           fi
 
+      - name: Render visual diagnostics for B-site and sky
+        run: |
+          command -v xvfb-run
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_de_dust2_visual_diagnostics.gd --rendering-method gl_compatibility --resolution 1280x720 --windowed 2>&1 | tee visual-diagnostics.log
+          grep -q 'VISUAL_CAPTURE_B_SITE_BASE64_BEGIN' visual-diagnostics.log
+          grep -q 'VISUAL_CAPTURE_SKY_FROM_B_BASE64_BEGIN' visual-diagnostics.log
+
       - name: Commit regenerated canonical binary map to main
         shell: bash
         run: |
