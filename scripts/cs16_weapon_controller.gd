@@ -399,15 +399,24 @@ func drop_current_weapon() -> bool:
 
 
 func pickup_weapon(value: String, magazine_ammo: int, reserve_ammo: int) -> bool:
-	if not WEAPONS.has(value) or owned_weapons.has(value) or not _ready_for_action(_now()):
+	if not WEAPONS.has(value) or owned_weapons.has(value):
 		return false
 	owned_weapons.append(value)
 	var stats: Dictionary = WEAPONS[value]
 	magazine[value] = clampi(magazine_ammo, 0, int(stats.magazine_size))
 	reserve[value] = clampi(reserve_ammo, 0, int(stats.max_reserve))
-	if not switch_weapon(value):
-		owned_weapons.erase(value)
-		return false
+	# Picking up a weapon should not be lost just because the previous draw
+	# animation is still inside its short action lock.
+	if reload_finishes_at < 0.0:
+		var previous_action_lock := action_lock_until
+		var previous_next_fire := next_fire_time
+		action_lock_until = 0.0
+		next_fire_time = 0.0
+		if not switch_weapon(value):
+			action_lock_until = previous_action_lock
+			next_fire_time = previous_next_fire
+			owned_weapons.erase(value)
+			return false
 	return true
 
 

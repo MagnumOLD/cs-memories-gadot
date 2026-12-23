@@ -76,19 +76,6 @@ func _run_audit() -> void:
 		return
 	await physics_frame
 	await create_timer(0.5).timeout
-	var pickup_area := dropped.get_node("PickupArea") as Area3D
-	print("CS16_PICKUP_DEBUG ", JSON.stringify({
-		"player_position": [player.global_position.x, player.global_position.y, player.global_position.z],
-		"weapon_position": [dropped.global_position.x, dropped.global_position.y, dropped.global_position.z],
-		"distance": player.global_position.distance_to(dropped.global_position),
-		"model_ready": dropped.model_ready,
-		"nearby_count": dropped.get("_nearby_players").size(),
-		"area_overlap": pickup_area.overlaps_body(player),
-		"can_act": controller.call("_ready_for_action", controller.call("_now")),
-		"action_lock": controller.get("action_lock_until"),
-		"current_weapon": controller.current_weapon,
-		"owns_usp": controller.owned_weapons.has("usp"),
-	}))
 	if not controller.try_pickup_nearby():
 		_fail("Player could not pick up the dropped USP.")
 		return
