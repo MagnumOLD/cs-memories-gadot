@@ -2,7 +2,6 @@ extends Node
 class_name CS16BombController
 
 const WORLD_ITEM_SCENE := preload("res://scenes/world_item.tscn")
-const PLANTED_C4_SCENE := preload("res://models/items/c4_planted/worldmodel.scn")
 ## Classic single-carrier C4 planting, fuse and defuse rules for the de_dust2 prototype.
 
 enum BombState {
@@ -225,7 +224,11 @@ func _spawn_planted_device() -> void:
 		return
 	_planted_device = Node3D.new()
 	_planted_device.name = "CS16PlantedC4"
-	var original_model := PLANTED_C4_SCENE.instantiate() as Node3D
+	var planted_scene := load("res://models/items/c4_planted/worldmodel.scn") as PackedScene
+	if planted_scene == null:
+		push_error("Could not load the original CS16 planted C4 world model.")
+		return
+	var original_model := planted_scene.instantiate() as Node3D
 	if original_model == null:
 		push_error("Could not instantiate the original CS16 planted C4 world model.")
 		return
