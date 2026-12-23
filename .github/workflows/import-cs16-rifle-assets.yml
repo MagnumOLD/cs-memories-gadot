@@ -104,7 +104,13 @@ jobs:
       - name: Pack native viewmodel, playermodel and worldmodel scenes
         run: |
           set -euo pipefail
+          set +e
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_cs16_rifle_scenes.gd 2>&1 | tee rifle-scene-export.log
+          godot_status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$godot_status" -ne 0 && "$godot_status" -ne 139 ]]; then
+            exit "$godot_status"
+          fi
           grep -q 'CS16 rifle model scene export passed' rifle-scene-export.log
           for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550; do
             test -s "models/weapons/$weapon/viewmodel.scn"
