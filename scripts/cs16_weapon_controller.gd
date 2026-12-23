@@ -156,8 +156,15 @@ func try_reload() -> bool:
 	if not _viewmodel.play_reload():
 		return false
 	burst_shots_remaining = 0
+	if _rifle_shots_fired.has(current_weapon):
+		_rifle_shots_fired[current_weapon] = 0
+		accuracy = float(data.accuracy_start)
+		last_fire_time = -1.0
 	reload_finishes_at = now + float(data.reload_time)
+	_reload_sound_midpoint_at = now + float(data.reload_time) * 0.55
+	_reload_sound_midpoint_played = false
 	action_lock_until = reload_finishes_at
+	_play_reload_start_sound()
 	return true
 
 
@@ -173,13 +180,15 @@ func switch_weapon(value: String) -> bool:
 		_viewmodel.play_holster()
 	current_weapon = value
 	burst_mode = false
-	silenced = false
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
 	last_fire_time = -1.0
+	if _rifle_shots_fired.has(current_weapon):
+		_rifle_shots_fired[current_weapon] = 0
 	if not _viewmodel.set_weapon(current_weapon):
 		current_weapon = old_weapon
 		_viewmodel.set_weapon(old_weapon)
 		return false
+	silenced = _viewmodel.silenced
 	_viewmodel.play_draw()
 	action_lock_until = now + 0.45
 	next_fire_time = action_lock_until
@@ -204,6 +213,15 @@ func try_secondary() -> bool:
 	if current_weapon == "glock18":
 		burst_mode = not burst_mode
 		action_lock_until = now + 0.3
+		next_fire_time = action_lock_until
+		return true
+	if current_weapon == "m4a1":
+		var desired := not silenced
+		if not _viewmodel.set_silenced(desired):
+			return false
+		silenced = desired
+		_play_sound("m4a1_silencer_on.wav" if desired else "m4a1_silencer_off.wav")
+		action_lock_until = now + 2.0
 		next_fire_time = action_lock_until
 		return true
 	return false
