@@ -41,6 +41,14 @@ func add_grenade(grenade_type: String) -> bool:
 	return true
 
 
+func reset_inventory() -> void:
+	for grenade_type in GRENADE_ORDER:
+		inventory[grenade_type] = 0
+		inventory_changed.emit(grenade_type, 0)
+	selected_grenade = ""
+	selected_grenade_changed.emit(selected_grenade)
+
+
 func get_grenade_count(grenade_type: String) -> int:
 	return int(inventory.get(grenade_type, 0))
 
