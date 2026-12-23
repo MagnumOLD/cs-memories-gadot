@@ -54,6 +54,8 @@ func _run_audit() -> void:
 	if not menu.visible_menu:
 		_fail("B did not open the buy menu.")
 		return
+	# Use a controlled balance to verify the exact $3100 purchase deduction.
+	state.money = 800
 	state.add_money(4000)
 	menu.call("_purchase", "m4a1")
 	if controller.current_weapon != "m4a1" or state.money != 1700:
