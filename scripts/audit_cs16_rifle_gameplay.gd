@@ -326,14 +326,22 @@ func _audit_penetration_for_weapon(
 		thin_material_wall.queue_free()
 		await physics_frame
 
-		var thick_units := material_power + 8
+		# A BSP surface can consume more than one trace when the fixed step
+		# leaves the next trace origin inside the same wall. The available depth
+		# is the sum of the first penetration_count - 1 material-adjusted steps.
+		var remaining_power := bullet_power
+		var cumulative_penetration_depth := 0
+		for _step in range(maxi(0, penetration_count - 1)):
+			remaining_power = int(solver.call("_material_penetration_power", material_type, remaining_power))
+			cumulative_penetration_depth += remaining_power
+		var thick_units := cumulative_penetration_depth + 8
 		damageable.health = 1000.0
 		var thick_material_wall := _make_wall(-1.5, float(thick_units) * CS16BulletPenetration.UNIT_SCALE, material_type)
 		await physics_frame
 		_reset_rifle(controller, weapon)
 		_aim_at_area(attacker, head)
 		if not controller.try_fire() or not _near(damageable.health, 1000.0):
-			_fail(weapon + " penetrated material " + material_type + " beyond its ReGameDLL penetration power.")
+			_fail(weapon + " penetrated material " + material_type + " beyond its cumulative ReGameDLL penetration steps.")
 			return false
 		thick_material_wall.queue_free()
 		await physics_frame
