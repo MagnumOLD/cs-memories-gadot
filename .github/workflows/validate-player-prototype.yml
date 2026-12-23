@@ -189,6 +189,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_bomb.gd 2>&1 | tee bomb-audit.log
           grep -q 'CS16 C4 audit passed' bomb-audit.log
 
+      - name: Audit CS16 round timer, scores and respawns
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_rounds.gd 2>&1 | tee rounds-audit.log
+          grep -q 'CS16 round audit passed' rounds-audit.log
+
       - name: Audit CS16 hitgroup and armor calculations
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_damage_rules.gd 2>&1 | tee damage-rules-audit.log
