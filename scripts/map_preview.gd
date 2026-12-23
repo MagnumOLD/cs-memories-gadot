@@ -8,6 +8,7 @@ const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
 const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
 const BUY_MENU_SCRIPT := preload("res://scripts/cs16_buy_menu.gd")
 const GRENADE_CONTROLLER_SCRIPT := preload("res://scripts/cs16_grenade_controller.gd")
+const BOMB_CONTROLLER_SCRIPT := preload("res://scripts/cs16_bomb_controller.gd")
 
 # First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
 # GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
@@ -29,6 +30,7 @@ var match_state: CS16MatchState
 var buy_system: CS16BuySystem
 var buy_menu: CS16BuyMenu
 var grenade_controller
+var bomb_controller
 
 
 func _ready() -> void:
@@ -61,9 +63,10 @@ func _ready() -> void:
 	_create_preview_camera()
 	_setup_buy_zones(map_instance)
 	_create_match_and_buy_ui()
+	_setup_bomb_zones(map_instance)
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw, RMB secondary, R reload, V cycles grenades, E pickup, G drop, F1 free-fly.")
+	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw/plant, RMB secondary, R reload, V cycles grenades, C selects C4, E defuses/picks up, G drops, F1 free-fly.")
 
 
 
@@ -74,11 +77,15 @@ func _create_match_and_buy_ui() -> void:
 	buy_system = BUY_SYSTEM_SCRIPT.new()
 	buy_system.name = "CS16BuySystem"
 	add_child(buy_system)
+	bomb_controller = BOMB_CONTROLLER_SCRIPT.new()
+	bomb_controller.name = "BombController"
+	add_child(bomb_controller)
+	bomb_controller.configure(match_state, buy_system, player)
 	buy_menu = BUY_MENU_SCRIPT.new()
 	buy_menu.name = "CS16BuyMenu"
 	add_child(buy_menu)
 	buy_menu.configure(match_state, buy_system, weapon_controller,
-		player.get_node("CS16Damageable") as CS16Damageable, player, grenade_controller)
+		player.get_node("CS16Damageable") as CS16Damageable, player, grenade_controller, bomb_controller)
 	buy_menu.team_selected.connect(_on_team_selected)
 
 
@@ -100,6 +107,11 @@ func _on_team_selected(team_value: int) -> void:
 	if angles.size() >= 2:
 		player.rotation.y = deg_to_rad(float(angles[1]) + BSP_IMPORTER_YAW_OFFSET_DEGREES)
 	player.velocity = Vector3.ZERO
+	if bomb_controller != null:
+		if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS:
+			bomb_controller.assign_bomb(player)
+		else:
+			bomb_controller.clear_carried_bomb()
 
 
 func _find_entity_by_class(node: Node, entity_class: String) -> Node:
@@ -142,6 +154,35 @@ func _on_buy_zone_exited(body: Node3D, team_value: int) -> void:
 		buy_system.set_buy_zone(team_value, false)
 		if buy_menu != null and buy_menu.visible_menu:
 			buy_menu.call("_refresh_items")
+
+
+
+func _setup_bomb_zones(node: Node) -> void:
+	if node.name.begins_with("func_bomb_target"):
+		var entity: Dictionary = node.get_meta("entity", {})
+		var target_name := str(entity.get("target", ""))
+		var site := "A" if target_name == "tgt_a" else "B" if target_name == "tgt_b" else ""
+		var volume := node.get_node_or_null("Volume") as Area3D
+		if volume != null and not site.is_empty():
+			volume.collision_layer = 0
+			volume.collision_mask = 2
+			volume.monitoring = true
+			volume.monitorable = true
+			volume.body_entered.connect(_on_bomb_zone_entered.bind(site))
+			volume.body_exited.connect(_on_bomb_zone_exited.bind(site))
+			print("Enabled original C4 bombsite ", site, ": ", node.name)
+	for child in node.get_children():
+		_setup_bomb_zones(child)
+
+
+func _on_bomb_zone_entered(body: Node3D, site: String) -> void:
+	if body == player and bomb_controller != null:
+		bomb_controller.set_bomb_zone(site, true)
+
+
+func _on_bomb_zone_exited(body: Node3D, site: String) -> void:
+	if body == player and bomb_controller != null:
+		bomb_controller.set_bomb_zone(site, false)
 
 
 func _configure_sun_light() -> void:
@@ -309,6 +350,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if not debug_camera_active and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu == null or not buy_menu.visible_menu):
 			if event.keycode == KEY_E:
+				if bomb_controller != null and bomb_controller.try_interact():
+					return
 				weapon_controller.try_pickup_nearby()
 				return
 			if event.keycode == KEY_G:
@@ -317,6 +360,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.keycode == KEY_V and grenade_controller != null:
 				if not grenade_controller.cycle_grenade():
 					print("No grenades in inventory.")
+				return
+			if event.keycode == KEY_C and bomb_controller != null:
+				if not bomb_controller.toggle_selection():
+					print("C4 is not in your inventory.")
 				return
 			if event.keycode == KEY_R:
 				weapon_controller.try_reload()
@@ -360,7 +407,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.pressed and not debug_camera_active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			if grenade_controller != null and grenade_controller.has_selected_grenade():
+			if bomb_controller != null and bomb_controller.has_selected_bomb():
+				if not bomb_controller.begin_plant():
+					print("C4 can only be planted at bombsite A or B.")
+			elif grenade_controller != null and grenade_controller.has_selected_grenade():
 				grenade_controller.throw_selected()
 			else:
 				weapon_controller.try_fire()
