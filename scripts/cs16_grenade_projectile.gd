@@ -3,8 +3,8 @@ class_name CS16GrenadeProjectile
 ## Lightweight CS16-style grenade projectile and detonation effects.
 
 const FUSE_SECONDS := 1.5
-const HE_RADIUS := 5.0
-const FLASH_RADIUS := 12.0
+const HE_RADIUS := 8.75
+const FLASH_RADIUS := 25.0
 const SMOKE_LIFETIME := 18.0
 
 var grenade_type := "hegrenade"
