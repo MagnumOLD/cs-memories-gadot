@@ -82,12 +82,16 @@ func try_pickup(player: Node3D) -> bool:
 	if item_type == "c4":
 		if not player.is_in_group("cs16_team_t"):
 			return false
-		var bomb_controller := player.get_parent().get_node_or_null("BombController") as CS16BombController
-		if bomb_controller == null or not bomb_controller.try_pickup_bomb(player):
+		var bomb_controller: Node = player.get_parent().get_node_or_null("BombController")
+		if bomb_controller == null or not bomb_controller.has_method("try_pickup_bomb"):
+			return false
+		if not bool(bomb_controller.call("try_pickup_bomb", player)):
 			return false
 	else:
-		var grenade_controller := player.get_node_or_null("GrenadeController") as CS16GrenadeController
-		if grenade_controller == null or not grenade_controller.add_grenade(item_type):
+		var grenade_controller: Node = player.get_node_or_null("GrenadeController")
+		if grenade_controller == null or not grenade_controller.has_method("add_grenade"):
+			return false
+		if not bool(grenade_controller.call("add_grenade", item_type)):
 			return false
 	queue_free()
 	return true
