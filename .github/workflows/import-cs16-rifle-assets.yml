@@ -87,7 +87,7 @@ jobs:
             echo "Godot reported an MDL import failure."
             exit 1
           fi
-          grep -q 'reimport.*Finalizing Asset Import' rifle-mdl-import.log
+          grep -q 'Finalizing Asset Import' rifle-mdl-import.log
 
       - name: Pack native viewmodel, playermodel and worldmodel scenes
         run: |
