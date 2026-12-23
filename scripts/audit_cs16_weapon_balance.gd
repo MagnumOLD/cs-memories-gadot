@@ -32,6 +32,11 @@ func _run_audit() -> void:
 	if controller == null:
 		_fail("Could not instantiate CS16 weapon controller.")
 		return
+	var movement_state: Variant = player.get("state")
+	if movement_state != null:
+		movement_state.on_floor = true
+		movement_state.is_crouched = false
+	player.velocity = Vector3.ZERO
 
 	for weapon_name in EXPECTED_WEAPONS:
 		if not CS16WeaponController.WEAPONS.has(weapon_name):
