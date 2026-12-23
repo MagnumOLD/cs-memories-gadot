@@ -133,8 +133,10 @@ func _collect_bounds(node: Node, root_inverse: Transform3D, state: Dictionary) -
 			for y in [aabb.position.y, aabb.end.y]:
 				for z in [aabb.position.z, aabb.end.z]:
 					var point := transform * Vector3(x, y, z)
-					state["min"] = (state["min"] as Vector3).min(point)
-					state["max"] = (state["max"] as Vector3).max(point)
+					var current_min: Vector3 = state["min"]
+					var current_max: Vector3 = state["max"]
+					state["min"] = current_min.min(point)
+					state["max"] = current_max.max(point)
 					state["has_bounds"] = true
 	for child in node.get_children():
 		_collect_bounds(child, root_inverse, state)
