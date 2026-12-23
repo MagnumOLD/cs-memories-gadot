@@ -12,6 +12,7 @@ on:
       - "maps/imported/**"
       - "materials/**"
       - "models/player/**"
+      - "models/weapons/**"
       - "third_party/**"
       - "README.md"
       - ".github/workflows/validate-player-prototype.yml"
@@ -54,6 +55,11 @@ jobs:
 
       - name: Export authoritative authored map as binary de_dust2.scn
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
+
+      - name: Audit original CS16 Glock-18 and USP MDL resources
+        run: |
+          python scripts/audit_cs16_weapon_mdls.py models/weapons --report cs16-weapon-source-audit.json
+          python -m json.tool cs16-weapon-source-audit.json > /dev/null
 
       - name: Audit authored roof geometry and visibility
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_roof_visibility.gd
@@ -155,6 +161,22 @@ jobs:
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_runtime.gd 2>&1 | tee viewmodel-runtime-audit.log
           grep -q 'CS16 first-person viewmodel audit passed' viewmodel-runtime-audit.log
+
+      - name: Audit imported CS16 weapon model scenes
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_import.gd 2>&1 | tee viewmodel-import-audit.log
+          grep -q 'CS16 weapon import audit passed' viewmodel-import-audit.log
+          python -m json.tool cs16-viewmodel-import-audit.json > /dev/null
+
+      - name: Upload CS16 weapon source and scene audits
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs16-weapon-resource-audits
+          path: |
+            cs16-weapon-source-audit.json
+            cs16-viewmodel-import-audit.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Audit CS movement constants and crouch transitions
         run: |
