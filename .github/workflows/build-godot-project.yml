@@ -368,6 +368,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Audit one-sided roof prototype
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_roof_visibility.gd
+
       - name: Upload SandCCrete shader and texture previews
         uses: actions/upload-artifact@v4
         with:
