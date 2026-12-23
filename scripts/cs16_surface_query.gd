@@ -33,7 +33,7 @@ func build_from_map(map_root: Node3D) -> int:
 		if shape == null:
 			continue
 		var proxy := StaticBody3D.new()
-		proxy.name = "CS16Surface_%s_%d" % [texture_name.validate_node_name(), proxy_count]
+		proxy.name = "CS16SurfaceProxy_%d" % proxy_count
 		proxy.collision_layer = SURFACE_PROXY_LAYER
 		proxy.collision_mask = 0
 		proxy.set_meta("cs16_texture_name", texture_name)
@@ -98,9 +98,9 @@ func _resolve_material_type(texture_name: String) -> String:
 
 func _normalize_texture_name(texture_name: String) -> String:
 	var value := texture_name.strip_edges()
-	if value.length() >= 2 and value[0] in ["+", "-"]:
+	if value.length() >= 2 and (value.begins_with("+") or value.begins_with("-")):
 		value = value.substr(2)
-	while not value.is_empty() and value[0] in ["{", "!", "~", " "]:
+	while not value.is_empty() and (value.begins_with("{") or value.begins_with("!") or value.begins_with("~") or value.begins_with(" ")):
 		value = value.substr(1)
 	return value.substr(0, 12).to_lower()
 
