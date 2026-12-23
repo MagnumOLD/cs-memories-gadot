@@ -292,6 +292,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_B and not debug_camera_active and buy_menu != null:
 			buy_menu.toggle_buy_menu()
 			return
+		if match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and buy_menu != null:
+			if event.keycode == KEY_1:
+				buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
+				return
+			if event.keycode == KEY_2:
+				buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.TERRORISTS)
+				return
 		if event.keycode == KEY_F1:
 			_toggle_debug_camera()
 			return
