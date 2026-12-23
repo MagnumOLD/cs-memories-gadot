@@ -75,19 +75,19 @@ func _load_scene(path: String) -> Node:
 
 func _collect_b_site_meshes(node: Node) -> Dictionary:
 	var result: Dictionary = {}
-	_collect_recursive(node, result)
+	_collect_recursive(node, node, result)
 	return result
 
-func _collect_recursive(node: Node, result: Dictionary) -> void:
+func _collect_recursive(root_node: Node, node: Node, result: Dictionary) -> void:
 	if node is MeshInstance3D:
 		var mesh_node := node as MeshInstance3D
 		var node_name := String(mesh_node.name)
 		for token in B_SITE_NAME_TOKENS:
 			if node_name.contains(token):
-				result[String(node.get_path_to(mesh_node))] = mesh_node
+				result[String(root_node.get_path_to(mesh_node))] = mesh_node
 				break
 	for child in node.get_children():
-		_collect_recursive(child, result)
+		_collect_recursive(root_node, child, result)
 
 func _print_inventory(label: String, nodes: Dictionary) -> void:
 	print("B-site inventory — ", label, ": ", nodes.size(), " meshes")
