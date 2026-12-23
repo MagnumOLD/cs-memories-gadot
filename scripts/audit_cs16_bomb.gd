@@ -3,7 +3,6 @@ extends SceneTree
 
 const PREVIEW_SCENE := preload("res://scenes/de_dust2_preview.tscn")
 const MATCH_STATE := preload("res://scripts/cs16_match_state.gd")
-const BOMB_CONTROLLER := preload("res://scripts/cs16_bomb_controller.gd")
 
 
 func _initialize() -> void:
@@ -20,7 +19,6 @@ func _run_audit() -> void:
 	var match_state := preview.get_node("CS16MatchState") as CS16MatchState
 	var buy_system := preview.get_node("CS16BuySystem") as CS16BuySystem
 	var bomb := preview.get_node("BombController") as CS16BombController
-	var menu := preview.get_node("CS16BuyMenu")
 	if player == null or match_state == null or buy_system == null or bomb == null:
 		_fail("C4 prototype nodes were not initialized.")
 		return
@@ -71,7 +69,7 @@ func _run_audit() -> void:
 		_fail("C4 did not become a planted world object.")
 		return
 
-	if not match_state.finish_round(MATCH_STATE.Team.TERRORISTS) > 0:
+	if match_state.finish_round(MATCH_STATE.Team.TERRORISTS) <= 0:
 		_fail("Could not close the planting test round.")
 		return
 	if not match_state.select_team(MATCH_STATE.Team.COUNTER_TERRORISTS) or not match_state.start_round():
@@ -95,7 +93,7 @@ func _run_audit() -> void:
 	var explosion_state := MATCH_STATE.new()
 	explosion_state.select_team(MATCH_STATE.Team.TERRORISTS)
 	explosion_state.start_round()
-	var explosion_bomb := BOMB_CONTROLLER.new()
+	var explosion_bomb := CS16BombController.new()
 	preview.add_child(explosion_bomb)
 	explosion_bomb.configure(explosion_state, buy_system, player)
 	if not explosion_bomb.assign_bomb(player):
