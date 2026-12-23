@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless integration audit for original CS16 world weapon scenes and ammo-preserving pickup/drop.
+## Headless integration audit for original CS16 world weapon models, slot limits and ammo-preserving pickup/drop.
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const WORLD_WEAPON_SCENE := preload("res://scenes/world_weapon.tscn")
@@ -58,13 +58,17 @@ func _run_audit() -> void:
 	if controller == null:
 		_fail("Player weapon controller is missing.")
 		return
+	if not controller.set_starting_weapon("usp") or not controller.purchase_weapon("ak47") or not controller.switch_weapon("usp"):
+		_fail("Could not prepare a legal CS16 pistol + primary inventory.")
+		return
+
 	controller.magazine["usp"] = 7
 	controller.reserve["usp"] = 13
 	if not controller.drop_current_weapon():
 		_fail("Could not drop the currently equipped USP.")
 		return
-	if controller.current_weapon == "usp" or controller.owned_weapons.has("usp"):
-		_fail("Dropped weapon remained in the player's inventory.")
+	if controller.current_weapon != "ak47" or controller.owned_weapons.has("usp"):
+		_fail("Dropped pistol remained in the player's inventory or did not switch to the primary.")
 		return
 	var dropped_items := get_nodes_in_group("cs16_world_weapons")
 	if dropped_items.size() != 1:
@@ -72,7 +76,7 @@ func _run_audit() -> void:
 		return
 	var dropped := dropped_items[0] as CS16WorldWeapon
 	if dropped == null or dropped.weapon_name != "usp" or dropped.magazine_ammo != 7 or dropped.reserve_ammo != 13:
-		_fail("Dropped world weapon did not preserve its exact magazine and reserve ammo.")
+		_fail("Dropped USP did not preserve its exact magazine and reserve ammo.")
 		return
 	await physics_frame
 	await create_timer(0.5).timeout
@@ -86,11 +90,64 @@ func _run_audit() -> void:
 	if controller.get_magazine() != 7 or controller.get_reserve() != 13:
 		_fail("USP pickup did not restore the exact dropped ammunition.")
 		return
-	if get_nodes_in_group("cs16_world_weapons").size() != 0:
-		_fail("Picked-up world weapon was not removed from the scene.")
+
+	# A second pistol or primary must not bypass the two-slot CS16 inventory.
+	var extra_pistol := WORLD_WEAPON_SCENE.instantiate() as CS16WorldWeapon
+	extra_pistol.configure("glock18", 20, 40)
+	get_root().add_child(extra_pistol)
+	extra_pistol.global_position = player.global_position
+	await process_frame
+	if extra_pistol.try_pickup(player):
+		_fail("Player picked up a second pistol while the USP slot was occupied.")
+		return
+	if not is_instance_valid(extra_pistol) or not get_nodes_in_group("cs16_world_weapons").has(extra_pistol):
+		_fail("Rejected second-pistol pickup incorrectly removed the world weapon.")
+		return
+	if controller.pickup_weapon("m4a1", 30, 90) or controller.pickup_weapon("glock18", 20, 120):
+		_fail("Direct pickup bypassed an occupied weapon slot.")
 		return
 
-	print("CS16 world weapon pickup/drop audit passed: all 12 original world models instantiate; pickup areas, inventory changes and exact ammo round-trip are valid.")
+	# Dropping the primary frees that slot; the replacement pickup then succeeds.
+	if not controller.switch_weapon("ak47"):
+		_fail("Could not switch to the primary before dropping it.")
+		return
+	controller.magazine["ak47"] = 5
+	controller.reserve["ak47"] = 17
+	if not controller.drop_current_weapon():
+		_fail("Could not drop the primary weapon.")
+		return
+	var primary_drops := get_nodes_in_group("cs16_world_weapons")
+	if primary_drops.size() != 2:
+		_fail("Dropping the primary did not preserve both world pickups.")
+		return
+	var dropped_ak: CS16WorldWeapon
+	for item in primary_drops:
+		if item is CS16WorldWeapon and item.weapon_name == "ak47":
+			dropped_ak = item
+	if dropped_ak == null or dropped_ak.magazine_ammo != 5 or dropped_ak.reserve_ammo != 17:
+		_fail("Dropped AK-47 did not preserve its exact ammunition.")
+		return
+
+	var replacement := WORLD_WEAPON_SCENE.instantiate() as CS16WorldWeapon
+	replacement.configure("m4a1", 11, 22)
+	get_root().add_child(replacement)
+	replacement.global_position = player.global_position
+	await process_frame
+	if not replacement.try_pickup(player):
+		_fail("Player could not pick up a primary after dropping the previous primary.")
+		return
+	await process_frame
+	if controller.current_weapon != "m4a1" or controller.get_magazine() != 11 or controller.get_reserve() != 22:
+		_fail("Replacement primary pickup did not restore its weapon and exact ammunition.")
+		return
+	if dropped_ak.try_pickup(player):
+		_fail("Player picked up a second primary while the M4A1 slot was occupied.")
+		return
+	if not is_instance_valid(dropped_ak) or not get_nodes_in_group("cs16_world_weapons").has(dropped_ak):
+		_fail("Rejected second-primary pickup incorrectly removed the dropped AK-47.")
+		return
+
+	print("CS16 world weapon pickup/drop audit passed: all 12 original world models instantiate; pistol/primary slot limits, rejected pickup persistence, explicit replacement and exact ammo round-trips are valid.")
 	player.queue_free()
 	await process_frame
 	quit(0)
