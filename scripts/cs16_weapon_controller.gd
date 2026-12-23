@@ -262,6 +262,8 @@ func switch_weapon(value: String) -> bool:
 		return false
 	burst_shots_remaining = 0
 	var old_weapon := current_weapon
+	_scope_enabled = false
+	_camera.fov = _default_camera_fov
 	if old_weapon == "glock18":
 		_viewmodel.play_holster()
 	current_weapon = value
@@ -484,6 +486,12 @@ func _apply_rifle_kickback() -> void:
 	elif current_weapon == "m4a1":
 		if horizontal_speed > 0.001:
 			params = [1.0, 0.45, 0.28, 0.045, 3.75, 3.0, 7.0]
+		elif not on_floor:
+			params = [1.2, 0.5, 0.23, 0.15, 5.5, 3.5, 6.0]
+		elif crouched:
+			params = [0.6, 0.3, 0.2, 0.0125, 3.25, 2.0, 7.0]
+		else:
+			params = [0.65, 0.35, 0.25, 0.015, 3.5, 2.25, 7.0]
 	elif current_weapon in ["awp", "g3sg1", "sg550"]:
 		params = [2.5, 0.5, 0.25, 0.05, 8.0, 3.0, 5.0]
 	elif current_weapon == "scout":
@@ -560,22 +568,30 @@ func _play_fire_sound() -> void:
 				_play_sound("m4a1-1.wav")
 			else:
 				_play_sound("m4a1_unsil-%d.wav" % _rng.randi_range(1, 2))
+		"galil":
+			_play_sound("galil-%d.wav" % _rng.randi_range(1, 2))
+		"famas":
+			_play_sound("famas-burst.wav" if burst_mode else "famas-1.wav")
+		"aug":
+			_play_sound("aug-1.wav")
+		"sg552":
+			_play_sound("sg552-%d.wav" % _rng.randi_range(1, 2))
+		"awp":
+			_play_sound("awp1.wav")
+		"scout":
+			_play_sound("scout_fire-1.wav")
+		"g3sg1":
+			_play_sound("g3sg1-1.wav")
+		"sg550":
+			_play_sound("sg550-1.wav")
 
 
 func _play_reload_start_sound() -> void:
-	match current_weapon:
-		"ak47":
-			_play_sound("ak47_clipout.wav")
-		"m4a1":
-			_play_sound("m4a1_clipout.wav")
+	_play_sound(current_weapon + "_clipout.wav")
 
 
 func _play_reload_insert_sound() -> void:
-	match current_weapon:
-		"ak47":
-			_play_sound("ak47_clipin.wav")
-		"m4a1":
-			_play_sound("m4a1_clipin.wav")
+	_play_sound(current_weapon + "_clipin.wav")
 
 
 func _play_reload_finish_sound() -> void:
@@ -584,6 +600,20 @@ func _play_reload_finish_sound() -> void:
 			_play_sound("ak47_boltpull.wav")
 		"m4a1":
 			_play_sound("m4a1_boltpull.wav")
+		"galil":
+			_play_sound("galil_boltpull.wav")
+		"famas":
+			_play_sound("famas_boltslap.wav")
+		"aug":
+			_play_sound("aug_boltslap.wav")
+		"sg552":
+			_play_sound("sg552_boltpull.wav")
+		"scout":
+			_play_sound("scout_bolt.wav")
+		"g3sg1":
+			_play_sound("g3sg1_slide.wav")
+		"sg550":
+			_play_sound("sg550_boltpull.wav")
 
 
 func _play_sound(filename: String) -> void:
