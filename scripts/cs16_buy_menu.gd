@@ -12,6 +12,7 @@ var buy_system: CS16BuySystem
 var weapon_controller: CS16WeaponController
 var damageable: CS16Damageable
 var player: CharacterBody3D
+var grenade_controller
 var root_panel: PanelContainer
 var title_label: Label
 var money_label: Label
@@ -28,12 +29,13 @@ var _refresh_elapsed := 0.0
 
 func configure(state: CS16MatchState, purchases: CS16BuySystem,
 		controller: CS16WeaponController, player_damageable: CS16Damageable,
-		controlled_player: CharacterBody3D) -> void:
+		controlled_player: CharacterBody3D, grenade_items = null) -> void:
 	match_state = state
 	buy_system = purchases
 	weapon_controller = controller
 	damageable = player_damageable
 	player = controlled_player
+	grenade_controller = grenade_items
 	_build_ui()
 	show_team_selection()
 
@@ -170,6 +172,9 @@ func _process(_delta: float) -> void:
 	else:
 		var team_name := "CT" if match_state.team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "T"
 		hud_label.text = "%s   $%d" % [team_name, match_state.money]
+		if grenade_controller != null and grenade_controller.has_selected_grenade():
+			var selected: String = grenade_controller.selected_grenade
+			hud_label.text += "   %s x%d" % [selected.to_upper(), grenade_controller.get_grenade_count(selected)]
 	if visible_menu:
 		money_label.text = "$%d" % match_state.money
 		var time_left := match_state.get_buy_time_remaining()
@@ -233,7 +238,7 @@ func _refresh_items() -> void:
 		row.add_child(item_label)
 		var buy_button := Button.new()
 		buy_button.text = "Купить"
-		buy_button.disabled = not buy_system.can_purchase(item_id, match_state.team, match_state, weapon_controller, damageable)
+		buy_button.disabled = not buy_system.can_purchase(item_id, match_state.team, match_state, weapon_controller, damageable, grenade_controller)
 		buy_button.pressed.connect(_purchase.bind(item_id))
 		row.add_child(buy_button)
 		if item_list.get_child_count() == 1:
@@ -241,7 +246,7 @@ func _refresh_items() -> void:
 
 
 func _purchase(item_id: String) -> void:
-	if buy_system.purchase(item_id, match_state.team, match_state, weapon_controller, damageable):
+	if buy_system.purchase(item_id, match_state.team, match_state, weapon_controller, damageable, grenade_controller):
 		status_label.text = "Куплено: %s" % str(buy_system.get_item(item_id).name)
 	else:
 		status_label.text = "Покупка недоступна: проверьте деньги, команду, зону и время."
