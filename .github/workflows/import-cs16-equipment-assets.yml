@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/import-cs16-equipment-assets.yml"
+      - "scripts/import_cs16_equipment_assets.py"
+      - "scripts/export_cs16_equipment_scenes.gd"
+      - "scripts/audit_cs16_equipment_import.gd"
   workflow_dispatch:
 
 permissions:
