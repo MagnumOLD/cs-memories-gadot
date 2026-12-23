@@ -230,6 +230,11 @@ func try_secondary() -> bool:
 	return false
 
 
+func set_surface_query(value: CS16SurfaceQuery) -> void:
+	surface_query = value
+	_bullet_solver.surface_query = value
+
+
 func get_magazine() -> int:
 	return int(magazine[current_weapon])
 
@@ -434,13 +439,65 @@ func _get_hitgroup(collider: Object) -> int:
 
 func _finish_reload() -> void:
 	var data: Dictionary = WEAPONS[current_weapon]
+	_play_reload_finish_sound()
 	var needed := int(data.magazine_size) - int(magazine[current_weapon])
 	var transferred := mini(needed, int(reserve[current_weapon]))
 	magazine[current_weapon] = int(magazine[current_weapon]) + transferred
 	reserve[current_weapon] = int(reserve[current_weapon]) - transferred
 	reload_finishes_at = -1.0
+	_reload_sound_midpoint_at = -1.0
+	_reload_sound_midpoint_played = false
 	action_lock_until = 0.0
 	_emit_ammo()
+
+
+
+func _play_fire_sound() -> void:
+	match current_weapon:
+		"ak47":
+			_play_sound("ak47-%d.wav" % _rng.randi_range(1, 2))
+		"m4a1":
+			if silenced:
+				_play_sound("m4a1-1.wav")
+			else:
+				_play_sound("m4a1_unsil-%d.wav" % _rng.randi_range(1, 2))
+
+
+func _play_reload_start_sound() -> void:
+	match current_weapon:
+		"ak47":
+			_play_sound("ak47_clipout.wav")
+		"m4a1":
+			_play_sound("m4a1_clipout.wav")
+
+
+func _play_reload_insert_sound() -> void:
+	match current_weapon:
+		"ak47":
+			_play_sound("ak47_clipin.wav")
+		"m4a1":
+			_play_sound("m4a1_clipin.wav")
+
+
+func _play_reload_finish_sound() -> void:
+	match current_weapon:
+		"ak47":
+			_play_sound("ak47_boltpull.wav")
+		"m4a1":
+			_play_sound("m4a1_boltpull.wav")
+
+
+func _play_sound(filename: String) -> void:
+	if _weapon_audio == null:
+		return
+	var path := "res://sound/weapons/" + filename
+	if not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStream
+	if stream == null:
+		return
+	_weapon_audio.stream = stream
+	_weapon_audio.play()
 
 
 func _ready_for_action(now: float) -> bool:
