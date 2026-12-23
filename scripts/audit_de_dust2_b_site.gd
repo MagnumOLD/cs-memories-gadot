@@ -30,7 +30,20 @@ func _run() -> void:
 		failures.append("No explicitly named B-site surface meshes were found.")
 	if authored_b.size() != exported_b.size():
 		failures.append("B-site mesh count changed during binary export.")
+	if authored_b.size() != original_b.size():
+		failures.append("B-site mesh count differs from the preserved original import.")
 	for path in authored_b:
+		if not original_b.has(path):
+			failures.append("B-site mesh missing from preserved original import: " + path)
+			continue
+		var reference: MeshInstance3D = original_b[path]
+		var source_node: MeshInstance3D = authored_b[path]
+		if not source_node.transform.is_equal_approx(reference.transform):
+			failures.append("B-site node transform differs from preserved original import: " + path)
+		if source_node.mesh == null or reference.mesh == null:
+			failures.append("B-site mesh resource is missing in source/reference: " + path)
+		elif source_node.mesh.get_aabb() != reference.mesh.get_aabb() or source_node.mesh.get_surface_count() != reference.mesh.get_surface_count():
+			failures.append("B-site mesh bounds/surface count differ from preserved original import: " + path)
 		if not exported_b.has(path):
 			failures.append("B-site mesh missing from binary export: " + path)
 			continue
@@ -44,7 +57,7 @@ func _run() -> void:
 			failures.append("B-site mesh bounds/surface count changed during export: " + path)
 
 	if failures.is_empty():
-		print("B-site export audit passed: all named B-site surface nodes retain their transforms and mesh bounds.")
+		print("B-site audit passed: named B-site surfaces match the original import and retain transforms/bounds in the canonical export.")
 		quit(0)
 	else:
 		for failure in failures:
@@ -71,7 +84,7 @@ func _collect_recursive(node: Node, result: Dictionary) -> void:
 		var node_name := String(mesh_node.name)
 		for token in B_SITE_NAME_TOKENS:
 			if node_name.contains(token):
-				result[String(mesh_node.get_path())] = mesh_node
+				result[String(node.get_path_to(mesh_node))] = mesh_node
 				break
 	for child in node.get_children():
 		_collect_recursive(child, result)
