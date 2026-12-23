@@ -46,15 +46,95 @@ const WEAPONS := {
 		"accuracy_base": 0.3, "accuracy_max": 1.0,
 		"penetration_count": 2, "bullet_type": "556mm",
 		"penetration_power": 35, "penetration_distance": 4000.0,
-		"recoil_degrees": 0.0, "max_speed": 230.0,
+		"recoil_degrees": 0.0, "max_speed": 230.0, "automatic": true,
+	},
+	"galil": {
+		"magazine_size": 35, "max_reserve": 90, "starting_reserve": 90,
+		"damage": 30.0, "range": 8192.0, "range_modifier": 0.98,
+		"fire_interval": 0.1, "reload_time": 2.45, "empty_interval": 0.2,
+		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 200.0,
+		"accuracy_base": 0.35, "accuracy_max": 1.25,
+		"penetration_count": 2, "bullet_type": "556mm",
+		"penetration_power": 35, "penetration_distance": 4000.0,
+		"recoil_degrees": 0.0, "max_speed": 240.0, "automatic": true,
+	},
+	"famas": {
+		"magazine_size": 25, "max_reserve": 90, "starting_reserve": 90,
+		"damage": 30.0, "range": 8192.0, "range_modifier": 0.96,
+		"fire_interval": 0.09, "reload_time": 3.3, "empty_interval": 0.2,
+		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 215.0,
+		"accuracy_base": 0.3, "accuracy_max": 1.0,
+		"penetration_count": 2, "bullet_type": "556mm",
+		"penetration_power": 35, "penetration_distance": 4000.0,
+		"recoil_degrees": 0.0, "max_speed": 240.0, "burst_capable": true,
+	},
+	"aug": {
+		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
+		"damage": 32.0, "range": 8192.0, "range_modifier": 0.96,
+		"fire_interval": 0.09, "reload_time": 3.3, "empty_interval": 0.2,
+		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 215.0,
+		"accuracy_base": 0.3, "accuracy_max": 1.0,
+		"penetration_count": 2, "bullet_type": "556mm",
+		"penetration_power": 35, "penetration_distance": 4000.0,
+		"recoil_degrees": 0.0, "max_speed": 240.0, "automatic": true, "scoped": true,
+	},
+	"sg552": {
+		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
+		"damage": 33.0, "range": 8192.0, "range_modifier": 0.955,
+		"fire_interval": 0.082, "reload_time": 2.8, "empty_interval": 0.2,
+		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 215.0,
+		"accuracy_base": 0.3, "accuracy_max": 1.0,
+		"penetration_count": 2, "bullet_type": "556mm",
+		"penetration_power": 35, "penetration_distance": 4000.0,
+		"recoil_degrees": 0.0, "max_speed": 235.0, "automatic": true, "scoped": true,
+	},
+	"awp": {
+		"magazine_size": 10, "max_reserve": 30, "starting_reserve": 30,
+		"damage": 115.0, "range": 8192.0, "range_modifier": 0.99,
+		"fire_interval": 1.45, "reload_time": 2.5, "empty_interval": 0.2,
+		"accuracy_start": 1.0, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
+		"accuracy_base": 0.0, "accuracy_max": 1.0,
+		"penetration_count": 3, "bullet_type": "338magnum",
+		"penetration_power": 45, "penetration_distance": 8000.0,
+		"recoil_degrees": 0.0, "max_speed": 210.0, "scoped": true,
+	},
+	"scout": {
+		"magazine_size": 10, "max_reserve": 90, "starting_reserve": 90,
+		"damage": 75.0, "range": 8192.0, "range_modifier": 0.98,
+		"fire_interval": 0.875, "reload_time": 2.2, "empty_interval": 0.2,
+		"accuracy_start": 1.0, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
+		"accuracy_base": 0.0, "accuracy_max": 1.0,
+		"penetration_count": 2, "bullet_type": "762mm",
+		"penetration_power": 39, "penetration_distance": 5000.0,
+		"recoil_degrees": 0.0, "max_speed": 260.0, "scoped": true,
+	},
+	"g3sg1": {
+		"magazine_size": 20, "max_reserve": 90, "starting_reserve": 90,
+		"damage": 80.0, "range": 8192.0, "range_modifier": 0.98,
+		"fire_interval": 0.25, "reload_time": 3.5, "empty_interval": 0.2,
+		"accuracy_start": 1.0, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
+		"accuracy_base": 0.0, "accuracy_max": 1.0,
+		"penetration_count": 2, "bullet_type": "762mm",
+		"penetration_power": 39, "penetration_distance": 5000.0,
+		"recoil_degrees": 0.0, "max_speed": 210.0, "automatic": true, "scoped": true,
+	},
+	"sg550": {
+		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
+		"damage": 70.0, "range": 8192.0, "range_modifier": 0.98,
+		"fire_interval": 0.25, "reload_time": 3.0, "empty_interval": 0.2,
+		"accuracy_start": 1.0, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
+		"accuracy_base": 0.0, "accuracy_max": 1.0,
+		"penetration_count": 2, "bullet_type": "556mm",
+		"penetration_power": 35, "penetration_distance": 4000.0,
+		"recoil_degrees": 0.0, "max_speed": 210.0, "automatic": true, "scoped": true,
 	},
 }
 const WORLD_AND_HITBOX_MASK := 1 | 4
 
 var current_weapon := "usp"
 var surface_query: CS16SurfaceQuery
-var magazine := {"usp": 12, "glock18": 20, "ak47": 30, "m4a1": 30}
-var reserve := {"usp": 24, "glock18": 40, "ak47": 90, "m4a1": 90}
+var magazine := {"usp": 12, "glock18": 20, "ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30, "sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30}
+var reserve := {"usp": 24, "glock18": 40, "ak47": 90, "m4a1": 90, "galil": 90, "famas": 90, "aug": 90, "sg552": 90, "awp": 30, "scout": 90, "g3sg1": 90, "sg550": 90}
 var burst_mode := false
 var silenced := false
 var accuracy := 0.92
@@ -66,8 +146,10 @@ var burst_shots_remaining := 0
 var burst_next_shot_at := 0.0
 var _recoil_pitch := 0.0
 var _recoil_yaw_degrees := 0.0
-var _rifle_shots_fired := {"ak47": 0, "m4a1": 0}
-var _rifle_recoil_direction := {"ak47": 1, "m4a1": 1}
+var _rifle_shots_fired := {"ak47": 0, "m4a1": 0, "galil": 0, "famas": 0, "aug": 0, "sg552": 0, "awp": 0, "scout": 0, "g3sg1": 0, "sg550": 0}
+var _rifle_recoil_direction := {"ak47": 1, "m4a1": 1, "galil": 1, "famas": 1, "aug": 1, "sg552": 1, "awp": 1, "scout": 1, "g3sg1": 1, "sg550": 1}
+var _scope_enabled := false
+var _default_camera_fov := 90.0
 var _weapon_audio: AudioStreamPlayer
 var _reload_sound_midpoint_at := -1.0
 var _reload_sound_midpoint_played := false
@@ -98,11 +180,12 @@ func _ready() -> void:
 	_weapon_audio.volume_db = -2.0
 	add_child(_weapon_audio)
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
+	_default_camera_fov = _camera.fov
 	_emit_ammo()
 
 
 func _process(delta: float) -> void:
-	var rifle_recovery := current_weapon in ["ak47", "m4a1"]
+	var rifle_recovery := _rifle_shots_fired.has(current_weapon)
 	var recovery_rate := 20.0 if rifle_recovery else 8.0
 	_recoil_pitch = move_toward(_recoil_pitch, 0.0, deg_to_rad(recovery_rate) * delta)
 	_recoil_yaw_degrees = move_toward(_recoil_yaw_degrees, 0.0, recovery_rate * delta)
@@ -122,7 +205,7 @@ func _process(delta: float) -> void:
 		burst_next_shot_at = now + 0.1
 		if burst_shots_remaining == 0:
 			next_fire_time = maxf(next_fire_time, now + 0.5)
-	if current_weapon in ["ak47", "m4a1"] and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if bool(WEAPONS[current_weapon].get("automatic", false)) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and now >= next_fire_time:
 			try_fire()
 
@@ -139,7 +222,7 @@ func try_fire() -> bool:
 		return true
 
 	_fire_one(now, false)
-	if current_weapon == "glock18" and burst_mode:
+	if bool(WEAPONS[current_weapon].get("burst_capable", false)) and burst_mode:
 		burst_shots_remaining = mini(2, int(magazine[current_weapon]))
 		burst_next_shot_at = now + 0.1
 		next_fire_time = now + 0.5
@@ -214,10 +297,14 @@ func try_secondary() -> bool:
 		next_fire_time = action_lock_until
 		silenced = desired
 		return true
-	if current_weapon == "glock18":
+	if current_weapon == "glock18" or bool(WEAPONS[current_weapon].get("burst_capable", false)):
 		burst_mode = not burst_mode
 		action_lock_until = now + 0.3
 		next_fire_time = action_lock_until
+		return true
+	if bool(WEAPONS[current_weapon].get("scoped", false)):
+		_scope_enabled = not _scope_enabled
+		_camera.fov = _default_camera_fov / (2.5 if _scope_enabled else 1.0)
 		return true
 	if current_weapon == "m4a1":
 		var desired := not silenced
@@ -324,6 +411,10 @@ func _calculate_spread() -> float:
 	var airborne := not on_floor
 	var moving := horizontal_speed > 140.0
 
+	if current_weapon in ["awp", "scout", "g3sg1", "sg550"]:
+		if _scope_enabled:
+			return 0.0 if on_floor and not moving else 0.025
+		return 0.08 if airborne else (0.035 if moving else 0.015)
 	if current_weapon == "ak47":
 		if airborne:
 			return 0.04 + (0.4 * accuracy)
@@ -366,7 +457,7 @@ func _spread_direction(spread: float) -> Vector3:
 
 
 func _apply_recoil(degrees: float, _is_burst_round: bool) -> void:
-	if current_weapon in ["ak47", "m4a1"]:
+	if _rifle_shots_fired.has(current_weapon):
 		_apply_rifle_kickback()
 		return
 	# GoldSrc USP punch is retained; Glock remains a small provisional client impulse.
@@ -390,6 +481,13 @@ func _apply_rifle_kickback() -> void:
 			params = [0.9, 0.35, 0.15, 0.025, 5.5, 1.5, 9.0]
 		else:
 			params = [1.0, 0.375, 0.175, 0.0375, 5.75, 1.75, 8.0]
+	elif current_weapon == "m4a1":
+		if horizontal_speed > 0.001:
+			params = [1.0, 0.45, 0.28, 0.045, 3.75, 3.0, 7.0]
+	elif current_weapon in ["awp", "g3sg1", "sg550"]:
+		params = [2.5, 0.5, 0.25, 0.05, 8.0, 3.0, 5.0]
+	elif current_weapon == "scout":
+		params = [1.5, 0.35, 0.2, 0.04, 5.0, 2.0, 6.0]
 	else:
 		if horizontal_speed > 0.001:
 			params = [1.0, 0.45, 0.28, 0.045, 3.75, 3.0, 7.0]
