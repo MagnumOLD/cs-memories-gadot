@@ -80,6 +80,9 @@ func fire(space_state: PhysicsDirectSpaceState3D, origin: Vector3, direction: Ve
 		impacts.append({
 			"collider": collider.name if collider is Node else str(collider),
 			"material": material_type,
+			"is_bsp": is_bsp,
+			"position": hit_position,
+			"normal": hit.normal,
 			"distance_units": segment_distance_units,
 			"damage_before_attenuation": current_damage,
 			"hitgroup": hitgroup,
