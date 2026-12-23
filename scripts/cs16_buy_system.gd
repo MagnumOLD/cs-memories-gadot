@@ -1,0 +1,82 @@
+extends Node
+class_name CS16BuySystem
+## Purchase rules for the implemented CS16 armory and equipment.
+
+const ITEMS := {
+	"usp": {"name": "USP", "price": 500, "category": "pistols", "teams": [2], "kind": "weapon"},
+	"glock18": {"name": "Glock-18", "price": 400, "category": "pistols", "teams": [1], "kind": "weapon"},
+	"ak47": {"name": "AK-47", "price": 2500, "category": "rifles", "teams": [1], "kind": "weapon"},
+	"m4a1": {"name": "M4A1", "price": 3100, "category": "rifles", "teams": [2], "kind": "weapon"},
+	"galil": {"name": "Galil", "price": 2000, "category": "rifles", "teams": [1], "kind": "weapon"},
+	"famas": {"name": "FAMAS", "price": 2250, "category": "rifles", "teams": [2], "kind": "weapon"},
+	"aug": {"name": "AUG", "price": 3500, "category": "rifles", "teams": [2], "kind": "weapon"},
+	"sg552": {"name": "SG 552", "price": 3500, "category": "rifles", "teams": [1], "kind": "weapon"},
+	"awp": {"name": "AWP", "price": 4750, "category": "rifles", "teams": [1, 2], "kind": "weapon"},
+	"scout": {"name": "Scout", "price": 2750, "category": "rifles", "teams": [1, 2], "kind": "weapon"},
+	"g3sg1": {"name": "G3SG1", "price": 5000, "category": "rifles", "teams": [1], "kind": "weapon"},
+	"sg550": {"name": "SG 550", "price": 4200, "category": "rifles", "teams": [2], "kind": "weapon"},
+	"kevlar": {"name": "Kevlar", "price": 650, "category": "equipment", "teams": [1, 2], "kind": "armor"},
+	"vesthelm": {"name": "Kevlar + Helmet", "price": 1000, "category": "equipment", "teams": [1, 2], "kind": "helmet"},
+	"defuser": {"name": "Defuse Kit", "price": 200, "category": "equipment", "teams": [2], "kind": "defuser"},
+	"ammo": {"name": "Ammo", "price": 60, "category": "equipment", "teams": [1, 2], "kind": "ammo"}
+}
+
+var defuse_kit_owned := false
+var in_buy_zone := false
+var buy_zone_team := 0
+
+
+func set_buy_zone(team_value: int, inside: bool) -> void:
+	if inside:
+		buy_zone_team = team_value
+		in_buy_zone = true
+	else:
+		in_buy_zone = false
+		buy_zone_team = 0
+
+
+func can_purchase(item_id: String, team_value: int, match_state: CS16MatchState) -> bool:
+	if not ITEMS.has(item_id) or not in_buy_zone or buy_zone_team != team_value:
+		return false
+	if not match_state.can_buy() or not match_state.can_afford(int(ITEMS[item_id].price)):
+		return false
+	return team_value in ITEMS[item_id].teams
+
+
+func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
+		weapon_controller: CS16WeaponController, damageable: CS16Damageable) -> bool:
+	if not can_purchase(item_id, team_value, match_state):
+		return false
+	var item: Dictionary = ITEMS[item_id]
+	var succeeded := false
+	match str(item.kind):
+		"weapon":
+			succeeded = weapon_controller.purchase_weapon(item_id)
+		"armor":
+			damageable.armor = 100.0
+			succeeded = true
+		"helmet":
+			damageable.armor = 100.0
+			damageable.has_helmet = true
+			succeeded = true
+		"defuser":
+			defuse_kit_owned = true
+			succeeded = true
+		"ammo":
+			succeeded = weapon_controller.buy_ammo() > 0
+	if not succeeded:
+		return false
+	return match_state.spend_money(int(item.price))
+
+
+func get_items_for_category(category: String, team_value: int) -> Array[String]:
+	var result: Array[String] = []
+	for item_id in ITEMS:
+		var item: Dictionary = ITEMS[item_id]
+		if str(item.category) == category and team_value in item.teams:
+			result.append(item_id)
+	return result
+
+
+func get_item(item_id: String) -> Dictionary:
+	return ITEMS.get(item_id, {}).duplicate(true)
