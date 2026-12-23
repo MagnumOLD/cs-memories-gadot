@@ -428,3 +428,36 @@ Headless import audit подтвердил совпадение количест
 **Проверки:** исходные MDL headers/bodyparts/sequence tables проверены Python-аудитом; все шесть импортированных сцен прошли проверку костей, AnimationPlayer и геометрии; runtime audit проверил загрузку обеих моделей и mapping idle/fire/empty-fire/reload/draw/holster/silencer actions. CI также создал live first-person captures USP/Glock-18. Визуальная проверка этих кадров подтверждает правильную ориентацию viewmodel после camera-space yaw correction, но не заменяет финальную проверку на ПК пользователя.
 
 **Что ещё не реализовано:** настоящая стрельба, отдача, разброс, боезапас, реальная перезарядка игрового магазина, hit registration, third-person weapon attachment и подбор/выбрасывание оружия. Звуки и muzzle flash также пока не подключены.
+
+
+## 16. Оригинальные world models гранат и C4
+
+Из пользовательского лицензированного hl.zip импортированы пять оригинальных GoldSrc MDL v10. Исходные файлы сохранены без изменений; SHA-256 каждого файла зафиксирован в data/cs16_equipment_source_audit.json.
+
+| Предмет | Исходный MDL | Размер, байт | Костей | Анимации |
+|---|---|---:|---:|---|
+| HE Grenade | w_hegrenade.mdl | 24 104 | 1 | idle, roll1–3, toss1–3 |
+| Flashbang | w_flashbang.mdl | 24 104 | 1 | idle, roll1–3, toss1–3 |
+| Smoke Grenade | w_smokegrenade.mdl | 24 104 | 1 | idle, roll1–3, toss1–3 |
+| C4 в рюкзаке (выпадает при смерти) | w_backpack.mdl | 18 104 | 1 | dummy |
+| Установленная C4 | w_c4.mdl | 23 992 | 1 | idle |
+
+### Нативные сцены Godot
+
+- models/items/hegrenade/worldmodel.scn
+- models/items/flashbang/worldmodel.scn
+- models/items/smokegrenade/worldmodel.scn
+- models/items/c4_backpack/worldmodel.scn
+- models/items/c4_planted/worldmodel.scn
+
+Конвертация выполнена через GoldSrc importer v0.4.0. Временное GDExtension используется только в workflow импорта и не требуется для запуска проекта. Headless-аудит подтвердил наличие Skeleton3D, AnimationPlayer, исходных последовательностей и геометрии во всех пяти сценах. Отдельная проверка сравнила импортированные MDL с источником побайтно.
+
+### Интеграция
+
+- Подбор гранат использует оригинальные world models и существующие лимиты инвентаря.
+- При смерти игрока основное оружие, все гранаты и переносимая C4 создаются как физические предметы на земле.
+- Брошенную C4 может подобрать только живой игрок T; после подбора она снова становится переносимой.
+- Установленная C4 отображается оригинальной w_c4-моделью.
+- Выпавшие оружие и предметы очищаются при начале следующего раунда.
+
+**Проверка импорта:** GitHub Actions run 51459210125, успешно. Интеграционные проверки выпадения/подбора добавлены в основной runtime-аудит; окончательный результат этого пакета ожидает повторного CI на актуальном main.
