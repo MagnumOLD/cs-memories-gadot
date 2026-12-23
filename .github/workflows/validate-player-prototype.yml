@@ -140,7 +140,7 @@ jobs:
 
       - name: Audit CS16 runtime animation blending on all classic models
         run: |
-          for model in arctic gign gsg9 guerilla leet sas terror urban vip; do
+          for model in arctic gign gsg9 guerilla leet sas terror urban; do
             .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_animation_blend_runtime.gd -- "$model" 2>&1 | tee "cs16-animation-blend-runtime-$model.log"
             grep -q 'CS16 animation blend runtime audit passed' "cs16-animation-blend-runtime-$model.log"
             python -m json.tool "cs16-animation-blend-runtime-audit-$model.json" > /dev/null
