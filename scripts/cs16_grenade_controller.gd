@@ -65,20 +65,22 @@ func drop_all() -> int:
 	var offset_index := 0
 	for grenade_type in GRENADE_ORDER:
 		var count := int(inventory[grenade_type])
+		var dropped_for_type := 0
 		for _item_index in range(count):
 			var dropped := WORLD_ITEM_SCENE.instantiate() as CS16WorldItem
 			if dropped == null:
-				continue
+				break
 			dropped.configure(grenade_type)
 			world.add_child(dropped)
 			var side := _player.global_basis.x * (0.12 if offset_index % 2 == 0 else -0.12)
 			dropped.global_position = _player.global_position + forward * 0.55 + Vector3.UP * 0.18 + side
 			dropped.apply_central_impulse(forward * 0.055 + Vector3.UP * 0.045 + side * 0.08)
 			dropped_count += 1
+			dropped_for_type += 1
 			offset_index += 1
-		if count > 0 and dropped_count > 0:
-			inventory[grenade_type] = 0
-			inventory_changed.emit(grenade_type, 0)
+		if dropped_for_type > 0:
+			inventory[grenade_type] = count - dropped_for_type
+			inventory_changed.emit(grenade_type, int(inventory[grenade_type]))
 	selected_grenade = ""
 	selected_grenade_changed.emit(selected_grenade)
 	return dropped_count
@@ -103,6 +105,9 @@ func has_selected_grenade() -> bool:
 
 func throw_selected() -> bool:
 	if _player == null or _camera == null or not has_selected_grenade():
+		return false
+	var damageable := _player.get_node_or_null("CS16Damageable") as CS16Damageable
+	if damageable != null and not damageable.is_alive:
 		return false
 	var projectile := RigidBody3D.new()
 	projectile.set_script(PROJECTILE_SCRIPT)
