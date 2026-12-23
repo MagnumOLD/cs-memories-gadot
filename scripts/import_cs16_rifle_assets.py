@@ -145,7 +145,7 @@ def main() -> int:
     materials_destination.write_bytes(materials)
 
     report_path = root / "data" / "cs16_rifle_source_audit.json"
-    report_path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Imported {len(RIFLES)} original rifle model sets and {len(report['sounds'])} weapon WAV files.")
     print(f"Source audit: {report_path.relative_to(root)}")
     return 0
