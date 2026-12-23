@@ -1,0 +1,212 @@
+extends CanvasLayer
+class_name CS16BuyMenu
+## Keyboard/mouse buy and team selection UI for the single-player de_dust2 prototype.
+
+const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
+const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
+
+var match_state: CS16MatchState
+var buy_system: CS16BuySystem
+var weapon_controller: CS16WeaponController
+var damageable: CS16Damageable
+var player: CharacterBody3D
+var root_panel: PanelContainer
+var title_label: Label
+var money_label: Label
+var status_label: Label
+var category_row: HBoxContainer
+var item_list: VBoxContainer
+var team_panel: PanelContainer
+var buy_panel: PanelContainer
+var selected_category := "pistols"
+var visible_menu := false
+
+
+func configure(state: CS16MatchState, purchases: CS16BuySystem,
+		controller: CS16WeaponController, player_damageable: CS16Damageable,
+		controlled_player: CharacterBody3D) -> void:
+	match_state = state
+	buy_system = purchases
+	weapon_controller = controller
+	damageable = player_damageable
+	player = controlled_player
+	_build_ui()
+	show_team_selection()
+
+
+func show_team_selection() -> void:
+	visible_menu = false
+	buy_panel.visible = false
+	team_panel.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func show_buy_menu() -> void:
+	if match_state == null or match_state.team == MATCH_STATE_SCRIPT.Team.NONE:
+		return
+	visible_menu = true
+	team_panel.visible = false
+	buy_panel.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_refresh_items()
+
+
+func hide_menu() -> void:
+	visible_menu = false
+	if buy_panel != null:
+		buy_panel.visible = false
+	if team_panel != null:
+		team_panel.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func toggle_buy_menu() -> void:
+	if visible_menu:
+		hide_menu()
+	else:
+		show_buy_menu()
+
+
+func _build_ui() -> void:
+	var full_rect := Control.new()
+	full_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(full_rect)
+
+	team_panel = PanelContainer.new()
+	team_panel.custom_minimum_size = Vector2(360, 190)
+	team_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	team_panel.position = Vector2(-180, -95)
+	full_rect.add_child(team_panel)
+	var team_box := VBoxContainer.new()
+	team_box.add_theme_constant_override("separation", 12)
+	team_panel.add_child(team_box)
+	var team_title := Label.new()
+	team_title.text = "COUNTER-STRIKE: MEMORIES"
+	team_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	team_box.add_child(team_title)
+	var team_hint := Label.new()
+	team_hint.text = "Выберите команду"
+	team_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	team_box.add_child(team_hint)
+	var ct_button := Button.new()
+	ct_button.text = "1 — Counter-Terrorists"
+	ct_button.pressed.connect(_select_team.bind(MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS))
+	team_box.add_child(ct_button)
+	var t_button := Button.new()
+	t_button.text = "2 — Terrorists"
+	t_button.pressed.connect(_select_team.bind(MATCH_STATE_SCRIPT.Team.TERRORISTS))
+	team_box.add_child(t_button)
+
+	buy_panel = PanelContainer.new()
+	buy_panel.custom_minimum_size = Vector2(560, 500)
+	buy_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	buy_panel.position = Vector2(-280, -250)
+	full_rect.add_child(buy_panel)
+	var buy_box := VBoxContainer.new()
+	buy_box.add_theme_constant_override("separation", 8)
+	buy_panel.add_child(buy_box)
+
+	var header := HBoxContainer.new()
+	buy_box.add_child(header)
+	title_label = Label.new()
+	title_label.text = "BUY MENU"
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title_label)
+	money_label = Label.new()
+	header.add_child(money_label)
+	var close_button := Button.new()
+	close_button.text = "X"
+	close_button.pressed.connect(hide_menu)
+	header.add_child(close_button)
+
+	status_label = Label.new()
+	buy_box.add_child(status_label)
+	category_row = HBoxContainer.new()
+	buy_box.add_child(category_row)
+	for category in [
+		["pistols", "Пистолеты"],
+		["shotguns", "Дробовики"],
+		["smgs", "ПП"],
+		["rifles", "Винтовки"],
+		["machine_guns", "Пулемёты"],
+		["equipment", "Снаряжение"]
+	]:
+		var button := Button.new()
+		button.text = str(category[1])
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_select_category.bind(str(category[0])))
+		category_row.add_child(button)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	buy_box.add_child(scroll)
+	item_list = VBoxContainer.new()
+	item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(item_list)
+	var footer := Label.new()
+	footer.text = "B — меню покупки    Esc — закрыть    Enter — купить выбранное"
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	buy_box.add_child(footer)
+	buy_panel.visible = false
+
+
+func _select_team(team_value: int) -> void:
+	if not match_state.select_team(team_value):
+		return
+	if not match_state.start_round():
+		return
+	var starting_weapon := "usp" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
+	weapon_controller.set_starting_weapon(starting_weapon)
+	team_panel.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	status_label.text = "Раунд начался. Закупка доступна 15 секунд в своей зоне."
+
+
+func _select_category(category: String) -> void:
+	selected_category = category
+	_refresh_items()
+
+
+func _refresh_items() -> void:
+	if item_list == null:
+		return
+	for child in item_list.get_children():
+		child.queue_free()
+	money_label.text = "$%d" % match_state.money
+	var time_left := match_state.get_buy_time_remaining()
+	if not buy_system.in_buy_zone:
+		status_label.text = "Покупка доступна только в зоне закупки."
+	elif buy_system.buy_zone_team != match_state.team:
+		status_label.text = "Это зона закупки другой команды."
+	elif time_left <= 0.0:
+		status_label.text = "Время закупки закончилось."
+	else:
+		status_label.text = "Время закупки: %.1f сек." % time_left
+
+	var ids := buy_system.get_items_for_category(selected_category, match_state.team)
+	if ids.is_empty():
+		var unavailable := Label.new()
+		unavailable.text = "В этой категории пока нет реализованных предметов."
+		item_list.add_child(unavailable)
+		return
+	for item_id in ids:
+		var item := buy_system.get_item(item_id)
+		var row := HBoxContainer.new()
+		item_list.add_child(row)
+		var item_label := Label.new()
+		item_label.text = "%s     $%d" % [str(item.name), int(item.price)]
+		item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(item_label)
+		var buy_button := Button.new()
+		buy_button.text = "Купить"
+		buy_button.disabled = not buy_system.can_purchase(item_id, match_state.team, match_state)
+		buy_button.pressed.connect(_purchase.bind(item_id))
+		row.add_child(buy_button)
+
+
+func _purchase(item_id: String) -> void:
+	if buy_system.purchase(item_id, match_state.team, match_state, weapon_controller, damageable):
+		status_label.text = "Куплено: %s" % str(buy_system.get_item(item_id).name)
+	else:
+		status_label.text = "Покупка недоступна: проверьте деньги, команду, зону и время."
+	_refresh_items()
