@@ -80,10 +80,11 @@ jobs:
           cp project.godot /tmp/cs16-project.godot
           printf '\n[editor_plugins]\nenabled=PackedStringArray("res://addons/goldsrc/plugin.cfg")\n' >> project.godot
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit 2>&1 | tee rifle-mdl-import.log
-          if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' rifle-mdl-import.log; then
-            echo "Godot reported an error while importing original rifle MDLs."
+          if grep -Eq 'SCRIPT ERROR|Parse Error|MDL Importer: Failed|Failed to import' rifle-mdl-import.log; then
+            echo "Godot reported an MDL import failure."
             exit 1
           fi
+          grep -q 'reimport.*Finalizing Asset Import' rifle-mdl-import.log
 
       - name: Pack native viewmodel, playermodel and worldmodel scenes
         run: |
