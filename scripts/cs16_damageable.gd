@@ -63,7 +63,7 @@ func apply_damage(amount: float, hit_position: Vector3 = Vector3.ZERO,
 		armor_damage = (damage - health_damage) * ARMOR_BONUS
 		if armor_damage > armor:
 			armor_damage = armor
-			health_damage = damage - armor_damage / ARMOR_BONUS
+			health_damage = damage - armor
 			armor = 0.0
 		else:
 			armor = maxf(0.0, armor - armor_damage)
@@ -86,7 +86,7 @@ func _is_armored_hitgroup(hitgroup: int) -> bool:
 	match hitgroup:
 		HITGROUP_HEAD:
 			return has_helmet
-		HITGROUP_CHEST, HITGROUP_STOMACH, HITGROUP_LEFT_ARM, HITGROUP_RIGHT_ARM:
+		HITGROUP_GENERIC, HITGROUP_CHEST, HITGROUP_STOMACH, HITGROUP_LEFT_ARM, HITGROUP_RIGHT_ARM:
 			return true
 		_:
 			return false
