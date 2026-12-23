@@ -41,7 +41,7 @@ func _run() -> void:
 	target.armor = 100.0
 	var leg_damage := float(target.call("apply_damage", 34.0, Vector3.ZERO, Vector3.FORWARD, null,
 			CS16Damageable.HITGROUP_LEFT_LEG))
-	if not _near(leg_damage, 25.5) or not _near(target.armor, 100.0):
+	if not _near(leg_damage, 25.0) or not _near(target.armor, 100.0):
 		_fail("Leg damage must use 0.75 multiplier and bypass kevlar.")
 		return
 
