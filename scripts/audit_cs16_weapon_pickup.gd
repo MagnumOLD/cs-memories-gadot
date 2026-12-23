@@ -35,6 +35,8 @@ func _run_audit() -> void:
 		_fail("Could not instantiate player for pickup/drop round-trip.")
 		return
 	player.add_to_group("cs16_players")
+	player.set_physics_process(false)
+	player.velocity = Vector3.ZERO
 	player.position = Vector3.ZERO
 	get_root().add_child(player)
 	await process_frame
