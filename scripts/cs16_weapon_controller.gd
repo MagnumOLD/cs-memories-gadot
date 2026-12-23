@@ -345,6 +345,9 @@ func purchase_weapon(weapon_name: String) -> bool:
 	var stats: Dictionary = WEAPONS[weapon_name]
 	magazine[weapon_name] = int(stats.magazine_size)
 	reserve[weapon_name] = int(stats.starting_reserve)
+	if current_weapon == weapon_name:
+		_emit_ammo()
+		return true
 	var previous_action_lock := action_lock_until
 	var previous_next_fire := next_fire_time
 	action_lock_until = 0.0
