@@ -57,7 +57,7 @@ jobs:
 
           def node_block(name):
               start = scene.index(f'[node name="{name}" type="CSGPolygon3D" parent="Roofs"')
-              end = scene.find("\\n[node ", start + 1)
+              end = scene.find("\n[node ", start + 1)
               return scene[start:] if end < 0 else scene[start:end]
 
           authored = {
