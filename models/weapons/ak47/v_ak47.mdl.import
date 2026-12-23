@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://vaqxht5vfhqv"
+path="res://.godot/imported/v_ak47.mdl-ca4ce2a32b7573864bb6103bfa2a0874.scn"
+
+[deps]
+
+source_file="res://models/weapons/ak47/v_ak47.mdl"
+dest_files=["res://.godot/imported/v_ak47.mdl-ca4ce2a32b7573864bb6103bfa2a0874.scn"]
+
+[params]
+
+scale_factor=0.025

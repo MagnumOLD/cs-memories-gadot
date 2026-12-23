@@ -1,0 +1,1992 @@
+{
+  "source": "user-provided licensed CS 1.6 installation archive",
+  "weapons": {
+    "ak47": {
+      "viewmodel": {
+        "bytes": 295128,
+        "sha256": "6eb08a5e76210712ad787949e244fd57346b1836a7462f3a436976126e270fa3",
+        "bones": 42,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone_AK47",
+          "Bone03",
+          "Bone25",
+          "Bone48",
+          "Bone50",
+          "Bone52"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 30.0,
+            "frames": 17,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "reload",
+            "fps": 37.0,
+            "frames": 91,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot1",
+            "fps": 20.0,
+            "frames": 17,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot2",
+            "fps": 20.0,
+            "frames": 17,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot3",
+            "fps": 20.0,
+            "frames": 17,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": 1
+          },
+          {
+            "name": "lhand",
+            "models": 1
+          },
+          {
+            "name": "weapon",
+            "models": 1
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 39204,
+        "sha256": "8361462d88f8cc00dfc62b56bb808865dfed8eaec93d063d2af6fec80cfc80ca",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "Line02"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 37596,
+        "sha256": "7236c83db8d8ece776dc6eed8981547a6c53ba133c95f59b3604c3b8ca80215a",
+        "bones": 1,
+        "bone_names": [
+          "Line02"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      }
+    },
+    "m4a1": {
+      "viewmodel": {
+        "bytes": 377212,
+        "sha256": "9248c63dd811d85a062c0d4cdae7213f19a500b4bc73d225c78fa1e61e664033",
+        "bones": 44,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone25",
+          "Bone54",
+          "Bone52",
+          "Bone50",
+          "Bone56",
+          "Bone48"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 16.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot1",
+            "fps": 20.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot2",
+            "fps": 20.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot3",
+            "fps": 20.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "reload",
+            "fps": 37.0,
+            "frames": 114,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "draw",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 6,
+            "name": "add_silencer",
+            "fps": 30.0,
+            "frames": 61,
+            "blends": 1
+          },
+          {
+            "index": 7,
+            "name": "idle_unsil",
+            "fps": 16.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 8,
+            "name": "shoot1_unsil",
+            "fps": 20.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 9,
+            "name": "shoot2_unsil",
+            "fps": 20.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 10,
+            "name": "shoot3_unsil",
+            "fps": 20.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 11,
+            "name": "reload_unsil",
+            "fps": 37.0,
+            "frames": 114,
+            "blends": 1
+          },
+          {
+            "index": 12,
+            "name": "draw_unsil",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 13,
+            "name": "detach_silencer",
+            "fps": 30.0,
+            "frames": 61,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": 1
+          },
+          {
+            "name": "lhand",
+            "models": 1
+          },
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 23332,
+        "sha256": "b9c06509f5eceabec30e305e8d41cc2b5930cedf65fc984e2fbd7f4f939c1e85",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "Line03"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 21780,
+        "sha256": "b8369a85b4f87dd791fc726696a40c7f3a06e64943126dc01b83b418dacb2013",
+        "bones": 1,
+        "bone_names": [
+          "Line03"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      }
+    },
+    "galil": {
+      "viewmodel": {
+        "bytes": 244052,
+        "sha256": "90738d783f37f297c868edcb3a3992f6eab4344af224d1ef0ae4b9300f5183c0",
+        "bones": 52,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 L Clavicle",
+          "Bip01 L UpperArm",
+          "Bip01 L Forearm",
+          "Bip01 L Hand",
+          "Bone01",
+          "Bone02",
+          "Bone03",
+          "Bone05",
+          "Bone07",
+          "Bone09",
+          "Bone11",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "Bip01 R Finger0",
+          "Bip01 R Finger01",
+          "Bip01 R Finger02",
+          "Bip01 R Finger1",
+          "Bip01 R Finger11",
+          "Bip01 R Finger12",
+          "Bip01 R Finger2",
+          "Bip01 R Finger21",
+          "Bip01 R Finger22",
+          "Bip01 R Finger3",
+          "Bip01 R Finger31",
+          "Bip01 R Finger32",
+          "Bip01 R Finger4",
+          "Bip01 R Finger41",
+          "Bip01 R Finger42",
+          "Bip01 L Finger0",
+          "Bip01 L Finger01",
+          "Bip01 L Finger02",
+          "Bip01 L Finger1",
+          "Bip01 L Finger11",
+          "Bip01 L Finger12",
+          "Bip01 L Finger2",
+          "Bip01 L Finger21",
+          "Bip01 L Finger22",
+          "Bip01 L Finger3",
+          "Bip01 L Finger31",
+          "Bip01 L Finger32",
+          "Bip01 L Finger4",
+          "Bip01 L Finger41",
+          "Bip01 L Finger42"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "reload",
+            "fps": 35.0,
+            "frames": 91,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "draw",
+            "fps": 35.0,
+            "frames": 36,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot1",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot2",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot3",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          },
+          {
+            "name": "hands",
+            "models": 1
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 25152,
+        "sha256": "96c9f8c20fc6e45aa033adcbe40cbea57df45c4c461ed3f849d48a800b14e054",
+        "bones": 12,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "p_galil"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 23668,
+        "sha256": "c73285b1cd4cb59453bb0e86f30668fc97fd656b8e176e4bb41337fb98daafc7",
+        "bones": 1,
+        "bone_names": [
+          "p_galil"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      }
+    },
+    "famas": {
+      "viewmodel": {
+        "bytes": 237108,
+        "sha256": "a7000c905a6e90e9e31042773b730f5690a809b933f9af1d77f1ef6df15e4c5a",
+        "bones": 52,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "Bip01 R Finger0",
+          "Bip01 R Finger01",
+          "Bip01 R Finger02",
+          "Bip01 R Finger1",
+          "Bip01 R Finger11",
+          "Bip01 R Finger12",
+          "Bip01 R Finger2",
+          "Bip01 R Finger21",
+          "Bip01 R Finger22",
+          "Bip01 R Finger3",
+          "Bip01 R Finger31",
+          "Bip01 R Finger32",
+          "Bip01 R Finger4",
+          "Bip01 R Finger41",
+          "Bip01 R Finger42",
+          "Bip01 L Clavicle",
+          "Bip01 L UpperArm",
+          "Bip01 L Forearm",
+          "Bip01 L Hand",
+          "Bip01 L Finger0",
+          "Bip01 L Finger01",
+          "Bip01 L Finger02",
+          "Bip01 L Finger1",
+          "Bip01 L Finger11",
+          "Bip01 L Finger12",
+          "Bip01 L Finger2",
+          "Bip01 L Finger21",
+          "Bip01 L Finger22",
+          "Bip01 L Finger3",
+          "Bip01 L Finger31",
+          "Bip01 L Finger32",
+          "Bip01 L Finger4",
+          "Bip01 L Finger41",
+          "Bip01 L Finger42",
+          "STOCK",
+          "Dummy22",
+          "CHARGE",
+          "Dummy23",
+          "Object01",
+          "Dummy24",
+          "CLIP"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "reload",
+            "fps": 30.0,
+            "frames": 91,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "draw",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot1",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot2",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot3",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 24368,
+        "sha256": "2ba517cebe96ae42bed2c872cde6e0d83deb3bde9223707838eddc3660d3ac72",
+        "bones": 12,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "p_famas"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 22916,
+        "sha256": "f71e0f246e6e9fd0c2d714b93237c38c68f23a46dfeb6850f6d040b6fa593966",
+        "bones": 1,
+        "bone_names": [
+          "p_famas"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      }
+    },
+    "aug": {
+      "viewmodel": {
+        "bytes": 235288,
+        "sha256": "8578a1e5c006377f101efd97d55d7dcbff86a3042e87be39b3d37468bd766e23",
+        "bones": 42,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone48",
+          "Bone25",
+          "Bone52",
+          "Bone50"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "reload",
+            "fps": 40.0,
+            "frames": 133,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "draw",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot1",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot2",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot3",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": 1
+          },
+          {
+            "name": "lhand",
+            "models": 1
+          },
+          {
+            "name": "weapon",
+            "models": 1
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 39792,
+        "sha256": "2c3afe158e5f18822c9a28ab9afaa5278e768bbb3771f972a2f53800280ad6c7",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "Steyr Aug"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 38184,
+        "sha256": "88ce447e6ec592773094509dab34760d20c8954200f9433d81f96b9ef143277d",
+        "bones": 1,
+        "bone_names": [
+          "Steyr Aug"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      }
+    },
+    "sg552": {
+      "viewmodel": {
+        "bytes": 325240,
+        "sha256": "79f9d875bb1db81acb5841e8c69674994ca83aab99bcd66aad13b021e346fa74",
+        "bones": 43,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone48",
+          "Bone54",
+          "Bone50",
+          "Bone52",
+          "Bone25"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "reload",
+            "fps": 37.0,
+            "frames": 119,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "draw",
+            "fps": 37.0,
+            "frames": 38,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot1",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot2",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot3",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": 1
+          },
+          {
+            "name": "lhand",
+            "models": 1
+          },
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 40116,
+        "sha256": "2d88adf7f36fa957719f631302e2654604ca536bffcd8bd224452c8187d34c2b",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "sg552_skin"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 38508,
+        "sha256": "db9f242e2e1e57602317aab91c6b7e72235186cec45f798222778e28bcc6e02d",
+        "bones": 1,
+        "bone_names": [
+          "sg552_skin"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      }
+    },
+    "awp": {
+      "viewmodel": {
+        "bytes": 315856,
+        "sha256": "8f27919e666c94af49e802dcdc8b796f0cdf89dcb8e0900371ceffcf44cd9349",
+        "bones": 42,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone50",
+          "Bone51",
+          "Bone25",
+          "Bone48"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 16.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot1",
+            "fps": 35.0,
+            "frames": 42,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot2",
+            "fps": 35.0,
+            "frames": 42,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot3",
+            "fps": 35.0,
+            "frames": 42,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "reload",
+            "fps": 30.0,
+            "frames": 88,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": 1
+          },
+          {
+            "name": "lhand",
+            "models": 1
+          },
+          {
+            "name": "weapon",
+            "models": 1
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 23316,
+        "sha256": "d62600226265c4fab48b55fc80c7a0dbd9f0970e7bf312ad0f75079d841c836f",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "w_awp"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 21676,
+        "sha256": "3b5426b5ecc9b7226784137e2d164c83ddaa1c21130ec8c335dff601e362f211",
+        "bones": 1,
+        "bone_names": [
+          "w_awp"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      }
+    },
+    "scout": {
+      "viewmodel": {
+        "bytes": 293688,
+        "sha256": "88d45c5a7ffa5e88443ffb23da350d52db4375049fb8f2946b8bfa48b0cc178b",
+        "bones": 42,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone48",
+          "Bone49",
+          "Bone25",
+          "Bone51"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 16.0,
+            "frames": 11,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot",
+            "fps": 35.0,
+            "frames": 46,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot",
+            "fps": 35.0,
+            "frames": 46,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "reload",
+            "fps": 30.0,
+            "frames": 61,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": 1
+          },
+          {
+            "name": "lhand",
+            "models": 1
+          },
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 22032,
+        "sha256": "46c4b3992088f5b1154384928299464fb74c81312aab38c826cc7b45f02c6058",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "w_scout"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 20480,
+        "sha256": "09919c1b85c6c90b1468c6f8b2b397327ffcd8e86a1f95009152156e122e2a9e",
+        "bones": 1,
+        "bone_names": [
+          "w_scout"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      }
+    },
+    "g3sg1": {
+      "viewmodel": {
+        "bytes": 312200,
+        "sha256": "d2adeb4082b1bcdd5d3224ec802e84d1ea9a88a517abc35d62747155c56f87f7",
+        "bones": 43,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone25",
+          "Bone48",
+          "Bone50",
+          "Bone52",
+          "Bone54"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 16.0,
+            "frames": 11,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot",
+            "fps": 30.0,
+            "frames": 16,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot2",
+            "fps": 30.0,
+            "frames": 16,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "reload",
+            "fps": 30.0,
+            "frames": 141,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": 1
+          },
+          {
+            "name": "lhand",
+            "models": 1
+          },
+          {
+            "name": "weapon",
+            "models": 1
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 23760,
+        "sha256": "009a2790a8da319c2475dcc875ca91ba17306709d2678076b93b70d518528559",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "w_g3sg1"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 22120,
+        "sha256": "d5ba9dd6c5a88da3540d8138d3e2aec8fea23dadb481ca8bb2b94a1bed0c395f",
+        "bones": 1,
+        "bone_names": [
+          "w_g3sg1"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      }
+    },
+    "sg550": {
+      "viewmodel": {
+        "bytes": 348444,
+        "sha256": "4171144ce78caaf006d412059baf1c1e8217f64a4102e007d98812b651e18ed8",
+        "bones": 42,
+        "bone_names": [
+          "Bone01",
+          "Bone02",
+          "Bone03",
+          "Bone04",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone08",
+          "Bone09",
+          "Bone11",
+          "Bone12",
+          "Bone13",
+          "Bone15",
+          "Bone16",
+          "Bone17",
+          "Bone19",
+          "Bone20",
+          "Bone21",
+          "Bone24",
+          "Bone25",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone47",
+          "Bone48",
+          "Bone49",
+          "Bone51",
+          "Bone53",
+          "Bone55"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 16.0,
+            "frames": 3,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot",
+            "fps": 45.0,
+            "frames": 46,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot2",
+            "fps": 45.0,
+            "frames": 46,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "reload",
+            "fps": 28.0,
+            "frames": 107,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": 1
+          },
+          {
+            "name": "lhand",
+            "models": 1
+          },
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 40288,
+        "sha256": "f17cfe20100735f8168decef6c2cedbda121c72c506e0c72de33b9a79b0c2ef9",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "profile"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 38648,
+        "sha256": "278e5153a26a3e0c97b6ef7542df77248658abf8ba7c488bdbcf63c1b3ebf3a1",
+        "bones": 1,
+        "bone_names": [
+          "profile"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": 1
+          }
+        ]
+      }
+    }
+  },
+  "sounds": [
+    {
+      "file": "ak47-1.wav",
+      "bytes": 25976,
+      "sha256": "76f1f571d72c1a0c30a682b7767db1d32a8282fd555498740cdadd1b7385c61e"
+    },
+    {
+      "file": "ak47-2.wav",
+      "bytes": 25976,
+      "sha256": "76f1f571d72c1a0c30a682b7767db1d32a8282fd555498740cdadd1b7385c61e"
+    },
+    {
+      "file": "ak47_boltpull.wav",
+      "bytes": 7524,
+      "sha256": "51b6133babf6ebb5b1fba00272f05e6a54fd3cc3572874558492d2d9edfdeda4"
+    },
+    {
+      "file": "ak47_clipin.wav",
+      "bytes": 15364,
+      "sha256": "1869420d5f9ca659f4c94e965c231e9c718ea800c2ffbf3dfe5f5f2df05ce847"
+    },
+    {
+      "file": "ak47_clipout.wav",
+      "bytes": 17366,
+      "sha256": "59870ffa5e0c1b1df7e8a5c6ab40c61dfbabe385b06877db74ae46924b55cbe1"
+    },
+    {
+      "file": "aug-1.wav",
+      "bytes": 24890,
+      "sha256": "282f7370b8752b7b92f6f8b6ff5f5d140cde2548cf6a2b5fe37f4f8b97963476"
+    },
+    {
+      "file": "aug_boltpull.wav",
+      "bytes": 7382,
+      "sha256": "f0fa216389e4b1ef7c0a7f0b8db4c6d246abb5fdfbefc4318e425c9c8399fddb"
+    },
+    {
+      "file": "aug_boltslap.wav",
+      "bytes": 8204,
+      "sha256": "9c6e01989d1b4f101a7f911e0f59f17c585906a335fdfa38be6c489a85b9b1a7"
+    },
+    {
+      "file": "aug_clipin.wav",
+      "bytes": 10530,
+      "sha256": "ff821788730e6445b676e6fcf0d50cfb5695111d3f568c53f72c3639d5616955"
+    },
+    {
+      "file": "aug_clipout.wav",
+      "bytes": 3876,
+      "sha256": "676625ec6e1b323243d0d62988606c7b3b509ffb2e5b6c2cbc9a225ace6f8f79"
+    },
+    {
+      "file": "aug_forearm.wav",
+      "bytes": 10158,
+      "sha256": "fe8beacb5dde14a0566033d7e00bc9e247132e8051e0f0a100210cc4b2b02d36"
+    },
+    {
+      "file": "awp1.wav",
+      "bytes": 40478,
+      "sha256": "549454453ae2de0df1eaeb3fc74e1bf334fcabd7eb6b03d02121c3dc5a3360c7"
+    },
+    {
+      "file": "awp_clipin.wav",
+      "bytes": 16310,
+      "sha256": "154292433481756c8a2122a799291cdcc5ff7e2f9baf75a26be1c6ca4b9bbc64"
+    },
+    {
+      "file": "awp_clipout.wav",
+      "bytes": 15194,
+      "sha256": "a501d171cb4738d2cd96944ee48f10e78c760063db716aa6f6a76b1359bb03d6"
+    },
+    {
+      "file": "awp_deploy.wav",
+      "bytes": 11196,
+      "sha256": "dca22bf6a8a1cd844123153098d97ddf0cca10dd6d95ff005e3854731f94f1ad"
+    },
+    {
+      "file": "famas-1.wav",
+      "bytes": 61820,
+      "sha256": "02d5379cf520fbd574f9d6b69134f84a09255c6a1f3ec320c905d8e70942789b"
+    },
+    {
+      "file": "famas-2.wav",
+      "bytes": 61820,
+      "sha256": "02d5379cf520fbd574f9d6b69134f84a09255c6a1f3ec320c905d8e70942789b"
+    },
+    {
+      "file": "famas-burst.wav",
+      "bytes": 65596,
+      "sha256": "c8021b192258893e80578f3b494b6875765cfe0739f444f857b11f6ba26ff37b"
+    },
+    {
+      "file": "famas_boltpull.wav",
+      "bytes": 7382,
+      "sha256": "f0fa216389e4b1ef7c0a7f0b8db4c6d246abb5fdfbefc4318e425c9c8399fddb"
+    },
+    {
+      "file": "famas_boltslap.wav",
+      "bytes": 8204,
+      "sha256": "9c6e01989d1b4f101a7f911e0f59f17c585906a335fdfa38be6c489a85b9b1a7"
+    },
+    {
+      "file": "famas_clipin.wav",
+      "bytes": 10530,
+      "sha256": "ff821788730e6445b676e6fcf0d50cfb5695111d3f568c53f72c3639d5616955"
+    },
+    {
+      "file": "famas_clipout.wav",
+      "bytes": 3876,
+      "sha256": "676625ec6e1b323243d0d62988606c7b3b509ffb2e5b6c2cbc9a225ace6f8f79"
+    },
+    {
+      "file": "famas_forearm.wav",
+      "bytes": 10158,
+      "sha256": "fe8beacb5dde14a0566033d7e00bc9e247132e8051e0f0a100210cc4b2b02d36"
+    },
+    {
+      "file": "g3sg1-1.wav",
+      "bytes": 33130,
+      "sha256": "b383e6217464601a523fe3ffbd6bea2f39dc81add9b494cce928651bb6e9595d"
+    },
+    {
+      "file": "g3sg1_clipin.wav",
+      "bytes": 14102,
+      "sha256": "17fa44af450550c7d4a530c93c727559f99ba328d49c7e86fe7c4872460f1aa0"
+    },
+    {
+      "file": "g3sg1_clipout.wav",
+      "bytes": 12536,
+      "sha256": "523128273afaa928c151f46fe3f9f8d36d01bdb1fbc4118a7d80b64dea1ad1db"
+    },
+    {
+      "file": "g3sg1_slide.wav",
+      "bytes": 11176,
+      "sha256": "d392bce4d2df7a5ea644669568fa3a140519d9da7daf2b438125204d4b4cb55a"
+    },
+    {
+      "file": "galil-1.wav",
+      "bytes": 71788,
+      "sha256": "01c6de7d4f5b90e7f993ed2afff212e887df9bd7f0606f4aaa7a4673ae39665b"
+    },
+    {
+      "file": "galil-2.wav",
+      "bytes": 71788,
+      "sha256": "01c6de7d4f5b90e7f993ed2afff212e887df9bd7f0606f4aaa7a4673ae39665b"
+    },
+    {
+      "file": "galil_boltpull.wav",
+      "bytes": 14584,
+      "sha256": "5b71cc8c0d6a6834a1c4abb165d33832f23852769a0bbf88b0912e35e2dac240"
+    },
+    {
+      "file": "galil_clipin.wav",
+      "bytes": 3966,
+      "sha256": "2a51f93e85b1a2b90c584241f459d508c18549acc17285040c06a648f3a32c25"
+    },
+    {
+      "file": "galil_clipout.wav",
+      "bytes": 3418,
+      "sha256": "1e2a9f6fb7efbec74f66777cceba65b1e08f413593f2782df33d07b84499d8f1"
+    },
+    {
+      "file": "m4a1-1.wav",
+      "bytes": 18936,
+      "sha256": "b55d51db4adce73f40b50f1c29e7f84d84256e9ae0775fc50cd4ef4f7b0644e4"
+    },
+    {
+      "file": "m4a1_boltpull.wav",
+      "bytes": 6382,
+      "sha256": "3852293059269966adc4e977d1d3153290ccb67584cf6914cc63348e3a12178a"
+    },
+    {
+      "file": "m4a1_clipin.wav",
+      "bytes": 12038,
+      "sha256": "8abeeaf5415da3e41b32987dc795967dced65fbf7ed5690b28fb3dc442aa8107"
+    },
+    {
+      "file": "m4a1_clipout.wav",
+      "bytes": 9228,
+      "sha256": "61c2443035604b8bc34068e6fa2830de9a9ea43cddb5a4b5e4f714f0cf2ebdf6"
+    },
+    {
+      "file": "m4a1_deploy.wav",
+      "bytes": 9286,
+      "sha256": "44f46a1cd37a3c13278eff273c055360378a40664e5f79ca3527945c2974ae0a"
+    },
+    {
+      "file": "m4a1_silencer_off.wav",
+      "bytes": 13148,
+      "sha256": "1b2a5859d38c99eaec6dfcb2d7fa5e8caa80de1a6f6ed47777e6a44ff15dd731"
+    },
+    {
+      "file": "m4a1_silencer_on.wav",
+      "bytes": 14026,
+      "sha256": "783dd4ba9ada9f59f4fd0d4b69a039e7ca04631e39a484456ef4749bdf976cb3"
+    },
+    {
+      "file": "m4a1_unsil-1.wav",
+      "bytes": 18704,
+      "sha256": "a979225f38d9960f6c6cda04220639f695b9c4706d7fbd1e6b894a2b8139b44c"
+    },
+    {
+      "file": "m4a1_unsil-2.wav",
+      "bytes": 11098,
+      "sha256": "ef65984a28cd84f596407ca74c3542696f232638c12ba8e75ce83dd32ce2cd24"
+    },
+    {
+      "file": "scout_bolt.wav",
+      "bytes": 12900,
+      "sha256": "179a9dba6ab36e31bdffbcdca8d21a1b790c15bd54f0e84c2ae7eaccb93dd64e"
+    },
+    {
+      "file": "scout_clipin.wav",
+      "bytes": 14118,
+      "sha256": "9835f7b0253dd5702b2ebdf3db4bbe99f2064758043fce8061f0b354a1af94d4"
+    },
+    {
+      "file": "scout_clipout.wav",
+      "bytes": 11026,
+      "sha256": "6bfb146bd733ef37c06e81b423f37402a61e74d45874406bd284dec3fc8fdb13"
+    },
+    {
+      "file": "scout_fire-1.wav",
+      "bytes": 57392,
+      "sha256": "6552910f3c17b253ca7c3f440e43b2a61f87821ca9bb916d959bbe73a2339a85"
+    },
+    {
+      "file": "sg550-1.wav",
+      "bytes": 42366,
+      "sha256": "aaecb4dd542a97de1aa58c1a402c3224ec7861628c9c4a4c7d17bf02588d8103"
+    },
+    {
+      "file": "sg550_boltpull.wav",
+      "bytes": 6648,
+      "sha256": "bdfa15c4bbc24ec951f1d8355e41c05c84ffa4bc630b649aa257dd8afac5a883"
+    },
+    {
+      "file": "sg550_clipin.wav",
+      "bytes": 18060,
+      "sha256": "bf1e986720e750793e986e99c678dba29e138438ce202a52d868e0f93e9d97fd"
+    },
+    {
+      "file": "sg550_clipout.wav",
+      "bytes": 9228,
+      "sha256": "61c2443035604b8bc34068e6fa2830de9a9ea43cddb5a4b5e4f714f0cf2ebdf6"
+    },
+    {
+      "file": "sg552-1.wav",
+      "bytes": 24492,
+      "sha256": "a76cda6db4ebd1ab66422ad470ca1fe493bcd378ffda2f5a8463ab1af687f4a7"
+    },
+    {
+      "file": "sg552-2.wav",
+      "bytes": 24294,
+      "sha256": "f49ccda9710cd4d31e155f4e5b8290e814bea8d937070a63069ef0ec03cd627d"
+    },
+    {
+      "file": "sg552_boltpull.wav",
+      "bytes": 14778,
+      "sha256": "c70e22ca226a20bd68ab974b56e2a91f91bc751c89376c83d1284fa3a17b9192"
+    },
+    {
+      "file": "sg552_clipin.wav",
+      "bytes": 8294,
+      "sha256": "f718db26192690331bfd45945f14b9a564ffe607c6a65fadd053389c6b628571"
+    },
+    {
+      "file": "sg552_clipout.wav",
+      "bytes": 15810,
+      "sha256": "7250af928cb4560fc62ab8861ebad80aa11b863af5492e50107fce02204be8ce"
+    }
+  ]
+}

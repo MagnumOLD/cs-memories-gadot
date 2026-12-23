@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://cvy3ep3qflu5v"
+path="res://.godot/imported/w_sg552.mdl-25de86ab12586bed0a5b89c3b64202bc.scn"
+
+[deps]
+
+source_file="res://models/weapons/sg552/w_sg552.mdl"
+dest_files=["res://.godot/imported/w_sg552.mdl-25de86ab12586bed0a5b89c3b64202bc.scn"]
+
+[params]
+
+scale_factor=0.025

@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://bgs54x5tvbm2e"
+path="res://.godot/imported/p_glock18.mdl-d7a463ee10ea14575dfdc4109b835b8c.scn"
+
+[deps]
+
+source_file="res://models/weapons/glock18/p_glock18.mdl"
+dest_files=["res://.godot/imported/p_glock18.mdl-d7a463ee10ea14575dfdc4109b835b8c.scn"]
+
+[params]
+
+scale_factor=0.025
