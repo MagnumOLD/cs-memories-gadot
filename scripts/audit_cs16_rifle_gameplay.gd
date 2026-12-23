@@ -201,6 +201,25 @@ func _run_audit() -> void:
 		_fail("M4A1 silenced shot failed to register the original head hitgroup.")
 		return
 
+	# Exercise real raycasts through thin and thick concrete for every remaining rifle caliber.
+	var penetration_cases: Array[Dictionary] = [
+		{"weapon": "galil", "bullet_type": "556mm", "power": 35, "count": 2},
+		{"weapon": "famas", "bullet_type": "556mm", "power": 35, "count": 2},
+		{"weapon": "aug", "bullet_type": "556mm", "power": 35, "count": 2},
+		{"weapon": "sg552", "bullet_type": "556mm", "power": 35, "count": 2},
+		{"weapon": "awp", "bullet_type": "338magnum", "power": 45, "count": 3},
+		{"weapon": "scout", "bullet_type": "762mm", "power": 39, "count": 3},
+		{"weapon": "g3sg1", "bullet_type": "762mm", "power": 39, "count": 3},
+		{"weapon": "sg550", "bullet_type": "556mm", "power": 35, "count": 2},
+	]
+	for penetration_case in penetration_cases:
+		if not await _audit_penetration_for_weapon(
+			attacker, controller, head, damageable,
+			String(penetration_case.weapon), String(penetration_case.bullet_type),
+			int(penetration_case.power), int(penetration_case.count)
+		):
+			return
+
 	# Verify the original ReGameDLL material penetration and damage modifiers.
 	var solver := CS16BulletPenetration.new()
 	if not _near(float(solver.BULLET_TYPES["45acp"].distance), 500.0):
@@ -233,6 +252,55 @@ func _run_audit() -> void:
 	target.queue_free()
 	await process_frame
 	quit(0)
+
+
+
+
+
+func _audit_penetration_for_weapon(
+		attacker: CharacterBody3D, controller: CS16WeaponController, head: Area3D,
+		damageable: CS16Damageable, weapon: String, bullet_type: String,
+		bullet_power: int, penetration_count: int) -> bool:
+	var stats := controller.get_weapon_stats(weapon)
+	if not controller.switch_weapon(weapon):
+		_fail("Could not equip " + weapon + " for its penetration audit.")
+		return false
+	_reset_rifle(controller, weapon)
+	if String(stats.get("bullet_type", "")) != bullet_type or int(stats.get("penetration_power", 0)) != bullet_power:
+		_fail(weapon + " bullet caliber or penetration power differs from ReGameDLL.")
+		return false
+	if int(stats.get("penetration_count", 0)) != penetration_count:
+		_fail(weapon + " penetration count differs from ReGameDLL.")
+		return false
+
+	damageable.health = 1000.0
+	var thin_concrete := _make_wall(-1.5, 0.1)
+	await physics_frame
+	_reset_rifle(controller, weapon)
+	_aim_at_area(attacker, head)
+	if not controller.try_fire():
+		_fail(weapon + " refused its thin-concrete penetration shot.")
+		return false
+	if damageable.health >= 1000.0:
+		_fail(weapon + " failed to penetrate a thin concrete wall.")
+		return false
+	thin_concrete.queue_free()
+	await physics_frame
+
+	damageable.health = 1000.0
+	var thick_concrete := _make_wall(-1.5, 0.8)
+	await physics_frame
+	_reset_rifle(controller, weapon)
+	_aim_at_area(attacker, head)
+	if not controller.try_fire():
+		_fail(weapon + " refused its thick-concrete penetration shot.")
+		return false
+	if not _near(damageable.health, 1000.0):
+		_fail(weapon + " penetrated concrete thicker than its available penetration steps.")
+		return false
+	thick_concrete.queue_free()
+	await physics_frame
+	return true
 
 
 func _reset_rifle(controller: CS16WeaponController, weapon: String) -> void:
