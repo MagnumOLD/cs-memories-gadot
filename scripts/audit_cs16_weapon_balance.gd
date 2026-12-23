@@ -69,6 +69,11 @@ func _run_audit() -> void:
 	if not _close(controller._calculate_spread(), 0.001):
 		_fail("Scoped AWP standing spread does not match the original 0.001 base.")
 		return
+
+	var spread_direction := controller._spread_direction(0.1)
+	if spread_direction.length() <= 1.0:
+		_fail("FireBullets3 spread direction was normalized instead of preserving the original GoldSrc vector.")
+		return
 	controller.current_weapon = "scout"
 	controller._scope_enabled = false
 	if not _close(controller._calculate_spread(), 0.032):
