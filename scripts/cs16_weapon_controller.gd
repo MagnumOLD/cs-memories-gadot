@@ -17,6 +17,7 @@ const WEAPONS := {
 		"empty_interval": 0.2, "accuracy_start": 0.92, "accuracy_min": 0.6,
 		"accuracy_recovery_interval": 0.3, "accuracy_recovery_rate": 0.275,
 		"silencer_time": 3.13, "recoil_degrees": 2.0,
+		"penetration_count": 1, "bullet_type": "45acp",
 	},
 	"glock18": {
 		"magazine_size": 20, "max_reserve": 120, "starting_reserve": 40,
@@ -24,7 +25,7 @@ const WEAPONS := {
 		"fire_interval": 0.15, "reload_time": 2.2, "empty_interval": 0.2,
 		"accuracy_start": 0.9, "accuracy_min": 0.6,
 		"accuracy_recovery_interval": 0.325, "accuracy_recovery_rate": 0.275,
-		"recoil_degrees": 1.0,
+		"recoil_degrees": 1.0, "penetration_count": 1, "bullet_type": "9mm",
 	},
 	"ak47": {
 		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
@@ -51,6 +52,7 @@ const WEAPONS := {
 const WORLD_AND_HITBOX_MASK := 1 | 4
 
 var current_weapon := "usp"
+var surface_query: CS16SurfaceQuery
 var magazine := {"usp": 12, "glock18": 20, "ak47": 30, "m4a1": 30}
 var reserve := {"usp": 24, "glock18": 40, "ak47": 90, "m4a1": 90}
 var burst_mode := false
@@ -74,6 +76,7 @@ var _player: CharacterBody3D
 var _camera: Camera3D
 var _viewmodel: CS16ViewModel
 var _rng := RandomNumberGenerator.new()
+var _bullet_solver := CS16BulletPenetration.new()
 
 
 func _ready() -> void:
@@ -247,49 +250,65 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	var data: Dictionary = WEAPONS[current_weapon]
 	if int(magazine[current_weapon]) <= 0:
 		return
-	if last_fire_time >= 0.0:
+	var is_rifle := _rifle_shots_fired.has(current_weapon)
+	if not is_rifle and last_fire_time >= 0.0:
 		accuracy -= (float(data.accuracy_recovery_interval) - (now - last_fire_time)) * float(data.accuracy_recovery_rate)
-	accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_start))
+	if is_rifle:
+		accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_max))
+	else:
+		accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_start))
 	last_fire_time = now
 
 	var spread := _calculate_spread()
 	var direction := _spread_direction(spread)
-	var max_distance := float(data.range) * UNIT_SCALE
 	var exclude_rids: Array[RID] = [_player.get_rid()]
 	var shooter_visual := _player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
 	if shooter_visual != null:
 		for own_hitbox in shooter_visual.hitbox_areas:
 			if is_instance_valid(own_hitbox):
 				exclude_rids.append(own_hitbox.get_rid())
-	var query := PhysicsRayQueryParameters3D.create(
-		_camera.global_position, _camera.global_position + direction * max_distance,
-		WORLD_AND_HITBOX_MASK, exclude_rids
+
+	var base_damage := float(data.damage)
+	var range_modifier := float(data.range_modifier)
+	if current_weapon in ["usp", "m4a1"] and silenced:
+		base_damage = float(data.silenced_damage)
+		if current_weapon == "m4a1":
+			range_modifier = float(data.silenced_range_modifier)
+	_bullet_solver.surface_query = surface_query
+	var trace_result := _bullet_solver.fire(
+		_player.get_world_3d().direct_space_state,
+		_camera.global_position,
+		direction,
+		float(data.range),
+		int(data.get("penetration_count", 1)),
+		String(data.get("bullet_type", "9mm")),
+		base_damage,
+		range_modifier,
+		_player,
+		exclude_rids
 	)
-	query.collide_with_areas = true
-	var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
-	var dealt := 0.0
-	if not hit.is_empty():
-		var collider: Object = hit.collider
-		var damageable := _find_damageable(collider)
-		var hitgroup := _get_hitgroup(collider)
-		if damageable != null and damageable.has_method("apply_damage"):
-			var distance_units := _camera.global_position.distance_to(hit.position) / UNIT_SCALE
-			var base_damage := float(data.damage)
-			if current_weapon == "usp" and silenced:
-				base_damage = float(data.silenced_damage)
-			dealt = float(int(base_damage * pow(float(data.range_modifier), distance_units / 500.0)))
-			var result: Variant = damageable.call("apply_damage", dealt, hit.position, direction, _player, hitgroup)
-			if result is float or result is int:
-				dealt = float(result)
-			target_damaged.emit(damageable, dealt)
-			hit_registered.emit(damageable, hitgroup, dealt, hit.position)
+	var dealt := float(trace_result.damage)
+	for registered_hit in trace_result.hits:
+		var target: Node = registered_hit["target"]
+		var hitgroup := int(registered_hit["hitgroup"])
+		var health_damage := float(registered_hit["health_damage"])
+		var hit_position: Vector3 = registered_hit["position"]
+		target_damaged.emit(target, health_damage)
+		hit_registered.emit(target, hitgroup, health_damage, hit_position)
 
 	magazine[current_weapon] = maxi(0, int(magazine[current_weapon]) - 1)
+	if is_rifle:
+		var shots := int(_rifle_shots_fired[current_weapon]) + 1
+		_rifle_shots_fired[current_weapon] = shots
+		accuracy = minf(
+			float(shots * shots * shots) / float(data.accuracy_divisor) + float(data.accuracy_base),
+			float(data.accuracy_max)
+		)
 	_viewmodel.play_fire(int(magazine[current_weapon]) == 0)
 	_apply_recoil(float(data.recoil_degrees), is_burst_round)
+	_play_fire_sound()
 	_emit_ammo()
-	shot_fired.emit(current_weapon, not hit.is_empty(), dealt)
-
+	shot_fired.emit(current_weapon, bool(trace_result.hit), dealt)
 
 func _calculate_spread() -> float:
 	var horizontal_speed := Vector2(_player.velocity.x, _player.velocity.z).length() / UNIT_SCALE
