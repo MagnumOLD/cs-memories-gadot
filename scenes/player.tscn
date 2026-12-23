@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/cs16_player_visual.gd" id="2_player_visual"]
 [ext_resource type="Script" path="res://scripts/cs16_viewmodel.gd" id="3_viewmodel"]
 [ext_resource type="Script" path="res://scripts/cs16_weapon_controller.gd" id="4_weapon_controller"]
+[ext_resource type="Script" path="res://scripts/cs16_damageable.gd" id="5_damageable"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_player"]
 size = Vector3(0.8, 1.8, 0.8)
@@ -32,3 +33,6 @@ weapon_name = "usp"
 
 [node name="WeaponController" type="Node" parent="."]
 script = ExtResource("4_weapon_controller")
+
+[node name="CS16Damageable" type="Node" parent="."]
+script = ExtResource("5_damageable")
