@@ -27,7 +27,7 @@
 
 - [Сцена просмотра de_dust2](scenes/de_dust2_preview.tscn)
 - [Инструкция по запуску проекта](docs/GODOT_PROJECT_SETUP.md)
-- [Скачать проект через GitHub Actions](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/50912421499)
+- [Скачать проект через GitHub Actions](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51459908587)
 - Классические модели игроков CS 1.6 автоматически извлекаются в `models/player/` из пользовательского архива. Список ресурсов карты сохранён как `maps/de_dust2.res.txt`.
 - [Аудит исходных ресурсов](docs/RESOURCE_AUDIT.md)
 
