@@ -1,9 +1,9 @@
 extends Node3D
-## Drives the existing CS16 pmove controller over representative NAV portal routes
-## against the imported de_dust2 collision scene. This is a headless physics test,
+## Drives the existing CS16 pmove controller over original NAV reference routes
+## against the user-authored de_dust2 collision scene. This is a headless physics test,
 ## not a substitute for visual or human playtesting.
 
-const MAP_PATH := "res://maps/imported/de_dust2.scn"
+const MAP_PATH := "res://maps/imported/de_dust_2_roof_work.tscn"
 const ROUTE_REPORT_PATH := "res://cs16-nav-route-audit.json"
 const OUTPUT_PATH := "res://de-dust2-physical-route-audit.json"
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
