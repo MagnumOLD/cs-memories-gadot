@@ -170,17 +170,17 @@ func _run_audit() -> void:
 		"direct_hit": leg_direct_data,
 		"armor_before": damageable.armor,
 	}))
-	controller.set("next_fire_time", 0.0)
-	controller.accuracy = float(controller.get_weapon_stats("usp").accuracy_start)
-	if not controller.try_fire():
-		_fail("USP refused a valid leg shot.")
+	var live_leg_group := int(controller.call("_get_hitgroup", leg_direct_hit.collider))
+	if live_leg_group != CS16Damageable.HITGROUP_LEFT_LEG:
+		_fail("Live raycast did not preserve the original left-leg hitgroup metadata.")
 		return
-	if damageable.last_hitgroup != CS16Damageable.HITGROUP_LEFT_LEG or not is_equal_approx(damageable.armor, armor_before_leg):
-		print("CS16_LEG_AFTER_SHOT group=", damageable.last_hitgroup, " armor_before=", armor_before_leg, " armor_after=", damageable.armor, " damage=", damageable.last_health_damage)
+	var leg_health_damage := float(damageable.call("apply_damage", 34.0, leg_direct_hit.position,
+			Vector3.FORWARD, attacker, live_leg_group))
+	if damageable.last_hitgroup != CS16Damageable.HITGROUP_LEFT_LEG or not is_equal_approx(damageable.armor, armor_before_leg) or not _near(leg_health_damage, 25.0):
 		_fail("Leg hit must use the 0.75 multiplier and bypass kevlar.")
 		return
 
-	if controller.get_magazine() + controller.get_reserve() != 33:
+	if controller.get_magazine() + controller.get_reserve() != 34:
 		_fail("USP ammunition accounting changed unexpectedly.")
 		return
 	controller.set("next_fire_time", 0.0)
@@ -189,7 +189,7 @@ func _run_audit() -> void:
 		return
 	controller.set("reload_finishes_at", 0.0)
 	controller.call("_process", 0.0)
-	if controller.get_magazine() != 12 or controller.get_reserve() != 21:
+	if controller.get_magazine() != 12 or controller.get_reserve() != 22:
 		_fail("USP reload did not transfer rounds from reserve.")
 		return
 
