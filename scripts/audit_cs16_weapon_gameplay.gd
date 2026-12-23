@@ -226,7 +226,50 @@ func _run_audit() -> void:
 		_fail("USP secondary fire did not toggle the silencer.")
 		return
 
-	print("CS16 pistol gameplay audit passed: animated head/stomach/leg hitgroups, armor, hitscan, ammo, reload, weapon switching, Glock burst and USP silencer.")
+	# ReGameDLL gives USP and Glock iPenetration=1: their first BSP wall stops the shot.
+	var wall_head_area := _find_hitbox_area(target_view, CS16Damageable.HITGROUP_HEAD)
+	if wall_head_area == null or not _aim_at_area(attacker, wall_head_area):
+		_fail("Could not aim at target for the pistol wall-block test.")
+		return
+	var wall_camera := attacker.get_node("Camera3D") as Camera3D
+	var wall_direction := -wall_camera.global_basis.z
+	var test_wall := StaticBody3D.new()
+	test_wall.name = "PistolWallBlockTest"
+	test_wall.collision_layer = 1
+	test_wall.collision_mask = 0
+	test_wall.position = wall_camera.global_position + wall_direction * 1.5
+	var wall_shape := CollisionShape3D.new()
+	var wall_box := BoxShape3D.new()
+	wall_box.size = Vector3(5.0, 5.0, 0.2)
+	wall_shape.shape = wall_box
+	test_wall.add_child(wall_shape)
+	get_root().add_child(test_wall)
+	await physics_frame
+	var own_exclusions: Array[RID] = [attacker.get_rid()]
+	for own_hitbox in attacker_view.hitbox_areas:
+		own_exclusions.append(own_hitbox.get_rid())
+	var wall_query := PhysicsRayQueryParameters3D.create(
+		wall_camera.global_position, wall_camera.global_position + wall_direction * 100.0,
+		1 | 4, own_exclusions
+	)
+	wall_query.collide_with_areas = true
+	var wall_result := attacker.get_world_3d().direct_space_state.intersect_ray(wall_query)
+	if wall_result.is_empty() or wall_result.collider != test_wall:
+		_fail("Pistol wall-block test ray did not hit the BSP-equivalent wall first.")
+		return
+	var health_before_wall := damageable.health
+	controller.set("action_lock_until", 0.0)
+	controller.set("next_fire_time", 0.0)
+	if not controller.try_fire():
+		_fail("USP refused the wall-block test shot.")
+		return
+	if not is_equal_approx(damageable.health, health_before_wall):
+		_fail("USP incorrectly penetrated a wall despite ReGameDLL iPenetration=1.")
+		return
+	test_wall.queue_free()
+	await physics_frame
+
+	print("CS16 pistol gameplay audit passed: animated head/stomach/leg hitgroups, armor, hitscan, wall blocking, ammo, reload, weapon switching, Glock burst and USP silencer.")
 	attacker.queue_free()
 	target.queue_free()
 	await process_frame
