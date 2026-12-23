@@ -100,9 +100,9 @@ func _on_team_selected(team_value: int) -> void:
 	player.velocity = Vector3.ZERO
 
 
-func _find_entity_by_class(node: Node, class_name: String) -> Node:
+func _find_entity_by_class(node: Node, entity_class: String) -> Node:
 	var entity: Dictionary = node.get_meta("entity", {})
-	if str(entity.get("classname", "")) == class_name:
+	if str(entity.get("classname", "")) == entity_class:
 		return node
 	for child in node.get_children():
 		var found := _find_entity_by_class(child, class_name)
