@@ -1,6 +1,6 @@
 extends SceneTree
 
-const MAP_PATH := "res://maps/imported/de_dust2.scn"
+const MAP_PATH := "res://maps/imported/de_dust2_original_import.scn"
 const REPORT_PATH := "res://de-dust2-imported-material-audit.json"
 
 

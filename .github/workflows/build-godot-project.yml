@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "maps/imported/de_dust_2_roof_work.tscn"
+      - "maps/imported/de_dust2_original_import.scn"
       - "maps/imported/csg_polygon_3d_7.gd"
       - "materials/roofs/**"
       - "scripts/**"
@@ -14,7 +15,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: godot-project-bootstrap
@@ -82,9 +83,13 @@ jobs:
                   raise SystemExit(f"Missing authored map dependency: {dependency}")
 
           preview = Path("scripts/map_preview.gd").read_text(encoding="utf-8")
-          expected_path = 'const MAP_PATH := "res://maps/imported/de_dust_2_roof_work.tscn"'
+          expected_path = 'const MAP_PATH := "res://maps/imported/de_dust2.scn"'
           if expected_path not in preview:
-              raise SystemExit("The playable preview does not load the preserved authored map scene")
+              raise SystemExit("The playable preview does not load the canonical binary authored map")
+          if not Path("maps/imported/de_dust2_original_import.scn").is_file():
+              raise SystemExit("The original imported map reference was not preserved")
+          if not Path("scripts/export_de_dust2_binary.gd").is_file():
+              raise SystemExit("The authored-map binary export script is missing")
 
           print(f"Authored map scene verified: {len(roof_names)} roof nodes; 14 completed polygons; 3 unfinished user roofs preserved.")
           PY
@@ -102,6 +107,9 @@ jobs:
       - name: Import project resources
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit
 
+      - name: Export authoritative authored map as binary de_dust2.scn
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
+
       - name: Audit authored roof geometry and visibility
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_roof_visibility.gd
 
@@ -116,10 +124,31 @@ jobs:
             exit 1
           fi
 
+      - name: Commit regenerated canonical binary map to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add maps/imported/de_dust2.scn
+          if git diff --cached --quiet; then
+            echo "Canonical binary map is already up to date."
+            exit 0
+          fi
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "main advanced while the map was being exported; refusing to publish a stale binary scene."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "maps: export authored de_dust2 as canonical binary scene"
+          git push origin HEAD:main
+
       - name: Package portable project
         run: |
           zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models materials data addons README.md docs third_party
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "maps/imported/de_dust_2_roof_work.tscn"
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "maps/imported/de_dust2.scn"
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "maps/imported/de_dust2_original_import.scn"
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "materials/roofs/roof_texture.png"
           sha256sum cs-memories-godot-project.zip
 

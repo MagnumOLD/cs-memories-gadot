@@ -21,8 +21,10 @@
 
 ## Runtime and CI routing
 
-- The playable preview loads `res://maps/imported/de_dust_2_roof_work.tscn`.
-- The old imported `maps/imported/de_dust2.scn` is no longer the playable map source.
+- The playable preview loads the canonical binary scene `res://maps/imported/de_dust2.scn`.
+- The original imported binary scene is preserved as `maps/imported/de_dust2_original_import.scn` for reference-only bounds/material audits.
+- The canonical playable binary scene is `maps/imported/de_dust2.scn`, generated from the authoritative working scene by `scripts/export_de_dust2_binary.gd`.
+- The editable source and rollback copy remains `maps/imported/de_dust_2_roof_work.tscn`; it is never overwritten by the export.
 - The portable build workflow validates the authored scene, runs the roof audit, and packages the project. It does not download, import, inspect, or rebuild from the original BSP.
 
 ## Original CS 1.6 map: reference-only policy
@@ -37,4 +39,4 @@ The original CS 1.6 map and its source assets remain useful reference material. 
 
 This is a reference-only use. The user's authored map remains authoritative for all current geometry and visual design. Do not copy, restore, replace, or regenerate its geometry from the original BSP or imported original-map scenes. In particular, never replace user-authored roofs, walls, surfaces, modified structures, or other edited elements with their original counterparts. Numerical measurements and behavioral observations may inform deliberate future edits, but any actual map change must preserve the user's authored work and follow the project's approval rules.
 
-CI may inspect original reference resources for comparison or validation when needed, but must not use them to rebuild or overwrite the playable map. The runtime map path remains res://maps/imported/de_dust_2_roof_work.tscn.
+CI may inspect original reference resources for comparison or validation when needed, but must not use them to rebuild or overwrite the playable map. The runtime map path is res://maps/imported/de_dust2.scn. The original imported scene is reference-only at res://maps/imported/de_dust2_original_import.scn.

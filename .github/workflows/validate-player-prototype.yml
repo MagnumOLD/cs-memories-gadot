@@ -52,6 +52,9 @@ jobs:
       - name: Import project resources
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit
 
+      - name: Export authoritative authored map as binary de_dust2.scn
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
+
       - name: Audit authored roof geometry and visibility
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_roof_visibility.gd
 
@@ -167,6 +170,8 @@ jobs:
           zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models materials addons/pmove README.md docs third_party -x 'scenes/tests/*'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scenes/player.tscn'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust_2_roof_work.tscn'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust2.scn'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust2_original_import.scn'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'materials/roofs/roof_texture.png'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_movement_config.gd'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'addons/pmove/pmove_character_3d.gd'

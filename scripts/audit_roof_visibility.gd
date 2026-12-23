@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCENE_PATH: String = "res://maps/imported/de_dust_2_roof_work.tscn"
+const SCENE_PATH: String = "res://maps/imported/de_dust2.scn"
 const ROOFS_PATH: NodePath = ^"Roofs"
 const TEST_SOURCE_NAME: StringName = &"CSGPolygon3D2"
 const AUTHORED_ROOF_NAMES: Array[StringName] = [

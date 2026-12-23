@@ -2,7 +2,7 @@ extends SceneTree
 ## Measures the imported de_dust2 mesh bounds without assuming a GoldSrc scale.
 ## This is a diagnostic only: BSP bounds may include invisible or removed sky geometry.
 
-const MAP_SCENE_PATH := "res://maps/imported/de_dust2.scn"
+const MAP_SCENE_PATH := "res://maps/imported/de_dust2_original_import.scn"
 const BSP_AUDIT_PATH := "res://de-dust2-geometry-audit.json"
 const REPORT_PATH := "res://imported-map-bounds-audit.json"
 const EXPECTED_MAP_SCALE := 0.025
