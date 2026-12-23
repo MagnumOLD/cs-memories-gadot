@@ -154,6 +154,8 @@ var _rifle_shots_fired := {"ak47": 0, "m4a1": 0, "galil": 0, "famas": 0, "aug": 
 var _rifle_recoil_direction := {"ak47": 1, "m4a1": 1, "galil": 1, "famas": 1, "aug": 1, "sg552": 1, "awp": 1, "scout": 1, "g3sg1": 1, "sg550": 1}
 var _scope_enabled := false
 var _scope_level := 0
+var _scope_resume_at := -1.0
+var _scope_resume_fov := 0.0
 var _default_camera_fov := 90.0
 var _weapon_audio: AudioStreamPlayer
 var _effects: CS16WeaponEffects
@@ -211,6 +213,15 @@ func _process(delta: float) -> void:
 		_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 		_camera.rotation.y = -deg_to_rad(_recoil_yaw_degrees)
 	var now := _now()
+	if _scope_resume_at >= 0.0 and now >= _scope_resume_at:
+		_resume_scope_after_shot()
+	var current_stats: Dictionary = WEAPONS[current_weapon]
+	if _rifle_shots_fired.has(current_weapon):
+		var reset_delay := float(current_stats.get("accuracy_reset_delay", 0.0))
+		if int(_rifle_shots_fired[current_weapon]) > 0 and last_fire_time >= 0.0 and reset_delay > 0.0 and now - last_fire_time >= reset_delay:
+			_rifle_shots_fired[current_weapon] = 0
+			accuracy = float(current_stats.accuracy_start)
+			last_fire_time = -1.0
 	if reload_finishes_at >= 0.0:
 		if not _reload_sound_midpoint_played and now >= _reload_sound_midpoint_at:
 			_reload_sound_midpoint_played = true
@@ -221,8 +232,7 @@ func _process(delta: float) -> void:
 		_fire_one(now, true)
 		burst_shots_remaining -= 1
 		burst_next_shot_at = now + 0.1
-		if burst_shots_remaining == 0:
-			next_fire_time = maxf(next_fire_time, now + 0.5)
+
 	if bool(WEAPONS[current_weapon].get("automatic", false)) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and now >= next_fire_time:
 			try_fire()
@@ -242,8 +252,8 @@ func try_fire() -> bool:
 	_fire_one(now, false)
 	if (current_weapon == "glock18" or bool(WEAPONS[current_weapon].get("burst_capable", false))) and burst_mode:
 		burst_shots_remaining = mini(2, int(magazine[current_weapon]))
-		burst_next_shot_at = now + 0.1
-		next_fire_time = now + 0.5
+		burst_next_shot_at = now + float(WEAPONS[current_weapon].get("burst_shot_interval", 0.1))
+		next_fire_time = now + float(WEAPONS[current_weapon].get("burst_cycle_time", 0.5))
 	else:
 		var fire_interval := float(WEAPONS[current_weapon].fire_interval)
 		if _scope_enabled:
@@ -285,6 +295,8 @@ func switch_weapon(value: String) -> bool:
 	var old_weapon := current_weapon
 	_scope_enabled = false
 	_scope_level = 0
+	_scope_resume_at = -1.0
+	_scope_resume_fov = 0.0
 	_camera.fov = _default_camera_fov
 	_update_scope_overlay()
 	if old_weapon == "glock18":
@@ -343,6 +355,8 @@ func set_starting_weapon(weapon_name: String) -> bool:
 		_rifle_recoil_direction[rifle] = 1
 	_scope_enabled = false
 	_scope_level = 0
+	_scope_resume_at = -1.0
+	_scope_resume_fov = 0.0
 	if _camera != null:
 		_camera.fov = _default_camera_fov
 	if _player != null:
@@ -418,6 +432,8 @@ func try_secondary() -> bool:
 		next_fire_time = action_lock_until
 		return true
 	if bool(WEAPONS[current_weapon].get("scoped", false)):
+		_scope_resume_at = -1.0
+		_scope_resume_fov = 0.0
 		var scope_fovs: Array[float] = [40.0, 15.0]
 		if current_weapon == "awp":
 			scope_fovs = [40.0, 10.0]
@@ -442,6 +458,29 @@ func try_secondary() -> bool:
 		next_fire_time = action_lock_until
 		return true
 	return false
+
+
+func _begin_scope_resume(now: float) -> void:
+	if current_weapon not in ["awp", "scout"] or not _scope_enabled:
+		return
+	_scope_resume_fov = _camera.fov
+	_scope_resume_at = now + float(WEAPONS[current_weapon].fire_interval)
+	_scope_enabled = false
+	_camera.fov = _default_camera_fov
+	_player.game_speed_scale = float(WEAPONS[current_weapon].max_speed) / 320.0
+	_update_scope_overlay()
+
+
+func _resume_scope_after_shot() -> void:
+	_scope_resume_at = -1.0
+	if current_weapon not in ["awp", "scout"] or _scope_level <= 0 or _scope_resume_fov <= 0.0:
+		_scope_resume_fov = 0.0
+		return
+	_scope_enabled = true
+	_camera.fov = _scope_resume_fov
+	_scope_resume_fov = 0.0
+	_player.game_speed_scale = float(WEAPONS[current_weapon].max_speed_scoped) / 320.0
+	_update_scope_overlay()
 
 
 func _update_scope_overlay() -> void:
@@ -526,6 +565,8 @@ func drop_primary_on_death() -> bool:
 			accuracy = float(WEAPONS[current_weapon].accuracy_start)
 			_scope_enabled = false
 			_scope_level = 0
+			_scope_resume_at = -1.0
+			_scope_resume_fov = 0.0
 			if _camera != null:
 				_camera.fov = _default_camera_fov
 			_update_scope_overlay()
@@ -593,17 +634,18 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	if int(magazine[current_weapon]) <= 0:
 		return
 	var is_rifle := _rifle_shots_fired.has(current_weapon)
-	if not is_rifle and last_fire_time >= 0.0:
-		accuracy -= (float(data.accuracy_recovery_interval) - (now - last_fire_time)) * float(data.accuracy_recovery_rate)
-	elif current_weapon == "g3sg1" and last_fire_time >= 0.0:
-		accuracy = minf((now - last_fire_time) * 0.3 + 0.55, 0.98)
-	elif current_weapon == "sg550" and last_fire_time >= 0.0:
-		accuracy = minf((now - last_fire_time) * 0.35 + 0.65, 0.98)
-	if is_rifle:
-		accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_max))
-	else:
-		accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_start))
-	last_fire_time = now
+	if not is_burst_round:
+		if not is_rifle and last_fire_time >= 0.0:
+			accuracy -= (float(data.accuracy_recovery_interval) - (now - last_fire_time)) * float(data.accuracy_recovery_rate)
+		elif current_weapon == "g3sg1" and last_fire_time >= 0.0:
+			accuracy = minf((now - last_fire_time) * 0.3 + 0.55, 0.98)
+		elif current_weapon == "sg550" and last_fire_time >= 0.0:
+			accuracy = minf((now - last_fire_time) * 0.35 + 0.65, 0.98)
+		if is_rifle:
+			accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_max))
+		else:
+			accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_start))
+		last_fire_time = now
 
 	var spread := _calculate_spread()
 	var direction := _spread_direction(spread)
@@ -656,6 +698,7 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 				float(data.accuracy_max)
 			)
 	_viewmodel.play_fire(int(magazine[current_weapon]) == 0)
+	_begin_scope_resume(now)
 	_apply_recoil(float(data.recoil_degrees), is_burst_round)
 	_play_fire_sound()
 	_emit_ammo()
@@ -677,7 +720,7 @@ func _calculate_spread() -> float:
 			awp_spread = 0.25
 		elif horizontal_speed > 10.0:
 			awp_spread = 0.1
-		return awp_spread + 0.08
+		return awp_spread + (0.0 if _scope_enabled else 0.08)
 	if current_weapon == "scout":
 		var scout_spread := 0.007
 		if airborne:
@@ -686,7 +729,7 @@ func _calculate_spread() -> float:
 			scout_spread = 0.075
 		elif crouched:
 			scout_spread = 0.0
-		return scout_spread + 0.025
+		return scout_spread + (0.0 if _scope_enabled else 0.025)
 	if current_weapon == "g3sg1":
 		var g3_spread := 0.055
 		if airborne:
@@ -695,7 +738,7 @@ func _calculate_spread() -> float:
 			g3_spread = 0.15
 		elif crouched:
 			g3_spread = 0.035
-		return (1.0 - accuracy) * g3_spread + 0.025
+		return (1.0 - accuracy) * g3_spread + (0.0 if _scope_enabled else 0.025)
 	if current_weapon == "sg550":
 		var sg550_spread := 0.05
 		if airborne:
@@ -704,7 +747,7 @@ func _calculate_spread() -> float:
 			sg550_spread = 0.15
 		elif crouched:
 			sg550_spread = 0.04
-		return (1.0 - accuracy) * sg550_spread + 0.025
+		return (1.0 - accuracy) * sg550_spread + (0.0 if _scope_enabled else 0.025)
 	if current_weapon in ["galil", "famas", "aug", "sg552"]:
 		var weapon_spread := 0.0375
 		var air_spread := 0.3
@@ -774,10 +817,10 @@ func _apply_recoil(degrees: float, is_burst_round: bool) -> void:
 	if _rifle_shots_fired.has(current_weapon):
 		_apply_rifle_kickback()
 		return
-	# GoldSrc USP punch is retained; Glock remains a small provisional client impulse.
-	var amount := deg_to_rad(degrees)
-	_recoil_pitch = minf(_recoil_pitch + amount, deg_to_rad(8.0))
-	_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
+	# GoldSrc applies an unbounded 2-degree vertical punch to USP, AWP and Scout.
+	if current_weapon in ["usp", "awp", "scout"]:
+		_recoil_pitch += deg_to_rad(degrees)
+		_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 
 
 func _apply_rifle_kickback() -> void:
