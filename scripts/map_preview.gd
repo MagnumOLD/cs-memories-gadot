@@ -7,6 +7,7 @@ const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
 const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
 const BUY_MENU_SCRIPT := preload("res://scripts/cs16_buy_menu.gd")
+const GRENADE_CONTROLLER_SCRIPT := preload("res://scripts/cs16_grenade_controller.gd")
 
 # First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
 # GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
@@ -27,6 +28,7 @@ var map_instance: Node3D
 var match_state: CS16MatchState
 var buy_system: CS16BuySystem
 var buy_menu: CS16BuyMenu
+var grenade_controller
 
 
 func _ready() -> void:
@@ -61,7 +63,7 @@ func _ready() -> void:
 	_create_match_and_buy_ui()
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire, RMB secondary, R reload, E pickup, G drop, F1 free-fly.")
+	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw, RMB secondary, R reload, V cycles grenades, E pickup, G drop, F1 free-fly.")
 
 
 
@@ -76,7 +78,7 @@ func _create_match_and_buy_ui() -> void:
 	buy_menu.name = "CS16BuyMenu"
 	add_child(buy_menu)
 	buy_menu.configure(match_state, buy_system, weapon_controller,
-		player.get_node("CS16Damageable") as CS16Damageable, player)
+		player.get_node("CS16Damageable") as CS16Damageable, player, grenade_controller)
 	buy_menu.team_selected.connect(_on_team_selected)
 
 
@@ -237,6 +239,9 @@ func _create_player() -> void:
 	player.action_crouch = &"cs_crouch"
 	player.action_walk = &"cs_walk"
 	add_child(player)
+	grenade_controller = GRENADE_CONTROLLER_SCRIPT.new()
+	grenade_controller.name = "GrenadeController"
+	player.add_child(grenade_controller)
 	player.set_physics_process(false)
 	weapon_controller = player.get_node("WeaponController") as CS16WeaponController
 	if weapon_controller != null:
@@ -309,6 +314,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.keycode == KEY_G:
 				weapon_controller.drop_current_weapon()
 				return
+			if event.keycode == KEY_V and grenade_controller != null:
+				if not grenade_controller.cycle_grenade():
+					print("No grenades in inventory.")
+				return
 			if event.keycode == KEY_R:
 				weapon_controller.try_reload()
 				return
@@ -351,7 +360,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.pressed and not debug_camera_active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			weapon_controller.try_fire()
+			if grenade_controller != null and grenade_controller.has_selected_grenade():
+				grenade_controller.throw_selected()
+			else:
+				weapon_controller.try_fire()
 			return
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			weapon_controller.try_secondary()
