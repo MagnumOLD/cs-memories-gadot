@@ -21,6 +21,8 @@ func _run_audit() -> void:
 	target.rotation = Vector3.ZERO
 	get_root().add_child(attacker)
 	get_root().add_child(target)
+	attacker.set_physics_process(false)
+	target.set_physics_process(false)
 	for _frame in range(4):
 		await physics_frame
 
@@ -49,6 +51,9 @@ func _run_audit() -> void:
 		_fail("Target player did not enable all 21 original animated hitboxes.")
 		return
 	target_view.call("update_animation", 1.0 / 60.0)
+	target_view.skeleton.force_update_all_bone_transforms()
+	await process_frame
+	target_view.skeleton.force_update_all_bone_transforms()
 	await physics_frame
 
 	damageable.max_health = 1000.0
