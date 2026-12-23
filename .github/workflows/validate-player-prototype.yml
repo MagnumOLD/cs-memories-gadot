@@ -189,6 +189,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_armory_gameplay.gd 2>&1 | tee armory-gameplay-audit.log
           grep -q 'CS16 armory gameplay audit passed' armory-gameplay-audit.log
 
+      - name: Audit CS16 muzzle flash, shell casing and impact effects
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_effects.gd 2>&1 | tee weapon-effects-audit.log
+          grep -q 'CS16 weapon effects audit passed' weapon-effects-audit.log
+
       - name: Audit original CS16 world weapon pickup and drop
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_pickup.gd 2>&1 | tee world-weapon-audit.log
