@@ -54,7 +54,7 @@ jobs:
       - name: Download from DropMeFiles
         shell: bash
         env:
-          DROPMEFILES_URL: ${{ inputs.share_url || 'https://dropmefiles.com/IJ8o4' }}
+          DROPMEFILES_URL: ${{ inputs.share_url || 'https://dropmefiles.com/Le6Oo' }}
           DROPMEFILES_PASSWORD: ${{ inputs.password || '123' }}
           OUTPUT_DIR: incoming
           MAX_DOWNLOAD_BYTES: "9663676416"
@@ -78,7 +78,7 @@ jobs:
           retention-days: 7
 
       - name: Preserve de_dust2 and roof assets in main
-        if: inputs.commit_to_main
+        if: github.event_name == 'push' || inputs.commit_to_main
         shell: bash
         env:
           ZIP_PASSWORD: ${{ inputs.password || '123' }}
