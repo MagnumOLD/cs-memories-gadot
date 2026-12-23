@@ -162,6 +162,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_runtime.gd 2>&1 | tee viewmodel-runtime-audit.log
           grep -q 'CS16 first-person viewmodel audit passed' viewmodel-runtime-audit.log
 
+      - name: Audit live CS16 pistol gameplay
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_gameplay.gd 2>&1 | tee weapon-gameplay-audit.log
+          grep -q 'CS16 pistol gameplay audit passed' weapon-gameplay-audit.log
+
       - name: Audit imported CS16 weapon model scenes
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_import.gd 2>&1 | tee viewmodel-import-audit.log
