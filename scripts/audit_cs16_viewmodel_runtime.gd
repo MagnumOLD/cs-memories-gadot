@@ -64,7 +64,7 @@ func _run_audit() -> void:
 	if not bool(viewmodel.call("set_silenced", true)) or str(viewmodel.call("get_current_animation_name")) != "add_silencer":
 		_fail("USP silencer attachment animation mapping failed.")
 		return
-	await (viewmodel.get("animation_player") as AnimationPlayer).animation_finished
+	await animation_player.animation_finished
 	if not bool(viewmodel.get("silenced")):
 		_fail("USP silencer state did not update after its original attachment animation.")
 		return
