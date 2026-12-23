@@ -37,6 +37,9 @@ func _run_audit() -> void:
 
 	for _frame in range(4):
 		await physics_frame
+	var movement_state: Variant = player.get("state")
+	movement_state.on_floor = true
+	player.velocity = Vector3.ZERO
 
 	var controller := player.get_node_or_null("WeaponController") as CS16WeaponController
 	var viewmodel := player.get_node_or_null("Camera3D/ViewModel") as CS16ViewModel
