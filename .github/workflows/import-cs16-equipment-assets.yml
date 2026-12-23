@@ -8,6 +8,7 @@ on:
       - "scripts/import_cs16_equipment_assets.py"
       - "scripts/export_cs16_equipment_scenes.gd"
       - "scripts/audit_cs16_equipment_import.gd"
+      - "scripts/cs16_bomb_controller.gd"
   workflow_dispatch:
 
 permissions:
