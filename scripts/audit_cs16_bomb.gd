@@ -1,0 +1,124 @@
+extends SceneTree
+## Headless integration audit for original de_dust2 bombsites and C4 round outcomes.
+
+const PREVIEW_SCENE := preload("res://scenes/de_dust2_preview.tscn")
+const MATCH_STATE := preload("res://scripts/cs16_match_state.gd")
+const BOMB_CONTROLLER := preload("res://scripts/cs16_bomb_controller.gd")
+
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+
+func _run_audit() -> void:
+	await process_frame
+	var preview := PREVIEW_SCENE.instantiate()
+	get_root().add_child(preview)
+	for _frame in range(5):
+		await physics_frame
+	var player := preview.get_node("Player") as CharacterBody3D
+	var match_state := preview.get_node("CS16MatchState") as CS16MatchState
+	var buy_system := preview.get_node("CS16BuySystem") as CS16BuySystem
+	var bomb := preview.get_node("BombController") as CS16BombController
+	var menu := preview.get_node("CS16BuyMenu")
+	if player == null or match_state == null or buy_system == null or bomb == null:
+		_fail("C4 prototype nodes were not initialized.")
+		return
+
+	var site_a := preview.get_node_or_null("de_dust2/func_bomb_target_42/Volume") as Area3D
+	var site_b := preview.get_node_or_null("de_dust2/func_bomb_target_16/Volume") as Area3D
+	if site_a == null or site_b == null or not site_a.monitoring or not site_b.monitoring:
+		_fail("Original A/B bombsite trigger volumes were not enabled.")
+		return
+	if match_state.select_team(MATCH_STATE.Team.TERRORISTS):
+		pass
+	else:
+		_fail("Could not select Terrorists for C4 audit.")
+		return
+	if not match_state.start_round():
+		_fail("Could not start T round for C4 audit.")
+		return
+	preview.call("_on_team_selected", MATCH_STATE.Team.TERRORISTS)
+	if not bomb.has_bomb or bomb.bomb_state != BOMB_CONTROLLER.BombState.CARRIED:
+		_fail("Terrorist player did not receive the C4.")
+		return
+	if bomb.begin_plant():
+		_fail("C4 was allowed to start planting outside a bombsite.")
+		return
+	if not bomb.toggle_selection():
+		_fail("C4 could not be selected.")
+		return
+
+	player.global_position = site_b.global_position
+	site_b.body_entered.emit(player)
+	if bomb.current_bomb_site != "B":
+		_fail("Original B bombsite trigger did not identify site B.")
+		return
+	if not bomb.begin_plant():
+		_fail("C4 planting did not start inside bombsite B.")
+		return
+	player.global_position += Vector3(0.35, 0.0, 0.0)
+	bomb._process(0.0)
+	if bomb.bomb_state != BOMB_CONTROLLER.BombState.CARRIED:
+		_fail("C4 planting did not cancel after the player moved.")
+		return
+	player.global_position = site_b.global_position
+	if not bomb.begin_plant():
+		_fail("C4 could not restart planting after returning to the site.")
+		return
+	bomb._complete_plant()
+	if bomb.bomb_state != BOMB_CONTROLLER.BombState.PLANTED or not is_instance_valid(preview.get_node_or_null("CS16PlantedC4")):
+		_fail("C4 did not become a planted world object.")
+		return
+
+	if not match_state.finish_round(MATCH_STATE.Team.TERRORISTS) > 0:
+		_fail("Could not close the planting test round.")
+		return
+	if not match_state.select_team(MATCH_STATE.Team.COUNTER_TERRORISTS) or not match_state.start_round():
+		_fail("Could not start CT defuse test round.")
+		return
+	buy_system.defuse_kit_owned = false
+	if not bomb.try_interact() or bomb._defuse_duration != BOMB_CONTROLLER.DEFUSE_SECONDS:
+		_fail("Defuse without a kit did not use the 10-second duration.")
+		return
+	bomb._set_state(BOMB_CONTROLLER.BombState.PLANTED)
+	buy_system.defuse_kit_owned = true
+	if not bomb.try_interact() or bomb._defuse_duration != BOMB_CONTROLLER.DEFUSE_WITH_KIT_SECONDS:
+		_fail("Defuse kit did not reduce defuse time to 5 seconds.")
+		return
+	bomb._defuse_started_at_msec = Time.get_ticks_msec() - 5000
+	bomb._process(0.0)
+	if bomb.bomb_state != BOMB_CONTROLLER.BombState.DEFUSED or match_state.round_active:
+		_fail("Successful defuse did not end the round for CT.")
+		return
+
+	var explosion_state := MATCH_STATE.new()
+	explosion_state.select_team(MATCH_STATE.Team.TERRORISTS)
+	explosion_state.start_round()
+	var explosion_bomb := BOMB_CONTROLLER.new()
+	preview.add_child(explosion_bomb)
+	explosion_bomb.configure(explosion_state, buy_system, player)
+	if not explosion_bomb.assign_bomb(player):
+		_fail("Could not assign C4 for explosion test.")
+		return
+	explosion_bomb.set_bomb_zone("A", true)
+	explosion_bomb.toggle_selection()
+	if not explosion_bomb.begin_plant():
+		_fail("Could not start explosion test planting.")
+		return
+	explosion_bomb._complete_plant()
+	explosion_bomb._planted_at_msec = Time.get_ticks_msec() - 35000
+	explosion_bomb._process(0.0)
+	if explosion_bomb.bomb_state != BOMB_CONTROLLER.BombState.EXPLODED or explosion_state.round_active:
+		_fail("C4 fuse did not explode and award the round to T.")
+		return
+
+	preview.queue_free()
+	await process_frame
+	print("CS16 C4 audit passed: original A/B zones, T carrier, plant cancel, 35-second fuse, 5/10-second defuse and round results.")
+	quit(0)
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
