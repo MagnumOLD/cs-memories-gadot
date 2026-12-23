@@ -59,13 +59,18 @@ func _run_audit() -> void:
 
 		if bool(stats.get("scoped", false)):
 			var initial_fov := camera.fov
-			if not controller.try_secondary() or camera.fov >= initial_fov:
-				_fail(weapon + " scope did not zoom the first-person camera.")
-				return
-			controller.set("action_lock_until", 0.0)
-			controller.set("next_fire_time", 0.0)
-			if not controller.try_secondary() or absf(camera.fov - initial_fov) > 0.01:
-				_fail(weapon + " scope did not return to the default field of view.")
+			var scope_steps := 2 if weapon in ["aug", "sg552"] else 3
+			for step in range(scope_steps):
+				controller.set("action_lock_until", 0.0)
+				controller.set("next_fire_time", 0.0)
+				if not controller.try_secondary():
+					_fail(weapon + " scope transition was rejected.")
+					return
+				if step < scope_steps - 1 and camera.fov >= initial_fov:
+					_fail(weapon + " scope did not advance to the next magnification.")
+					return
+			if absf(camera.fov - initial_fov) > 0.01:
+				_fail(weapon + " scope cycle did not restore the default field of view.")
 				return
 		elif bool(stats.get("burst_capable", false)):
 			if not controller.try_secondary() or not bool(controller.get("burst_mode")):
