@@ -269,6 +269,19 @@ func _remove_planted_device() -> void:
 	_planted_device = null
 
 
+func reset_for_new_round() -> void:
+	_remove_planted_device()
+	has_bomb = false
+	bomb_selected = false
+	current_bomb_site = ""
+	planted_position = Vector3.ZERO
+	_plant_started_at_msec = 0
+	_planted_at_msec = 0
+	_defuse_started_at_msec = 0
+	_last_timer_second = -1
+	_set_state(BombState.NONE)
+
+
 func _set_state(value: BombState) -> void:
 	if bomb_state == value:
 		return
