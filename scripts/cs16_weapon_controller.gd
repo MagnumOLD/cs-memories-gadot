@@ -192,6 +192,7 @@ func switch_weapon(value: String) -> bool:
 		_viewmodel.set_weapon(old_weapon)
 		return false
 	silenced = _viewmodel.silenced
+	_player.game_speed_scale = float(WEAPONS[current_weapon].get("max_speed", 240.0)) / 320.0
 	_viewmodel.play_draw()
 	action_lock_until = now + 0.45
 	next_fire_time = action_lock_until
