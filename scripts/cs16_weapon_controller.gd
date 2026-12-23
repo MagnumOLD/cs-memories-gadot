@@ -17,7 +17,7 @@ const WEAPONS := {
 		"empty_interval": 0.2, "accuracy_start": 0.92, "accuracy_min": 0.6,
 		"accuracy_recovery_interval": 0.3, "accuracy_recovery_rate": 0.275,
 		"silencer_time": 3.13, "recoil_degrees": 2.0,
-		"penetration_count": 1, "bullet_type": "45acp",
+		"penetration_count": 1, "bullet_type": "45acp", "max_speed": 250.0,
 	},
 	"glock18": {
 		"magazine_size": 20, "max_reserve": 120, "starting_reserve": 40,
@@ -25,7 +25,7 @@ const WEAPONS := {
 		"fire_interval": 0.15, "reload_time": 2.2, "empty_interval": 0.2,
 		"accuracy_start": 0.9, "accuracy_min": 0.6,
 		"accuracy_recovery_interval": 0.325, "accuracy_recovery_rate": 0.275,
-		"recoil_degrees": 1.0, "penetration_count": 1, "bullet_type": "9mm",
+		"recoil_degrees": 1.0, "penetration_count": 1, "bullet_type": "9mm", "max_speed": 250.0,
 	},
 	"ak47": {
 		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
@@ -182,6 +182,7 @@ func _ready() -> void:
 	add_child(_weapon_audio)
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
 	_default_camera_fov = _camera.fov
+	_player.game_speed_scale = float(WEAPONS[current_weapon].get("max_speed", 240.0)) / 320.0
 	_emit_ammo()
 
 
