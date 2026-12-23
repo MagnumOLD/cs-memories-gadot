@@ -84,7 +84,10 @@ func _extract_top_cap(source_mesh: Mesh, depth: float, fallback_material: Materi
 			if absf(a.z + depth) > PLANE_EPSILON or absf(b.z + depth) > PLANE_EPSILON or absf(c.z + depth) > PLANE_EPSILON:
 				continue
 
-			for vertex_index in [ia, ib, ic]:
+			# The CSG mesh's upper-cap normals face upward, but its emitted
+			# triangle winding is reversed for this extracted surface. Reverse
+			# the second and third vertices so back-face culling keeps the top.
+			for vertex_index in [ia, ic, ib]:
 				output_vertices.append(source_vertices[vertex_index])
 				if source_uvs.size() == source_vertices.size():
 					output_uvs.append(source_uvs[vertex_index])
