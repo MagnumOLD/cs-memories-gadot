@@ -125,13 +125,6 @@ func _spawn_surface_impact(world: Node, position: Vector3, normal: Vector3, mate
 	particles.initial_velocity_min = 0.8 if material_type != "M" else 1.8
 	particles.initial_velocity_max = 1.8 if material_type != "M" else 3.2
 	particles.gravity = Vector3(0.0, -9.8, 0.0)
-	var process_material := ParticleProcessMaterial.new()
-	process_material.direction = particles.direction
-	process_material.spread = particles.spread
-	process_material.initial_velocity_min = particles.initial_velocity_min
-	process_material.initial_velocity_max = particles.initial_velocity_max
-	process_material.gravity = particles.gravity
-	particles.process_material = process_material
 	var particle_mesh := SphereMesh.new()
 	particle_mesh.radius = 0.012
 	particle_mesh.height = 0.024
