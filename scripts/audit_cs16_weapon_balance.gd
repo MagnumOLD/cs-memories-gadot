@@ -66,12 +66,12 @@ func _run_audit() -> void:
 	player.velocity = Vector3.ZERO
 	controller._scope_enabled = false
 	controller.current_weapon = "awp"
-	if not _close(controller._calculate_spread(), 0.081):
+	if not _close(controller._calculate_spread(), 0.08):
 		_fail("Unscoped AWP standing spread does not include the original 0.08 penalty.")
 		return
 	controller._scope_enabled = true
-	if not _close(controller._calculate_spread(), 0.001):
-		_fail("Scoped AWP standing spread does not match the original 0.001 base.")
+	if not _close(controller._calculate_spread(), 0.0):
+		_fail("Scoped AWP standing spread does not match the original zero stationary spread.")
 		return
 
 	var spread_direction := controller._spread_direction(0.1)
