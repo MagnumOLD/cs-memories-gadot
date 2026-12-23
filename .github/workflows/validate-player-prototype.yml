@@ -243,7 +243,7 @@ jobs:
         run: |
           xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_player_viewmodel.gd 2>&1 | tee live-viewmodel-render.log
           grep -q 'Live CS16 first-person viewmodel captures completed' live-viewmodel-render.log
-          for image in usp-idle.png usp-fire.png usp-reload.png glock18-idle.png; do
+          for image in usp-idle.png usp-fire.png usp-reload.png glock18-idle.png awp-scope.png aug-scope.png; do
             test -s "cs16-viewmodel-live-captures/$image"
           done
 

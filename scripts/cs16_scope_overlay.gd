@@ -62,10 +62,6 @@ func _draw() -> void:
 	var center := size * 0.5
 	var is_sniper := _weapon_name in ["awp", "scout", "g3sg1", "sg550"]
 	if is_sniper:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		var mask_rect := Rect2(Vector2.ZERO, size)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		draw_rect(mask_rect, Color(0.0, 0.0, 0.0, 0.0), false)
 		var radius := minf(size.x, size.y) * 0.48
 		var ring_color := Color(0.035, 0.035, 0.035, 1.0)
 		draw_arc(center, radius, 0.0, TAU, 128, ring_color, 2.0, true)
