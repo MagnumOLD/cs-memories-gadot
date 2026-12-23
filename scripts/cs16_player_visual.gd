@@ -9,6 +9,21 @@ const MODEL_NAMES := ["arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terr
 const MODEL_VISUAL_LAYER := 2
 const HITBOX_COLLISION_LAYER := 4
 const GOLDSRC_UNIT_SCALE := 0.025
+const THIRD_PERSON_WEAPON_SCENES := {
+	"glock18": "res://models/weapons/glock18/playermodel.scn",
+	"usp": "res://models/weapons/usp/playermodel.scn",
+	"ak47": "res://models/weapons/ak47/playermodel.scn",
+	"m4a1": "res://models/weapons/m4a1/playermodel.scn",
+	"galil": "res://models/weapons/galil/playermodel.scn",
+	"famas": "res://models/weapons/famas/playermodel.scn",
+	"aug": "res://models/weapons/aug/playermodel.scn",
+	"sg552": "res://models/weapons/sg552/playermodel.scn",
+	"awp": "res://models/weapons/awp/playermodel.scn",
+	"scout": "res://models/weapons/scout/playermodel.scn",
+	"g3sg1": "res://models/weapons/g3sg1/playermodel.scn",
+	"sg550": "res://models/weapons/sg550/playermodel.scn",
+}
+const REQUIRED_WEAPON_BONES := ["Bip01 R Clavicle", "Bip01 R UpperArm", "Bip01 R Forearm", "Bip01 R Hand"]
 
 @export_enum("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
 var model_name: String = "urban"
@@ -23,6 +38,10 @@ var animation_controller
 var animation_manifest: Dictionary = {}
 var hitboxes_enabled := true
 var hitbox_areas: Array[Area3D] = []
+var third_person_weapon_instance: Node3D
+var third_person_weapon_skeleton: Skeleton3D
+var _third_person_weapon_name := "usp"
+var _third_person_bone_pairs: Array[Vector2i] = []
 
 var _player: PmoveCharacter3D
 var _sequence_time := 0.0
@@ -38,6 +57,12 @@ func _ready() -> void:
 		return
 	if not set_model(model_name):
 		push_error("Could not initialize classic CS 1.6 player model: " + model_name)
+		return
+	var weapon_controller := _player.get_node_or_null("WeaponController") as CS16WeaponController
+	if weapon_controller != null:
+		_third_person_weapon_name = weapon_controller.current_weapon
+		weapon_controller.weapon_changed.connect(_on_weapon_changed)
+		set_third_person_weapon(_third_person_weapon_name)
 
 
 func set_model(value: String) -> bool:
@@ -80,6 +105,9 @@ func set_model(value: String) -> bool:
 	if model_instance != null:
 		remove_child(model_instance)
 		model_instance.queue_free()
+	third_person_weapon_instance = null
+	third_person_weapon_skeleton = null
+	_third_person_bone_pairs.clear()
 	model_name = value
 	model_instance = next_instance
 	model_instance.name = value.capitalize() + "Model"
@@ -97,7 +125,81 @@ func set_model(value: String) -> bool:
 	current_sequence_index = -1
 	current_gait_sequence_index = -1
 	_error_reported = false
+	if not set_third_person_weapon(_third_person_weapon_name):
+		push_error("Could not attach the selected third-person CS 1.6 weapon: " + _third_person_weapon_name)
 	return true
+
+
+func set_third_person_weapon(value: String) -> bool:
+	if not THIRD_PERSON_WEAPON_SCENES.has(value) or skeleton == null or model_instance == null:
+		return false
+	_third_person_weapon_name = value
+	if is_instance_valid(third_person_weapon_instance):
+		model_instance.remove_child(third_person_weapon_instance)
+		third_person_weapon_instance.queue_free()
+	third_person_weapon_instance = null
+	third_person_weapon_skeleton = null
+	_third_person_bone_pairs.clear()
+
+	var scene_path: String = THIRD_PERSON_WEAPON_SCENES[value]
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_error("Original third-person weapon scene is missing: " + scene_path)
+		return false
+	var next_instance := packed.instantiate() as Node3D
+	if next_instance == null:
+		push_error("Original third-person weapon root is not Node3D: " + scene_path)
+		return false
+	var next_skeleton := _find_skeleton(next_instance)
+	if next_skeleton == null:
+		next_instance.free()
+		push_error("Original third-person weapon has no Skeleton3D: " + scene_path)
+		return false
+
+	for bone_name in REQUIRED_WEAPON_BONES:
+		if skeleton.find_bone(bone_name) < 0 or next_skeleton.find_bone(bone_name) < 0:
+			next_instance.free()
+			push_error("Third-person weapon skeleton is missing required arm bone '%s': %s" % [bone_name, scene_path])
+			return false
+	for weapon_bone in range(next_skeleton.get_bone_count()):
+		var bone_name := next_skeleton.get_bone_name(weapon_bone)
+		var player_bone := skeleton.find_bone(bone_name)
+		if player_bone >= 0:
+			_third_person_bone_pairs.append(Vector2i(player_bone, weapon_bone))
+
+	third_person_weapon_instance = next_instance
+	third_person_weapon_skeleton = next_skeleton
+	third_person_weapon_instance.name = value.capitalize() + "ThirdPersonWeapon"
+	_add_visual_layer(third_person_weapon_instance)
+	model_instance.add_child(third_person_weapon_instance)
+	_sync_third_person_weapon_pose()
+	return true
+
+
+func get_third_person_weapon_bone_count() -> int:
+	return _third_person_bone_pairs.size()
+
+
+func _on_weapon_changed(value: String) -> void:
+	set_third_person_weapon(value)
+
+
+func _sync_third_person_weapon_pose() -> void:
+	if skeleton == null or third_person_weapon_skeleton == null:
+		return
+	for pair in _third_person_bone_pairs:
+		third_person_weapon_skeleton.set_bone_pose(pair.y, skeleton.get_bone_pose(pair.x))
+	third_person_weapon_skeleton.force_update_all_bone_transforms()
+
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
 
 
 func set_hitboxes_enabled(enabled: bool) -> int:
@@ -230,6 +332,7 @@ func update_animation(delta: float) -> bool:
 	if not applied and not _error_reported:
 		_error_reported = true
 		push_error("GoldSrc player animation controller could not apply sequence %d for %s." % [base_sequence, model_name])
+	_sync_third_person_weapon_pose()
 	return applied
 
 
