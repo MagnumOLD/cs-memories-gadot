@@ -182,7 +182,6 @@ func _ready() -> void:
 	add_child(_weapon_audio)
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
 	_default_camera_fov = _camera.fov
-	_player.game_speed_scale = float(WEAPONS[current_weapon].get("max_speed", 240.0)) / 320.0
 	_emit_ammo()
 
 
