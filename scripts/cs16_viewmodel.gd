@@ -213,8 +213,10 @@ func _idle_animation_name() -> String:
 	match weapon_name:
 		"glock18", "ak47", "awp", "scout", "g3sg1", "sg550":
 			return "idle1"
-		"m4a1", "usp":
+		"m4a1":
 			return "idle" if silenced else "idle_unsil"
+		"usp":
+			return "idle"
 		_:
 			return "idle"
 
