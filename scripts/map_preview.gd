@@ -138,6 +138,7 @@ func _enable_concave_backface_collision(node: Node) -> int:
 func _create_player() -> void:
 	player = PLAYER_SCENE.instantiate()
 	player.name = "Player"
+	player.add_to_group("cs16_players")
 	player.position = _goldsrc_spawn_to_godot_feet(PLAYER_START_ORIGIN_GOLDSRC)
 	player.rotation.y = deg_to_rad(PLAYER_START_YAW_GOLDSRC + BSP_IMPORTER_YAW_OFFSET_DEGREES)
 	player.config = CS16_CONFIG.create()
