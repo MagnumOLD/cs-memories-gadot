@@ -375,4 +375,56 @@ CI сохраняет JSON-отчёт `imported-de-dust2-bounds-audit` и зав
 | Urban | 2 329 144 | `1078d7b959b40667c109995acb650d5c525e1731` |
 | VIP | 2 175 676 | `af11e2a567eb45a9de15e1a65c0c79ecade467d6` |
 
-**Вывод:** повторно импортировать или заменять эти девять MDL не нужно — проект уже содержит те же самые оригинальные файлы. Архив оставлен вне Git; дубликаты бинарных моделей в репозиторий не добавлялись. Остальные ресурсы архива (модели оружия от первого/третьего лица, world models, звуки, WAD, sprites и прочее) сохранены как источник для следующих этапов и пока не переносились в проект.
+**Вывод:** повторно импортировать или заменять эти девять MDL не нужно — проект уже содержит те же самые оригинальные файлы. Архив оставлен вне Git; дубликаты бинарных моделей в репозиторий не добавлялись. Остальные ресурсы архива (звуки, WAD, sprites и прочее) сохранены как источник для следующих этапов. Первые оригинальные модели оружия от первого/третьего лица и world models импортированы отдельно — см. раздел 15.
+
+
+## 15. Оригинальные модели оружия Glock-18 и USP
+
+Из лицензированного `hl.zip` извлечены шесть оригинальных GoldSrc MDL v10:
+
+| Оружие | Роль | Файл | Размер, байт | Костей | Sequence |
+|---|---|---|---:|---:|---:|
+| Glock-18 | First-person viewmodel | `v_glock18.mdl` | 249 084 | 41 | 13 |
+| Glock-18 | Third-person player model | `p_glock18.mdl` | 13 588 | 13 | 1 |
+| Glock-18 | World/drop model | `w_glock18.mdl` | 11 980 | 1 | 1 |
+| USP | First-person viewmodel | `v_usp.mdl` | 323 336 | 45 | 16 |
+| USP | Third-person player model | `p_usp.mdl` | 38 536 | 13 | 1 |
+| USP | World/drop model | `w_usp.mdl` | 36 924 | 1 | 1 |
+
+### Руки входят в исходные viewmodel MDL
+
+Отдельные модели рук для этих двух viewmodel не нужны: обе руки уже входят в соответствующие исходные файлы.
+
+| Viewmodel | Исходные bodyparts | Кости кистей |
+|---|---|---|
+| Glock-18 | `rhand`, `lhand`, `weapon` | `Bone_Righthand`, `Bone_Lefthand` |
+| USP | `rhand`, `lhand`, `studio` | `Bone_Righthand`, `Bone_Lefthand` |
+
+### Импортированные сцены
+
+Исходные MDL сохранены без изменения, а GoldSrc importer v0.4.0 преобразовал их в стандартные Godot PackedScenes:
+
+- `models/weapons/glock18/viewmodel.scn`
+- `models/weapons/glock18/playermodel.scn`
+- `models/weapons/glock18/worldmodel.scn`
+- `models/weapons/usp/viewmodel.scn`
+- `models/weapons/usp/playermodel.scn`
+- `models/weapons/usp/worldmodel.scn`
+
+Headless import audit подтвердил совпадение количества костей и анимаций с исходными MDL. Все 13 анимаций Glock-18 и все 16 анимаций USP доступны в соответствующих AnimationPlayer. В числе проверенных последовательностей — idle, shoot, empty-fire, reload, draw, holster и операции с глушителем USP.
+
+### Интеграция в first-person camera
+
+`scripts/cs16_viewmodel.gd` подключён дочерним узлом к камере игрока. Система:
+- использует оригинальные руки и оружие из viewmodel MDL;
+- выбирает USP как стартовое оружие CT;
+- позволяет переключаться между USP и Glock-18;
+- предоставляет методы запуска оригинальных анимаций стрельбы, перезарядки, доставания/убирания и установки/снятия глушителя;
+- переводит viewmodel на отдельный render layer 3 и отключает отбрасывание теней;
+- исключает локальную модель игрока из cull mask first-person камеры, оставляя карту видимой.
+
+Импортированный GoldSrc root transform сохраняется. Дополнительная camera-space коррекция yaw 90° выравнивает viewmodel относительно Godot Camera3D (-Z). Начальное положение viewmodel: (0.20, -0.15, -0.50) Godot Units; это техническая стартовая настройка, которую ещё нужно окончательно сверить на ПК пользователя.
+
+**Проверки:** исходные MDL headers/bodyparts/sequence tables проверены Python-аудитом; все шесть импортированных сцен прошли проверку костей, AnimationPlayer и геометрии; runtime audit проверил загрузку обеих моделей и mapping idle/fire/empty-fire/reload/draw/holster/silencer actions. CI также создал live first-person captures USP/Glock-18. Визуальная проверка этих кадров подтверждает правильную ориентацию viewmodel после camera-space yaw correction, но не заменяет финальную проверку на ПК пользователя.
+
+**Что ещё не реализовано:** настоящая стрельба, отдача, разброс, боезапас, реальная перезарядка игрового магазина, hit registration, third-person weapon attachment и подбор/выбрасывание оружия. Звуки и muzzle flash также пока не подключены.
