@@ -3,6 +3,7 @@ extends SceneTree
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const MODEL_NAMES := ["arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip"]
+const WEAPON_NAMES := ["glock18", "usp", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
 const VISUAL_LAYER := 2
 
 
@@ -29,6 +30,9 @@ func _run_audit() -> void:
 		return
 	if not _visual_layers_match(visual):
 		_fail("Classic player meshes are not isolated on visual layer 2.")
+		return
+	if int(visual.call("get_third_person_weapon_bone_count")) < 11:
+		_fail("Default third-person weapon is not synchronized to the player's full upper-body/arm skeleton.")
 		return
 
 	var movement_state = player.get("state")
@@ -78,8 +82,19 @@ func _run_audit() -> void:
 		if not bool(visual.get("animation_ready")) or str(visual.get("model_name")) != model_name:
 			_fail("Classic player model did not finish initialization: " + model_name)
 			return
+		for weapon_name in WEAPON_NAMES:
+			if not bool(visual.call("set_third_person_weapon", weapon_name)):
+				_fail("Could not attach original third-person weapon %s to player model %s." % [weapon_name, model_name])
+				return
+			if int(visual.call("get_third_person_weapon_bone_count")) < 11:
+				_fail("Third-person weapon %s does not share the complete arm skeleton with player model %s." % [weapon_name, model_name])
+				return
+			await process_frame
+			if not _visual_layers_match(visual):
+				_fail("Third-person weapon %s is not rendered on player visual layer 2." % weapon_name)
+				return
 
-	print("CS16 player actor audit passed: Urban default, all 9 classic models, visual layers, idle/run/walk/crouch/jump/swim states.")
+	print("CS16 player actor audit passed: all 9 classic player models × 12 original third-person weapons, synchronized upper-body/arm bones, visual layers and movement states.")
 	player.queue_free()
 	await process_frame
 	quit(0)
