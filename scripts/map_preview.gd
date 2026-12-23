@@ -33,7 +33,7 @@ func _ready() -> void:
 	var map_instance := packed_map.instantiate()
 	map_instance.name = "de_dust2"
 	add_child(map_instance)
-	_configure_sun_light(map_instance)
+	_configure_sun_light()
 	var disabled_buyzones := _disable_buyzone_collision(map_instance)
 	print("de_dust2 non-solid buyzone brushes: ", disabled_buyzones)
 	var two_sided_collision_shapes := _enable_concave_backface_collision(map_instance)
@@ -48,9 +48,9 @@ func _ready() -> void:
 	print("CS Memories: de_dust2 player prototype ready. WASD/mouse, Space jump, Ctrl crouch, Shift walk. F1 toggles free-fly inspection.")
 
 
-func _configure_sun_light(map_instance: Node) -> void:
+func _configure_sun_light() -> void:
 	var directional_lights: Array[DirectionalLight3D] = []
-	_collect_directional_lights(map_instance, directional_lights)
+	_collect_directional_lights(self, directional_lights)
 
 	var sun: DirectionalLight3D
 	if directional_lights.is_empty():
@@ -74,6 +74,7 @@ func _configure_sun_light(map_instance: Node) -> void:
 	sun.light_color = Color(1.0, 1.0, 128.0 / 255.0)
 	sun.light_energy = 1.0
 	sun.shadow_enabled = true
+	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 
 	# GoldSrc de_dust2 light_environment: angle 43, pitch -60,
 	# _light 255 255 128 70. BSP axes map to Godot as (-X, Z, Y).
@@ -249,14 +250,23 @@ func _create_world_environment() -> void:
 	environment.ambient_light_energy = 0.45
 
 	var sky := Sky.new()
-	var sky_material := PhysicalSkyMaterial.new()
-	sky_material.turbidity = 4.0
-	sky_material.rayleigh_coefficient = 1.5
-	sky_material.mie_coefficient = 0.003
-	sky_material.energy_multiplier = 1.25
+	# Use the lightweight built-in procedural sky as a reliable visible baseline.
+	# The custom cloud/sky treatment can replace this later without changing map geometry.
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.20, 0.34, 0.54)
+	sky_material.sky_horizon_color = Color(0.62, 0.70, 0.78)
+	sky_material.sky_curve = 0.18
+	sky_material.sky_energy_multiplier = 1.0
+	sky_material.ground_bottom_color = Color(0.16, 0.15, 0.13)
+	sky_material.ground_horizon_color = Color(0.46, 0.43, 0.38)
+	sky_material.ground_curve = 0.08
+	sky_material.ground_energy_multiplier = 1.0
+	sky_material.sun_angle_max = 8.0
+	sky_material.sun_curve = 0.12
 	sky_material.use_debanding = true
 	sky.sky_material = sky_material
 	environment.sky = sky
+	environment.background_energy_multiplier = 1.0
 
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "WorldEnvironment"
