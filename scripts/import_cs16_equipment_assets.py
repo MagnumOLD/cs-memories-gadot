@@ -87,7 +87,7 @@ def main() -> int:
 
     report_path = root / "data" / "cs16_equipment_source_audit.json"
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Imported {len(report['models'])} original CS16 equipment world models.")
     print(f"Equipment source audit: {report_path.relative_to(root)}")
     return 0
