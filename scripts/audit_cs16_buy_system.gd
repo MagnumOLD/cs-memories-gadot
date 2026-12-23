@@ -27,7 +27,7 @@ func _run_audit() -> void:
 		_fail("Default starting money must be $16000.")
 		return
 	# Keep purchase-accounting checks independent from the default starting balance.
-	state.money = 5800
+	state.money = 800
 	if controller == null or damageable == null:
 		_fail("Player is missing weapon controller or damageable.")
 		return
