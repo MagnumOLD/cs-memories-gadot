@@ -3,6 +3,12 @@ extends SceneTree
 const SCENE_PATH: String = "res://maps/imported/de_dust_2_roof_work.tscn"
 const ROOFS_PATH: NodePath = ^"Roofs"
 const TEST_SOURCE_NAME: StringName = &"CSGPolygon3D2"
+const AUTHORED_ROOF_NAMES: Array[StringName] = [
+	&"CSGPolygon3D", &"CSGPolygon3D2", &"CSGPolygon3D3", &"CSGPolygon3D4",
+	&"CSGPolygon3D5", &"CSGPolygon3D6", &"CSGPolygon3D7", &"CSGPolygon3D10",
+	&"CSGPolygon3D11", &"CSGPolygon3D12", &"CSGPolygon3D13", &"CSGPolygon3D14",
+	&"CSGPolygon3D18", &"CSGPolygon3D19"
+]
 const TEST_OUTPUT_NAME: StringName = &"MeshInstance3D"
 const EPSILON: float = 0.0001
 const MIN_UP_DOT: float = 0.99
@@ -33,7 +39,7 @@ func _run_audit() -> void:
 	for child in roofs.get_children():
 		if child is CSGPolygon3D:
 			roof_nodes.append(child)
-			if not child.polygon.is_empty():
+			if AUTHORED_ROOF_NAMES.has(child.name):
 				expected_roofs.append(child)
 
 	if roof_nodes.size() != EXPECTED_ROOF_COUNT:
@@ -42,6 +48,15 @@ func _run_audit() -> void:
 	if expected_roofs.size() != EXPECTED_AUTHORED_POLYGON_COUNT:
 		_fail("Expected %d authored roof polygons, found %d." % [EXPECTED_AUTHORED_POLYGON_COUNT, expected_roofs.size()])
 		return
+
+	for unfinished_name in [&"CSGPolygon3D15", &"CSGPolygon3D16", &"CSGPolygon3D17"]:
+		var unfinished := roofs.get_node_or_null(NodePath(String(unfinished_name))) as CSGPolygon3D
+		if unfinished == null or not unfinished.visible:
+			_fail("%s should remain untouched and visible." % unfinished_name)
+			return
+		if roofs.has_node(NodePath("OneSided_" + String(unfinished_name))):
+			_fail("%s was incorrectly given a generated roof surface." % unfinished_name)
+			return
 
 	var processed := 0
 	for source in expected_roofs:
