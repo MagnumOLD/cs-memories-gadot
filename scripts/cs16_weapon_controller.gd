@@ -154,6 +154,7 @@ var _scope_enabled := false
 var _scope_level := 0
 var _default_camera_fov := 90.0
 var _weapon_audio: AudioStreamPlayer
+var _effects: CS16WeaponEffects
 var _reload_sound_midpoint_at := -1.0
 var _reload_sound_midpoint_played := false
 
@@ -182,6 +183,9 @@ func _ready() -> void:
 	_weapon_audio.name = "WeaponAudio"
 	_weapon_audio.volume_db = -2.0
 	add_child(_weapon_audio)
+	_effects = CS16WeaponEffects.new()
+	_effects.name = "WeaponEffects"
+	add_child(_effects)
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
 	_default_camera_fov = _camera.fov
 	_emit_ammo()
@@ -463,6 +467,8 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 		_player,
 		exclude_rids
 	)
+	if _effects != null:
+		_effects.play_shot(_camera, _player, current_weapon, trace_result.impacts)
 	var dealt := float(trace_result.damage)
 	for registered_hit in trace_result.hits:
 		var target: Node = registered_hit["target"]
