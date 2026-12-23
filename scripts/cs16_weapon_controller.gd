@@ -308,18 +308,24 @@ func switch_weapon(value: String) -> bool:
 
 
 func set_starting_weapon(weapon_name: String) -> bool:
-	if not WEAPONS.has(weapon_name):
+	if not WEAPONS.has(weapon_name) or _viewmodel == null:
 		return false
+	var stats: Dictionary = WEAPONS[weapon_name]
+	var previous_weapon := current_weapon
+	# A new round must restore the source model as well as gameplay flags. Reloading
+	# the same viewmodel also clears an attached USP/M4A1 silencer left by the last round.
+	if not _viewmodel.set_weapon(weapon_name, true):
+		return false
+	current_weapon = weapon_name
 	owned_weapons = [weapon_name]
 	for weapon in WEAPONS:
 		magazine[weapon] = 0
 		reserve[weapon] = 0
-	var stats: Dictionary = WEAPONS[weapon_name]
 	magazine[weapon_name] = int(stats.magazine_size)
 	reserve[weapon_name] = int(stats.starting_reserve)
 	burst_mode = false
-	silenced = false
-	accuracy = 0.92
+	silenced = _viewmodel.silenced
+	accuracy = float(stats.accuracy_start)
 	last_fire_time = -1.0
 	next_fire_time = 0.0
 	action_lock_until = 0.0
@@ -337,10 +343,10 @@ func set_starting_weapon(weapon_name: String) -> bool:
 	_scope_level = 0
 	if _camera != null:
 		_camera.fov = _default_camera_fov
-	if current_weapon != weapon_name:
-		current_weapon = weapon_name
-		if not _viewmodel.set_weapon(weapon_name):
-			return false
+	if _player != null:
+		_player.game_speed_scale = float(stats.get("max_speed", 240.0)) / 320.0
+	_update_scope_overlay()
+	if previous_weapon != current_weapon:
 		weapon_changed.emit(current_weapon)
 	_emit_ammo()
 	return true
