@@ -1,0 +1,100 @@
+name: Download licensed CS 1.6 archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/download-licensed-archive.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: licensed-archive-download
+  cancel-in-progress: false
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Install browser automation
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Download archive from DropMeFiles
+        env:
+          SHARE_URL: https://dropmefiles.com/IJ8o4
+          SHARE_PASSWORD: "123"
+        run: |
+          cat > download_archive.py <<'PY'
+          import os, re, sys
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          out = Path("licensed-archive")
+          out.mkdir(exist_ok=True)
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              context = browser.new_context(accept_downloads=True)
+              page = context.new_page()
+              page.set_default_timeout(30000)
+              print("Opening DropMeFiles share page", flush=True)
+              page.goto(os.environ["SHARE_URL"], wait_until="domcontentloaded", timeout=120000)
+              page.wait_for_timeout(5000)
+
+              # Submit the share password if the page requests it.
+              password_fields = page.locator('input[type="password"]')
+              if password_fields.count():
+                  password_fields.first.fill(os.environ["SHARE_PASSWORD"])
+                  submitted = False
+                  for selector in ['button[type="submit"]', 'input[type="submit"]']:
+                      loc = page.locator(selector)
+                      if loc.count():
+                          loc.first.click()
+                          submitted = True
+                          break
+                  if not submitted:
+                      password_fields.first.press("Enter")
+                  page.wait_for_timeout(5000)
+
+              print("Page title:", page.title(), flush=True)
+              print("Visible controls:", page.locator("button, a").all_text_contents()[:40], flush=True)
+
+              # Try explicit download controls first, then any link with a download-like label.
+              candidates = page.locator("button, a")
+              selected = None
+              for i in range(candidates.count()):
+                  el = candidates.nth(i)
+                  label = (el.inner_text() or "").strip().lower()
+                  href = (el.get_attribute("href") or "").lower()
+                  if re.search(r"download|скач|загруз", label) or "download" in href:
+                      selected = el
+                      break
+              if selected is None:
+                  raise RuntimeError("Could not identify the DropMeFiles download control; page text: " + page.locator("body").inner_text()[:5000])
+
+              with page.expect_download(timeout=3600000) as info:
+                  selected.click()
+              download = info.value
+              suggested = download.suggested_filename or "hl.zip"
+              target = out / Path(suggested).name
+              download.save_as(target)
+              if not target.exists() or target.stat().st_size < 1024 * 1024:
+                  raise RuntimeError(f"Download is missing or unexpectedly small: {target.stat().st_size if target.exists() else 0} bytes")
+              print(f"Downloaded {target.name}: {target.stat().st_size} bytes", flush=True)
+              browser.close()
+          PY
+          python download_archive.py
+          ls -lh licensed-archive/
+
+      - name: Store downloaded archive as a short-lived artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: licensed-cs16-archive
+          path: licensed-archive/*
+          if-no-files-found: error
+          retention-days: 1
