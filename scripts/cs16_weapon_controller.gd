@@ -102,8 +102,8 @@ const WEAPONS := {
 		"magazine_size": 10, "max_reserve": 90, "starting_reserve": 90,
 		"damage": 75.0, "range": 8192.0, "range_modifier": 0.98,
 		"fire_interval": 1.25, "reload_time": 2.0, "empty_interval": 0.2,
-		"accuracy_start": 1.0, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
-		"accuracy_base": 0.0, "accuracy_max": 1.0,
+		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 1.0,
+		"accuracy_base": 0.0, "accuracy_max": 0.98,
 		"penetration_count": 3, "bullet_type": "762mm",
 		"penetration_power": 39, "penetration_distance": 5000.0,
 		"recoil_degrees": 0.0, "max_speed": 260.0, "max_speed_scoped": 220.0, "scoped": true,
@@ -122,8 +122,8 @@ const WEAPONS := {
 		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
 		"damage": 70.0, "range": 8192.0, "range_modifier": 0.98,
 		"fire_interval": 0.25, "reload_time": 3.35, "empty_interval": 0.2,
-		"accuracy_start": 1.0, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
-		"accuracy_base": 0.0, "accuracy_max": 1.0,
+		"accuracy_start": 0.9, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
+		"accuracy_base": 0.0, "accuracy_max": 0.98,
 		"penetration_count": 2, "bullet_type": "556mm",
 		"penetration_power": 35, "penetration_distance": 4000.0,
 		"recoil_degrees": 0.0, "max_speed": 210.0, "max_speed_scoped": 150.0, "automatic": true, "scoped": true,
@@ -363,6 +363,10 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	var is_rifle := _rifle_shots_fired.has(current_weapon)
 	if not is_rifle and last_fire_time >= 0.0:
 		accuracy -= (float(data.accuracy_recovery_interval) - (now - last_fire_time)) * float(data.accuracy_recovery_rate)
+	elif current_weapon == "g3sg1" and last_fire_time >= 0.0:
+		accuracy = minf((now - last_fire_time) * 0.3 + 0.55, 0.98)
+	elif current_weapon == "sg550" and last_fire_time >= 0.0:
+		accuracy = minf((now - last_fire_time) * 0.35 + 0.65, 0.98)
 	if is_rifle:
 		accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_max))
 	else:
@@ -412,10 +416,11 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	if is_rifle:
 		var shots := int(_rifle_shots_fired[current_weapon]) + 1
 		_rifle_shots_fired[current_weapon] = shots
-		accuracy = minf(
-			float(shots * shots * shots) / float(data.accuracy_divisor) + float(data.accuracy_base),
-			float(data.accuracy_max)
-		)
+		if current_weapon in ["ak47", "m4a1", "galil", "famas", "aug", "sg552"]:
+			accuracy = minf(
+				float(shots * shots * shots) / float(data.accuracy_divisor) + float(data.accuracy_base),
+				float(data.accuracy_max)
+			)
 	_viewmodel.play_fire(int(magazine[current_weapon]) == 0)
 	_apply_recoil(float(data.recoil_degrees), is_burst_round)
 	_play_fire_sound()
@@ -430,22 +435,63 @@ func _calculate_spread() -> float:
 	var airborne := not on_floor
 	var moving := horizontal_speed > 140.0
 
-	if current_weapon in ["awp", "scout", "g3sg1", "sg550"]:
-		if _scope_enabled:
-			return 0.0 if on_floor and not moving else 0.025
-		return 0.08 if airborne else (0.035 if moving else 0.015)
-	if current_weapon in ["galil", "famas", "aug", "sg552"]:
-		var weapon_spread := 0.0275
-		if current_weapon == "famas" and burst_mode:
-			weapon_spread *= 1.35
-		elif current_weapon == "aug":
-			weapon_spread = 0.025
-		elif current_weapon == "sg552":
-			weapon_spread = 0.03
+	if current_weapon == "awp":
+		var awp_spread := 0.0
 		if airborne:
-			return 0.04 + 0.4 * accuracy
+			awp_spread = 0.85
+		elif horizontal_speed > 140.0:
+			awp_spread = 0.25
+		elif horizontal_speed > 10.0:
+			awp_spread = 0.1
+		return awp_spread + 0.08
+	if current_weapon == "scout":
+		var scout_spread := 0.007
+		if airborne:
+			scout_spread = 0.2
+		elif horizontal_speed > 170.0:
+			scout_spread = 0.075
+		elif crouched:
+			scout_spread = 0.0
+		return scout_spread + 0.025
+	if current_weapon == "g3sg1":
+		var g3_spread := 0.055
+		if airborne:
+			g3_spread = 0.45
+		elif horizontal_speed > 0.0:
+			g3_spread = 0.15
+		elif crouched:
+			g3_spread = 0.035
+		return (1.0 - accuracy) * g3_spread + 0.025
+	if current_weapon == "sg550":
+		var sg550_spread := 0.05
+		if airborne:
+			sg550_spread = 0.45
+		elif horizontal_speed > 0.0:
+			sg550_spread = 0.15
+		elif crouched:
+			sg550_spread = 0.04
+		return (1.0 - accuracy) * sg550_spread + 0.025
+	if current_weapon in ["galil", "famas", "aug", "sg552"]:
+		var weapon_spread := 0.0375
+		var air_spread := 0.3
+		var move_spread := 0.07
+		if current_weapon == "famas":
+			weapon_spread = 0.02
+			air_spread = 0.3
+			if burst_mode:
+				weapon_spread += 0.01
+				air_spread += 0.01
+		elif current_weapon == "aug":
+			weapon_spread = 0.02
+			air_spread = 0.4
+		elif current_weapon == "sg552":
+			weapon_spread = 0.02
+			air_spread = 0.45
+			move_spread = 0.075
+		if airborne:
+			return (0.03 if current_weapon == "famas" else 0.035 if current_weapon in ["aug", "sg552"] else 0.04) + air_spread * accuracy
 		if moving:
-			return 0.04 + 0.07 * accuracy
+			return (0.03 if current_weapon == "famas" else 0.035 if current_weapon in ["aug", "sg552"] else 0.04) + move_spread * accuracy
 		return weapon_spread * accuracy
 	if current_weapon == "ak47":
 		if airborne:
