@@ -7,6 +7,7 @@ class_name CS16PlayerVisual
 const AnimationBlend = preload("res://scripts/cs16_animation_blend.gd")
 const MODEL_NAMES := ["arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip"]
 const MODEL_VISUAL_LAYER := 2
+const HITBOX_COLLISION_LAYER := 4
 const GOLDSRC_UNIT_SCALE := 0.025
 
 @export_enum("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
@@ -20,6 +21,8 @@ var skeleton: Skeleton3D
 var animation_player: AnimationPlayer
 var animation_controller
 var animation_manifest: Dictionary = {}
+var hitboxes_enabled := false
+var hitbox_areas: Array[Area3D] = []
 
 var _player: PmoveCharacter3D
 var _sequence_time := 0.0
@@ -87,6 +90,7 @@ func set_model(value: String) -> bool:
 	animation_controller = next_controller
 	animation_manifest = parsed
 	animation_ready = true
+	_refresh_hitbox_areas()
 	_sequence_time = 0.0
 	_gait_frame = 0.0
 	_last_gait_sequence = -1
@@ -94,6 +98,51 @@ func set_model(value: String) -> bool:
 	current_gait_sequence_index = -1
 	_error_reported = false
 	return true
+
+
+func set_hitboxes_enabled(enabled: bool) -> int:
+	hitboxes_enabled = enabled
+	var configured := 0
+	for area in hitbox_areas:
+		if not is_instance_valid(area):
+			continue
+		area.collision_layer = HITBOX_COLLISION_LAYER if enabled else 0
+		area.collision_mask = 0
+		area.monitoring = false
+		area.monitorable = true
+		configured += 1
+	return configured
+
+
+func get_hitbox_count() -> int:
+	return hitbox_areas.size()
+
+
+func _refresh_hitbox_areas() -> void:
+	hitbox_areas.clear()
+	if skeleton == null:
+		return
+	for attachment_node in skeleton.get_children():
+		if not (attachment_node is BoneAttachment3D):
+			continue
+		var attachment := attachment_node as BoneAttachment3D
+		var hitbox_index := -1
+		var name_parts := String(attachment.name).split("_")
+		if name_parts.size() >= 2 and name_parts[-1].is_valid_int():
+			hitbox_index = int(name_parts[-1])
+		for area_node in attachment.get_children():
+			if not (area_node is Area3D):
+				continue
+			var area := area_node as Area3D
+			if not area.has_meta("hitbox_group"):
+				push_error("Imported player hitbox has no original hitgroup metadata: " + str(area.get_path()))
+				continue
+			area.set_meta("hitbox_index", hitbox_index)
+			for shape_node in area.get_children():
+				if shape_node is CollisionShape3D:
+					(shape_node as CollisionShape3D).disabled = false
+			hitbox_areas.append(area)
+	set_hitboxes_enabled(hitboxes_enabled)
 
 
 func _add_visual_layer(node: Node) -> void:
