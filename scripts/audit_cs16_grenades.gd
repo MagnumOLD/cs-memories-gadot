@@ -42,16 +42,16 @@ func _run_audit() -> void:
 	if not purchases.purchase("hegrenade", state.team, state, weapon_controller, damageable, controller):
 		_fail("HE grenade purchase failed.")
 		return
-	if not purchases.purchase("flashbang", state.team, state, player.get_node("WeaponController"), player.get_node("CS16Damageable"), controller):
+	if not purchases.purchase("flashbang", state.team, state, weapon_controller, damageable, controller):
 		_fail("Flashbang purchase failed.")
 		return
-	if not purchases.purchase("flashbang", state.team, state, player.get_node("WeaponController"), player.get_node("CS16Damageable"), controller):
+	if not purchases.purchase("flashbang", state.team, state, weapon_controller, damageable, controller):
 		_fail("Second flashbang purchase failed.")
 		return
-	if purchases.purchase("flashbang", state.team, state, player.get_node("WeaponController"), player.get_node("CS16Damageable"), controller):
+	if purchases.purchase("flashbang", state.team, state, weapon_controller, damageable, controller):
 		_fail("Flashbang inventory exceeded its two-grenade limit.")
 		return
-	if not purchases.purchase("smokegrenade", state.team, state, player.get_node("WeaponController"), player.get_node("CS16Damageable"), controller):
+	if not purchases.purchase("smokegrenade", state.team, state, weapon_controller, damageable, controller):
 		_fail("Smoke grenade purchase failed.")
 		return
 	if controller.get_grenade_count("hegrenade") != 1 or controller.get_grenade_count("flashbang") != 2 or controller.get_grenade_count("smokegrenade") != 1:
