@@ -75,6 +75,11 @@ func _check_elimination() -> bool:
 	if terrorists.is_empty() or counter_terrorists.is_empty():
 		return false
 	if _count_alive(terrorists) <= 0:
+		if bomb_controller != null and bomb_controller.bomb_state in [
+			CS16BombController.BombState.PLANTED,
+			CS16BombController.BombState.DEFUSING
+		]:
+			return false
 		match_state.finish_round(CS16MatchState.Team.COUNTER_TERRORISTS)
 		return true
 	if _count_alive(counter_terrorists) <= 0:
