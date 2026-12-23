@@ -14,6 +14,7 @@ var damageable: CS16Damageable
 var player: CharacterBody3D
 var grenade_controller
 var bomb_controller
+var round_controller
 var root_panel: PanelContainer
 var title_label: Label
 var money_label: Label
@@ -30,7 +31,7 @@ var _refresh_elapsed := 0.0
 
 func configure(state: CS16MatchState, purchases: CS16BuySystem,
 		controller: CS16WeaponController, player_damageable: CS16Damageable,
-		controlled_player: CharacterBody3D, grenade_items = null, bomb_items = null) -> void:
+		controlled_player: CharacterBody3D, grenade_items = null, bomb_items = null, round_items = null) -> void:
 	match_state = state
 	buy_system = purchases
 	weapon_controller = controller
@@ -38,6 +39,7 @@ func configure(state: CS16MatchState, purchases: CS16BuySystem,
 	player = controlled_player
 	grenade_controller = grenade_items
 	bomb_controller = bomb_items
+	round_controller = round_items
 	_build_ui()
 	show_team_selection()
 
@@ -179,6 +181,8 @@ func _process(_delta: float) -> void:
 			hud_label.text += "   %s x%d" % [selected.to_upper(), grenade_controller.get_grenade_count(selected)]
 		if bomb_controller != null and not bomb_controller.get_hud_text().is_empty():
 			hud_label.text += "   " + bomb_controller.get_hud_text()
+		if round_controller != null:
+			hud_label.text += "   " + round_controller.get_hud_text()
 	if visible_menu:
 		money_label.text = "$%d" % match_state.money
 		var time_left := match_state.get_buy_time_remaining()
