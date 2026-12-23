@@ -13,7 +13,7 @@ const EXPECTED_WEAPONS := {
 	"sg552": {"magazine_size": 30, "max_reserve": 90, "damage": 33.0, "range_modifier": 0.955, "fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.0, "max_speed": 235.0, "max_speed_scoped": 200.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 220.0, "accuracy_reset_delay": 2.0},
 	"awp": {"magazine_size": 10, "max_reserve": 30, "damage": 115.0, "range_modifier": 0.99, "fire_interval": 1.45, "reload_time": 2.5, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 3, "bullet_type": "338magnum", "recoil_degrees": 0.0},
 	"scout": {"magazine_size": 10, "max_reserve": 90, "damage": 75.0, "range_modifier": 0.98, "fire_interval": 1.25, "reload_time": 2.0, "max_speed": 260.0, "max_speed_scoped": 220.0, "penetration_count": 3, "bullet_type": "762mm", "recoil_degrees": 0.0},
-	"g3sg1": {"magazine_size": 20, "max_reserve": 90, "damage": 80.0, "range_modifier": 0.98, "fire_interval": 0.25, "reload_time": 3.5, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 3, "bullet_type": "762mm", "accuracy_start": 0.98, "accuracy_max": 0.98},
+	"g3sg1": {"magazine_size": 20, "max_reserve": 90, "damage": 80.0, "range_modifier": 0.98, "fire_interval": 0.25, "reload_time": 3.5, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 3, "bullet_type": "762mm", "accuracy_start": 0.2, "accuracy_max": 0.98},
 	"sg550": {"magazine_size": 30, "max_reserve": 90, "damage": 70.0, "range_modifier": 0.98, "fire_interval": 0.25, "reload_time": 3.35, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 2, "bullet_type": "556mm"},
 }
 
@@ -126,6 +126,14 @@ func _run_audit() -> void:
 		return
 	if controller.burst_shots_remaining != 2 or not _close(controller.next_fire_time - controller.last_fire_time, 0.55) or not _close(controller.burst_next_shot_at - controller.last_fire_time, 0.1):
 		_fail("FAMAS burst cadence or cycle delay does not match GoldSrc.")
+		return
+
+	controller.set_starting_weapon("g3sg1")
+	if not _close(controller.accuracy, 0.2):
+		_fail("G3SG1 deploy accuracy does not match the original 0.2 value.")
+		return
+	if not controller.try_fire() or not _close(controller.accuracy, 0.98):
+		_fail("G3SG1 first shot did not use the original 0.98 accuracy.")
 		return
 
 	controller.set_starting_weapon("awp")
