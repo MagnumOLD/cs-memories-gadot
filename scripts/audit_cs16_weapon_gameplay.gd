@@ -53,6 +53,13 @@ func _run_audit() -> void:
 	if controller.get_magazine() != 11:
 		_fail("USP shot did not consume exactly one round.")
 		return
+	if controller.get_recoil_pitch() <= 0.0 or absf(float(player.get("pitch"))) > 0.001:
+		_fail("Weapon recoil must affect camera separately from permanent mouse aim.")
+		return
+	controller.call("_process", 1.0)
+	if controller.get_recoil_pitch() > 0.001:
+		_fail("Weapon recoil did not recover toward the original aim.")
+		return
 	if float(damageable.get("health")) >= 100.0:
 		_fail("USP hitscan did not damage the test target.")
 		return
