@@ -12,9 +12,11 @@ func _initialize() -> void:
 	if not state.select_team(MATCH_STATE.Team.COUNTER_TERRORISTS):
 		_fail("CT selection failed.")
 		return
-	if state.team != MATCH_STATE.Team.COUNTER_TERRORISTS or state.money != 800:
-		_fail("Team selection or starting money is incorrect.")
+	if state.team != MATCH_STATE.Team.COUNTER_TERRORISTS or state.money != 16000:
+		_fail("Team selection or default $16000 starting money is incorrect.")
 		return
+	# Use a controlled balance below the cap to test round rewards and spending.
+	state.money = 800
 	if not state.start_round() or state.start_round():
 		_fail("Round start state is not guarded.")
 		return
@@ -47,7 +49,7 @@ func _initialize() -> void:
 	if state.add_money(100) != 0 or state.money != MATCH_STATE.MAX_MONEY:
 		_fail("Money cap allows excess money.")
 		return
-	print("CS16 match economy audit passed: CT/T selection, $800 start, buy eligibility, spending, win reward, loss progression and $16000 cap. No VIP team.")
+	print("CS16 match economy audit passed: CT/T selection, $16000 default start, buy eligibility, spending, win reward, loss progression and $16000 cap. No VIP team.")
 	quit(0)
 
 
