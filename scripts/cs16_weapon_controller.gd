@@ -131,6 +131,8 @@ const WEAPONS := {
 }
 const WORLD_AND_HITBOX_MASK := 1 | 4
 const WORLD_WEAPON_SCENE := preload("res://scenes/world_weapon.tscn")
+const PRIMARY_WEAPONS: Array[String] = ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
+const PISTOL_WEAPONS: Array[String] = ["usp", "glock18"]
 
 var current_weapon := "usp"
 var owned_weapons: Array[String] = ["usp", "glock18", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
@@ -355,11 +357,11 @@ func set_starting_weapon(weapon_name: String) -> bool:
 func purchase_weapon(weapon_name: String) -> bool:
 	if not WEAPONS.has(weapon_name):
 		return false
-	var primary_weapons := ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
-	var is_primary := weapon_name in primary_weapons
+	var is_primary := weapon_name in PRIMARY_WEAPONS
+	var slot_weapons: Array[String] = PRIMARY_WEAPONS if is_primary else PISTOL_WEAPONS
 	var replaced: Array[String] = []
 	for owned in owned_weapons:
-		if (is_primary and owned in primary_weapons) or (not is_primary and owned in ["usp", "glock18"]):
+		if owned in slot_weapons:
 			replaced.append(owned)
 	for old_weapon in replaced:
 		owned_weapons.erase(old_weapon)
@@ -491,6 +493,12 @@ func drop_current_weapon() -> bool:
 func pickup_weapon(value: String, magazine_ammo: int, reserve_ammo: int) -> bool:
 	if not WEAPONS.has(value) or owned_weapons.has(value):
 		return false
+	# CS 1.6 allows one pistol and one primary weapon. A pickup never silently
+	# replaces an occupied slot; the player must drop that weapon first.
+	var slot_weapons: Array[String] = PRIMARY_WEAPONS if value in PRIMARY_WEAPONS else PISTOL_WEAPONS
+	for owned in owned_weapons:
+		if owned in slot_weapons:
+			return false
 	owned_weapons.append(value)
 	var stats: Dictionary = WEAPONS[value]
 	magazine[value] = clampi(magazine_ammo, 0, int(stats.magazine_size))
