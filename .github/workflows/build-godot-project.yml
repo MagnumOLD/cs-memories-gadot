@@ -11,6 +11,7 @@ on:
       - "scripts/inspect_bsp_sky_brushes.py"
       - "scripts/audit_bsp_textures.py"
       - "scripts/audit_imported_map_materials.gd"
+      - "scripts/audit_roof_visibility.gd"
       - "scripts/map_preview.gd"
       - ".github/workflows/build-godot-project.yml"
       - "scripts/audit_player_model_bounds.gd"
