@@ -5,7 +5,7 @@ class_name CS16PlayerVisual
 ## the local player's own body. Third-person/debug cameras can include layer 2.
 
 const AnimationBlend = preload("res://scripts/cs16_animation_blend.gd")
-const MODEL_NAMES := ["arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip"]
+const MODEL_NAMES := ["arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban"]
 const MODEL_VISUAL_LAYER := 2
 const HITBOX_COLLISION_LAYER := 4
 const GOLDSRC_UNIT_SCALE := 0.025
@@ -25,7 +25,7 @@ const THIRD_PERSON_WEAPON_SCENES := {
 }
 const REQUIRED_WEAPON_BONES := ["Bip01 R Clavicle", "Bip01 R UpperArm", "Bip01 R Forearm", "Bip01 R Hand"]
 
-@export_enum("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip")
+@export_enum("arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban")
 var model_name: String = "urban"
 
 var animation_ready := false
