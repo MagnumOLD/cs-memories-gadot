@@ -105,7 +105,7 @@ func _find_entity_by_class(node: Node, entity_class: String) -> Node:
 	if str(entity.get("classname", "")) == entity_class:
 		return node
 	for child in node.get_children():
-		var found := _find_entity_by_class(child, class_name)
+		var found := _find_entity_by_class(child, entity_class)
 		if found != null:
 			return found
 	return null
