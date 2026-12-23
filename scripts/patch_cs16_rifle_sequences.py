@@ -85,7 +85,7 @@ def main() -> int:
             raise SystemExit(f"Missing rifle viewmodel: {path}")
         result[weapon] = patch(path, args.backup_dir)
     args.manifest.parent.mkdir(parents=True, exist_ok=True)
-    args.manifest.write_text(json.dumps(result, indent=2) + "\\n", encoding="utf-8")
+    args.manifest.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print("Rifle viewmodel sequence names made unique for the Godot importer.")
     return 0
 
