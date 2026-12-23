@@ -1,0 +1,90 @@
+extends Node
+class_name CS16GrenadeController
+## Inventory and throwing controls for the three classic CS16 grenade types.
+
+const PROJECTILE_SCRIPT := preload("res://scripts/cs16_grenade_projectile.gd")
+const GRENADE_ORDER := ["hegrenade", "flashbang", "smokegrenade"]
+const MAX_COUNTS := {"hegrenade": 1, "flashbang": 2, "smokegrenade": 1}
+const THROW_SPEED := 16.5
+
+signal inventory_changed(grenade_type: String, count: int)
+signal selected_grenade_changed(grenade_type: String)
+
+var inventory := {"hegrenade": 0, "flashbang": 0, "smokegrenade": 0}
+var selected_grenade := ""
+var _player: CharacterBody3D
+var _camera: Camera3D
+
+
+func _ready() -> void:
+	_player = get_parent() as CharacterBody3D
+	if _player == null:
+		push_error("CS16GrenadeController must be a child of the player CharacterBody3D.")
+		return
+	_camera = _player.get_node_or_null("Camera3D") as Camera3D
+	if _camera == null:
+		push_error("CS16GrenadeController requires the player's Camera3D.")
+
+
+func can_add_grenade(grenade_type: String) -> bool:
+	return MAX_COUNTS.has(grenade_type) and int(inventory.get(grenade_type, 0)) < int(MAX_COUNTS.get(grenade_type, 0))
+
+
+func add_grenade(grenade_type: String) -> bool:
+	if not can_add_grenade(grenade_type):
+		return false
+	inventory[grenade_type] = int(inventory[grenade_type]) + 1
+	if selected_grenade.is_empty():
+		selected_grenade = grenade_type
+		selected_grenade_changed.emit(selected_grenade)
+	inventory_changed.emit(grenade_type, int(inventory[grenade_type]))
+	return true
+
+
+func get_grenade_count(grenade_type: String) -> int:
+	return int(inventory.get(grenade_type, 0))
+
+
+func cycle_grenade() -> bool:
+	var start_index := GRENADE_ORDER.find(selected_grenade)
+	for offset in range(1, GRENADE_ORDER.size() + 1):
+		var candidate: String = GRENADE_ORDER[(start_index + offset) % GRENADE_ORDER.size()]
+		if int(inventory[candidate]) > 0:
+			selected_grenade = candidate
+			selected_grenade_changed.emit(selected_grenade)
+			return true
+	selected_grenade = ""
+	selected_grenade_changed.emit(selected_grenade)
+	return false
+
+
+func has_selected_grenade() -> bool:
+	return not selected_grenade.is_empty() and int(inventory.get(selected_grenade, 0)) > 0
+
+
+func throw_selected() -> bool:
+	if _player == null or _camera == null or not has_selected_grenade():
+		return false
+	var projectile := RigidBody3D.new()
+	projectile.set_script(PROJECTILE_SCRIPT)
+	projectile.call("configure", selected_grenade, _player)
+	var world := _player.get_parent()
+	if world == null:
+		projectile.free()
+		return false
+	world.add_child(projectile)
+	projectile.global_position = _camera.global_position + (-_camera.global_basis.z * 0.42) - (_camera.global_basis.y * 0.12)
+	var direction := (-_camera.global_basis.z + Vector3.UP * 0.16).normalized()
+	projectile.linear_velocity = direction * THROW_SPEED + _player.velocity
+	projectile.angular_velocity = Vector3(3.2, 4.1, 2.4)
+	inventory[selected_grenade] = int(inventory[selected_grenade]) - 1
+	var thrown_type := selected_grenade
+	if int(inventory[thrown_type]) <= 0:
+		selected_grenade = ""
+		for candidate in GRENADE_ORDER:
+			if int(inventory[candidate]) > 0:
+				selected_grenade = candidate
+				break
+		selected_grenade_changed.emit(selected_grenade)
+	inventory_changed.emit(thrown_type, int(inventory[thrown_type]))
+	return true
