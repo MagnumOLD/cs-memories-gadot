@@ -9,6 +9,7 @@ const BULLET_TYPES := {
 	"45acp": {"power": 15, "distance": 500.0},
 	"762mm": {"power": 39, "distance": 5000.0},
 	"556mm": {"power": 35, "distance": 4000.0},
+	"338magnum": {"power": 45, "distance": 8000.0},
 }
 
 var surface_query: CS16SurfaceQuery
