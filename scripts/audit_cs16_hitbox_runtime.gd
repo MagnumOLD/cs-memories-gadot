@@ -15,14 +15,39 @@ func _run() -> void:
 		_fail("Player scene could not be instantiated.")
 		return
 	get_root().add_child(player)
+	player.set_physics_process(false)
 	await process_frame
 	await process_frame
 	var visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
 	if visual == null or visual.model_instance == null or visual.skeleton == null:
 		_fail("Classic player visual did not initialize.")
 		return
+	var movement_state: Variant = player.get("state")
+	movement_state.on_floor = true
+	movement_state.is_crouched = false
+	player.velocity = Vector3.ZERO
+	visual.call("update_animation", 1.0 / 60.0)
+	visual.skeleton.force_update_all_bone_transforms()
+	await process_frame
+	visual.skeleton.force_update_all_bone_transforms()
 	var enabled_count := int(visual.call("set_hitboxes_enabled", true))
 	await physics_frame
+
+	var head_shape := _find_shape_for_group(visual, CS16Damageable.HITGROUP_HEAD)
+	if head_shape == null:
+		_fail("Original animated head hitbox shape is missing.")
+		return
+	var standing_head_position := head_shape.global_position
+	movement_state.is_crouched = true
+	visual.call("update_animation", 1.0 / 60.0)
+	await create_timer(0.3).timeout
+	visual.skeleton.force_update_all_bone_transforms()
+	await process_frame
+	var crouched_head_position := head_shape.global_position
+	var crouch_hitbox_delta := standing_head_position.distance_to(crouched_head_position)
+	if crouch_hitbox_delta < 0.02:
+		_fail("Head hitbox did not follow the original crouch animation.")
+		return
 
 	var report := {
 		"model": visual.model_name,
@@ -32,6 +57,9 @@ func _run() -> void:
 		"area_count": 0,
 		"shape_count": 0,
 		"enabled_area_count": enabled_count,
+		"standing_head_position": _vec3(standing_head_position),
+		"crouched_head_position": _vec3(crouched_head_position),
+		"crouch_hitbox_delta": crouch_hitbox_delta,
 	}
 	for attachment in visual.skeleton.get_children():
 		if not (attachment is BoneAttachment3D):
@@ -99,6 +127,18 @@ func _run() -> void:
 	player.queue_free()
 	await process_frame
 	quit(0)
+
+
+func _find_shape_for_group(visual: CS16PlayerVisual, hitgroup: int) -> CollisionShape3D:
+	for attachment in visual.skeleton.get_children():
+		if not (attachment is BoneAttachment3D):
+			continue
+		for area_node in attachment.get_children():
+			if area_node is Area3D and int(area_node.get_meta("hitbox_group", -1)) == hitgroup:
+				for shape_node in area_node.get_children():
+					if shape_node is CollisionShape3D:
+						return shape_node as CollisionShape3D
+	return null
 
 
 func _vec3(value: Vector3) -> Array:
