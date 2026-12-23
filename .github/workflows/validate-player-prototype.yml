@@ -1,4 +1,4 @@
-name: Validate and package CS16 player prototype
+name: Validate CS16 player prototype on authored map
 
 on:
   push:
@@ -10,12 +10,8 @@ on:
       - "addons/pmove/**"
       - "shaders/**"
       - "maps/imported/**"
-      - "maps/de_dust2.bsp"
-      - "maps/de_dust2.nav"
-      - "scripts/audit_bsp_geometry.py"
-      - "scripts/audit_player_spawn_alignment.py"
+      - "materials/**"
       - "models/player/**"
-      - "docs/**"
       - "third_party/**"
       - "README.md"
       - ".github/workflows/validate-player-prototype.yml"
@@ -31,7 +27,7 @@ concurrency:
 jobs:
   validate-and-package:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -50,54 +46,14 @@ jobs:
         run: |
           rm -rf addons/goldsrc
           rm -f .godot/extension_list.cfg
-          rm -f maps/de_dust2.bsp.import maps/*.wad.import models/player/*/*.mdl.import
           test ! -d addons/goldsrc
           test ! -e .godot/extension_list.cfg
 
-      - name: Audit original BSP spawn points and runtime alignment
-        run: |
-          python scripts/audit_bsp_geometry.py maps/de_dust2.bsp de-dust2-geometry-audit.json
-          python scripts/audit_player_spawn_alignment.py de-dust2-geometry-audit.json scripts/map_preview.gd scripts/cs16_movement_config.gd
+      - name: Import project resources
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit
 
-      - name: Audit upper architectural boundaries from ordinary BSP geometry
-        run: |
-          python scripts/audit_bsp_architecture_caps.py maps/de_dust2.bsp --report de-dust2-architecture-caps-audit.json
-          python -m json.tool de-dust2-architecture-caps-audit.json > /dev/null
-
-      - name: Upload de_dust2 architectural boundary audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: de-dust2-architecture-caps-audit
-          path: de-dust2-architecture-caps-audit.json
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Audit de_dust2 NAV graph and player spawn routes
-        run: |
-          python scripts/audit_cs16_nav_routes.py maps/de_dust2.nav maps/de_dust2.bsp cs16-nav-route-audit.json
-          python -m json.tool cs16-nav-route-audit.json > /dev/null
-
-      - name: Upload de_dust2 NAV route audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: de-dust2-nav-route-audit
-          path: cs16-nav-route-audit.json
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Measure imported de_dust2 scene bounds against raw BSP dimensions
-        run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_imported_map_bounds.gd 2>&1 | tee imported-map-bounds-audit.log
-          grep -q 'Imported map bounds audit saved' imported-map-bounds-audit.log
-          python -m json.tool imported-map-bounds-audit.json > /dev/null
-
-      - name: Upload imported map bounds audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: imported-de-dust2-bounds-audit
-          path: imported-map-bounds-audit.json
-          if-no-files-found: error
-          retention-days: 14
+      - name: Audit authored roof geometry and visibility
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_roof_visibility.gd
 
       - name: Audit classic player hitbox dimensions against original MDL
         run: |
@@ -113,7 +69,6 @@ jobs:
           path: player-hitbox-scale-audit.json
           if-no-files-found: error
           retention-days: 14
-
 
       - name: Audit imported classic player visual bounds against original MDL vertices
         run: |
@@ -198,19 +153,21 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 1800 res://scenes/tests/pmove_runtime_test.tscn 2>&1 | tee pmove-runtime-audit.log
           grep -q 'CS16 pmove runtime audit passed' pmove-runtime-audit.log
 
-      - name: Validate portable main scene without GDExtension
+      - name: Validate playable main scene without GDExtension
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
           grep -q 'de_dust2 player prototype ready' godot-run.log
           if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' godot-run.log; then
-            echo 'Godot reported an error while starting the portable player scene.'
+            echo 'Godot reported an error while starting the authored de_dust2 scene.'
             exit 1
           fi
 
-      - name: Package portable project with native Godot scenes
+      - name: Package portable project with authored map scene
         run: |
-          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models addons/pmove README.md docs third_party -x 'scenes/tests/*'
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models materials addons/pmove README.md docs third_party -x 'scenes/tests/*'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scenes/player.tscn'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust_2_roof_work.tscn'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'materials/roofs/roof_texture.png'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_movement_config.gd'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'addons/pmove/pmove_character_3d.gd'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'third_party/licenses/pmove-godot-MIT.txt'
@@ -227,18 +184,3 @@ jobs:
           path: cs-memories-godot-project.zip
           if-no-files-found: error
           retention-days: 14
-
-      - name: Exercise CS16 pmove on imported de_dust2 NAV routes
-        run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30000 res://scenes/tests/de_dust2_route_test.tscn 2>&1 | tee de-dust2-physical-route-audit.log
-          grep -q 'CS16 de_dust2 physical route audit passed' de-dust2-physical-route-audit.log
-          python -m json.tool de-dust2-physical-route-audit.json > /dev/null
-
-      - name: Upload de_dust2 physical route audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: de-dust2-physical-route-audit
-          path: de-dust2-physical-route-audit.json
-          if-no-files-found: error
-          retention-days: 14
-
