@@ -262,6 +262,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_world_pickups.gd 2>&1 | tee world-pickups-audit.log
           grep -q 'CS16 world pickup audit passed' world-pickups-audit.log
 
+      - name: Audit CS16 weapon balance against GoldSrc reference
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_balance.gd 2>&1 | tee weapon-balance-audit.log
+          grep -q 'CS16 weapon balance audit passed' weapon-balance-audit.log
+
       - name: Audit imported CS16 weapon model scenes
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_import.gd 2>&1 | tee viewmodel-import-audit.log
