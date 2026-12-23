@@ -140,11 +140,6 @@ func _material_damage_modifier(material_type: String, previous: float) -> float:
 			return previous
 
 
-func _apply_material(_material_type: String, _power: int, _damage_modifier: float) -> void:
-	# Kept as a named stage to mirror FireBullets3's material switch ordering.
-	pass
-
-
 func _is_bsp_hit(collider: Object) -> bool:
 	if collider is StaticBody3D or collider is AnimatableBody3D:
 		return not collider.has_meta("cs16_non_bsp")
