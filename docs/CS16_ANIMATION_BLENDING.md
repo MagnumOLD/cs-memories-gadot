@@ -106,6 +106,14 @@ The accepted 0.09° rotation tolerance matches the established MDL import precis
 
 
 
+
+## Animated player hitbox runtime
+
+The 21 original MDL hitboxes are retained as Area3D shapes under their original BoneAttachment3D nodes. Their source hitbox index and hitgroup metadata are preserved. All player hitboxes are enabled by default on a dedicated collision layer; a shooter's own hitboxes are explicitly excluded from its ray query so the local player remains hittable by other players without self-intersection.
+
+The live headless audit checks the original hitbox count, group IDs, collision layers and animation-follow behavior between idle and crouch. The gameplay audit fires at a second player scene and verifies real head, stomach and leg hitgroups. CS16Damageable applies the CS16 hitgroup multipliers and ReGameDLL armor/helmet/shield rules. This is runtime CI coverage, not a visual playtest on the user's PC.
+
+
 ## First-person weapon viewmodels
 
 The licensed archive contains the original CS 1.6 Glock-18 and USP viewmodels. Both MDLs include the right and left hands as separate bodyparts, so no replacement or separately reconstructed hands are used.
@@ -133,7 +141,7 @@ The presenter is only the animation/presentation layer. It does not yet implemen
 1. Verify the player model and first-person weapon presentation on the user's PC, including model orientation, floor alignment, camera offset and animation transitions.
 2. Connect the viewmodel actions to the future weapon state machine: firing cadence, ammo count, reload timing, weapon switching and silencer state.
 3. Attach the third-person `p_*.mdl` models to the appropriate player hand bones and use `w_*.mdl` for dropped/pickup weapons.
-4. Connect animated hitbox attachments to runtime hit registration; current audits verify attachment transforms, not actual bullet collision or damage.
+4. Implement material- and thickness-aware wall penetration for primary weapons. USP and Glock-18 use iPenetration=1 in ReGameDLL and correctly stop at the first BSP wall.
 5. Add first-person weapon sounds, muzzle flash and impact effects.
 
 ## Source references
