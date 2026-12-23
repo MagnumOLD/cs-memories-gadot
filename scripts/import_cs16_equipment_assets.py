@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import byte-identical CS 1.6 world models for dropped grenades and C4."""
+"""Import byte-identical CS 1.6 world models for dropped grenades and C4 pickups."""
 
 from __future__ import annotations
 
