@@ -227,12 +227,12 @@ func _refresh_items() -> void:
 		var row := HBoxContainer.new()
 		item_list.add_child(row)
 		var item_label := Label.new()
-		item_label.text = "%s     $%d" % [str(item.name), int(item.price)]
+		item_label.text = "%s     $%d" % [str(item.name), buy_system.get_price(item_id, weapon_controller, damageable)]
 		item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(item_label)
 		var buy_button := Button.new()
 		buy_button.text = "Купить"
-		buy_button.disabled = not buy_system.can_purchase(item_id, match_state.team, match_state)
+		buy_button.disabled = not buy_system.can_purchase(item_id, match_state.team, match_state, weapon_controller, damageable)
 		buy_button.pressed.connect(_purchase.bind(item_id))
 		row.add_child(buy_button)
 		if item_list.get_child_count() == 1:
