@@ -394,6 +394,7 @@ func drop_current_weapon() -> bool:
 	var forward := -_player.global_basis.z
 	dropped.global_position = _player.global_position + forward * 0.8 + Vector3.UP * 0.3
 	dropped.global_rotation.y = _player.global_rotation.y
+	dropped.apply_central_impulse(forward * 0.12 + Vector3.UP * 0.04)
 	return true
 
 

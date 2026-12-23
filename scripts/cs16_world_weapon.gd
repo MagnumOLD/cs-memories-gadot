@@ -1,4 +1,4 @@
-extends Node3D
+extends RigidBody3D
 class_name CS16WorldWeapon
 ## Original CS 1.6 world weapon model with a player-only proximity pickup area.
 

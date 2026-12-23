@@ -30,6 +30,19 @@ func _run_audit() -> void:
 		world_weapon.queue_free()
 		await process_frame
 
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "PickupAuditFloor"
+	floor_body.collision_layer = 1
+	floor_body.collision_mask = 0
+	var floor_shape := CollisionShape3D.new()
+	var floor_box := BoxShape3D.new()
+	floor_box.size = Vector3(20.0, 0.2, 20.0)
+	floor_shape.shape = floor_box
+	floor_shape.position.y = -0.1
+	floor_body.add_child(floor_shape)
+	get_root().add_child(floor_body)
+	await physics_frame
+
 	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
 	if player == null:
 		_fail("Could not instantiate player for pickup/drop round-trip.")
