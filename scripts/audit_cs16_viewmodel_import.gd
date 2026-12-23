@@ -1,7 +1,7 @@
 extends SceneTree
-## Verifies native Godot PackedScenes generated from the original Glock-18 and USP MDLs.
+## Verifies native Godot scenes generated from original CS 1.6 weapon MDLs.
 
-const WEAPONS := {
+const PISTOLS := {
 	"glock18": {
 		"viewmodel": {"path": "res://models/weapons/glock18/viewmodel.scn", "bones": 41, "animations": 13},
 		"playermodel": {"path": "res://models/weapons/glock18/playermodel.scn", "bones": 13, "animations": 1},
@@ -13,6 +13,8 @@ const WEAPONS := {
 		"worldmodel": {"path": "res://models/weapons/usp/worldmodel.scn", "bones": 1, "animations": 1},
 	},
 }
+const RIFLES := ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
+const ROLES := ["viewmodel", "playermodel", "worldmodel"]
 
 
 func _initialize() -> void:
@@ -22,55 +24,48 @@ func _initialize() -> void:
 func _run_audit() -> void:
 	await process_frame
 	var report := {"weapons": {}}
-	for weapon_name in WEAPONS:
-		var weapon_report := {}
-		for role in WEAPONS[weapon_name]:
-			var spec: Dictionary = WEAPONS[weapon_name][role]
-			var packed := load(spec["path"]) as PackedScene
-			if packed == null:
-				_fail("Could not load imported model scene: " + spec["path"])
-				return
-			var instance := packed.instantiate() as Node3D
-			if instance == null:
-				_fail("Imported model root is not Node3D: " + spec["path"])
-				return
-			get_root().add_child(instance)
-			await process_frame
+	for weapon_name in PISTOLS:
+		var pistol_error := await _audit_weapon(weapon_name, PISTOLS[weapon_name], {}, report)
+		if not pistol_error.is_empty():
+			_fail(pistol_error)
+			return
 
-			var skeleton := _find_skeleton(instance)
-			var animation_player := _find_animation_player(instance)
-			var mesh_count := _count_meshes(instance)
-			if skeleton == null or animation_player == null:
-				_fail("Imported model has no Skeleton3D or AnimationPlayer: " + spec["path"])
-				return
-			var animation_names := animation_player.get_animation_list()
-			if skeleton.get_bone_count() != int(spec["bones"]):
-				_fail("%s %s bone count mismatch: expected %d, got %d" % [
-					weapon_name, role, int(spec["bones"]), skeleton.get_bone_count()
-				])
-				return
-			if animation_names.size() < int(spec["animations"]):
-				_fail("%s %s animation count mismatch: expected at least %d, got %d" % [
-					weapon_name, role, int(spec["animations"]), animation_names.size()
-				])
-				return
-			if mesh_count < 1:
-				_fail("Imported model has no mesh geometry: " + spec["path"])
-				return
+	var source_audit := _load_json("res://data/cs16_rifle_source_audit.json")
+	var animation_manifest := _load_json("res://data/cs16_weapon_animation_manifest.json")
+	if source_audit.is_empty() or animation_manifest.is_empty():
+		_fail("Original rifle source audit or animation manifest is missing/invalid.")
+		return
+	if not source_audit.has("weapons") or not animation_manifest.has("scout"):
+		_fail("Original rifle source audit is incomplete.")
+		return
 
-			weapon_report[role] = {
-				"path": spec["path"],
-				"bone_count": skeleton.get_bone_count(),
-				"animation_count": animation_names.size(),
-				"animation_names": animation_names,
-				"mesh_count": mesh_count,
-				"root_transform": _transform_to_dictionary(instance.transform),
-				"skeleton_transform": _transform_to_dictionary(skeleton.transform),
-				"mesh_details": _collect_mesh_details(instance, instance.global_transform.affine_inverse()),
-				"bounds": _measure_bounds(instance),
+	for weapon_name in RIFLES:
+		if not source_audit.weapons.has(weapon_name) or not animation_manifest.has(weapon_name):
+			_fail("Original rifle source metadata is missing: " + weapon_name)
+			return
+		var specs := {}
+		var expected_names := {}
+		for role in ROLES:
+			var source_model: Dictionary = source_audit.weapons[weapon_name][role]
+			var names: Array[String] = []
+			if role == "viewmodel":
+				for sequence in animation_manifest[weapon_name].sequences:
+					names.append(String(sequence.imported_name))
+			else:
+				for sequence in source_model.sequences:
+					names.append(String(sequence.name))
+			specs[role] = {
+				"path": "res://models/weapons/%s/%s.scn" % [weapon_name, role],
+				"bones": int(source_model.bones),
+				"animations": source_model.sequences.size(),
+				"expected_names": names,
+				"source_bodyparts": source_model.bodyparts,
 			}
-			instance.free()
-		report["weapons"][weapon_name] = weapon_report
+			expected_names[role] = names
+		var rifle_error := await _audit_weapon(weapon_name, specs, expected_names, report)
+		if not rifle_error.is_empty():
+			_fail(rifle_error)
+			return
 
 	var file := FileAccess.open("res://cs16-viewmodel-import-audit.json", FileAccess.WRITE)
 	if file == null:
@@ -78,8 +73,69 @@ func _run_audit() -> void:
 		return
 	file.store_string(JSON.stringify(report, "\t") + "\n")
 	file.close()
-	print("CS16 weapon import audit passed: Glock-18 and USP viewmodels, hands, playermodels and worldmodels.")
+	print("CS16 weapon import audit passed: 10 original rifle sets plus USP/Glock view, player and world scenes.")
 	quit(0)
+
+
+func _audit_weapon(weapon_name: String, specs: Dictionary, _expected_names: Dictionary, report: Dictionary) -> String:
+	var weapon_report := {}
+	for role in specs:
+		var spec: Dictionary = specs[role]
+		var packed := load(spec.path) as PackedScene
+		if packed == null:
+			return "Could not load imported model scene: " + String(spec.path)
+		var instance := packed.instantiate() as Node3D
+		if instance == null:
+			return "Imported model root is not Node3D: " + String(spec.path)
+		get_root().add_child(instance)
+		await process_frame
+
+		var skeleton := _find_skeleton(instance)
+		var animation_player := _find_animation_player(instance)
+		var mesh_count := _count_meshes(instance)
+		if skeleton == null or animation_player == null:
+			return "Imported model has no Skeleton3D or AnimationPlayer: " + String(spec.path)
+		var animation_names := animation_player.get_animation_list()
+		if skeleton.get_bone_count() != int(spec.bones):
+			return "%s %s bone count mismatch: expected %d, got %d" % [
+				weapon_name, role, int(spec.bones), skeleton.get_bone_count()
+			]
+		if animation_names.size() != int(spec.animations):
+			return "%s %s animation count mismatch: expected %d, got %d" % [
+				weapon_name, role, int(spec.animations), animation_names.size()
+			]
+		if mesh_count < 1:
+			return "Imported model has no mesh geometry: " + String(spec.path)
+		for expected_name in spec.get("expected_names", []):
+			if not animation_player.has_animation(StringName(expected_name)):
+				return "%s %s lost original sequence %s" % [weapon_name, role, expected_name]
+
+		weapon_report[role] = {
+			"path": spec.path,
+			"bone_count": skeleton.get_bone_count(),
+			"animation_count": animation_names.size(),
+			"animation_names": animation_names,
+			"mesh_count": mesh_count,
+			"source_bodyparts": spec.get("source_bodyparts", []),
+			"root_transform": _transform_to_dictionary(instance.transform),
+			"skeleton_transform": _transform_to_dictionary(skeleton.transform),
+			"mesh_details": _collect_mesh_details(instance, instance.global_transform.affine_inverse()),
+			"bounds": _measure_bounds(instance),
+		}
+		instance.free()
+		await process_frame
+	report.weapons[weapon_name] = weapon_report
+	return ""
+
+
+func _load_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	return parsed if parsed is Dictionary else {}
 
 
 func _find_skeleton(node: Node) -> Skeleton3D:
