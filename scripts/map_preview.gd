@@ -153,9 +153,9 @@ func _create_player() -> void:
 	if weapon_controller != null:
 		weapon_controller.set_surface_query(surface_query)
 
-	# No active weapon: CS ResetMaxSpeed uses 240 Units/s.
+	# The initial USP uses the original 250 Units/s pistol movement speed.
 	player.contacts.unit = CS16_CONFIG.UNIT_SCALE
-	player.game_speed_scale = 240.0 / 320.0
+	player.game_speed_scale = 250.0 / 320.0
 	player_camera = player.get_node("Camera3D") as Camera3D
 	player_camera.position.y = player.eye_height
 	player_camera.make_current()
