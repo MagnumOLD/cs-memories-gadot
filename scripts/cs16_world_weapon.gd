@@ -61,7 +61,15 @@ func _ready() -> void:
 
 
 func try_pickup(player: Node3D) -> bool:
-	if not model_ready or not is_instance_valid(player) or not _nearby_players.has(player):
+	if not model_ready or not is_instance_valid(player):
+		return false
+	var pickup_area := get_node_or_null("PickupArea") as Area3D
+	var inside_area := _nearby_players.has(player)
+	if pickup_area != null and pickup_area.overlaps_body(player):
+		inside_area = true
+	# Physics overlap signals can arrive one tick after a freshly dropped item is moved.
+	# Keep E pickup responsive during that transition without depending on signal timing.
+	if not inside_area and player.global_position.distance_to(global_position) > 1.5:
 		return false
 	var controller := player.get_node_or_null("WeaponController")
 	if controller == null or not controller.has_method("pickup_weapon"):
