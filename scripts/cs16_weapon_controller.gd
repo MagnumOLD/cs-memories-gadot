@@ -6,6 +6,7 @@ signal weapon_changed(weapon_name: String)
 signal ammo_changed(weapon_name: String, magazine: int, reserve: int)
 signal shot_fired(weapon_name: String, hit: bool, damage: float)
 signal target_damaged(target: Node, amount: float)
+signal hit_registered(target: Node, hitgroup: int, health_damage: float, hit_position: Vector3)
 
 const UNIT_SCALE := 0.025
 const WEAPONS := {
@@ -26,7 +27,7 @@ const WEAPONS := {
 		"recoil_degrees": 1.0,
 	},
 }
-const PLAYER_AND_WORLD_MASK := 1 | 2
+const WORLD_AND_HITBOX_MASK := 1 | 4
 
 var current_weapon := "usp"
 var magazine := {"usp": 12, "glock18": 20}
@@ -196,7 +197,7 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	var max_distance := float(data.range) * UNIT_SCALE
 	var query := PhysicsRayQueryParameters3D.create(
 		_camera.global_position, _camera.global_position + direction * max_distance,
-		PLAYER_AND_WORLD_MASK, [_player.get_rid()]
+		WORLD_AND_HITBOX_MASK, [_player.get_rid()]
 	)
 	query.collide_with_areas = true
 	var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
@@ -204,16 +205,18 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	if not hit.is_empty():
 		var collider: Object = hit.collider
 		var damageable := _find_damageable(collider)
+		var hitgroup := _get_hitgroup(collider)
 		if damageable != null and damageable.has_method("apply_damage"):
 			var distance_units := _camera.global_position.distance_to(hit.position) / UNIT_SCALE
 			var base_damage := float(data.damage)
 			if current_weapon == "usp" and silenced:
 				base_damage = float(data.silenced_damage)
 			dealt = base_damage * pow(float(data.range_modifier), distance_units / 500.0)
-			var result: Variant = damageable.call("apply_damage", dealt, hit.position, direction, _player)
+			var result: Variant = damageable.call("apply_damage", dealt, hit.position, direction, _player, hitgroup)
 			if result is float or result is int:
 				dealt = float(result)
 			target_damaged.emit(damageable, dealt)
+			hit_registered.emit(damageable, hitgroup, dealt, hit.position)
 
 	magazine[current_weapon] = maxi(0, int(magazine[current_weapon]) - 1)
 	_viewmodel.play_fire(int(magazine[current_weapon]) == 0)
@@ -266,19 +269,23 @@ func _apply_recoil(degrees: float, _is_burst_round: bool) -> void:
 
 
 func _find_damageable(collider: Object) -> Node:
-	if collider is Node:
-		var node := collider as Node
-		if node.has_method("apply_damage"):
-			return node
-		var child := node.get_node_or_null("CS16Damageable")
-		if child != null and child.has_method("apply_damage"):
-			return child
-		var parent := node.get_parent()
-		while parent != null:
-			if parent.has_method("apply_damage"):
-				return parent
-			parent = parent.get_parent()
+	if not (collider is Node):
+		return null
+	var current := collider as Node
+	while current != null:
+		if current.has_method("apply_damage"):
+			return current
+		var damageable := current.get_node_or_null("CS16Damageable")
+		if damageable != null and damageable.has_method("apply_damage"):
+			return damageable
+		current = current.get_parent()
 	return null
+
+
+func _get_hitgroup(collider: Object) -> int:
+	if collider is Area3D and (collider as Area3D).has_meta("hitbox_group"):
+		return int((collider as Area3D).get_meta("hitbox_group"))
+	return CS16Damageable.HITGROUP_GENERIC
 
 
 func _finish_reload() -> void:
