@@ -49,6 +49,10 @@ func _initialize() -> void:
 	if state.add_money(100) != 0 or state.money != MATCH_STATE.MAX_MONEY:
 		_fail("Money cap allows excess money.")
 		return
+	var unsupported := MATCH_STATE.new()
+	if unsupported.configure_rules({"mode": "deathmatch"}):
+		_fail("Deathmatch must remain unavailable until opponents are implemented.")
+		return
 	var custom := MATCH_STATE.new()
 	var custom_rules := {
 		"starting_money": 3200,
