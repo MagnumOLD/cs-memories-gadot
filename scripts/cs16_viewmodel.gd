@@ -3,6 +3,7 @@ class_name CS16ViewModel
 ## First-person viewmodel presenter for the original GoldSrc CS 1.6 weapon models.
 ## The source MDLs already include both hands. Their imported root orientation is preserved.
 
+const MAP_VISUAL_LAYER := 2
 const VIEWMODEL_LAYER := 4
 const VIEWMODEL_OFFSET := Vector3(0.2, -0.15, -0.5)
 const VIEWMODEL_YAW_CORRECTION_DEGREES := 90.0
@@ -46,7 +47,7 @@ func _ready() -> void:
 		return
 
 	# Keep the world visible, hide the local third-person body, and render the viewmodel.
-	_camera.cull_mask = 1 | VIEWMODEL_LAYER
+	_camera.cull_mask = 1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER
 	position = VIEWMODEL_OFFSET
 	rotation.y = deg_to_rad(VIEWMODEL_YAW_CORRECTION_DEGREES)
 	if not set_weapon(weapon_name):

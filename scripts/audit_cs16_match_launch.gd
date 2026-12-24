@@ -69,6 +69,19 @@ func _run_audit() -> void:
 	if player == null or not player.is_physics_processing():
 		_fail("The player was not activated after CT selection.")
 		return
+	var player_camera := player.get_node_or_null("Camera3D") as Camera3D
+	if player_camera == null:
+		_fail("The player has no first-person camera.")
+		return
+	if not player_camera.get_cull_mask_value(2):
+		_fail("The first-person camera culls the de_dust2 world geometry on visual layer 2.")
+		return
+	if not player_camera.get_cull_mask_value(3):
+		_fail("The first-person camera does not render the weapon viewmodel on visual layer 3.")
+		return
+	if player_camera.get_cull_mask_value(4):
+		_fail("The first-person camera renders the local third-person body on visual layer 4.")
+		return
 
 	print("CS16 match launch audit passed: exit button, loaded de_dust2, classic mode, CT selection and first round.")
 	quit(0)

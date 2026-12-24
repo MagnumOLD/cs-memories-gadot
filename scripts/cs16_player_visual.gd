@@ -2,11 +2,11 @@ extends Node3D
 class_name CS16PlayerVisual
 ## Presents one of the original CS 1.6 player models and drives its GoldSrc animation blends.
 ## The model is rendered on a separate visual layer so the first-person camera does not see
-## the local player's own body. Third-person/debug cameras can include layer 2.
+## the local player's own body. Third-person/debug cameras can include layer 4.
 
 const AnimationBlend = preload("res://scripts/cs16_animation_blend.gd")
 const MODEL_NAMES := ["arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban"]
-const MODEL_VISUAL_LAYER := 2
+const MODEL_VISUAL_LAYER := 8
 const HITBOX_COLLISION_LAYER := 4
 const GOLDSRC_UNIT_SCALE := 0.025
 const THIRD_PERSON_WEAPON_SCENES := {

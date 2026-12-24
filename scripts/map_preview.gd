@@ -21,6 +21,8 @@ const PLAYER_START_ORIGIN_GOLDSRC := Vector3(448.0, 2464.0, -88.0)
 const PLAYER_HULL_MIN_Z_GOLDSRC := -36.0
 const PLAYER_START_YAW_GOLDSRC := 255.0
 const BSP_IMPORTER_YAW_OFFSET_DEGREES := 90.0
+const MAP_VISUAL_LAYER := 2
+const PLAYER_MODEL_VISUAL_LAYER := 8
 const LOOK_YAW := 0.56
 const LOOK_PITCH := -0.08
 
@@ -465,7 +467,7 @@ func _create_preview_camera() -> void:
 	preview_camera.position = _goldsrc_spawn_to_godot_feet(PLAYER_START_ORIGIN_GOLDSRC) + Vector3.UP * (53.0 * CS16_CONFIG.UNIT_SCALE)
 	preview_camera.rotation = Vector3(LOOK_PITCH, LOOK_YAW, 0.0)
 	preview_camera.fov = 90.0
-	preview_camera.cull_mask = 3
+	preview_camera.cull_mask = 1 | MAP_VISUAL_LAYER | PLAYER_MODEL_VISUAL_LAYER
 	add_child(preview_camera)
 
 
