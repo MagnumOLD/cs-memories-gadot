@@ -91,6 +91,47 @@ func _initialize() -> void:
 	simulation.apply_friction(edge_ground, friction_state, 0.01)
 	_check(friction_state.velocity.x / UNIT, 92.0, "edge friction multiplier")
 
+	# GoldSrc PM_Accelerate: ground acceleration is bounded by the remaining
+	# wishspeed, so a body already at the requested speed is not accelerated.
+	var ground_accel_state = Movement.MovementState.new()
+	simulation.ground_accelerate(ground_accel_state, Vector3.RIGHT, 6.0, 0.01)
+	_check(ground_accel_state.velocity.x / UNIT, 24.0, "ground acceleration rate")
+	simulation.ground_accelerate(ground_accel_state, Vector3.RIGHT, 6.0, 0.01)
+	_check(ground_accel_state.velocity.x / UNIT, 24.0, "ground acceleration stops at wishspeed")
+
+	# GoldSrc PM_AirAccelerate caps wishspeed for the addspeed test (30 Units/s),
+	# but computes acceleration using the original uncapped wishspeed.
+	var air_accel_state = Movement.MovementState.new()
+	simulation.air_accelerate(air_accel_state, Vector3.RIGHT, 6.0, 0.01)
+	_check(air_accel_state.velocity.x / UNIT, 24.0, "air acceleration uses uncapped wishspeed for acceleration")
+	simulation.air_accelerate(air_accel_state, Vector3.RIGHT, 6.0, 0.01)
+	_check(air_accel_state.velocity.x / UNIT, 30.0, "air acceleration caps addspeed at 30 Units/s")
+	air_accel_state.velocity.x = 1.0 * UNIT
+	simulation.air_accelerate(air_accel_state, Vector3.RIGHT, 6.0, 0.01)
+	_check(air_accel_state.velocity.x / UNIT, 40.0, "air acceleration can add speed while below the air cap")
+
+	# PM_Friction's stop-speed control and 0.1-Unit epsilon are easy to regress.
+	var slow_friction_state = Movement.MovementState.new()
+	slow_friction_state.on_floor = true
+	slow_friction_state.velocity = Vector3(50.0 * UNIT, 0.0, 0.0)
+	simulation.apply_friction(normal_ground, slow_friction_state, 0.01)
+	_check(slow_friction_state.velocity.x / UNIT, 46.0, "ground friction uses sv_stopspeed below 100 Units/s")
+	slow_friction_state.velocity = Vector3(0.05 * UNIT, 0.0, 0.0)
+	simulation.apply_friction(normal_ground, slow_friction_state, 0.01)
+	_check(slow_friction_state.velocity.x / UNIT, 0.05, "ground friction preserves velocity below 0.1 Units/s")
+	slow_friction_state.velocity = Vector3(100.0 * UNIT, 0.0, 0.0)
+	slow_friction_state.no_friction = true
+	simulation.apply_friction(normal_ground, slow_friction_state, 0.01)
+	_check(slow_friction_state.velocity.x / UNIT, 100.0, "no_friction suppresses PM_Friction")
+
+	# sv_maxvelocity clamps each axis independently, not the vector magnitude.
+	var clamp_state = Movement.MovementState.new()
+	clamp_state.velocity = Vector3(60.0, -70.0, 10.0)
+	simulation.clamp_velocity(clamp_state)
+	_check(clamp_state.velocity.x / cfg.max_velocity, 1.0, "max velocity clamps positive X component")
+	_check(clamp_state.velocity.y / cfg.max_velocity, -1.0, "max velocity clamps negative Y component")
+	_check(clamp_state.velocity.z / cfg.max_velocity, 10.0 / cfg.max_velocity, "max velocity leaves in-range Z component unchanged")
+
 	var body := MockBody.new()
 	var duck_state = Movement.MovementState.new()
 	duck_state.on_floor = true
