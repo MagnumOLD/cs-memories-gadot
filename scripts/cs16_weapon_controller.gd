@@ -149,6 +149,11 @@ var _burst_spread := 0.0
 var _m_b_delay_fire := false
 var _shots_decrease_at := 0.0
 var last_fire_time := -1.0
+var _last_fire_times := {
+	"usp": -1.0, "glock18": -1.0, "ak47": -1.0, "m4a1": -1.0,
+	"galil": -1.0, "famas": -1.0, "aug": -1.0, "sg552": -1.0,
+	"awp": -1.0, "scout": -1.0, "g3sg1": -1.0, "sg550": -1.0
+}
 var next_fire_time := 0.0
 var action_lock_until := 0.0
 var reload_finishes_at := -1.0
@@ -311,13 +316,14 @@ func switch_weapon(value: String) -> bool:
 	current_weapon = value
 	burst_mode = false
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
-	last_fire_time = -1.0
+	last_fire_time = float(_last_fire_times.get(current_weapon, -1.0))
 	_m_b_delay_fire = false
 	_shots_decrease_at = 0.0
 	if _rifle_shots_fired.has(current_weapon):
 		_rifle_shots_fired[current_weapon] = 0
 	if not _viewmodel.set_weapon(current_weapon):
 		current_weapon = old_weapon
+		last_fire_time = float(_last_fire_times.get(old_weapon, -1.0))
 		_viewmodel.set_weapon(old_weapon)
 		return false
 	silenced = _viewmodel.silenced
@@ -350,6 +356,8 @@ func set_starting_weapon(weapon_name: String) -> bool:
 	burst_mode = false
 	silenced = _viewmodel.silenced
 	accuracy = float(stats.accuracy_start)
+	for weapon_name_to_reset in _last_fire_times:
+		_last_fire_times[weapon_name_to_reset] = -1.0
 	last_fire_time = -1.0
 	_m_b_delay_fire = false
 	_shots_decrease_at = 0.0
@@ -648,10 +656,11 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	if int(magazine[current_weapon]) <= 0:
 		return
 	var is_rifle := _rifle_shots_fired.has(current_weapon)
+	var weapon_last_fire_time := float(_last_fire_times.get(current_weapon, -1.0))
 	var accuracy_after_spread := -1.0
 	if not is_burst_round:
-		if not is_rifle and last_fire_time >= 0.0:
-			var recovered_accuracy := accuracy - (float(data.accuracy_recovery_interval) - (now - last_fire_time)) * float(data.accuracy_recovery_rate)
+		if not is_rifle and weapon_last_fire_time >= 0.0:
+			var recovered_accuracy := accuracy - (float(data.accuracy_recovery_interval) - (now - weapon_last_fire_time)) * float(data.accuracy_recovery_rate)
 			if current_weapon in ["usp", "glock18"]:
 				# GoldSrc calculates pistol spread in PrimaryAttack before USPFire/GLOCK18Fire update accuracy.
 				accuracy_after_spread = clampf(recovered_accuracy, float(data.accuracy_min), float(data.accuracy_start))
@@ -659,15 +668,16 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 				accuracy = recovered_accuracy
 		elif current_weapon == "g3sg1":
 			# PrimaryAttack supplies spread from the old accuracy; G3SG1Fire updates m_flAccuracy afterward.
-			accuracy_after_spread = clampf(minf((now - last_fire_time) * 0.3 + 0.55, 0.98) if last_fire_time >= 0.0 else 0.98, float(data.accuracy_min), float(data.accuracy_max))
-		elif current_weapon == "sg550" and last_fire_time >= 0.0:
+			accuracy_after_spread = clampf(minf((now - weapon_last_fire_time) * 0.3 + 0.55, 0.98) if weapon_last_fire_time >= 0.0 else 0.98, float(data.accuracy_min), float(data.accuracy_max))
+		elif current_weapon == "sg550" and weapon_last_fire_time >= 0.0:
 			# SG550 receives a spread already scaled by the previous accuracy; it updates accuracy afterward.
-			accuracy_after_spread = clampf(minf((now - last_fire_time) * 0.35 + 0.65, 0.98), float(data.accuracy_min), float(data.accuracy_max))
+			accuracy_after_spread = clampf(minf((now - weapon_last_fire_time) * 0.35 + 0.65, 0.98), float(data.accuracy_min), float(data.accuracy_max))
 		if accuracy_after_spread < 0.0:
 			if is_rifle:
 				accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_max))
 			else:
 				accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_start))
+		_last_fire_times[current_weapon] = now
 		last_fire_time = now
 
 	var spread := _calculate_spread()
