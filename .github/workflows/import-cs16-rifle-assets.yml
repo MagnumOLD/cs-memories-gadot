@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 30
     env:
       GODOT_VERSION: 4.8-stable
-      SOURCE_RUN_ID: "51322961272"
+      SOURCE_RUN_ID: "51454959166"
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p incoming
-          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name licensed-cs16-archive --dir incoming
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name dropmefiles-cs16-original --dir incoming
           test -s incoming/hl.zip
 
       - name: Extract and validate original rifle models, sounds and material table
