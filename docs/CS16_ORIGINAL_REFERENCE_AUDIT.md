@@ -200,20 +200,47 @@ ReGameDLL_CS — не оригинальный закрытый код Valve. Э
 - Burst follow-up shots Glock-18/FAMAS в оригинале выполняются через `FireRemaining`: используются фиксированный Glock spread и сохранённый FAMAS spread, без повторного обновления обычного shot counter/last-fire state. Проект сохраняет эту отдельную последовательность.
 - Camera punch decay переведён с разных линейных скоростей для оружия на векторное затухание HLSDK: `length -= (10 + length * 0.5) * frame_time`, с сохранением направления.
 
+### Reload sound events from original MDL
+
+Из всех 12 оригинальных `v_*.mdl` извлечены sequence descriptors и события `mstudioevent_t` типа `5004/0`. Результат сохранён в `data/cs16_weapon_reload_events.json`: исходная модель, Git blob SHA, sequence, FPS, frames, duration, frame и точное время каждого звукового события.
+
+Общий midpoint в 55% времени перезарядки удалён. Теперь звуки запускаются по времени исходной анимации, а не по условному проценту игрового reload timer. Все WAV из событий проверены и присутствуют в проекте.
+
+| Оружие | Оригинальные события, секунды от начала анимации |
+|---|---|
+| Glock-18 `reload` | clipout 0.457; clipin 1.371; slide 1.771 |
+| Glock-18 `reload2` | clipout 0.367; clipin 1.067; slide 1.433 |
+| USP | clipout 0.459; clipin 1.081; slide 2.216 |
+| AK-47 | clipout 0.351; clipin 1.541 |
+| M4A1 | clipout 0.676; clipin 1.432; bolt 2.378 |
+| Galil | clipout 0.429; clipin 1.343; bolt 1.857 |
+| FAMAS | clipout 0.500; clipin 1.567; forearm 2.167 |
+| AUG | bolt 0.250; clipout 1.250; clipin 2.200; slap 2.800 |
+| SG552 | clipout 0.432; clipin 1.649; bolt 2.432 |
+| AWP | clipout 0.867; clipin 1.767 |
+| Scout | clipout 0.433; clipin 1.233 |
+| G3SG1 | slide 0.533; clipout 1.800; clipin 2.833; slide 3.867 |
+| SG550 | clipout 0.786; clipin 1.643; bolt 2.929 |
+
+USP/M4A1 используют `reload` или `reload_unsil` в зависимости от глушителя; события в этих вариантах совпадают. Glock-18 случайно выбирает `reload` или `reload2`, как оригинальный код. Игровая блокировка остаётся отдельной: она задаётся исходным `*_RELOAD_TIME` из `weapons.h`, а не длиной MDL-анимации. Например, у G3SG1 последний slide event идёт на 3.867 с, хотя оружие снова разрешает стрельбу через 3.5 с; если игрок стреляет или меняет оружие раньше события, оставшиеся звуки отменяются.
+
 Реализация и регрессионные проверки:
 
 - `2b0745b`, `26ab942` — shot-count recovery и reload state автоматических винтовок.
 - `d8af99c`, `d0657ec` — отдельные last-fire timestamps и проверка holster/deploy.
 - `f51c1ab`, `980d863` — точные reload accuracy reset для всех автоматических винтовок.
 - `86a0274`, `a57c5ad` — снятие прицела при Reload и проверки всех scoped weapons.
+- `5bae3468` — извлечение событий из 12 оригинальных MDL в reload-event manifest.
+- `080afe2c`, `7dffbdcc` — выбор оригинальной reload sequence и проигрывание звуков по frame/fps.
+- `5352afc4`, `4f6ac1b0`, `8ff3d8e8`, `d0b4afc8` — проверки MDL event timing, Glock reload2 и наличия WAV.
 - `b93e1d9`, `f811a94` — сохранение vanilla cached accuracy и проверка первого выстрела после idle.
 - `ec9a4af`, `aa52e31` — порядок обновления точности G3SG1.
 - `cfdf9d4`, `8ebcb45` — векторное затухание punch angle.
 - `becfc1a`, `1741889` — moving KickBack при любой ненулевой скорости.
 
-Полная CI-проверка после per-weapon timer, source-specific reload и scope cancellation прошла успешно: [workflow run 51508522032](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51508522032). Windows portable-версия собрана в [run 51508521998](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51508521998), portable project ZIP — в [run 51508522013](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51508522013).
+Полная CI-проверка после MDL reload event scheduler прошла успешно: [workflow run 51509913678](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51509913678). Windows portable-версия собрана в [run 51509913661](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51509913661), portable project ZIP — в [run 51509913678](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51509913678).
 
-**Статус R2:** первичная сверка spread, shot-count recovery, reload, per-weapon last-fire state, burst-последовательностей и основных recoil-переходов выполнена и покрыта тестами. Остаются дополнительные тайминги и сочетания движения/прицела.
+**Статус R2:** первичная сверка spread, shot-count recovery, reload accuracy/scope behavior, per-weapon last-fire state, burst-последовательностей, MDL reload event timing и основных recoil-переходов выполнена и покрыта тестами. Остаются дополнительные тайминги и сочетания движения/прицела.
 
 ### Движение: vanilla jump и bunnyhop
 
