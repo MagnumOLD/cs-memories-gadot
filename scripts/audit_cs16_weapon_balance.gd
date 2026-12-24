@@ -453,9 +453,42 @@ func _run_audit() -> void:
 		_fail("AWP did not resume its previous zoom level after its original fire delay.")
 		return
 
+	if controller._reload_event_schedules.size() != 12:
+		_fail("Original MDL reload event manifest must cover all 12 supported weapons.")
+		return
+	for reload_weapon_name in controller._reload_event_schedules:
+		var weapon_reload_data: Dictionary = controller._reload_event_schedules[reload_weapon_name]
+		var sequence_data: Dictionary = weapon_reload_data.get("sequences", {})
+		if sequence_data.is_empty():
+			_fail("%s has no original reload sequence events." % reload_weapon_name)
+			return
+		for sequence_name in sequence_data:
+			var sequence: Dictionary = sequence_data[sequence_name]
+			var events: Array = sequence.get("events", [])
+			if events.is_empty():
+				_fail("%s/%s has no original reload sound events." % [reload_weapon_name, sequence_name])
+				return
+			var previous_event_time := -1.0
+			for event in events:
+				var event_time := float(event.get("time", -1.0))
+				var sound_path := "res://sound/weapons/" + String(event.get("sound", ""))
+				if int(event.get("event", 0)) != 5004 or int(event.get("type", -1)) != 0 or event_time <= previous_event_time or event_time > float(sequence.duration) or not ResourceLoader.exists(sound_path):
+					_fail("Invalid original reload event %s/%s at %.6f (%s)." % [reload_weapon_name, sequence_name, event_time, sound_path])
+					return
+				previous_event_time = event_time
+	controller._schedule_reload_audio_events("ak47", "reload", controller._now())
+	if controller._reload_event_schedule.size() != 2 or not _close(float(controller._reload_event_schedule[0].time), 13.0 / 37.0) or not _close(float(controller._reload_event_schedule[1].time), 57.0 / 37.0):
+		_fail("AK-47 reload audio schedule does not preserve original MDL event frames.")
+		return
+	controller._schedule_reload_audio_events("glock18", "reload2", controller._now())
+	if controller._reload_event_schedule.size() != 3 or not _close(float(controller._reload_event_schedule[0].time), 11.0 / 30.0) or not _close(float(controller._reload_event_schedule[2].time), 43.0 / 30.0):
+		_fail("Glock-18 reload2 audio schedule does not preserve its alternate original MDL sequence.")
+		return
+	controller._cancel_reload_audio_events()
+
 	player.queue_free()
 	await process_frame
-	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47 recoil/spread and shot decay, vector punch decay, G3SG1/SG550/pistol accuracy order, AWP, fixed Glock and stored FAMAS burst spread are verified.")
+	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; recoil, shot decay, per-weapon timing, source reload accuracy/scope behavior, MDL reload event timing, G3SG1/SG550/pistol accuracy order and Glock/FAMAS burst spread are verified.") all 12 weapons match pinned GoldSrc values; AK-47 recoil/spread and shot decay, vector punch decay, G3SG1/SG550/pistol accuracy order, AWP, fixed Glock and stored FAMAS burst spread are verified.")
 	quit(0)
 
 
