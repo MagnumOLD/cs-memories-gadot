@@ -85,6 +85,23 @@ func _initialize() -> void:
 	simulation.update_crouch(body, duck_state, duck_command)
 	_check(duck_state.is_crouched as int, 0.0, "PM_UnDuck restores standing hull immediately")
 	_check(duck_state.eye_y / UNIT, 53.0, "PM_UnDuck restores standing eye immediately")
+	_check(duck_state.duck_command_active as int, 0.0, "PM_UnDuck clears crouch command scaling on the same tick")
+
+	var cancel_state = Movement.MovementState.new()
+	cancel_state.on_floor = true
+	cancel_state.eye_y = cfg.stand_eye
+	var cancel_command = InputCommand.new()
+	cancel_command.crouch = true
+	cancel_command.delta = cfg.duck_time * 0.25
+	simulation.update_crouch(body, cancel_state, cancel_command)
+	_check(cancel_state.duck_transition_active as int, 1.0, "early ground duck starts its transition")
+	_check(cancel_state.duck_command_active as int, 1.0, "early ground duck immediately scales command speed")
+	cancel_command.crouch = false
+	cancel_command.delta = 1.0 / 60.0
+	simulation.update_crouch(body, cancel_state, cancel_command)
+	_check(cancel_state.duck_transition_active as int, 0.0, "releasing duck cancels an unfinished transition")
+	_check(cancel_state.duck_command_active as int, 0.0, "cancelled duck clears command scaling immediately")
+	_check(cancel_state.eye_y / UNIT, 53.0, "cancelled duck restores standing eye immediately")
 
 	var air_state = Movement.MovementState.new()
 	air_state.on_floor = false
