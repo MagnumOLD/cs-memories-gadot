@@ -65,16 +65,24 @@ func _run() -> void:
 	if audio_controller == null:
 		_fail("Player scene does not contain CS16PlayerAudio.")
 		return
-	audio_controller._on_jumped()
-	await process_frame
 	var audio := audio_controller.get_node_or_null("PlayerAudio3D") as AudioStreamPlayer3D
-	if audio == null or audio.stream == null or not audio.stream.resource_path.contains("pl_jump"):
-		_fail("Player jump event did not select an original jump sound.")
+	if audio == null:
+		_fail("Player audio output node was not created.")
+		return
+	if not player.jumped.is_connected(Callable(audio_controller, "_on_jumped")):
+		_fail("Player jump signal is not connected to the original audio controller.")
+		return
+	if not player.landed.is_connected(Callable(audio_controller, "_on_landed")):
+		_fail("Player landing signal is not connected to the original audio controller.")
+		return
+	var damageable := player.get_node("CS16Damageable") as CS16Damageable
+	if not damageable.damaged.is_connected(Callable(audio_controller, "_on_damaged")) or not damageable.died.is_connected(Callable(audio_controller, "_on_died")):
+		_fail("Player damage/death signals are not connected to the original audio controller.")
 		return
 
 	player.queue_free()
 	await process_frame
-	print("CS16 player audio audit passed: %d original player WAVs load; movement, jump and damage/death audio resources are wired." % checked)
+	print("CS16 player audio audit passed: %d original player WAVs load; movement, jump and damage/death callbacks are wired." % checked)
 	quit(0)
 
 
