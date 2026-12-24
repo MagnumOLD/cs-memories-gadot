@@ -2,6 +2,8 @@ extends Node3D
 ## First-person de_dust2 prototype with an optional free-fly inspection camera.
 
 const MAP_PATH := "res://maps/imported/de_dust2.scn"
+const CS16_BAKED_SKY_LIGHT := Vector3(0.5, 0.5, 0.5)
+const CS16_DYNAMIC_SUN_ENERGY := 0.5
 # Static dependency ensures the canonical BSP scene is included in exported PCK files.
 const MAP_SCENE: PackedScene = preload("res://maps/imported/de_dust2.scn")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
@@ -354,6 +356,49 @@ static func goldsrc_sun_ray_direction(yaw_degrees: float, pitch_degrees: float) 
 	return Vector3(-goldsrc_direction.x, goldsrc_direction.z, goldsrc_direction.y).normalized()
 
 
+func _apply_goldsrc_sun_hook(root: Node) -> int:
+	if root == null:
+		return 0
+
+	var patched_surfaces := 0
+	var patched_shaders := {}
+	const HOOK_INCLUDE := '#include "res://shaders/cs16_sun_hook.gdshaderinc"'
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			var material := mesh_instance.mesh.surface_get_material(surface_index) as ShaderMaterial
+			if material == null or material.shader == null:
+				continue
+			var shader := material.shader
+			var shader_id := shader.get_instance_id()
+			var shader_code := shader.code
+			if not shader_code.contains("goldsrc_lightmap") or not shader_code.contains("lm_sun"):
+				continue
+
+			if not patched_shaders.has(shader_id):
+				if not shader_code.contains(HOOK_INCLUDE):
+					var render_mode_index := shader_code.find("render_mode")
+					if render_mode_index < 0:
+						push_error("GoldSrc world shader has no render_mode line; cannot inject the sun hook.")
+						continue
+					var line_end := shader_code.find("\n", render_mode_index)
+					if line_end < 0:
+						push_error("GoldSrc world shader has no line break after render_mode.")
+						continue
+					var hook_code := "#define GOLDSRC_HOOK_WORLD\n" + HOOK_INCLUDE + "\n"
+					shader.code = shader_code.insert(line_end + 1, hook_code)
+				patched_shaders[shader_id] = true
+
+			material.set_shader_parameter("cs16_baked_sky_light", CS16_BAKED_SKY_LIGHT)
+			patched_surfaces += 1
+
+	print("CS16 GoldSrc sun separation: ", patched_surfaces, " world surfaces, ",
+			patched_shaders.size(), " shader variants; baked sky retention=0.5.")
+	return patched_surfaces
+
+
 func _configure_sun_light() -> void:
 	var directional_lights: Array[DirectionalLight3D] = []
 	_collect_directional_lights(self, directional_lights)
@@ -378,7 +423,7 @@ func _configure_sun_light() -> void:
 	sun.name = "SunLight"
 	sun.visible = true
 	sun.light_color = Color(1.0, 1.0, 128.0 / 255.0)
-	sun.light_energy = 1.0
+	sun.light_energy = CS16_DYNAMIC_SUN_ENERGY
 	sun.shadow_enabled = true
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 
@@ -387,6 +432,9 @@ func _configure_sun_light() -> void:
 	# axes (-X, Z, Y). DirectionalLight3D emits along -Z.
 	var sun_ray_direction := goldsrc_sun_ray_direction(43.0, -60.0)
 	sun.global_basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
+	var hooked_surfaces := _apply_goldsrc_sun_hook(map_instance)
+	if hooked_surfaces == 0:
+		push_error("GoldSrc baked-sky separation hook was not applied to any de_dust2 world surfaces.")
 
 
 func _collect_directional_lights(node: Node, lights: Array[DirectionalLight3D]) -> void:
