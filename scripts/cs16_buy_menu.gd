@@ -26,6 +26,8 @@ var buy_panel: PanelContainer
 var selected_category := "pistols"
 var visible_menu := false
 var hud_label: Label
+var fps_label: Label
+var fps_visible := true
 var _refresh_elapsed := 0.0
 var _item_audio: AudioStreamPlayer
 
@@ -93,6 +95,26 @@ func _build_ui() -> void:
 	hud_label.position = Vector2(18, 18)
 	hud_label.add_theme_font_size_override("font_size", 18)
 	full_rect.add_child(hud_label)
+	fps_label = Label.new()
+	fps_label.name = "FPSCounter"
+	fps_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	fps_label.offset_left = -118.0
+	fps_label.offset_top = 16.0
+	fps_label.offset_right = -18.0
+	fps_label.offset_bottom = 42.0
+	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	fps_label.add_theme_font_size_override("font_size", 16)
+	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fps_label.text = "FPS: --"
+	full_rect.add_child(fps_label)
+	var fps_timer := Timer.new()
+	fps_timer.name = "FPSUpdateTimer"
+	fps_timer.wait_time = 0.25
+	fps_timer.one_shot = false
+	fps_timer.autostart = true
+	fps_timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	fps_timer.timeout.connect(_update_fps_label)
+	add_child(fps_timer)
 
 	team_panel = PanelContainer.new()
 	team_panel.custom_minimum_size = Vector2(360, 190)
@@ -170,7 +192,23 @@ func _build_ui() -> void:
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	buy_box.add_child(footer)
 	buy_panel.visible = false
+	_update_fps_label()
 
+
+func set_fps_visible(enabled: bool) -> void:
+	fps_visible = enabled
+	if fps_label != null:
+		fps_label.visible = enabled
+	if enabled:
+		_update_fps_label()
+
+
+func _update_fps_label() -> void:
+	if fps_label == null:
+		return
+	fps_label.visible = fps_visible
+	if fps_visible:
+		fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
 
 
 func _process(_delta: float) -> void:
