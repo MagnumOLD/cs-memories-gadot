@@ -16,12 +16,15 @@ func _run_audit() -> void:
 	for _frame in range(5):
 		await physics_frame
 	var player := preview.get_node("Player") as CharacterBody3D
+	var movement_state: Variant = player.get("state") if player != null else null
 	var match_state := preview.get_node("CS16MatchState") as CS16MatchState
 	var buy_system := preview.get_node("CS16BuySystem") as CS16BuySystem
 	var bomb := preview.get_node("BombController") as CS16BombController
-	if player == null or match_state == null or buy_system == null or bomb == null:
+	if player == null or movement_state == null or match_state == null or buy_system == null or bomb == null:
 		_fail("C4 prototype nodes were not initialized.")
 		return
+	movement_state.on_floor = true
+	var original_speed_scale := float(player.get("game_speed_scale"))
 
 	var site_a := preview.get_node_or_null("de_dust2/func_bomb_target_42/Volume") as Area3D
 	var site_b := preview.get_node_or_null("de_dust2/func_bomb_target_16/Volume") as Area3D
@@ -52,19 +55,36 @@ func _run_audit() -> void:
 	if bomb.current_bomb_site != "B":
 		_fail("Original B bombsite trigger did not identify site B.")
 		return
+	movement_state.on_floor = false
+	if bomb.begin_plant():
+		_fail("C4 was allowed to start planting while airborne.")
+		return
+	movement_state.on_floor = true
 	if not bomb.begin_plant():
-		_fail("C4 planting did not start inside bombsite B.")
+		_fail("C4 planting did not start inside bombsite B while grounded.")
+		return
+	if not is_equal_approx(float(player.get("game_speed_scale")), 1.0 / 320.0):
+		_fail("C4 planting did not lock player movement to the original 1-unit-per-second speed.")
+		return
+	bomb.release_plant_input()
+	if bomb.bomb_state != CS16BombController.BombState.CARRIED or not is_equal_approx(float(player.get("game_speed_scale")), original_speed_scale):
+		_fail("Releasing primary attack did not cancel C4 planting and restore movement speed.")
+		return
+	if not bomb.begin_plant():
+		_fail("C4 planting could not restart after releasing the attack button.")
 		return
 	player.global_position += Vector3(0.35, 0.0, 0.0)
 	bomb._process(0.0)
-	if bomb.bomb_state != CS16BombController.BombState.CARRIED:
-		_fail("C4 planting did not cancel after the player moved.")
+	if bomb.bomb_state != CS16BombController.BombState.CARRIED or not is_equal_approx(float(player.get("game_speed_scale")), original_speed_scale):
+		_fail("C4 planting did not cancel after the player moved and restore movement speed.")
 		return
 	player.global_position = site_b.global_position
 	if not bomb.begin_plant():
 		_fail("C4 could not restart planting after returning to the site.")
 		return
 	bomb._complete_plant()
+	if not is_equal_approx(float(player.get("game_speed_scale")), original_speed_scale):
+		_fail("Completing C4 planting did not restore the player's movement speed.")
 	var planted_device := preview.get_node_or_null("CS16PlantedC4")
 	if bomb.bomb_state != CS16BombController.BombState.PLANTED or not is_instance_valid(planted_device):
 		_fail("C4 did not become a planted world object.")
@@ -116,7 +136,7 @@ func _run_audit() -> void:
 
 	preview.queue_free()
 	await process_frame
-	print("CS16 C4 audit passed: original A/B zones, T carrier, plant cancel, 35-second fuse, 5/10-second defuse and round results.")
+	print("CS16 C4 audit passed: original A/B zones, grounded/held plant, movement lock, cancel on release/movement, 35-second fuse, 5/10-second defuse and round results.")
 	quit(0)
 
 
