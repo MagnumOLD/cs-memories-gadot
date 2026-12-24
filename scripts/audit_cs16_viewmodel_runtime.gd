@@ -84,6 +84,9 @@ func _run_audit() -> void:
 	if not bool(viewmodel.call("play_reload")) or str(viewmodel.call("get_current_animation_name")) != "reload":
 		_fail("Glock-18 reload animation mapping failed.")
 		return
+	if not bool(viewmodel.call("play_reload", "reload2")) or str(viewmodel.call("get_current_animation_name")) != "reload2":
+		_fail("Glock-18 alternate reload animation mapping failed.")
+		return
 	if not bool(viewmodel.call("play_holster")) or str(viewmodel.call("get_current_animation_name")) != "holster":
 		_fail("Glock-18 holster animation mapping failed.")
 		return
@@ -95,7 +98,7 @@ func _run_audit() -> void:
 		_fail("USP idle did not restore after weapon switching.")
 		return
 
-	print("CS16 first-person viewmodel audit passed: camera layers, USP/Glock18 models, idle, fire, empty-fire, reload, draw, holster and silencer sequences.")
+	print("CS16 first-person viewmodel audit passed: camera layers, USP/Glock18 models, idle, fire, empty-fire, reload/reload2, draw, holster and silencer sequences.")
 	player.queue_free()
 	await process_frame
 	quit(0)
