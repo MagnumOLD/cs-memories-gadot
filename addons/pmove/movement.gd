@@ -370,6 +370,9 @@ static func camera_basis(cmd) -> Basis:
 # jump: bool, crouch: bool, walk: bool, noclip: bool
 
 class Simulation:
+	const BUNNYJUMP_MAX_SPEED_FACTOR := 1.7
+	const BUNNYJUMP_SPEED_SCALE := 0.65
+
 	var cfg: MovementConfig
 
 	func _init(p_cfg: MovementConfig) -> void:
@@ -379,6 +382,18 @@ class Simulation:
 	func get_max_speed(state: MovementState, _cmd) -> float:
 		# GoldSrc keeps weapon maxspeed intact; PM_Duck scales the command axes instead.
 		return cfg.max_speed * state.speed_scale
+
+
+	func prevent_mega_bunny_jump(state: MovementState, max_speed: float) -> void:
+		## Valve HLSDK PM_PreventMegaBunnyJumping: cap the pre-jump velocity before
+		## PM_Jump writes the vertical impulse. Vanilla constants are 1.7 and 0.65;
+		## ReGameDLL_CS changes these, so use the pinned Valve HLSDK values for CS 1.6.
+		var speed := state.velocity.length()
+		var max_scaled_speed := BUNNYJUMP_MAX_SPEED_FACTOR * max_speed
+		if max_scaled_speed <= 0.0 or speed <= max_scaled_speed:
+			return
+		var fraction := (max_scaled_speed / speed) * BUNNYJUMP_SPEED_SCALE
+		state.velocity *= fraction
 
 
 	func apply_friction(body, state: MovementState, delta: float) -> void:
@@ -468,7 +483,11 @@ class Simulation:
 		if state.on_floor:
 			state.is_jumping = false
 			if cmd.jump and not state.jump_held and not state.skip_jump:
+				prevent_mega_bunny_jump(state, get_max_speed(state, cmd))
 				state.velocity.y = cfg.jump_speed
+				# PM_Jump applies half gravity internally and PM_PlayerMove applies
+				# the other half after PM_AirMove. Collapse both into this tick.
+				state.velocity.y -= cfg.gravity * state.gravity_scale * dt
 				state.is_jumping = true
 				air_accelerate(state, wish_dir, wish_speed, dt)
 			else:
