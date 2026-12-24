@@ -4,6 +4,7 @@ extends Node3D
 const MAP_SCENE := preload("res://maps/imported/de_dust2.scn")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
+const VALID_SURFACE_TYPES := ["M", "V", "D", "S", "T", "G", "W", "Y", "N", "X", "P"]
 
 const PLAYER_HULL_MIN_Z_GOLDSRC := -36.0
 const BSP_IMPORTER_YAW_OFFSET_DEGREES := 90.0
@@ -14,6 +15,7 @@ var failures := 0
 var phase := 0
 var phase_frames := 0
 var map_instance: Node3D
+var surface_query: CS16SurfaceQuery
 var ct_player
 var t_player
 var ct_start := Vector3.ZERO
@@ -27,6 +29,11 @@ func _ready() -> void:
 	map_instance = MAP_SCENE.instantiate()
 	map_instance.name = "de_dust2"
 	add_child(map_instance)
+	surface_query = CS16SurfaceQuery.new()
+	surface_query.name = "CS16SurfaceQuery"
+	add_child(surface_query)
+	var surface_proxy_count := surface_query.build_from_map(map_instance)
+	_audit_surface_proxies(surface_proxy_count)
 	_disable_buyzone_collision(map_instance)
 	_enable_concave_backface_collision(map_instance)
 
@@ -137,6 +144,24 @@ func _find_entity_by_class(node: Node, entity_class: String) -> Node:
 	return null
 
 
+func _audit_surface_proxies(proxy_count: int) -> void:
+	var counts: Dictionary = {}
+	_collect_surface_proxy_types(map_instance, counts)
+	_check(proxy_count > 0, "original de_dust2 exposes non-concrete material collision proxies")
+	_check(not counts.is_empty(), "surface proxy metadata contains resolved GoldSrc material types")
+	for material_type in counts:
+		_check(String(material_type) in VALID_SURFACE_TYPES, "surface proxy uses a recognized original GoldSrc material code")
+	print("de_dust2 GoldSrc surface proxies: ", proxy_count, " ", JSON.stringify(counts))
+
+
+func _collect_surface_proxy_types(node: Node, counts: Dictionary) -> void:
+	if node.has_meta("cs16_material_type"):
+		var material_type := String(node.get_meta("cs16_material_type"))
+		counts[material_type] = int(counts.get(material_type, 0)) + 1
+	for child in node.get_children():
+		_collect_surface_proxy_types(child, counts)
+
+
 func _disable_buyzone_collision(node: Node) -> void:
 	if node is CollisionObject3D and node.name.begins_with("func_buyzone"):
 		node.collision_layer = 0
@@ -168,11 +193,20 @@ func _fail(message: String) -> void:
 
 
 func _finish() -> void:
-	ct_player.set_physics_process(false)
-	t_player.set_physics_process(false)
+	if is_instance_valid(ct_player):
+		ct_player.set_physics_process(false)
+		ct_player.queue_free()
+	if is_instance_valid(t_player):
+		t_player.set_physics_process(false)
+		t_player.queue_free()
+	if is_instance_valid(map_instance):
+		map_instance.queue_free()
+	if is_instance_valid(surface_query):
+		surface_query.queue_free()
+	var exit_code := 1 if failures > 0 else 0
 	if failures > 0:
-		push_error("de_dust2 spawn movement audit failed with %d error(s)." % failures)
-		get_tree().quit(1)
-		return
-	print("de_dust2 spawn movement audit passed: CT and T spawn collision, ground contact and walking.")
-	get_tree().quit(0)
+		push_error("de_dust2 movement and surface audit failed with %d error(s)." % failures)
+	else:
+		print("de_dust2 movement and surface audit passed: CT/T spawn collision, ground contact, walking and original material proxies.")
+	await get_tree().process_frame
+	get_tree().quit(exit_code)
