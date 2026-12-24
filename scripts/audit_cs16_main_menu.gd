@@ -1,0 +1,87 @@
+extends SceneTree
+## Verifies the native main menu, pause flow, settings and key rebinding.
+
+const MENU_SCRIPT := preload("res://scripts/cs16_main_menu.gd")
+
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+
+func _run_audit() -> void:
+	await process_frame
+	var menu := MENU_SCRIPT.new() as CS16MainMenu
+	if menu == null:
+		_fail("Could not instantiate the CS16 main menu.")
+		return
+	root.add_child(menu)
+	await process_frame
+	if not menu.is_menu_visible():
+		_fail("Main menu is not visible on startup.")
+		return
+	if menu.get_mouse_sensitivity() <= 0.0:
+		_fail("Main menu did not load a positive mouse sensitivity.")
+		return
+
+	menu._open_settings_from_main()
+	if not menu._settings_panel.visible:
+		_fail("Settings screen did not open from the main menu.")
+		return
+	menu._on_mouse_sensitivity_changed(0.0031)
+	if absf(menu.get_mouse_sensitivity() - 0.0031) > 0.00001:
+		_fail("Mouse sensitivity setting did not update.")
+		return
+	menu._close_settings()
+	if not menu.is_menu_visible():
+		_fail("Returning from main-menu settings did not restore the main menu.")
+		return
+
+	var original_key := menu._get_key_binding(&"cs_move_forward")
+	menu._begin_rebind(&"cs_move_forward")
+	var key_event := InputEventKey.new()
+	key_event.pressed = true
+	key_event.physical_keycode = KEY_I
+	menu._input(key_event)
+	if menu._get_key_binding(&"cs_move_forward") != KEY_I:
+		_fail("Control rebinding did not apply the new physical key.")
+		return
+	menu._set_key_binding(&"cs_move_forward", original_key)
+
+	menu.mark_game_started()
+	if menu.is_menu_visible():
+		_fail("Main menu remained visible after starting the game.")
+		return
+	menu.toggle_pause()
+	if not menu.is_game_paused() or not get_tree().paused:
+		_fail("Pause menu did not pause the Godot scene tree.")
+		return
+	menu._open_settings_from_pause()
+	if not menu._settings_panel.visible:
+		_fail("Settings screen did not open from pause.")
+		return
+	menu._close_settings()
+	if not menu._pause_panel.visible or not get_tree().paused:
+		_fail("Returning from pause settings did not preserve paused state.")
+		return
+	menu.toggle_pause()
+	if menu.is_game_paused() or get_tree().paused:
+		_fail("Resume did not restore the running scene tree.")
+		return
+
+	# Restore the project defaults after this isolated user:// settings audit.
+	menu._on_mouse_sensitivity_changed(0.0025)
+	menu._on_master_volume_changed(0.8)
+	menu._on_fullscreen_toggled(false)
+	menu._on_vsync_toggled(true)
+	for action in menu.DEFAULT_KEYS:
+		menu._set_key_binding(StringName(action), int(menu.DEFAULT_KEYS[action]))
+	menu.queue_free()
+	await process_frame
+	print("CS16 main menu audit passed: startup, settings, persistent key rebinding, pause/resume and settings return flow.")
+	quit(0)
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	get_tree().paused = false
+	quit(1)
