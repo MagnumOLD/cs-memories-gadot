@@ -3,6 +3,7 @@ class_name CS16MainMenu
 ## Main menu, pause overlay and persistent settings using native Godot Controls.
 
 signal start_requested(rules: Dictionary)
+signal disconnect_requested
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
 const DEFAULT_KEYS := {
@@ -29,6 +30,7 @@ var _settings_return_to_pause := false
 var _backdrop: ColorRect
 var _main_panel: PanelContainer
 var _mode_panel: PanelContainer
+var _map_selector: OptionButton
 var _custom_panel: PanelContainer
 var _pause_panel: PanelContainer
 var _settings_panel: PanelContainer
@@ -108,7 +110,23 @@ func return_to_main_menu() -> void:
 	paused = false
 	game_started = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().reload_current_scene()
+	disconnect_requested.emit()
+
+
+func show_main_menu() -> void:
+	get_tree().paused = false
+	paused = false
+	game_started = false
+	_main_panel.visible = true
+	_mode_panel.visible = false
+	_custom_panel.visible = false
+	_pause_panel.visible = false
+	_settings_panel.visible = false
+	_backdrop.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var start_button := _main_panel.find_child("StartButton", true, false) as Button
+	if start_button != null:
+		start_button.grab_focus()
 
 
 func _input(event: InputEvent) -> void:
@@ -182,10 +200,11 @@ func _build_ui() -> void:
 	main_box.add_child(subtitle)
 	var separator := HSeparator.new()
 	main_box.add_child(separator)
-	var start_button := _make_button("НАЧАТЬ ИГРУ", _on_start_pressed, true)
+	var start_button := _make_button("NEW GAME", _on_start_pressed, true)
+	start_button.name = "StartButton"
 	main_box.add_child(start_button)
-	main_box.add_child(_make_button("НАСТРОЙКИ", _open_settings_from_main))
-	var exit_button := _make_button("ВЫХОД ИЗ ИГРЫ", _exit_game)
+	main_box.add_child(_make_button("OPTIONS", _open_settings_from_main))
+	var exit_button := _make_button("QUIT", _exit_game)
 	exit_button.name = "ExitButton"
 	main_box.add_child(exit_button)
 	var footer := Label.new()
@@ -203,16 +222,16 @@ func _build_ui() -> void:
 	pause_box.add_theme_constant_override("separation", 12)
 	_pause_panel.add_child(pause_box)
 	var pause_title := Label.new()
-	pause_title.text = "ПАУЗА"
+	pause_title.text = "GAME MENU"
 	pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pause_title.add_theme_font_size_override("font_size", 26)
 	pause_box.add_child(pause_title)
-	pause_box.add_child(_make_button("ПРОДОЛЖИТЬ", toggle_pause, true))
-	pause_box.add_child(_make_button("НАСТРОЙКИ", _open_settings_from_pause))
-	var pause_main_menu_button := _make_button("В ГЛАВНОЕ МЕНЮ", return_to_main_menu)
+	pause_box.add_child(_make_button("RESUME GAME", toggle_pause, true))
+	pause_box.add_child(_make_button("OPTIONS", _open_settings_from_pause))
+	var pause_main_menu_button := _make_button("DISCONNECT", return_to_main_menu)
 	pause_main_menu_button.name = "PauseMainMenuButton"
 	pause_box.add_child(pause_main_menu_button)
-	var pause_exit_button := _make_button("ВЫХОД ИЗ ИГРЫ", _exit_game)
+	var pause_exit_button := _make_button("QUIT", _exit_game)
 	pause_exit_button.name = "PauseExitButton"
 	pause_box.add_child(pause_exit_button)
 	_pause_panel.visible = false
@@ -248,63 +267,42 @@ func _build_ui() -> void:
 
 
 func _build_mode_panels(center: Control) -> void:
-	_mode_panel = _make_panel(Vector2(440.0, 360.0))
-	_mode_panel.name = "ModePanel"
+	_mode_panel = _make_panel(Vector2(500.0, 330.0))
+	_mode_panel.name = "CreateServerPanel"
 	center.add_child(_mode_panel)
-	var mode_box := VBoxContainer.new()
-	mode_box.add_theme_constant_override("separation", 12)
-	_mode_panel.add_child(mode_box)
-	var mode_title := Label.new()
-	mode_title.text = "ВЫБОР РЕЖИМА"
-	mode_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mode_title.add_theme_font_size_override("font_size", 24)
-	mode_box.add_child(mode_title)
-	mode_box.add_child(_make_button("КЛАССИЧЕСКИЙ МАТЧ", _start_classic_match, true))
-	mode_box.add_child(_make_button("НАСТРАИВАЕМЫЙ МАТЧ", _open_custom_rules))
-	var deathmatch_button := _make_button("DEATHMATCH — НЕТ СОПЕРНИКОВ", _noop)
-	deathmatch_button.disabled = true
-	deathmatch_button.tooltip_text = "Для Deathmatch сначала нужны боты или мультиплеер; эти задачи пока отложены."
-	mode_box.add_child(deathmatch_button)
-	mode_box.add_child(_make_button("НАЗАД", _back_to_main))
+	var server_box := VBoxContainer.new()
+	server_box.add_theme_constant_override("separation", 14)
+	_mode_panel.add_child(server_box)
+	var server_title := Label.new()
+	server_title.text = "CREATE SERVER"
+	server_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	server_title.add_theme_font_size_override("font_size", 25)
+	server_box.add_child(server_title)
+	var map_row := HBoxContainer.new()
+	server_box.add_child(map_row)
+	var map_label := Label.new()
+	map_label.text = "Map"
+	map_label.custom_minimum_size = Vector2(100.0, 0.0)
+	map_row.add_child(map_label)
+	_map_selector = OptionButton.new()
+	_map_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_map_selector.add_item("de_dust2")
+	_map_selector.select(0)
+	map_row.add_child(_map_selector)
+	var mode_hint := Label.new()
+	mode_hint.text = "Classic local match · 16,000 starting money"
+	mode_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mode_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	server_box.add_child(mode_hint)
+	server_box.add_spacer(false)
+	server_box.add_child(_make_button("START", _start_classic_match, true))
+	server_box.add_child(_make_button("CANCEL", _back_to_main))
 	_mode_panel.visible = false
 
 	_custom_panel = _make_panel(Vector2(650.0, 560.0))
 	_custom_panel.name = "CustomPanel"
-	center.add_child(_custom_panel)
-	var custom_root := VBoxContainer.new()
-	custom_root.name = "CustomRoot"
-	custom_root.add_theme_constant_override("separation", 10)
-	_custom_panel.add_child(custom_root)
-	var custom_title := Label.new()
-	custom_title.text = "НАСТРАИВАЕМЫЙ МАТЧ"
-	custom_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	custom_title.add_theme_font_size_override("font_size", 23)
-	custom_root.add_child(custom_title)
-	var custom_scroll := ScrollContainer.new()
-	custom_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	custom_root.add_child(custom_scroll)
-	var custom_body := VBoxContainer.new()
-	custom_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	custom_body.add_theme_constant_override("separation", 10)
-	custom_scroll.add_child(custom_body)
-	_add_custom_rule_slider(custom_body, "Стартовые деньги", "starting_money", 800, 16000, 100)
-	_add_custom_rule_slider(custom_body, "Лимит денег", "max_money", 16000, 65000, 1000)
-	_add_custom_rule_slider(custom_body, "Длительность раунда (сек.)", "round_time", 30, 180, 5)
-	_add_custom_rule_slider(custom_body, "Время закупки (сек.)", "buy_time", 5, 60, 1)
-	_add_custom_rule_slider(custom_body, "Награда за победу", "round_win_reward", 1000, 5000, 100)
-	_add_custom_rule_slider(custom_body, "Раундов для победы", "rounds_to_win", 1, 16, 1)
-	_add_custom_rule_slider(custom_body, "Максимум раундов", "max_rounds", 1, 30, 1)
-	var custom_footer := HBoxContainer.new()
-	custom_footer.name = "CustomFooter"
-	custom_root.add_child(custom_footer)
-	var custom_start := _make_button("НАЧАТЬ МАТЧ", _start_custom_match, true)
-	custom_start.name = "StartCustom"
-	custom_start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	custom_footer.add_child(custom_start)
-	var custom_back := _make_button("НАЗАД", _back_to_modes)
-	custom_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	custom_footer.add_child(custom_back)
 	_custom_panel.visible = false
+	center.add_child(_custom_panel)
 
 
 func _add_custom_rule_slider(parent: VBoxContainer, label_text: String, rule_key: String,
@@ -459,13 +457,16 @@ func _on_start_pressed() -> void:
 	_main_panel.visible = false
 	_mode_panel.visible = true
 	_custom_panel.visible = false
-	var first_mode_button := _mode_panel.get_child(0).get_child(1) as Button
-	first_mode_button.grab_focus()
+	var start_button := _mode_panel.find_child("START", true, false) as Button
+	if start_button != null:
+		start_button.grab_focus()
 
 
 func _start_classic_match() -> void:
+	if _map_selector == null or _map_selector.get_item_text(_map_selector.selected) != "de_dust2":
+		return
 	_mode_panel.visible = false
-	start_requested.emit({"mode": "classic"})
+	start_requested.emit({"mode": "classic", "map": "de_dust2"})
 
 
 func _open_custom_rules() -> void:
