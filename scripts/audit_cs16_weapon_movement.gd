@@ -58,6 +58,10 @@ func _run_audit() -> void:
 	if controller == null:
 		_fail("Live player is missing its CS16 weapon controller.")
 		return
+	if not controller.set_starting_weapon("usp"):
+		_fail("Could not initialize the live player with its original USP starting loadout.")
+		return
+	controller.owned_weapons = ["usp", "glock18", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
 
 	var simulation = MOVEMENT.Simulation.new(CONFIG_FACTORY.create())
 	var state = MOVEMENT.MovementState.new()
