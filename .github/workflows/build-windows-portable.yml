@@ -1,0 +1,119 @@
+name: Build Windows portable game
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "project.godot"
+      - "export_presets.cfg"
+      - "scenes/**"
+      - "scripts/**"
+      - "shaders/**"
+      - "maps/**"
+      - "models/**"
+      - "materials/**"
+      - "data/**"
+      - "sound/**"
+      - "sprites/**"
+      - "addons/**"
+      - ".github/workflows/build-windows-portable.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-portable-build
+  cancel-in-progress: true
+
+jobs:
+  export-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: 4.8-stable
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.8 and export templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $editorUrl = "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_win64_console.exe.zip"
+          $templatesUrl = "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz"
+          Invoke-WebRequest -Uri $editorUrl -OutFile godot-editor.zip
+          Invoke-WebRequest -Uri $templatesUrl -OutFile export-templates.tpz
+          Expand-Archive -Path godot-editor.zip -DestinationPath godot-bin -Force
+          $godot = (Get-ChildItem godot-bin -Filter "*console.exe" -Recurse | Select-Object -First 1).FullName
+          if (-not $godot) { throw "Godot 4.8 console executable was not found." }
+          $templateTemp = Join-Path $PWD "template-unpack"
+          Expand-Archive -Path export-templates.tpz -DestinationPath $templateTemp -Force
+          $templateSource = Join-Path $templateTemp "templates"
+          if (-not (Test-Path $templateSource)) { throw "Godot export template archive has an unexpected layout." }
+          $templateTarget = Join-Path $env:APPDATA "Godot/export_templates/4.8.stable"
+          New-Item -ItemType Directory -Force -Path $templateTarget | Out-Null
+          Copy-Item -Path (Join-Path $templateSource "*") -Destination $templateTarget -Recurse -Force
+          & $godot --version
+          if ($LASTEXITCODE -ne 0) { throw "Godot executable failed." }
+          "GODOT_EXE=$godot" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Import project resources
+        shell: pwsh
+        run: |
+          & $env:GODOT_EXE --headless --editor --path . --import --quit
+          if ($LASTEXITCODE -ne 0) { throw "Godot resource import failed." }
+
+      - name: Verify the canonical map is present
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "maps/imported/de_dust2.scn")) {
+            throw "The canonical imported de_dust2.scn is missing."
+          }
+
+      - name: Export standalone Windows x64 game
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          & $env:GODOT_EXE --headless --path . --export-release "Windows Desktop" "build/CS-Memories.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Windows game export failed." }
+          if (-not (Test-Path "build/CS-Memories.exe")) { throw "Exported game executable is missing." }
+
+      - name: Smoke-test exported game headlessly
+        shell: pwsh
+        run: |
+          $output = & "build/CS-Memories.exe" --headless --quit-after 3 2>&1
+          $output | Tee-Object -FilePath build/smoke-test.log
+          if ($LASTEXITCODE -ne 0) { throw "Exported game failed its headless startup test." }
+          $log = Get-Content build/smoke-test.log -Raw
+          if ($log -notmatch "de_dust2 buy prototype ready") {
+            throw "Exported game did not reach the playable map startup marker."
+          }
+          if ($log -match "SCRIPT ERROR|Parse Error|ERROR:") {
+            throw "Godot reported an error while starting the exported game."
+          }
+
+      - name: Package portable ZIP
+        shell: pwsh
+        run: |
+          $readme = @'
+          Counter-Strike: Memories — Windows portable build
+
+          1. Extract the entire ZIP archive into a folder.
+          2. Run CS-Memories.exe.
+          3. No Godot installation is required.
+
+          This is an early playable prototype. Online multiplayer is not implemented.
+          '@
+          Set-Content -Path build/README-PORTABLE.txt -Value $readme -Encoding utf8
+          Compress-Archive -Path "build/CS-Memories.exe","build/README-PORTABLE.txt" -DestinationPath "CS-Memories-Portable-Windows-x64.zip" -CompressionLevel Optimal
+          if (-not (Test-Path "CS-Memories-Portable-Windows-x64.zip")) { throw "Portable ZIP was not created." }
+          Get-FileHash "CS-Memories-Portable-Windows-x64.zip" -Algorithm SHA256 | Format-List
+
+      - name: Upload portable game
+        uses: actions/upload-artifact@v4
+        with:
+          name: CS-Memories-Portable-Windows-x64
+          path: CS-Memories-Portable-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
