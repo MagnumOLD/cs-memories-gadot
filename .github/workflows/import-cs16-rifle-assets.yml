@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/import-cs16-rifle-assets.yml"
+      - "scripts/import_cs16_rifle_assets.py"
   workflow_dispatch:
 
 permissions:
