@@ -109,10 +109,10 @@ func _make_player(spawn: Node, node_name: String):
 
 func _find_walk_direction(player) -> Vector3:
 	var directions := [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]
-	var space := player.get_world_3d().direct_space_state
+	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
 	for direction in directions:
-		var from := player.global_position + Vector3.UP * 0.9
-		var query := PhysicsRayQueryParameters3D.create(from, from + direction * 1.0)
+		var ray_origin: Vector3 = player.global_position + Vector3.UP * 0.9
+		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + direction * 1.0)
 		query.collision_mask = 1
 		query.exclude = [player.get_rid()]
 		if space.intersect_ray(query).is_empty() and player._body.has_ground_ahead(
