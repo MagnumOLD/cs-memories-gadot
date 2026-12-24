@@ -370,19 +370,21 @@ func _configure_sun_light() -> void:
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 
 	# GoldSrc de_dust2 light_environment: angle 43, pitch -60,
-	# _light 255 255 128 70. BSP axes map to Godot as (-X, Z, Y).
+	# _light 255 255 128 70. The GoldSrc light compiler stores the
+	# direction toward the map as (cos(pitch)*cos(yaw),
+	# cos(pitch)*sin(yaw), sin(pitch)); do not negate its horizontal axes.
+	# BSP axes map to Godot as (-X, Z, Y). DirectionalLight3D emits along -Z.
 	var yaw := deg_to_rad(43.0)
 	var pitch := deg_to_rad(-60.0)
-	var goldsrc_forward := Vector3(
+	var goldsrc_light_direction := Vector3(
 		cos(pitch) * cos(yaw),
 		cos(pitch) * sin(yaw),
-		-sin(pitch)
+		sin(pitch)
 	)
-	var goldsrc_light_ray := -goldsrc_forward
 	var sun_ray_direction := Vector3(
-		-goldsrc_light_ray.x,
-		goldsrc_light_ray.z,
-		goldsrc_light_ray.y
+		-goldsrc_light_direction.x,
+		goldsrc_light_direction.z,
+		goldsrc_light_direction.y
 	).normalized()
 	sun.global_basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
 
