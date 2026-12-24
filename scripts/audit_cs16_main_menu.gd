@@ -52,10 +52,31 @@ func _run_audit() -> void:
 	menu._set_key_binding(&"cs_move_forward", original_key)
 
 	var start_request_count := [0]
-	menu.start_requested.connect(func() -> void: start_request_count[0] += 1)
+	var emitted_rules := [{}]
+	menu.start_requested.connect(func(rules: Dictionary) -> void:
+		start_request_count[0] += 1
+		emitted_rules[0] = rules.duplicate(true)
+	)
 	menu._on_start_pressed()
-	if start_request_count[0] != 1 or menu.is_menu_visible():
-		_fail("Start Game did not close the menu and emit its start request.")
+	if not menu._mode_panel.visible or not menu.is_menu_visible():
+		_fail("Start Game did not open the match-mode selector.")
+		return
+	menu._open_custom_rules()
+	if not menu._custom_panel.visible:
+		_fail("Custom match rules screen did not open.")
+		return
+	menu._set_custom_rule(3200.0, "starting_money")
+	menu._set_custom_rule(18000.0, "max_money")
+	menu._set_custom_rule(90.0, "round_time")
+	menu._start_custom_match()
+	if start_request_count[0] != 1 or emitted_rules[0].get("mode") != "custom" or int(emitted_rules[0].get("starting_money", 0)) != 3200:
+		_fail("Custom match did not emit its selected rule set.")
+		return
+	menu._back_to_main()
+	menu._on_start_pressed()
+	menu._start_classic_match()
+	if start_request_count[0] != 2 or emitted_rules[0].get("mode") != "classic" or menu.is_menu_visible():
+		_fail("Classic match selection did not close the selector and emit classic rules.")
 		return
 	menu.mark_game_started()
 	if menu.is_menu_visible():
@@ -86,6 +107,11 @@ func _run_audit() -> void:
 	menu._on_master_volume_changed(0.8)
 	menu._on_fullscreen_toggled(false)
 	menu._on_vsync_toggled(true)
+	menu.custom_rules = {
+		"starting_money": 16000, "max_money": 16000, "round_time": 115,
+		"buy_time": 15, "round_win_reward": 3250, "rounds_to_win": 16, "max_rounds": 30,
+	}
+	menu._save_settings()
 	for action in menu.DEFAULT_KEYS:
 		menu._set_key_binding(StringName(action), int(menu.DEFAULT_KEYS[action]))
 	menu.queue_free()
