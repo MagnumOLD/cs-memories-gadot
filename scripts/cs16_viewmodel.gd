@@ -5,8 +5,9 @@ class_name CS16ViewModel
 
 const MAP_VISUAL_LAYER := 2
 const VIEWMODEL_LAYER := 4
-const VIEWMODEL_OFFSET := Vector3(0.2, -0.15, -0.5)
-const VIEWMODEL_YAW_CORRECTION_DEGREES := 0.0
+const VIEWMODEL_OFFSET := Vector3(0.3, -0.05, -0.5)
+const VIEWMODEL_YAW_CORRECTION_DEGREES := 60.0
+const VIEWMODEL_ROLL_CORRECTION_DEGREES := 20.0
 const WEAPON_SCENES := {
 	"glock18": "res://models/weapons/glock18/viewmodel.scn",
 	"usp": "res://models/weapons/usp/viewmodel.scn",
@@ -46,12 +47,12 @@ func _ready() -> void:
 		push_error("CS16ViewModel must be a child of Camera3D.")
 		return
 
-	# The imported GoldSrc MDL scene root already applies the +90-degree axis conversion.
-	# A second camera-space yaw turns the original pistol sideways across the screen.
-	# Keep the imported orientation intact and only apply the camera-relative offset.
+	# The imported MDL root handles the GoldSrc axis conversion. A measured 60-degree
+	# yaw and 20-degree roll reproduce the classic lower-right pistol presentation.
 	_camera.cull_mask = 1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER
 	position = VIEWMODEL_OFFSET
 	rotation.y = deg_to_rad(VIEWMODEL_YAW_CORRECTION_DEGREES)
+	rotation.z = deg_to_rad(VIEWMODEL_ROLL_CORRECTION_DEGREES)
 	if not set_weapon(weapon_name):
 		push_error("Could not initialize CS 1.6 viewmodel: " + weapon_name)
 
