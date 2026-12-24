@@ -30,6 +30,18 @@ func _run_audit() -> void:
 	if state.team != CS16MatchState.Team.NONE or player.is_physics_processing():
 		_fail("Player should wait for team selection before the round.")
 		return
+	var fps_label := menu.get("fps_label") as Label
+	if fps_label == null or not fps_label.visible:
+		_fail("In-game FPS counter is missing or hidden by default.")
+		return
+	menu.call("set_fps_visible", false)
+	if fps_label.visible:
+		_fail("FPS counter did not hide when disabled.")
+		return
+	menu.call("set_fps_visible", true)
+	if not fps_label.visible:
+		_fail("FPS counter did not return when enabled.")
+		return
 	menu.call("_select_team", CS16MatchState.Team.COUNTER_TERRORISTS)
 	if state.team != CS16MatchState.Team.COUNTER_TERRORISTS or not state.round_active:
 		_fail("CT selection did not start the round.")
