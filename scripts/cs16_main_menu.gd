@@ -138,7 +138,8 @@ func _build_ui() -> void:
 	main_box.add_child(subtitle)
 	var separator := HSeparator.new()
 	main_box.add_child(separator)
-	main_box.add_child(_make_button("НАЧАТЬ ИГРУ", _on_start_pressed, true))
+	var start_button := _make_button("НАЧАТЬ ИГРУ", _on_start_pressed, true)
+	main_box.add_child(start_button)
 	main_box.add_child(_make_button("НАСТРОЙКИ", _open_settings_from_main))
 	main_box.add_child(_make_button("ВЫХОД", _exit_game))
 	var footer := Label.new()
@@ -191,6 +192,7 @@ func _build_ui() -> void:
 	settings_root.add_child(_prompt_label)
 	_build_settings_content()
 	_settings_panel.visible = false
+	start_button.grab_focus()
 
 
 func _build_settings_content() -> void:
