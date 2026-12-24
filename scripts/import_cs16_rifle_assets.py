@@ -183,7 +183,9 @@ def main() -> int:
             source_prefix = f"{sound_root}/{sound_dir}/"
             for source_path in sorted(
                 name for name in names
-                if name.startswith(source_prefix) and name.lower().endswith(".wav")
+                if name.startswith(source_prefix)
+                and name.lower().endswith(".wav")
+                and Path(name).name.lower() != "vip.wav"
             ):
                 relative_path = source_path[len(sound_root) + 1:]
                 destination = root / "sound" / relative_path
