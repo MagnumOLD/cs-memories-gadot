@@ -34,6 +34,8 @@ func configure(state: CS16MatchState, purchases: CS16BuySystem,
 func get_hud_text() -> String:
 	if match_state == null:
 		return ""
+	if match_state.match_finished:
+		return "%s   МАТЧ ЗАВЕРШЁН" % match_state.get_score_text()
 	if match_state.round_active:
 		return "%s   РАУНД %d   %.0f сек." % [
 			match_state.get_score_text(),
@@ -100,6 +102,10 @@ func _count_alive(players: Array) -> int:
 
 
 func _on_round_finished(winner: int, _reward: int) -> void:
+	if match_state != null and match_state.match_finished:
+		_restart_remaining = -1.0
+		_round_message = "МАТЧ ЗАВЕРШЁН"
+		return
 	_restart_remaining = RESTART_DELAY_SECONDS
 	_round_message = "ПОБЕДА T" if winner == CS16MatchState.Team.TERRORISTS else "ПОБЕДА CT"
 
@@ -111,6 +117,8 @@ func _on_round_started(_round_number: int) -> void:
 
 func _restart_round() -> void:
 	_restart_remaining = -1.0
+	if match_state != null and match_state.match_finished:
+		return
 	if host != null and host.has_method("_clear_round_drops"):
 		host.call("_clear_round_drops")
 	if bomb_controller != null:
