@@ -982,11 +982,11 @@ func _play_fire_sound() -> void:
 
 
 func _play_reload_start_sound() -> void:
-	_play_sound(current_weapon + "_clipout.wav")
+	_play_sound("clipout1.wav" if current_weapon == "glock18" else current_weapon + "_clipout.wav")
 
 
 func _play_reload_insert_sound() -> void:
-	_play_sound(current_weapon + "_clipin.wav")
+	_play_sound("clipin1.wav" if current_weapon == "glock18" else current_weapon + "_clipin.wav")
 
 
 func _play_reload_finish_sound() -> void:
