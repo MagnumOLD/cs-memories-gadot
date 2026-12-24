@@ -453,6 +453,10 @@ func _create_player() -> void:
 	player.contacts.unit = CS16_CONFIG.UNIT_SCALE
 	player.game_speed_scale = 250.0 / 320.0
 	player_camera = player.get_node("Camera3D") as Camera3D
+	# GoldSrc CS 1.6 uses a 90-degree horizontal FOV. Godot defaults to
+	# preserving vertical FOV, which makes the 16:9 view excessively wide.
+	player_camera.keep_aspect = Camera3D.KEEP_WIDTH
+	player_camera.fov = 90.0
 	player_camera.position.y = player.eye_height
 	player_camera.make_current()
 
