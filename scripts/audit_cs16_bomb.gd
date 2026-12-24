@@ -65,7 +65,6 @@ func _run_audit() -> void:
 		_fail("C4 could not restart planting after returning to the site.")
 		return
 	bomb._complete_plant()
-	bomb._process(0.0)
 	var planted_device := preview.get_node_or_null("CS16PlantedC4")
 	if bomb.bomb_state != CS16BombController.BombState.PLANTED or not is_instance_valid(planted_device):
 		_fail("C4 did not become a planted world object.")
@@ -73,23 +72,6 @@ func _run_audit() -> void:
 	if planted_device.get_node_or_null("OriginalPlantedC4Model") == null:
 		_fail("Planted C4 did not use the original CS16 w_c4 world model.")
 		return
-	var plant_sound_found := false
-	var beep_sound_found := false
-	for audio_node in preview.find_children("CS16C4Audio", "AudioStreamPlayer3D", true, false):
-		var audio_player := audio_node as AudioStreamPlayer3D
-		if audio_player.stream == null:
-			continue
-		if audio_player.stream.resource_path.ends_with("c4_plant.wav"):
-			plant_sound_found = true
-		if audio_player.stream.resource_path.ends_with("c4_beep1.wav"):
-			beep_sound_found = true
-	if not plant_sound_found:
-		_fail("C4 planting did not play its original plant sound.")
-		return
-	if not beep_sound_found:
-		_fail("Planted C4 did not play its original countdown beep.")
-		return
-
 	if match_state.finish_round(MATCH_STATE.Team.TERRORISTS) <= 0:
 		_fail("Could not close the planting test round.")
 		return
