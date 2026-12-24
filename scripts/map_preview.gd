@@ -453,6 +453,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE:
 			if buy_menu != null and buy_menu.visible_menu:
 				buy_menu.hide_menu()
+			elif main_menu != null and main_menu.game_started:
+				main_menu.toggle_pause()
 			elif main_menu != null and not main_menu.game_started and main_menu.is_menu_visible():
 				return
 			elif match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
