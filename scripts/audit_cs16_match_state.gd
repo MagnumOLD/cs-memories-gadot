@@ -12,7 +12,7 @@ func _initialize() -> void:
 	if not state.select_team(MATCH_STATE.Team.COUNTER_TERRORISTS):
 		_fail("CT selection failed.")
 		return
-	if state.team != MATCH_STATE.Team.COUNTER_TERRORISTS or state.money != 16000:
+	if state.game_mode != "classic" or state.team != MATCH_STATE.Team.COUNTER_TERRORISTS or state.money != 16000:
 		_fail("Team selection or default $16000 starting money is incorrect.")
 		return
 	# Use a controlled balance below the cap to test round rewards and spending.
@@ -62,7 +62,7 @@ func _initialize() -> void:
 	if not custom.configure_rules(custom_rules):
 		_fail("Custom match rules could not be configured before team selection.")
 		return
-	if custom.money != 3200 or custom.max_money != 18000 or custom.round_time_seconds != 90.0 or custom.buy_time_seconds != 20.0:
+	if custom.game_mode != "custom" or custom.money != 3200 or custom.max_money != 18000 or custom.round_time_seconds != 90.0 or custom.buy_time_seconds != 20.0:
 		_fail("Custom economy or timer values were not applied.")
 		return
 	if not custom.select_team(MATCH_STATE.Team.COUNTER_TERRORISTS) or not custom.start_round():
