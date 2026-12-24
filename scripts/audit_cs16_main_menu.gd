@@ -52,7 +52,7 @@ func _run_audit() -> void:
 		_fail("Main menu remained visible after starting the game.")
 		return
 	menu.toggle_pause()
-	if not menu.is_game_paused() or not get_tree().paused:
+	if not menu.is_game_paused() or not paused:
 		_fail("Pause menu did not pause the Godot scene tree.")
 		return
 	menu._open_settings_from_pause()
@@ -60,11 +60,11 @@ func _run_audit() -> void:
 		_fail("Settings screen did not open from pause.")
 		return
 	menu._close_settings()
-	if not menu._pause_panel.visible or not get_tree().paused:
+	if not menu._pause_panel.visible or not paused:
 		_fail("Returning from pause settings did not preserve paused state.")
 		return
 	menu.toggle_pause()
-	if menu.is_game_paused() or get_tree().paused:
+	if menu.is_game_paused() or paused:
 		_fail("Resume did not restore the running scene tree.")
 		return
 
@@ -83,5 +83,5 @@ func _run_audit() -> void:
 
 func _fail(message: String) -> void:
 	push_error(message)
-	get_tree().paused = false
+	paused = false
 	quit(1)
