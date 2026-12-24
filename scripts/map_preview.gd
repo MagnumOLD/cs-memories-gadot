@@ -13,7 +13,6 @@ const GRENADE_CONTROLLER_SCRIPT := preload("res://scripts/cs16_grenade_controlle
 const BOMB_CONTROLLER_SCRIPT := preload("res://scripts/cs16_bomb_controller.gd")
 const ROUND_CONTROLLER_SCRIPT := preload("res://scripts/cs16_round_controller.gd")
 const RADIO_CONTROLLER_SCRIPT := preload("res://scripts/cs16_radio_controller.gd")
-const MAIN_MENU_SCRIPT := preload("res://scripts/cs16_main_menu.gd")
 
 # First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
 # GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
@@ -86,8 +85,6 @@ func _ready() -> void:
 
 func configure_menu(menu: CS16MainMenu) -> void:
 	main_menu = menu
-	if main_menu != null and not main_menu.start_requested.is_connected(_on_start_requested):
-		main_menu.start_requested.connect(_on_start_requested)
 	if buy_menu != null and not buy_menu.team_selected.is_connected(_on_team_selected_start_menu):
 		buy_menu.team_selected.connect(_on_team_selected_start_menu)
 
