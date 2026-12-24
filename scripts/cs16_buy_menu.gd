@@ -27,6 +27,7 @@ var selected_category := "pistols"
 var visible_menu := false
 var hud_label: Label
 var _refresh_elapsed := 0.0
+var _item_audio: AudioStreamPlayer
 
 
 func configure(state: CS16MatchState, purchases: CS16BuySystem,
@@ -84,6 +85,10 @@ func _build_ui() -> void:
 	full_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	full_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(full_rect)
+	_item_audio = AudioStreamPlayer.new()
+	_item_audio.name = "EquipmentPurchaseAudio"
+	_item_audio.volume_db = -3.0
+	add_child(_item_audio)
 	hud_label = Label.new()
 	hud_label.position = Vector2(18, 18)
 	hud_label.add_theme_font_size_override("font_size", 18)
@@ -256,6 +261,28 @@ func _refresh_items() -> void:
 func _purchase(item_id: String) -> void:
 	if buy_system.purchase(item_id, match_state.team, match_state, weapon_controller, damageable, grenade_controller):
 		status_label.text = "Куплено: %s" % str(buy_system.get_item(item_id).name)
+		_play_item_purchase_sound(item_id)
 	else:
 		status_label.text = "Покупка недоступна: проверьте деньги, команду, зону и время."
 	_refresh_items()
+
+
+func get_item_purchase_sound_path(item_id: String, team_value: int) -> String:
+	if item_id not in ["kevlar", "vesthelm"]:
+		return ""
+	if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS:
+		return "res://sound/items/tr_kevlar.wav"
+	return "res://sound/items/kevlar.wav"
+
+
+func _play_item_purchase_sound(item_id: String) -> void:
+	if _item_audio == null:
+		return
+	var path := get_item_purchase_sound_path(item_id, match_state.team)
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStream
+	if stream == null:
+		return
+	_item_audio.stream = stream
+	_item_audio.play()
