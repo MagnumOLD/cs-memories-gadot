@@ -1,0 +1,432 @@
+extends CanvasLayer
+class_name CS16MainMenu
+## Main menu, pause overlay and persistent settings using native Godot Controls.
+
+signal start_requested
+
+const SETTINGS_PATH := "user://cs16_settings.cfg"
+const DEFAULT_KEYS := {
+	"cs_move_forward": KEY_W,
+	"cs_move_back": KEY_S,
+	"cs_move_left": KEY_A,
+	"cs_move_right": KEY_D,
+	"cs_jump": KEY_SPACE,
+	"cs_crouch": KEY_CTRL,
+	"cs_walk": KEY_SHIFT,
+}
+
+var mouse_sensitivity := 0.0025
+var master_volume := 0.8
+var fullscreen := false
+var vsync_enabled := true
+var game_started := false
+var paused := false
+
+var _config := ConfigFile.new()
+var _awaiting_action: StringName = &""
+var _settings_return_to_pause := false
+var _main_panel: PanelContainer
+var _pause_panel: PanelContainer
+var _settings_panel: PanelContainer
+var _settings_body: VBoxContainer
+var _rebind_buttons: Dictionary = {}
+var _prompt_label: Label
+
+
+func _ready() -> void:
+	layer = 20
+	_load_settings()
+	_apply_display_settings()
+	_apply_audio_settings()
+	_build_ui()
+
+
+func get_mouse_sensitivity() -> float:
+	return mouse_sensitivity
+
+
+func is_game_paused() -> bool:
+	return paused
+
+
+func mark_game_started() -> void:
+	game_started = true
+	paused = false
+	_main_panel.visible = false
+	_pause_panel.visible = false
+	_settings_panel.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func toggle_pause() -> void:
+	if not game_started:
+		return
+	paused = not paused
+	_pause_panel.visible = paused
+	_settings_panel.visible = false
+	_awaiting_action = &""
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
+
+
+func _input(event: InputEvent) -> void:
+	if _awaiting_action.is_empty():
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key_event := event as InputEventKey
+		var key_code := int(key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
+		if key_code == KEY_ESCAPE:
+			_awaiting_action = &""
+			_prompt_label.text = "Нажатие клавиши отменено."
+			get_viewport().set_input_as_handled()
+			return
+		if key_code == 0:
+			return
+		_set_key_binding(_awaiting_action, key_code)
+		_awaiting_action = &""
+		_prompt_label.text = "Настройки сохранены."
+		var button: Button = _rebind_buttons.get(_awaiting_action, null)
+		if button != null:
+			button.text = _key_name(key_code)
+		get_viewport().set_input_as_handled()
+
+
+func _build_ui() -> void:
+	var backdrop := ColorRect.new()
+	backdrop.name = "MenuBackdrop"
+	backdrop.color = Color(0.015, 0.02, 0.03, 0.91)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+
+	var center := CenterContainer.new()
+	center.name = "MenuCenter"
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.add_child(center)
+
+	_main_panel = _make_panel(Vector2(440.0, 360.0))
+	_main_panel.name = "MainPanel"
+	center.add_child(_main_panel)
+	var main_box := VBoxContainer.new()
+	main_box.add_theme_constant_override("separation", 14)
+	main_box.add_theme_constant_override("margin_top", 22)
+	_main_panel.add_child(main_box)
+
+	var title := Label.new()
+	title.text = "COUNTER-STRIKE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_color_override("font_color", Color(0.92, 0.78, 0.48))
+	main_box.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "MEMORIES"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 21)
+	subtitle.add_theme_color_override("font_color", Color(0.82, 0.84, 0.86))
+	main_box.add_child(subtitle)
+	var separator := HSeparator.new()
+	main_box.add_child(separator)
+	main_box.add_child(_make_button("НАЧАТЬ ИГРУ", _on_start_pressed, true))
+	main_box.add_child(_make_button("НАСТРОЙКИ", _open_settings_from_main))
+	main_box.add_child(_make_button("ВЫХОД", _exit_game))
+	var footer := Label.new()
+	footer.text = "GODOT 4.8  •  CLASSIC CS 1.6 EXPERIENCE"
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_theme_font_size_override("font_size", 10)
+	footer.add_theme_color_override("font_color", Color(0.52, 0.56, 0.60))
+	main_box.add_child(footer)
+
+	_pause_panel = _make_panel(Vector2(400.0, 270.0))
+	_pause_panel.name = "PausePanel"
+	center.add_child(_pause_panel)
+	var pause_box := VBoxContainer.new()
+	pause_box.add_theme_constant_override("separation", 12)
+	_pause_panel.add_child(pause_box)
+	var pause_title := Label.new()
+	pause_title.text = "ПАУЗА"
+	pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_title.add_theme_font_size_override("font_size", 26)
+	pause_box.add_child(pause_title)
+	pause_box.add_child(_make_button("ПРОДОЛЖИТЬ", toggle_pause, true))
+	pause_box.add_child(_make_button("НАСТРОЙКИ", _open_settings_from_pause))
+	pause_box.add_child(_make_button("ВЫХОД", _exit_game))
+	_pause_panel.visible = false
+
+	_settings_panel = _make_panel(Vector2(650.0, 560.0))
+	_settings_panel.name = "SettingsPanel"
+	center.add_child(_settings_panel)
+	var settings_root := VBoxContainer.new()
+	settings_root.add_theme_constant_override("separation", 10)
+	_settings_panel.add_child(settings_root)
+	var settings_header := HBoxContainer.new()
+	settings_root.add_child(settings_header)
+	var settings_title := Label.new()
+	settings_title.text = "НАСТРОЙКИ"
+	settings_title.add_theme_font_size_override("font_size", 24)
+	settings_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings_header.add_child(settings_title)
+	settings_header.add_child(_make_button("НАЗАД", _close_settings))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	settings_root.add_child(scroll)
+	_settings_body = VBoxContainer.new()
+	_settings_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_settings_body.add_theme_constant_override("separation", 10)
+	scroll.add_child(_settings_body)
+	_prompt_label = Label.new()
+	_prompt_label.text = "Изменения сохраняются автоматически."
+	_prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	settings_root.add_child(_prompt_label)
+	_build_settings_content()
+	_settings_panel.visible = false
+
+
+func _build_settings_content() -> void:
+	for child in _settings_body.get_children():
+		_settings_body.remove_child(child)
+		child.queue_free()
+	_rebind_buttons.clear()
+
+	_add_section_title("ГРАФИКА")
+	var fullscreen_toggle := CheckButton.new()
+	fullscreen_toggle.text = "Полноэкранный режим"
+	fullscreen_toggle.button_pressed = fullscreen
+	fullscreen_toggle.toggled.connect(_on_fullscreen_toggled)
+	_settings_body.add_child(fullscreen_toggle)
+	var vsync_toggle := CheckButton.new()
+	vsync_toggle.text = "Вертикальная синхронизация"
+	vsync_toggle.button_pressed = vsync_enabled
+	vsync_toggle.toggled.connect(_on_vsync_toggled)
+	_settings_body.add_child(vsync_toggle)
+
+	_add_section_title("ЗВУК")
+	_add_slider_row("Общая громкость", master_volume, 0.0, 1.0, 0.01, _on_master_volume_changed)
+
+	_add_section_title("МЫШЬ")
+	_add_slider_row("Чувствительность", mouse_sensitivity, 0.0005, 0.006, 0.0001, _on_mouse_sensitivity_changed)
+
+	_add_section_title("УПРАВЛЕНИЕ")
+	for action in DEFAULT_KEYS:
+		var row := HBoxContainer.new()
+		_settings_body.add_child(row)
+		var action_label := Label.new()
+		action_label.text = _action_label(action)
+		action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(action_label)
+		var rebind := Button.new()
+		rebind.custom_minimum_size = Vector2(120.0, 32.0)
+		rebind.text = _key_name(_get_key_binding(action))
+		rebind.pressed.connect(_begin_rebind.bind(StringName(action)))
+		row.add_child(rebind)
+		_rebind_buttons[StringName(action)] = rebind
+
+
+func _add_section_title(value: String) -> void:
+	var label := Label.new()
+	label.text = value
+	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_color_override("font_color", Color(0.92, 0.78, 0.48))
+	_settings_body.add_child(label)
+
+
+func _add_slider_row(label_text: String, current: float, minimum: float, maximum: float,
+		step: float, callback: Callable) -> void:
+	var row := HBoxContainer.new()
+	_settings_body.add_child(row)
+	var label := Label.new()
+	label.text = label_text
+	label.custom_minimum_size = Vector2(170.0, 0.0)
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = step
+	slider.value = current
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value_changed.connect(callback)
+	row.add_child(slider)
+	var value_label := Label.new()
+	value_label.custom_minimum_size = Vector2(58.0, 0.0)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.text = "%.2f" % current
+	row.add_child(value_label)
+	slider.value_changed.connect(func(value: float) -> void:
+		value_label.text = "%.2f" % value
+	)
+
+
+func _make_panel(minimum_size: Vector2) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = minimum_size
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.07, 0.085, 0.98)
+	style.border_color = Color(0.55, 0.43, 0.25, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 24.0
+	style.content_margin_right = 24.0
+	style.content_margin_top = 20.0
+	style.content_margin_bottom = 20.0
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
+
+
+func _make_button(label_text: String, callback: Callable, primary: bool = false) -> Button:
+	var button := Button.new()
+	button.text = label_text
+	button.custom_minimum_size = Vector2(0.0, 42.0)
+	button.focus_mode = Control.FOCUS_ALL
+	button.add_theme_font_size_override("font_size", 16)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.12, 0.15, 0.18) if not primary else Color(0.30, 0.24, 0.13)
+	normal.border_color = Color(0.34, 0.38, 0.40) if not primary else Color(0.76, 0.58, 0.29)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(2)
+	normal.content_margin_top = 8.0
+	normal.content_margin_bottom = 8.0
+	button.add_theme_stylebox_override("normal", normal)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.20, 0.23, 0.25) if not primary else Color(0.40, 0.31, 0.16)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", hover)
+	button.pressed.connect(callback)
+	return button
+
+
+func _on_start_pressed() -> void:
+	_main_panel.visible = false
+	start_requested.emit()
+
+
+func _open_settings_from_main() -> void:
+	_settings_return_to_pause = false
+	_main_panel.visible = false
+	_pause_panel.visible = false
+	_settings_panel.visible = true
+	_build_settings_content()
+
+
+func _open_settings_from_pause() -> void:
+	_settings_return_to_pause = true
+	_pause_panel.visible = false
+	_settings_panel.visible = true
+	_build_settings_content()
+
+
+func _close_settings() -> void:
+	_settings_panel.visible = false
+	_awaiting_action = &""
+	if _settings_return_to_pause:
+		_pause_panel.visible = paused
+	else:
+		_main_panel.visible = true
+
+
+func _begin_rebind(action: StringName) -> void:
+	_awaiting_action = action
+	_prompt_label.text = "Нажмите новую клавишу для «%s» или Esc для отмены." % _action_label(action)
+
+
+func _set_key_binding(action: StringName, key_code: int) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	InputMap.action_erase_events(action)
+	var key_event := InputEventKey.new()
+	key_event.physical_keycode = key_code
+	InputMap.action_add_event(action, key_event)
+	_config.set_value("controls", String(action), key_code)
+	_save_settings()
+	var button: Button = _rebind_buttons.get(action, null)
+	if button != null:
+		button.text = _key_name(key_code)
+
+
+func _get_key_binding(action: StringName) -> int:
+	if not InputMap.has_action(action):
+		return int(DEFAULT_KEYS.get(String(action), KEY_NONE))
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			var key_event := event as InputEventKey
+			return int(key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
+	return int(DEFAULT_KEYS.get(String(action), KEY_NONE))
+
+
+func _key_name(key_code: int) -> String:
+	return OS.get_keycode_string(key_code)
+
+
+func _action_label(action: StringName) -> String:
+	var labels := {
+		"cs_move_forward": "Вперёд",
+		"cs_move_back": "Назад",
+		"cs_move_left": "Влево",
+		"cs_move_right": "Вправо",
+		"cs_jump": "Прыжок",
+		"cs_crouch": "Присесть",
+		"cs_walk": "Шаг",
+	}
+	return String(labels.get(String(action), String(action)))
+
+
+func _on_fullscreen_toggled(enabled: bool) -> void:
+	fullscreen = enabled
+	_apply_display_settings()
+	_save_settings()
+
+
+func _on_vsync_toggled(enabled: bool) -> void:
+	vsync_enabled = enabled
+	_apply_display_settings()
+	_save_settings()
+
+
+func _on_master_volume_changed(value: float) -> void:
+	master_volume = value
+	_apply_audio_settings()
+	_save_settings()
+
+
+func _on_mouse_sensitivity_changed(value: float) -> void:
+	mouse_sensitivity = value
+	_save_settings()
+
+
+func _apply_display_settings() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
+
+
+func _apply_audio_settings() -> void:
+	var bus := AudioServer.get_bus_index("Master")
+	if bus >= 0:
+		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(master_volume, 0.0001)))
+
+
+func _load_settings() -> void:
+	_config.load(SETTINGS_PATH)
+	mouse_sensitivity = clampf(float(_config.get_value("mouse", "sensitivity", 0.0025)), 0.0005, 0.006)
+	master_volume = clampf(float(_config.get_value("audio", "master_volume", 0.8)), 0.0, 1.0)
+	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
+	vsync_enabled = bool(_config.get_value("graphics", "vsync", true))
+	for action in DEFAULT_KEYS:
+		var action_name := StringName(action)
+		if not InputMap.has_action(action_name):
+			InputMap.add_action(action_name)
+		var key_code := int(_config.get_value("controls", action, DEFAULT_KEYS[action]))
+		InputMap.action_erase_events(action_name)
+		var key_event := InputEventKey.new()
+		key_event.physical_keycode = key_code
+		InputMap.action_add_event(action_name, key_event)
+
+
+func _save_settings() -> void:
+	_config.set_value("mouse", "sensitivity", mouse_sensitivity)
+	_config.set_value("audio", "master_volume", master_volume)
+	_config.set_value("graphics", "fullscreen", fullscreen)
+	_config.set_value("graphics", "vsync", vsync_enabled)
+	for action in DEFAULT_KEYS:
+		_config.set_value("controls", action, _get_key_binding(StringName(action)))
+	_config.save(SETTINGS_PATH)
+
+
+func _exit_game() -> void:
+	_save_settings()
+	get_tree().quit()
