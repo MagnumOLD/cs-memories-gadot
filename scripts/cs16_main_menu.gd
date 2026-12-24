@@ -77,7 +77,6 @@ func mark_game_started() -> void:
 	_pause_panel.visible = false
 	_settings_panel.visible = false
 	_backdrop.visible = false
-	_backdrop.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
