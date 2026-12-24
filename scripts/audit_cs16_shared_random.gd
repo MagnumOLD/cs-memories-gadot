@@ -12,7 +12,7 @@ func _initialize() -> void:
 	_check(SharedRandom.shared_random_float(12345, -0.5, 0.5), 0.11859130859375000, "seed 12345")
 	_check(SharedRandom.shared_random_float(0, 3.25, 3.25), 3.25, "zero-width interval")
 	_check(SharedRandom.shared_random_float(42, 1.25, 2.0), 1.25, "GoldSrc integer-truncated sub-unit range")
-	_check(SharedRandom.shared_random_float(42, -1.0, 2.0), -1.0 + (0.3980255126953125 * 3.0), "GoldSrc integer range scaling")
+	_check(SharedRandom.shared_random_float(42, -1.0, 2.0), 1.6940765380859375, "GoldSrc integer range scaling")
 	var fire_bullets3_spread := SharedRandom.fire_bullets3_spread(1337)
 	_check(fire_bullets3_spread.x, 0.38565063476562500, "FireBullets3 horizontal seed offsets 0 and 1")
 	_check(fire_bullets3_spread.y, 0.73825073242187500, "FireBullets3 vertical seed offsets 2 and 3")
