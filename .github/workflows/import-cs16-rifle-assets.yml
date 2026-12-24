@@ -149,6 +149,11 @@ jobs:
             exit 1
           fi
           git add models/weapons sound/weapons data/cs16_materials.txt data/cs16_rifle_source_audit.json data/cs16_weapon_animation_manifest.json
+          for sound_dir in player radio items; do
+            if [[ -d "sound/$sound_dir" ]]; then
+              git add "sound/$sound_dir"
+            fi
+          done
           if [[ -d sprites/original_scope ]]; then
             git add sprites/original_scope
           fi
@@ -158,5 +163,5 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "assets: import original CS16 rifle models and sounds"
+          git commit -m "assets: import original CS16 rifle models and player audio"
           git push origin HEAD:main
