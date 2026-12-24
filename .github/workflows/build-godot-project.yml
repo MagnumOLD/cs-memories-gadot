@@ -124,18 +124,22 @@ jobs:
       - name: Audit de_dust2 B-site surface placement and export
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_de_dust2_b_site.gd
 
-      - name: Validate playable main scene
+      - name: Validate menu-only application startup
         shell: bash
         run: |
           set -euo pipefail
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
-          grep -q "de_dust2 buy prototype ready" godot-run.log
-          grep -q "Enabled original buy zone: func_buyzone_29 team=2" godot-run.log
-          grep -q "Enabled original buy zone: func_buyzone_30 team=1" godot-run.log
+          grep -q "CS Memories main menu ready; gameplay scene deferred until START." godot-run.log
           if grep -Eq "SCRIPT ERROR|Parse Error|ERROR:" godot-run.log; then
-            echo "Godot reported an error while starting the playable map."
+            echo "Godot reported an error while starting the standalone main menu."
             exit 1
           fi
+
+      - name: Audit main menu, options and pause flow
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_main_menu.gd
+
+      - name: Audit local de_dust2 match creation and disconnect cleanup
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_launch.gd
 
       - name: Render visual diagnostics for B-site and sky
         run: |
