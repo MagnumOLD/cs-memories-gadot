@@ -402,6 +402,8 @@ func _on_mouse_sensitivity_changed(value: float) -> void:
 
 
 func _apply_display_settings() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
 
