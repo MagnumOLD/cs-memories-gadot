@@ -2,6 +2,7 @@ extends SceneTree
 ## Headless integration audit for the first-person camera and original CS16 weapon viewmodels.
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const MAP_VISUAL_LAYER := 2
 const VIEWMODEL_LAYER := 4
 
 
@@ -23,8 +24,8 @@ func _run_audit() -> void:
 	if camera == null:
 		_fail("Live player camera is missing.")
 		return
-	if camera.cull_mask != (1 | VIEWMODEL_LAYER):
-		_fail("First-person camera cull mask must include world and viewmodel, but exclude the local body.")
+	if camera.cull_mask != (1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER):
+		_fail("First-person camera cull mask must include world, map and viewmodel, but exclude the local body.")
 		return
 	var viewmodel: Node = camera.get_node_or_null("ViewModel")
 	if viewmodel == null or not bool(viewmodel.get("animation_ready")):

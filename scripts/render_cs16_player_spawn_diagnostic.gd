@@ -62,6 +62,9 @@ func _render_player_spawn() -> void:
 		var world_bounds: AABB = mesh_instance.get_aabb() * mesh_instance.global_transform
 		map_bounds = world_bounds if not have_bounds else map_bounds.merge(world_bounds)
 		have_bounds = true
+	if not camera.get_cull_mask_value(2) or not camera.get_cull_mask_value(3) or camera.get_cull_mask_value(4):
+		_fail("First-person camera layer mask does not show map/viewmodel while hiding the local player model.")
+		return
 	print("CS16 CT spawn player position: ", player.global_position)
 	print("CS16 CT spawn camera: position=", camera.global_position, " rotation=", camera.global_rotation, " cull_mask=", camera.cull_mask)
 	print("CS16 CT spawn map meshes in scene: ", visible_meshes, " layer masks=", layer_counts)
