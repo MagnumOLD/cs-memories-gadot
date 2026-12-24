@@ -5,7 +5,7 @@
 uniform vec3 cs16_baked_sky_light = vec3(0.5);
 
 vec3 goldsrc_lightmap(vec3 lm, float sun_share, vec3 world_pos) {
-	float sky_share := clamp(sun_share, 0.0, 1.0);
+	float sky_share = clamp(sun_share, 0.0, 1.0);
 	vec3 retained_sky := mix(vec3(1.0), cs16_baked_sky_light, sky_share);
 	return lm * pow(max(retained_sky, vec3(0.0)), vec3(0.55));
 }
