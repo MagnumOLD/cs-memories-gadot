@@ -22,6 +22,11 @@ var ct_start := Vector3.ZERO
 var t_start := Vector3.ZERO
 var ct_direction := Vector3.ZERO
 var t_direction := Vector3.ZERO
+var extra_spawn_nodes: Array[Node] = []
+var extra_spawn_index := 0
+var extra_spawn_player
+var extra_spawn_start := Vector3.ZERO
+var extra_spawn_direction := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -39,10 +44,21 @@ func _ready() -> void:
 
 	var ct_spawn := _find_entity_by_class(map_instance, "info_player_start")
 	var t_spawn := _find_entity_by_class(map_instance, "info_player_deathmatch")
+	var all_ct_spawns: Array[Node] = []
+	var all_t_spawns: Array[Node] = []
+	_collect_entities_by_class(map_instance, "info_player_start", all_ct_spawns)
+	_collect_entities_by_class(map_instance, "info_player_deathmatch", all_t_spawns)
 	if ct_spawn == null or t_spawn == null:
 		_fail("Imported de_dust2 is missing an original CT or T spawn entity.")
 		return
 
+	for spawn in all_ct_spawns:
+		if spawn != ct_spawn:
+			extra_spawn_nodes.append(spawn)
+	for spawn in all_t_spawns:
+		if spawn != t_spawn:
+			extra_spawn_nodes.append(spawn)
+	print("de_dust2 original team spawn entities: CT=", all_ct_spawns.size(), " T=", all_t_spawns.size())
 	ct_player = _make_player(ct_spawn, "CTSpawnAuditPlayer")
 	t_player = _make_player(t_spawn, "TSpawnAuditPlayer")
 	if ct_player == null or t_player == null:
@@ -87,7 +103,27 @@ func _physics_process(_delta: float) -> void:
 				_check(t_player.on_floor, "T player remains grounded while walking on imported BSP")
 				_check(Vector2(t_player.global_position.x - t_start.x, t_player.global_position.z - t_start.z).length() > 0.2,
 					"T player advances across imported de_dust2 collision")
-				_finish()
+				_start_next_extra_spawn()
+		3:
+			if phase_frames >= SETTLE_FRAMES:
+				_check(extra_spawn_player.on_floor, "additional original team spawn settles on imported de_dust2 floor")
+				extra_spawn_direction = _find_walk_direction(extra_spawn_player)
+				_check(extra_spawn_direction != Vector3.ZERO, "additional original team spawn has a clear walkable direction")
+				if extra_spawn_direction == Vector3.ZERO:
+					_finish()
+					return
+				extra_spawn_start = extra_spawn_player.global_position
+				_set_forward_direction(extra_spawn_player, extra_spawn_direction)
+				phase = 4
+				phase_frames = 0
+		4:
+			if phase_frames >= MOVE_FRAMES:
+				extra_spawn_player.move_input = Vector2.ZERO
+				_check(extra_spawn_player.on_floor, "additional team spawn remains grounded while walking on imported BSP")
+				_check(Vector2(extra_spawn_player.global_position.x - extra_spawn_start.x, extra_spawn_player.global_position.z - extra_spawn_start.z).length() > 0.2,
+					"additional team spawn advances across imported de_dust2 collision")
+				extra_spawn_player.queue_free()
+				_start_next_extra_spawn()
 
 
 func _make_player(spawn: Node, node_name: String):
@@ -100,6 +136,12 @@ func _make_player(spawn: Node, node_name: String):
 	var instance = PLAYER_SCENE.instantiate()
 	instance.name = node_name
 	instance.config = CS16_CONFIG.create()
+	# This audit exercises movement only; omit presentation/gameplay children to keep
+	# one-at-a-time spawn checks lightweight and independent of model import state.
+	for child in instance.get_children():
+		if not (child is CollisionShape3D):
+			instance.remove_child(child)
+			child.free()
 	instance.read_input = false
 	instance.move_input = Vector2.ZERO
 	instance.jump = false
@@ -112,6 +154,20 @@ func _make_player(spawn: Node, node_name: String):
 	add_child(instance)
 	instance.contacts.unit = CS16_CONFIG.UNIT_SCALE
 	return instance
+
+
+func _start_next_extra_spawn() -> void:
+	if extra_spawn_index >= extra_spawn_nodes.size():
+		_finish()
+		return
+	var spawn := extra_spawn_nodes[extra_spawn_index]
+	extra_spawn_index += 1
+	extra_spawn_player = _make_player(spawn, "ExtraSpawnAuditPlayer%d" % extra_spawn_index)
+	if extra_spawn_player == null:
+		_finish()
+		return
+	phase = 3
+	phase_frames = 0
 
 
 func _find_walk_direction(player) -> Vector3:
@@ -162,6 +218,14 @@ func _collect_surface_proxy_types(node: Node, counts: Dictionary) -> void:
 		_collect_surface_proxy_types(child, counts)
 
 
+func _collect_entities_by_class(node: Node, entity_class: String, result: Array[Node]) -> void:
+	var entity: Dictionary = node.get_meta("entity", {})
+	if str(entity.get("classname", "")) == entity_class:
+		result.append(node)
+	for child in node.get_children():
+		_collect_entities_by_class(child, entity_class, result)
+
+
 func _disable_buyzone_collision(node: Node) -> void:
 	if node is CollisionObject3D and node.name.begins_with("func_buyzone"):
 		node.collision_layer = 0
@@ -199,6 +263,9 @@ func _finish() -> void:
 	if is_instance_valid(t_player):
 		t_player.set_physics_process(false)
 		t_player.queue_free()
+	if is_instance_valid(extra_spawn_player):
+		extra_spawn_player.set_physics_process(false)
+		extra_spawn_player.queue_free()
 	if is_instance_valid(map_instance):
 		map_instance.queue_free()
 	if is_instance_valid(surface_query):
