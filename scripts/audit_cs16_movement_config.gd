@@ -53,6 +53,31 @@ func _initialize() -> void:
 	command.move_input = Vector2(1.0, 0.0)
 	_check(simulation.get_max_speed(state, command) / UNIT, 221.0, "AK-47 maxspeed")
 
+	var jump_command = InputCommand.new()
+	jump_command.jump = true
+	jump_command.delta = 1.0 / 60.0
+	var jump_state = Movement.MovementState.new()
+	jump_state.on_floor = true
+	jump_state.speed_scale = 240.0 / 320.0
+	simulation.normal_movement(MockBody.new(), jump_state, jump_command)
+	_check(jump_state.is_jumping as int, 1.0, "ground jump starts")
+	_check(jump_state.velocity.y / UNIT, cfg.jump_speed / UNIT - 800.0 / 60.0, "jump applies the full same-tick gravity correction")
+
+	var below_bhop_cap = Movement.MovementState.new()
+	below_bhop_cap.on_floor = true
+	below_bhop_cap.speed_scale = 240.0 / 320.0
+	below_bhop_cap.velocity = Vector3(9.0, 0.0, 0.0)
+	simulation.normal_movement(MockBody.new(), below_bhop_cap, jump_command)
+	_check(below_bhop_cap.velocity.x / UNIT, 360.0, "bunnyhop cap leaves pre-jump speed below 1.7x maxspeed unchanged")
+
+	var above_bhop_cap = Movement.MovementState.new()
+	above_bhop_cap.on_floor = true
+	above_bhop_cap.speed_scale = 240.0 / 320.0
+	above_bhop_cap.velocity = Vector3(12.0, 0.0, 0.0)
+	simulation.normal_movement(MockBody.new(), above_bhop_cap, jump_command)
+	_check(above_bhop_cap.velocity.x / UNIT, 240.0 * 1.7 * 0.65, "vanilla PM_PreventMegaBunnyJumping caps pre-jump horizontal speed")
+	_check(above_bhop_cap.velocity.y / UNIT, cfg.jump_speed / UNIT - 800.0 / 60.0, "bunnyhop cap runs before vertical jump impulse")
+
 	var friction_state = Movement.MovementState.new()
 	friction_state.on_floor = true
 	friction_state.velocity = Vector3(100.0 * UNIT, 0.0, 0.0)
