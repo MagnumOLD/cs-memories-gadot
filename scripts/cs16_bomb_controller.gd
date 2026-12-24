@@ -38,6 +38,8 @@ var current_bomb_site := ""
 var planted_position := Vector3.ZERO
 var _plant_started_at_msec := 0
 var _plant_origin := Vector3.ZERO
+var _plant_button_held := false
+var _plant_speed_scale_before := -1.0
 var _planted_at_msec := 0
 var _defuse_started_at_msec := 0
 var _defuse_duration := DEFUSE_SECONDS
@@ -87,6 +89,8 @@ func drop_carried_bomb() -> bool:
 	dropped.apply_central_impulse(forward * 0.06 + Vector3.UP * 0.06)
 	has_bomb = false
 	bomb_selected = false
+	_plant_button_held = false
+	_restore_plant_speed()
 	_plant_started_at_msec = 0
 	_set_state(BombState.DROPPED)
 	return true
@@ -122,15 +126,42 @@ func set_bomb_zone(site: String, inside: bool) -> void:
 
 
 func begin_plant() -> bool:
-	if not has_selected_bomb() or not in_bomb_zone() or match_state == null:
+	if not has_selected_bomb() or not in_bomb_zone() or match_state == null or player == null:
 		return false
 	if not match_state.round_active or match_state.team != CS16MatchState.Team.TERRORISTS:
 		return false
+	if not _is_player_on_ground():
+		return false
 	_plant_started_at_msec = Time.get_ticks_msec()
+	_plant_button_held = true
+	_plant_speed_scale_before = float(player.get("game_speed_scale"))
+	player.set("game_speed_scale", 1.0 / 320.0)
+	player.velocity = Vector3.ZERO
 	_play_world_sound("c4_click.wav")
 	_plant_origin = player.global_position
 	_set_state(BombState.PLANTING)
 	return true
+
+
+func release_plant_input() -> void:
+	if bomb_state == BombState.PLANTING:
+		_plant_button_held = false
+		_cancel_plant()
+
+
+func _is_player_on_ground() -> bool:
+	if player == null or not is_instance_valid(player):
+		return false
+	var movement_state: Variant = player.get("state")
+	return movement_state != null and bool(movement_state.on_floor)
+
+
+func _restore_plant_speed() -> void:
+	if _plant_speed_scale_before < 0.0:
+		return
+	if player != null and is_instance_valid(player):
+		player.set("game_speed_scale", _plant_speed_scale_before)
+	_plant_speed_scale_before = -1.0
 
 
 func in_bomb_zone() -> bool:
@@ -177,7 +208,7 @@ func get_hud_text() -> String:
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	if bomb_state == BombState.PLANTING:
-		if player == null or not in_bomb_zone() or player.global_position.distance_to(_plant_origin) > PLANT_MOVE_TOLERANCE:
+		if player == null or not _plant_button_held or not in_bomb_zone() or not _is_player_on_ground() or player.global_position.distance_to(_plant_origin) > PLANT_MOVE_TOLERANCE:
 			_cancel_plant()
 			return
 		var plant_elapsed := float(now - _plant_started_at_msec) / 1000.0
@@ -205,12 +236,16 @@ func _process(_delta: float) -> void:
 
 func _cancel_plant() -> void:
 	_plant_started_at_msec = 0
+	_plant_button_held = false
+	_restore_plant_speed()
 	_set_state(BombState.CARRIED)
 
 
 func _complete_plant() -> void:
 	if bomb_state != BombState.PLANTING or player == null:
 		return
+	_restore_plant_speed()
+	_plant_button_held = false
 	planted_position = player.global_position + Vector3.UP * 0.08
 	has_bomb = false
 	bomb_selected = false
@@ -346,6 +381,8 @@ func _remove_planted_device() -> void:
 
 
 func reset_for_new_round() -> void:
+	_restore_plant_speed()
+	_plant_button_held = false
 	_remove_planted_device()
 	has_bomb = false
 	bomb_selected = false
