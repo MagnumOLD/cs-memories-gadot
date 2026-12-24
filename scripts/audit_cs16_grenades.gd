@@ -83,11 +83,15 @@ func _run_audit() -> void:
 	get_root().add_child(he)
 	he.global_position = target.global_position + Vector3.UP * 0.85 + Vector3(0.0, 0.0, 0.1)
 	await physics_frame
-	he.call("_detonate_he")
+	he.call("_detonate")
+	await process_frame
 	if target_damageable.health >= health_before:
 		_fail("HE detonation did not damage a nearby visible player.")
 		return
-	he.queue_free()
+	var grenade_audio := get_root().find_child("CS16GrenadeAudio", true, false) as AudioStreamPlayer3D
+	if grenade_audio == null or grenade_audio.stream == null:
+		_fail("HE grenade detonation did not play its original sound.")
+		return
 
 	var flash := RigidBody3D.new()
 	flash.set_script(GRENADE_PROJECTILE)
@@ -95,7 +99,8 @@ func _run_audit() -> void:
 	get_root().add_child(flash)
 	flash.global_position = (target.get_node("Camera3D") as Camera3D).global_position + Vector3(0.0, 0.0, -0.5)
 	await physics_frame
-	flash.call("_detonate_flash")
+	flash.call("_detonate")
+	await process_frame
 	if target.get_node_or_null("CS16FlashOverlay") == null:
 		_fail("Flashbang did not create a screen flash overlay for a nearby player.")
 		return
@@ -107,7 +112,8 @@ func _run_audit() -> void:
 	get_root().add_child(smoke)
 	smoke.global_position = Vector3(0.0, 0.0, -0.5)
 	await physics_frame
-	smoke.call("_detonate_smoke")
+	smoke.call("_detonate")
+	await process_frame
 	if get_root().find_child("CS16SmokeCloud", true, false) == null:
 		_fail("Smoke grenade did not create its smoke cloud.")
 		return
