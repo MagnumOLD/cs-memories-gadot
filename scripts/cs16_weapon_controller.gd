@@ -9,6 +9,8 @@ signal target_damaged(target: Node, amount: float)
 signal hit_registered(target: Node, hitgroup: int, health_damage: float, hit_position: Vector3)
 
 const UNIT_SCALE := 0.025
+const AUTO_ACCURACY_WEAPONS := ["ak47", "m4a1", "galil", "famas", "aug", "sg552"]
+
 const WEAPONS := {
 	"usp": {
 		"magazine_size": 12, "max_reserve": 100, "starting_reserve": 24,
@@ -32,7 +34,7 @@ const WEAPONS := {
 		"damage": 36.0, "range": 8192.0, "range_modifier": 0.98,
 		"fire_interval": 0.0955, "reload_time": 2.45, "empty_interval": 0.2,
 		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 200.0,
-		"accuracy_base": 0.35, "accuracy_max": 1.25, "accuracy_reset_delay": 1.9,
+		"accuracy_base": 0.35, "accuracy_max": 1.25,
 		"penetration_count": 2, "bullet_type": "762mm",
 		"penetration_power": 39, "penetration_distance": 5000.0,
 		"recoil_degrees": 0.0, "max_speed": 221.0,
@@ -43,7 +45,7 @@ const WEAPONS := {
 		"range_modifier": 0.97, "silenced_range_modifier": 0.95,
 		"fire_interval": 0.0875, "reload_time": 3.05, "empty_interval": 0.2,
 		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 220.0,
-		"accuracy_base": 0.3, "accuracy_max": 1.0, "accuracy_reset_delay": 1.5,
+		"accuracy_base": 0.3, "accuracy_max": 1.0,
 		"penetration_count": 2, "bullet_type": "556mm",
 		"penetration_power": 35, "penetration_distance": 4000.0,
 		"recoil_degrees": 0.0, "max_speed": 230.0, "automatic": true,
@@ -53,7 +55,7 @@ const WEAPONS := {
 		"damage": 30.0, "range": 8192.0, "range_modifier": 0.98,
 		"fire_interval": 0.0875, "reload_time": 2.45, "empty_interval": 0.2,
 		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 200.0,
-		"accuracy_base": 0.35, "accuracy_max": 1.25, "accuracy_reset_delay": 1.28,
+		"accuracy_base": 0.35, "accuracy_max": 1.25,
 		"penetration_count": 2, "bullet_type": "556mm",
 		"penetration_power": 35, "penetration_distance": 4000.0,
 		"recoil_degrees": 0.0, "max_speed": 240.0, "automatic": true,
@@ -63,7 +65,7 @@ const WEAPONS := {
 		"damage": 30.0, "burst_damage": 34.0, "range": 8192.0, "range_modifier": 0.96,
 		"fire_interval": 0.0825, "reload_time": 3.3, "empty_interval": 0.2,
 		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 215.0,
-		"accuracy_base": 0.3, "accuracy_max": 1.0, "accuracy_reset_delay": 1.1,
+		"accuracy_base": 0.3, "accuracy_max": 1.0,
 		"penetration_count": 2, "bullet_type": "556mm",
 		"penetration_power": 35, "penetration_distance": 4000.0,
 		"recoil_degrees": 0.0, "max_speed": 240.0, "burst_capable": true, "burst_cycle_time": 0.55, "burst_shot_interval": 0.1,
@@ -73,7 +75,7 @@ const WEAPONS := {
 		"damage": 32.0, "range": 8192.0, "range_modifier": 0.96,
 		"fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.3, "empty_interval": 0.2,
 		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 215.0,
-		"accuracy_base": 0.3, "accuracy_max": 1.0, "accuracy_reset_delay": 1.9,
+		"accuracy_base": 0.3, "accuracy_max": 1.0,
 		"penetration_count": 2, "bullet_type": "556mm",
 		"penetration_power": 35, "penetration_distance": 4000.0,
 		"recoil_degrees": 0.0, "max_speed": 240.0, "automatic": true, "scoped": true,
@@ -83,7 +85,7 @@ const WEAPONS := {
 		"damage": 33.0, "range": 8192.0, "range_modifier": 0.955,
 		"fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.0, "empty_interval": 0.2,
 		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 220.0,
-		"accuracy_base": 0.3, "accuracy_max": 1.0, "accuracy_reset_delay": 2.0,
+		"accuracy_base": 0.3, "accuracy_max": 1.0,
 		"penetration_count": 2, "bullet_type": "556mm",
 		"penetration_power": 35, "penetration_distance": 4000.0,
 		"recoil_degrees": 0.0, "max_speed": 235.0, "max_speed_scoped": 200.0, "automatic": true, "scoped": true,
@@ -144,6 +146,8 @@ var silenced := false
 var accuracy := 0.92
 var _last_shot_spread := 0.0
 var _burst_spread := 0.0
+var _m_b_delay_fire := false
+var _shots_decrease_at := 0.0
 var last_fire_time := -1.0
 var next_fire_time := 0.0
 var action_lock_until := 0.0
@@ -214,13 +218,9 @@ func _process(delta: float) -> void:
 	var now := _now()
 	if _scope_resume_at >= 0.0 and now >= _scope_resume_at:
 		_resume_scope_after_shot()
-	var current_stats: Dictionary = WEAPONS[current_weapon]
-	if _rifle_shots_fired.has(current_weapon):
-		var reset_delay := float(current_stats.get("accuracy_reset_delay", 0.0))
-		if int(_rifle_shots_fired[current_weapon]) > 0 and last_fire_time >= 0.0 and reset_delay > 0.0 and now - last_fire_time >= reset_delay:
-			_rifle_shots_fired[current_weapon] = 0
-			accuracy = float(current_stats.accuracy_start)
-			last_fire_time = -1.0
+	if _m_b_delay_fire and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		release_primary_attack()
+	_decrease_rifle_shots(now)
 	if reload_finishes_at >= 0.0:
 		if not _reload_sound_midpoint_played and now >= _reload_sound_midpoint_at:
 			_reload_sound_midpoint_played = true
@@ -274,10 +274,12 @@ func try_reload() -> bool:
 	if not _viewmodel.play_reload():
 		return false
 	burst_shots_remaining = 0
-	if _rifle_shots_fired.has(current_weapon):
+	if current_weapon in AUTO_ACCURACY_WEAPONS:
 		_rifle_shots_fired[current_weapon] = 0
-		accuracy = float(data.accuracy_start)
-		last_fire_time = -1.0
+		_m_b_delay_fire = false
+		_shots_decrease_at = 0.0
+	elif current_weapon == "g3sg1":
+		accuracy = 0.2
 	reload_finishes_at = now + float(data.reload_time)
 	_reload_sound_midpoint_at = now + float(data.reload_time) * 0.55
 	_reload_sound_midpoint_played = false
@@ -294,6 +296,10 @@ func switch_weapon(value: String) -> bool:
 		return false
 	burst_shots_remaining = 0
 	var old_weapon := current_weapon
+	if old_weapon in AUTO_ACCURACY_WEAPONS:
+		_rifle_shots_fired[old_weapon] = 0
+	_m_b_delay_fire = false
+	_shots_decrease_at = 0.0
 	_scope_enabled = false
 	_scope_level = 0
 	_scope_resume_at = -1.0
@@ -306,6 +312,8 @@ func switch_weapon(value: String) -> bool:
 	burst_mode = false
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
 	last_fire_time = -1.0
+	_m_b_delay_fire = false
+	_shots_decrease_at = 0.0
 	if _rifle_shots_fired.has(current_weapon):
 		_rifle_shots_fired[current_weapon] = 0
 	if not _viewmodel.set_weapon(current_weapon):
@@ -343,6 +351,8 @@ func set_starting_weapon(weapon_name: String) -> bool:
 	silenced = _viewmodel.silenced
 	accuracy = float(stats.accuracy_start)
 	last_fire_time = -1.0
+	_m_b_delay_fire = false
+	_shots_decrease_at = 0.0
 	next_fire_time = 0.0
 	action_lock_until = 0.0
 	reload_finishes_at = -1.0
@@ -712,14 +722,14 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 		hit_registered.emit(target, hitgroup, health_damage, hit_position)
 
 	magazine[current_weapon] = maxi(0, int(magazine[current_weapon]) - 1)
-	if is_rifle and not (current_weapon == "famas" and is_burst_round):
+	if current_weapon in AUTO_ACCURACY_WEAPONS and not (current_weapon == "famas" and is_burst_round):
+		_m_b_delay_fire = true
 		var shots := int(_rifle_shots_fired[current_weapon]) + 1
 		_rifle_shots_fired[current_weapon] = shots
-		if current_weapon in ["ak47", "m4a1", "galil", "famas", "aug", "sg552"]:
-			accuracy = minf(
-				float(shots * shots * shots) / float(data.accuracy_divisor) + float(data.accuracy_base),
-				float(data.accuracy_max)
-			)
+		accuracy = minf(
+			float(shots * shots * shots) / float(data.accuracy_divisor) + float(data.accuracy_base),
+			float(data.accuracy_max)
+		)
 	_viewmodel.play_fire(int(magazine[current_weapon]) == 0)
 	_begin_scope_resume(now)
 	_apply_recoil(float(data.recoil_degrees), is_burst_round)
@@ -1062,6 +1072,31 @@ func _ready_for_action(now: float) -> bool:
 func _emit_ammo() -> void:
 	if WEAPONS.has(current_weapon):
 		ammo_changed.emit(current_weapon, get_magazine(), get_reserve())
+
+
+func release_primary_attack() -> void:
+	if not _m_b_delay_fire:
+		return
+	_m_b_delay_fire = false
+	if current_weapon in AUTO_ACCURACY_WEAPONS:
+		var shots := int(_rifle_shots_fired[current_weapon])
+		if shots > 15:
+			_rifle_shots_fired[current_weapon] = 15
+		_shots_decrease_at = _now() + 0.4
+
+
+func _decrease_rifle_shots(now: float) -> void:
+	if _m_b_delay_fire or current_weapon not in AUTO_ACCURACY_WEAPONS:
+		return
+	var shots := int(_rifle_shots_fired[current_weapon])
+	if shots <= 0 or now <= _shots_decrease_at:
+		return
+	shots -= 1
+	_rifle_shots_fired[current_weapon] = shots
+	_shots_decrease_at = now + 0.0225
+	if shots == 0:
+		# REGAMEDLL_FIXES resets the cached spread when the source shot counter reaches zero.
+		accuracy = float(WEAPONS[current_weapon].accuracy_start)
 
 
 func _decay_recoil(delta: float) -> void:
