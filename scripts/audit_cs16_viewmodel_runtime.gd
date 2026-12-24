@@ -20,9 +20,9 @@ func _run_audit() -> void:
 	for _frame in range(3):
 		await process_frame
 
-	var camera := player.get_node_or_null("Camera3D") as Camera3D
+	var camera := player.get_node_or_null("Camera3D") as CS16PlayerCamera
 	if camera == null:
-		_fail("Live player camera is missing.")
+		_fail("Live player camera is missing its GoldSrc camera controller.")
 		return
 	if camera.cull_mask != (1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER):
 		_fail("First-person camera cull mask must include world, map and viewmodel, but exclude the local body.")
@@ -30,12 +30,21 @@ func _run_audit() -> void:
 	if camera.keep_aspect != Camera3D.KEEP_WIDTH or absf(camera.fov - 90.0) > 0.001:
 		_fail("First-person camera must preserve the original GoldSrc 90-degree horizontal FOV.")
 		return
-	var viewmodel: Node = camera.get_node_or_null("ViewModel")
+	var movement := player as PmoveCharacter3D
+	var expected_camera_y := movement.eye_height + camera.get_bob_units() * 0.025
+	if absf(camera.position.y - expected_camera_y) > 0.001:
+		_fail("First-person camera must follow movement eye height and GoldSrc bob.")
+		return
+	var viewmodel: Node3D = camera.get_node_or_null("ViewModel") as Node3D
 	if viewmodel == null or not bool(viewmodel.get("animation_ready")):
 		_fail("Original CS16 viewmodel did not initialize under the first-person camera.")
 		return
-	if absf(rad_to_deg(viewmodel.rotation.y) - 60.0) > 0.001 or absf(rad_to_deg(viewmodel.rotation.z) - 20.0) > 0.001:
-		_fail("Viewmodel camera pose must use the calibrated 60-degree yaw and 20-degree roll.")
+	if not viewmodel.rotation.is_equal_approx(Vector3.ZERO):
+		_fail("Viewmodel node must not add an unverified camera-space yaw or roll correction.")
+		return
+	var expected_viewmodel_position := Vector3(0.0, 0.025, -camera.get_bob_units() * 0.4 * 0.025)
+	if not viewmodel.position.is_equal_approx(expected_viewmodel_position):
+		_fail("Viewmodel must use the GoldSrc eye-origin and forward-bob placement.")
 		return
 	var imported_model := viewmodel.get("model_instance") as Node3D
 	if imported_model == null or absf(rad_to_deg(imported_model.rotation.y) - 90.0) > 0.001:
@@ -106,7 +115,7 @@ func _run_audit() -> void:
 		_fail("USP idle did not restore after weapon switching.")
 		return
 
-	print("CS16 first-person viewmodel audit passed: camera layers, USP/Glock18 models, idle, fire, empty-fire, reload/reload2, draw, holster and silencer sequences.")
+	print("CS16 first-person viewmodel audit passed: GoldSrc camera/FOV/bob placement, no guessed viewmodel rotation, imported axis conversion, USP/Glock18 models and animation sequences.")
 	player.queue_free()
 	await process_frame
 	quit(0)
