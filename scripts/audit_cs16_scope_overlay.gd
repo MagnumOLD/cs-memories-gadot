@@ -6,6 +6,21 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var sniper_scope := load("res://sprites/original_scope/sniper_scope.tga") as Texture2D
+	if sniper_scope == null or sniper_scope.get_width() != 256 or sniper_scope.get_height() != 256:
+		_fail("Original CS16 sniper scope sprite did not convert/load at its source dimensions.")
+		return
+	for path in [
+		"res://sprites/original_scope/scope_arc.tga",
+		"res://sprites/original_scope/scope_arc_ne.tga",
+		"res://sprites/original_scope/scope_arc_nw.tga",
+		"res://sprites/original_scope/scope_arc_sw.tga",
+	]:
+		var arc_texture := load(path) as Texture2D
+		if arc_texture == null or arc_texture.get_width() != 256 or arc_texture.get_height() != 256:
+			_fail("Original CS16 scope arc texture failed to load: " + path)
+			return
+
 	var overlay := CS16ScopeOverlay.new()
 	get_root().add_child(overlay)
 	overlay.set_scope(true, "awp", 1)
