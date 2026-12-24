@@ -10,6 +10,7 @@ const BUY_MENU_SCRIPT := preload("res://scripts/cs16_buy_menu.gd")
 const GRENADE_CONTROLLER_SCRIPT := preload("res://scripts/cs16_grenade_controller.gd")
 const BOMB_CONTROLLER_SCRIPT := preload("res://scripts/cs16_bomb_controller.gd")
 const ROUND_CONTROLLER_SCRIPT := preload("res://scripts/cs16_round_controller.gd")
+const RADIO_CONTROLLER_SCRIPT := preload("res://scripts/cs16_radio_controller.gd")
 
 # First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
 # GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
@@ -33,6 +34,7 @@ var buy_menu: CS16BuyMenu
 var grenade_controller
 var bomb_controller
 var round_controller
+var radio_controller: CS16RadioController
 
 
 func _ready() -> void:
@@ -93,6 +95,10 @@ func _create_match_and_buy_ui() -> void:
 	buy_menu.configure(match_state, buy_system, weapon_controller,
 		player.get_node("CS16Damageable") as CS16Damageable, player, grenade_controller, bomb_controller, round_controller)
 	buy_menu.team_selected.connect(_on_team_selected)
+	radio_controller = RADIO_CONTROLLER_SCRIPT.new()
+	radio_controller.name = "CS16RadioController"
+	add_child(radio_controller)
+	radio_controller.configure(player, match_state)
 
 
 func _on_team_selected(team_value: int) -> void:
@@ -426,6 +432,12 @@ func _ensure_key_action(action: StringName, keycode: int) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if radio_controller != null and radio_controller.is_menu_open():
+			radio_controller.handle_menu_key(event.keycode)
+			return
+		if event.keycode == KEY_Z and not debug_camera_active and _is_player_alive() and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu == null or not buy_menu.visible_menu) and radio_controller != null:
+			radio_controller.toggle_menu()
+			return
 		if event.keycode == KEY_ESCAPE:
 			if buy_menu != null and buy_menu.visible_menu:
 				buy_menu.hide_menu()
