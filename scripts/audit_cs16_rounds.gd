@@ -89,6 +89,8 @@ func _run_audit() -> void:
 	enemy.queue_free()
 	await process_frame
 
+	# Finish the custom best-of-three test on the next T win.
+	state.rounds_to_win = 2
 	rounds._restart_remaining = 0.0
 	rounds._process(0.0)
 	enemy = CharacterBody3D.new()
@@ -118,6 +120,12 @@ func _run_audit() -> void:
 	bomb._process(0.0)
 	if state.round_active or state.round_winner != CS16MatchState.Team.TERRORISTS:
 		_fail("C4 explosion did not win the round for T after the team was eliminated.")
+		return
+	if not state.match_finished or rounds._restart_remaining >= 0.0 or rounds.get_hud_text().find("МАТЧ ЗАВЕРШЁН") < 0:
+		_fail("Round controller did not stop automatic restarts and show the final match result.")
+		return
+	if state.start_round():
+		_fail("A completed match accepted another round.")
 		return
 
 	preview.queue_free()
