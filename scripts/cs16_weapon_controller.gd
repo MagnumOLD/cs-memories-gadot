@@ -315,6 +315,7 @@ func switch_weapon(value: String) -> bool:
 	silenced = _viewmodel.silenced
 	_player.game_speed_scale = float(WEAPONS[current_weapon].get("max_speed", 240.0)) / 320.0
 	_viewmodel.play_draw()
+	_play_deploy_sound()
 	action_lock_until = now + 0.45
 	next_fire_time = action_lock_until
 	weapon_changed.emit(current_weapon)
@@ -936,6 +937,14 @@ func _finish_reload() -> void:
 	action_lock_until = 0.0
 	_emit_ammo()
 
+
+
+func _play_deploy_sound() -> void:
+	match current_weapon:
+		"m4a1":
+			_play_sound("m4a1_deploy.wav")
+		"awp":
+			_play_sound("awp_deploy.wav")
 
 
 func _play_fire_sound() -> void:
