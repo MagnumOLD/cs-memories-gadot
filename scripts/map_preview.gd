@@ -11,6 +11,7 @@ const GRENADE_CONTROLLER_SCRIPT := preload("res://scripts/cs16_grenade_controlle
 const BOMB_CONTROLLER_SCRIPT := preload("res://scripts/cs16_bomb_controller.gd")
 const ROUND_CONTROLLER_SCRIPT := preload("res://scripts/cs16_round_controller.gd")
 const RADIO_CONTROLLER_SCRIPT := preload("res://scripts/cs16_radio_controller.gd")
+const MAIN_MENU_SCRIPT := preload("res://scripts/cs16_main_menu.gd")
 
 # First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
 # GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
@@ -35,6 +36,7 @@ var grenade_controller
 var bomb_controller
 var round_controller
 var radio_controller: CS16RadioController
+var main_menu: CS16MainMenu
 
 
 func _ready() -> void:
@@ -68,6 +70,11 @@ func _ready() -> void:
 	_setup_buy_zones(map_instance)
 	_create_match_and_buy_ui()
 	_setup_bomb_zones(map_instance)
+	main_menu = MAIN_MENU_SCRIPT.new()
+	main_menu.name = "CS16MainMenu"
+	add_child(main_menu)
+	if buy_menu != null:
+		buy_menu.team_selected.connect(_on_team_selected_start_menu)
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw/plant, RMB secondary, R reload, V cycles grenades, C selects C4, E defuses/picks up, G drops, F1 free-fly.")
@@ -135,6 +142,11 @@ func _on_team_selected(team_value: int) -> void:
 		else:
 			bomb_controller.clear_carried_bomb()
 
+
+
+func _on_team_selected_start_menu(_team_value: int) -> void:
+	if main_menu != null:
+		main_menu.mark_game_started()
 
 
 func _register_player_team(team_value: int) -> void:
@@ -441,6 +453,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE:
 			if buy_menu != null and buy_menu.visible_menu:
 				buy_menu.hide_menu()
+			elif main_menu != null and not main_menu.game_started and main_menu.is_menu_visible():
+				return
 			elif match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 			return
@@ -544,8 +558,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			debug_rotation.x = clampf(debug_rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
 			preview_camera.rotation = debug_rotation
 		else:
-			player.rotation.y -= event.relative.x * 0.0025
-			player.pitch = clampf(player.pitch - event.relative.y * 0.0025,
+			var mouse_sensitivity := main_menu.get_mouse_sensitivity() if main_menu != null else 0.0025
+			player.rotation.y -= event.relative.x * mouse_sensitivity
+			player.pitch = clampf(player.pitch - event.relative.y * mouse_sensitivity,
 					deg_to_rad(-89.0), deg_to_rad(89.0))
 			player_camera.rotation.x = player.pitch + (weapon_controller.get_recoil_pitch() if weapon_controller != null else 0.0)
 
