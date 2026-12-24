@@ -193,7 +193,10 @@ ReGameDLL_CS — не оригинальный закрытый код Valve. Э
 - Прежние индивидуальные `accuracy_reset_delay` были неточным приближением и удалены. Теперь восстановление счётчика следует исходной последовательности.
 - В vanilla-поведении кэшированный `m_flAccuracy` не сбрасывается автоматически при достижении `m_iShotsFired == 0`. Сброс в этом месте находится под `REGAMEDLL_FIXES`; мы его не переносим, чтобы не подменять оригинальное поведение исправлением ReGameDLL. Поэтому первый выстрел после длительной паузы использует прежнюю точность, а затем оружие пересчитывает её внутри Fire.
 - Reload автоматических винтовок сбрасывает `m_iShotsFired` и `m_bDelayFire`, но не выдумывает сброс `m_flAccuracy` или времени последнего выстрела.
+- USP и Glock-18 при успешном Reload возвращают точность к стартовой; G3SG1 возвращает `m_flAccuracy = 0.2`; SG550 сохраняет текущую точность. Время последнего выстрела при Reload сохраняется.
+- У каждого экземпляра оружия свой `m_flLastFire`. Теперь проект хранит timestamp отдельно для каждого оружия и восстанавливает его при holster/deploy; при этом Deploy сбрасывает точность там, где это делает оригинал.
 - G3SG1 при Deploy/Reload получает `m_flAccuracy = 0.2`; spread первого выстрела рассчитывается по этому старому значению, а `G3SG1Fire` обновляет точность после расчёта spread. SG550 также обновляет точность после расчёта spread.
+- Burst follow-up shots Glock-18/FAMAS в оригинале выполняются через `FireRemaining`: используются фиксированный Glock spread и сохранённый FAMAS spread, без повторного обновления обычного shot counter/last-fire state. Проект сохраняет эту отдельную последовательность.
 - Camera punch decay переведён с разных линейных скоростей для оружия на векторное затухание HLSDK: `length -= (10 + length * 0.5) * frame_time`, с сохранением направления.
 
 Реализация и регрессионные проверки:
@@ -204,9 +207,9 @@ ReGameDLL_CS — не оригинальный закрытый код Valve. Э
 - `cfdf9d4`, `8ebcb45` — векторное затухание punch angle.
 - `becfc1a`, `1741889` — moving KickBack при любой ненулевой скорости.
 
-Полная CI-проверка прошла успешно: [workflow run 51505865981](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51505865981). Отдельно собрана Windows portable-версия в [run 51505865869](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51505865869).
+Полная CI-проверка после per-weapon timer, reload и детерминизации penetration audit прошла успешно: [workflow run 51507446391](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51507446391). Windows portable-версия собрана в [run 51507011044](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51507011044), portable project ZIP — в [run 51507446391](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51507446391).
 
-**Статус R2:** первичная сверка spread, shot-count recovery, reload и основных recoil-переходов выполнена и покрыта тестами. Полная проверка всех таймингов, per-weapon last-fire state, переключения режимов и сочетаний движения/прицела остаётся частью дальнейшей сверки.
+**Статус R2:** первичная сверка spread, shot-count recovery, reload, per-weapon last-fire state, burst-последовательностей и основных recoil-переходов выполнена и покрыта тестами. Остаются дополнительные тайминги и сочетания движения/прицела.
 
 ### Движение: vanilla jump и bunnyhop
 
