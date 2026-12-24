@@ -13,7 +13,7 @@ func _initialize() -> void:
 
 func _run_audit() -> void:
 	var sun_ray := MAP_PREVIEW_SCRIPT.goldsrc_sun_ray_direction(43.0, -60.0)
-	var expected_sun_ray := Vector3(-0.55285143, -0.65465367, 0.51554230)
+	var expected_sun_ray := Vector3(-0.365998, -0.866025, 0.341008)
 	if not sun_ray.is_equal_approx(expected_sun_ray):
 		_fail("de_dust2 sun direction no longer matches Valve qrad's light_environment formula.")
 		return
