@@ -223,7 +223,7 @@ func _process(_delta: float) -> void:
 		var weapon_name := weapon_controller.current_weapon.to_upper() if weapon_controller != null else "--"
 		var magazine := weapon_controller.get_magazine() if weapon_controller != null else 0
 		var reserve := weapon_controller.get_reserve() if weapon_controller != null else 0
-		hud_label.text = "%s   HP %d   AP %d   $%d\\n%s   %d/%d\\n%s" % [team_name, health, armor, match_state.money, weapon_name, magazine, reserve, match_state.get_score_text()]
+		hud_label.text = "%s   HP %d   AP %d   $%d\\n%s   %d/%d" % [team_name, health, armor, match_state.money, weapon_name, magazine, reserve]
 		if grenade_controller != null and grenade_controller.has_selected_grenade():
 			var selected: String = grenade_controller.selected_grenade
 			hud_label.text += "\\n%s x%d" % [selected.to_upper(), grenade_controller.get_grenade_count(selected)]
