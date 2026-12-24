@@ -5,9 +5,8 @@ class_name CS16ViewModel
 
 const MAP_VISUAL_LAYER := 2
 const VIEWMODEL_LAYER := 4
-const VIEWMODEL_OFFSET := Vector3(0.3, -0.05, -0.5)
-const VIEWMODEL_YAW_CORRECTION_DEGREES := 60.0
-const VIEWMODEL_ROLL_CORRECTION_DEGREES := 20.0
+const GOLDSRC_UNIT_SCALE := 0.025
+const VIEWMODEL_FORWARD_BOB_SCALE := 0.4
 const WEAPON_SCENES := {
 	"glock18": "res://models/weapons/glock18/viewmodel.scn",
 	"usp": "res://models/weapons/usp/viewmodel.scn",
@@ -33,7 +32,7 @@ var model_instance: Node3D
 var skeleton: Skeleton3D
 var animation_player: AnimationPlayer
 
-var _camera: Camera3D
+var _camera: CS16PlayerCamera
 var _current_action := "idle"
 var _current_action_animation := ""
 var _pending_silenced: Variant = null
@@ -42,19 +41,28 @@ var _silencer_states := {"usp": false, "m4a1": false}
 
 
 func _ready() -> void:
-	_camera = get_parent() as Camera3D
+	_camera = get_parent() as CS16PlayerCamera
 	if _camera == null:
-		push_error("CS16ViewModel must be a child of Camera3D.")
+		push_error("CS16ViewModel must be a child of CS16PlayerCamera.")
 		return
 
-	# The imported MDL root handles the GoldSrc axis conversion. A measured 60-degree
-	# yaw and 20-degree roll reproduce the classic lower-right pistol presentation.
+	# The imported MDL scene already applies the GoldSrc-to-Godot axis conversion.
+	# GoldSrc places the viewmodel at the eye origin; do not add a second camera-space
+	# yaw/roll correction or a guessed screen-space offset.
 	_camera.cull_mask = 1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER
-	position = VIEWMODEL_OFFSET
-	rotation.y = deg_to_rad(VIEWMODEL_YAW_CORRECTION_DEGREES)
-	rotation.z = deg_to_rad(VIEWMODEL_ROLL_CORRECTION_DEGREES)
+	position = Vector3(0.0, GOLDSRC_UNIT_SCALE, 0.0)
+	rotation = Vector3.ZERO
 	if not set_weapon(weapon_name):
 		push_error("Could not initialize CS 1.6 viewmodel: " + weapon_name)
+
+
+func _process(_delta: float) -> void:
+	if _camera == null:
+		return
+	# GoldSrc V_CalcNormalRefdef offsets the gun 0.4 * bob along view-forward.
+	# The camera itself already carries the vertical bob.
+	var bob_units := _camera.get_bob_units()
+	position = Vector3(0.0, GOLDSRC_UNIT_SCALE, -bob_units * VIEWMODEL_FORWARD_BOB_SCALE * GOLDSRC_UNIT_SCALE)
 
 
 func set_weapon(value: String, reset_state: bool = false) -> bool:
