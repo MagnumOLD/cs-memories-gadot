@@ -658,8 +658,8 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 			else:
 				accuracy = recovered_accuracy
 		elif current_weapon == "g3sg1":
-			# G3SG1 multiplies the supplied spread by its newly recovered accuracy inside G3SG1Fire.
-			accuracy = minf((now - last_fire_time) * 0.3 + 0.55, 0.98) if last_fire_time >= 0.0 else 0.98
+			# PrimaryAttack supplies spread from the old accuracy; G3SG1Fire updates m_flAccuracy afterward.
+			accuracy_after_spread = clampf(minf((now - last_fire_time) * 0.3 + 0.55, 0.98) if last_fire_time >= 0.0 else 0.98, float(data.accuracy_min), float(data.accuracy_max))
 		elif current_weapon == "sg550" and last_fire_time >= 0.0:
 			# SG550 receives a spread already scaled by the previous accuracy; it updates accuracy afterward.
 			accuracy_after_spread = clampf(minf((now - last_fire_time) * 0.35 + 0.65, 0.98), float(data.accuracy_min), float(data.accuracy_max))
