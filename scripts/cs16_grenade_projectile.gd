@@ -9,6 +9,7 @@ const SMOKE_LIFETIME := 18.0
 
 var grenade_type := "hegrenade"
 var thrower: CharacterBody3D
+var _last_bounce_sound_at := -1.0
 
 
 func configure(value: String, source: CharacterBody3D) -> void:
@@ -51,9 +52,34 @@ func _ready() -> void:
 
 
 func _on_body_entered(_body: Node) -> void:
-	# RigidBody3D performs the physical bounce; this callback is reserved for
-	# future source-accurate bounce sounds without changing collision response.
-	pass
+	# Keep the engine's physical response intact; only add the original impact cue.
+	if linear_velocity.length() < 0.65:
+		return
+	var now := Time.get_ticks_msec() * 0.001
+	if now - _last_bounce_sound_at < 0.12:
+		return
+	_last_bounce_sound_at = now
+	_play_world_sound("grenade_hit%d.wav" % randi_range(1, 3), -5.0)
+
+
+func _play_world_sound(file_name: String, volume_db: float = -4.0) -> void:
+	var world := get_parent()
+	if world == null:
+		return
+	var stream := load("res://sound/weapons/" + file_name) as AudioStream
+	if stream == null:
+		push_warning("Original CS16 grenade sound is unavailable: " + file_name)
+		return
+	var audio := AudioStreamPlayer3D.new()
+	audio.name = "CS16GrenadeAudio"
+	audio.stream = stream
+	audio.volume_db = volume_db
+	audio.unit_size = 1.0
+	audio.max_distance = 35.0
+	world.add_child(audio)
+	audio.global_position = global_position
+	audio.finished.connect(audio.queue_free)
+	audio.play()
 
 
 func _detonate() -> void:
@@ -61,10 +87,13 @@ func _detonate() -> void:
 		return
 	match grenade_type:
 		"hegrenade":
+			_play_world_sound("hegrenade-%d.wav" % randi_range(1, 2), -2.0)
 			_detonate_he()
 		"flashbang":
+			_play_world_sound("flashbang-%d.wav" % randi_range(1, 2), -3.0)
 			_detonate_flash()
 		"smokegrenade":
+			_play_world_sound("sg_explode.wav", -3.0)
 			_detonate_smoke()
 	queue_free()
 
