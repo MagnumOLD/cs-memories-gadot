@@ -81,6 +81,8 @@ func _physics_process(_delta: float) -> void:
 				_set_phase(PHASE_JUMP_PRESS)
 		PHASE_JUMP_PRESS:
 			if phase_frames >= 1:
+				var expected_jump_velocity := sqrt(2.0 * 800.0 * 45.0) * CONFIG.UNIT_SCALE - 800.0 * CONFIG.UNIT_SCALE / 60.0
+				_check(absf(player.velocity.y - expected_jump_velocity) < 0.02, "jump velocity includes both GoldSrc half-gravity steps around movement")
 				player.jump = false
 				_set_phase(PHASE_JUMP_ASCEND)
 		PHASE_JUMP_ASCEND:
