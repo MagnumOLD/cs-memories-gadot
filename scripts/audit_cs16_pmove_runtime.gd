@@ -16,12 +16,16 @@ const PHASE_AIR_JUMP_ASCEND := 9
 const PHASE_AIR_DUCK := 10
 const PHASE_AIR_UNDUCK := 11
 const PHASE_EDGE := 12
+const PHASE_RAMP := 13
+const PHASE_LADDER := 14
 
 var phase := PHASE_SETTLE
 var phase_frames := 0
 var failures := 0
 var player
 var edge_player
+var ramp_player
+var ladder_player
 var feet_before_air_duck := 0.0
 
 
@@ -52,6 +56,25 @@ func _ready() -> void:
 	add_child(edge_player)
 	edge_player.contacts.unit = CONFIG.UNIT_SCALE
 	edge_player.set_physics_process(false)
+
+	_add_convex_ramp()
+	ramp_player = PLAYER_SCENE.instantiate()
+	ramp_player.config = CONFIG.create()
+	ramp_player.game_speed_scale = 240.0 / 320.0
+	ramp_player.read_input = false
+	ramp_player.move_input = Vector2.ZERO
+	ramp_player.position = Vector3(-30.0, 0.02, -4.5)
+	add_child(ramp_player)
+
+	_add_ladder_area()
+	ladder_player = PLAYER_SCENE.instantiate()
+	ladder_player.config = CONFIG.create()
+	ladder_player.game_speed_scale = 240.0 / 320.0
+	ladder_player.read_input = false
+	ladder_player.move_input = Vector2.ZERO
+	ladder_player.ladder_layers = 4
+	ladder_player.position = Vector3(30.0, 0.02, 0.0)
+	add_child(ladder_player)
 
 
 func _physics_process(_delta: float) -> void:
@@ -137,7 +160,54 @@ func _physics_process(_delta: float) -> void:
 			if phase_frames >= 3:
 				_check(not edge_player._body.has_ground_ahead(Vector3(0.0, 0.0, -1.0), 16.0 * CONFIG.UNIT_SCALE, 34.0 * CONFIG.UNIT_SCALE),
 					"ground-ahead ray detects platform edge")
+				ramp_player.move_input = Vector2(0.0, -1.0)
+				_set_phase(PHASE_RAMP)
+		PHASE_RAMP:
+			if phase_frames >= 60:
+				_check(ramp_player.on_floor, "player remains grounded while traversing a ramp")
+				_check(ramp_player.position.y > 0.8 and ramp_player.position.y < 2.8,
+					"player climbs a 20-degree ramp without snapping or falling")
+				ladder_player.move_input = Vector2(0.0, -1.0)
+				_set_phase(PHASE_LADDER)
+		PHASE_LADDER:
+			if phase_frames >= 12:
+				_check(ladder_player.on_ladder, "ladder Area3D is detected at player waist")
+				_check(ladder_player.position.y > 0.5, "player climbs vertically using GoldSrc ladder movement")
 				_finish()
+
+
+func _add_convex_ramp() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Ramp20Degrees"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var collision := CollisionShape3D.new()
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = PackedVector3Array([
+		Vector3(-5.0, 0.0, -6.0), Vector3(5.0, 0.0, -6.0),
+		Vector3(-5.0, 0.0, -18.0), Vector3(5.0, 0.0, -18.0),
+		Vector3(-5.0, 0.35, -6.0), Vector3(5.0, 0.35, -6.0),
+		Vector3(-5.0, 4.7, -18.0), Vector3(5.0, 4.7, -18.0),
+	])
+	collision.shape = shape
+	body.add_child(collision)
+	body.position = Vector3(-30.0, 0.0, 0.0)
+	add_child(body)
+
+
+func _add_ladder_area() -> void:
+	var area := Area3D.new()
+	area.name = "GoldSrcLadderVolume"
+	area.collision_layer = 4
+	area.collision_mask = 0
+	area.position = Vector3(30.0, 1.0, 0.0)
+	area.set_meta(&"ladder_normal", Vector3(0.0, 0.0, 1.0))
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.0, 3.0, 2.0)
+	collision.shape = shape
+	area.add_child(collision)
+	add_child(area)
 
 
 func _add_box(node_name: String, size: Vector3, position: Vector3) -> void:
@@ -167,6 +237,12 @@ func _check(condition: bool, label: String) -> void:
 
 func _finish() -> void:
 	player.set_physics_process(false)
+	if edge_player != null:
+		edge_player.set_physics_process(false)
+	if ramp_player != null:
+		ramp_player.set_physics_process(false)
+	if ladder_player != null:
+		ladder_player.set_physics_process(false)
 	if failures > 0:
 		push_error("CS16 pmove runtime audit failed with %d error(s)." % failures)
 		get_tree().quit(1)
