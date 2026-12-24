@@ -97,7 +97,7 @@ func _input(event: InputEvent) -> void:
 		if _settings_panel != null and _settings_panel.visible:
 			_close_settings()
 			get_viewport().set_input_as_handled()
-		elif game_started:
+		elif game_started and paused:
 			toggle_pause()
 			get_viewport().set_input_as_handled()
 
