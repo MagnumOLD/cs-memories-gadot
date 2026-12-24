@@ -10,6 +10,7 @@ signal hit_registered(target: Node, hitgroup: int, health_damage: float, hit_pos
 
 const UNIT_SCALE := 0.025
 const AUTO_ACCURACY_WEAPONS := ["ak47", "m4a1", "galil", "famas", "aug", "sg552"]
+const SCOPED_WEAPONS := ["awp", "scout", "g3sg1", "sg550", "aug", "sg552"]
 
 const WEAPONS := {
 	"usp": {
@@ -278,6 +279,7 @@ func try_reload() -> bool:
 		return false
 	if not _viewmodel.play_reload():
 		return false
+	_cancel_scope_for_reload()
 	burst_shots_remaining = 0
 	if current_weapon in AUTO_ACCURACY_WEAPONS:
 		_rifle_shots_fired[current_weapon] = 0
@@ -1085,6 +1087,20 @@ func _ready_for_action(now: float) -> bool:
 func _emit_ammo() -> void:
 	if WEAPONS.has(current_weapon):
 		ammo_changed.emit(current_weapon, get_magazine(), get_reserve())
+
+
+func _cancel_scope_for_reload() -> void:
+	if current_weapon not in SCOPED_WEAPONS:
+		return
+	_scope_enabled = false
+	_scope_level = 0
+	_scope_resume_at = -1.0
+	_scope_resume_fov = 0.0
+	if _camera != null:
+		_camera.fov = _default_camera_fov
+	if _player != null:
+		_player.game_speed_scale = float(WEAPONS[current_weapon].max_speed) / 320.0
+	_update_scope_overlay()
 
 
 func release_primary_attack() -> void:
