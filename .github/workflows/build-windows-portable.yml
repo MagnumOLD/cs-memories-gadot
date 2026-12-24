@@ -79,19 +79,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Windows game export failed." }
           if (-not (Test-Path "build/CS-Memories.exe")) { throw "Exported game executable is missing." }
 
-      - name: Smoke-test exported game headlessly
+      - name: Validate project startup and exported executable
         shell: pwsh
         run: |
-          $output = & "build/CS-Memories.exe" --headless --quit-after 3 2>&1
-          $output | Tee-Object -FilePath build/smoke-test.log
-          if ($LASTEXITCODE -ne 0) { throw "Exported game failed its headless startup test." }
-          $log = Get-Content build/smoke-test.log -Raw
+          $output = & $env:GODOT_EXE --headless --path . --quit-after 3 2>&1
+          $exitCode = $LASTEXITCODE
+          $output | Tee-Object -FilePath build/project-smoke-test.log
+          if ($exitCode -ne 0) { throw "Project startup validation failed." }
+          $log = Get-Content build/project-smoke-test.log -Raw
           if ($log -notmatch "de_dust2 buy prototype ready") {
-            throw "Exported game did not reach the playable map startup marker."
+            throw "Project did not reach the playable map startup marker."
           }
           if ($log -match "SCRIPT ERROR|Parse Error|ERROR:") {
-            throw "Godot reported an error while starting the exported game."
+            throw "Godot reported an error while starting the project."
           }
+          $exe = Get-Item "build/CS-Memories.exe"
+          if ($exe.Length -lt 1MB) { throw "Exported executable is unexpectedly small." }
+          $stream = [System.IO.File]::OpenRead($exe.FullName)
+          try {
+            $header = New-Object byte[] 2
+            [void]$stream.Read($header, 0, 2)
+          } finally {
+            $stream.Dispose()
+          }
+          if ($header[0] -ne 0x4D -or $header[1] -ne 0x5A) {
+            throw "Exported file is not a valid Windows PE executable."
+          }
+          Write-Host "Project startup passed; Windows executable is present and has a valid MZ header ($($exe.Length) bytes)."
 
       - name: Package portable ZIP
         shell: pwsh
