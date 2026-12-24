@@ -5,12 +5,12 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const EXPECTED_WEAPONS := {
 	"usp": {"magazine_size": 12, "max_reserve": 100, "damage": 34.0, "silenced_damage": 30.0, "range_modifier": 0.79, "fire_interval": 0.15, "reload_time": 2.7, "max_speed": 250.0, "penetration_count": 1, "bullet_type": "45acp"},
 	"glock18": {"magazine_size": 20, "max_reserve": 120, "damage": 25.0, "range_modifier": 0.75, "fire_interval": 0.15, "reload_time": 2.2, "max_speed": 250.0, "penetration_count": 1, "bullet_type": "9mm", "recoil_degrees": 0.0, "burst_cycle_time": 0.5, "burst_shot_interval": 0.1},
-	"ak47": {"magazine_size": 30, "max_reserve": 90, "damage": 36.0, "range_modifier": 0.98, "fire_interval": 0.0955, "reload_time": 2.45, "max_speed": 221.0, "penetration_count": 2, "bullet_type": "762mm", "accuracy_divisor": 200.0, "accuracy_reset_delay": 1.9},
-	"m4a1": {"magazine_size": 30, "max_reserve": 90, "damage": 32.0, "silenced_damage": 33.0, "range_modifier": 0.97, "silenced_range_modifier": 0.95, "fire_interval": 0.0875, "reload_time": 3.05, "max_speed": 230.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 220.0, "accuracy_reset_delay": 1.5},
-	"galil": {"magazine_size": 35, "max_reserve": 90, "damage": 30.0, "range_modifier": 0.98, "fire_interval": 0.0875, "reload_time": 2.45, "max_speed": 240.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 200.0, "accuracy_reset_delay": 1.28},
-	"famas": {"magazine_size": 25, "max_reserve": 90, "damage": 30.0, "burst_damage": 34.0, "range_modifier": 0.96, "fire_interval": 0.0825, "reload_time": 3.3, "max_speed": 240.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 215.0, "accuracy_reset_delay": 1.1, "burst_cycle_time": 0.55, "burst_shot_interval": 0.1},
-	"aug": {"magazine_size": 30, "max_reserve": 90, "damage": 32.0, "range_modifier": 0.96, "fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.3, "max_speed": 240.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 215.0, "accuracy_reset_delay": 1.9},
-	"sg552": {"magazine_size": 30, "max_reserve": 90, "damage": 33.0, "range_modifier": 0.955, "fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.0, "max_speed": 235.0, "max_speed_scoped": 200.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 220.0, "accuracy_reset_delay": 2.0},
+	"ak47": {"magazine_size": 30, "max_reserve": 90, "damage": 36.0, "range_modifier": 0.98, "fire_interval": 0.0955, "reload_time": 2.45, "max_speed": 221.0, "penetration_count": 2, "bullet_type": "762mm", "accuracy_divisor": 200.0},
+	"m4a1": {"magazine_size": 30, "max_reserve": 90, "damage": 32.0, "silenced_damage": 33.0, "range_modifier": 0.97, "silenced_range_modifier": 0.95, "fire_interval": 0.0875, "reload_time": 3.05, "max_speed": 230.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 220.0},
+	"galil": {"magazine_size": 35, "max_reserve": 90, "damage": 30.0, "range_modifier": 0.98, "fire_interval": 0.0875, "reload_time": 2.45, "max_speed": 240.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 200.0},
+	"famas": {"magazine_size": 25, "max_reserve": 90, "damage": 30.0, "burst_damage": 34.0, "range_modifier": 0.96, "fire_interval": 0.0825, "reload_time": 3.3, "max_speed": 240.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 215.0, "burst_cycle_time": 0.55, "burst_shot_interval": 0.1},
+	"aug": {"magazine_size": 30, "max_reserve": 90, "damage": 32.0, "range_modifier": 0.96, "fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.3, "max_speed": 240.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 215.0},
+	"sg552": {"magazine_size": 30, "max_reserve": 90, "damage": 33.0, "range_modifier": 0.955, "fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.0, "max_speed": 235.0, "max_speed_scoped": 200.0, "penetration_count": 2, "bullet_type": "556mm", "accuracy_divisor": 220.0},
 	"awp": {"magazine_size": 10, "max_reserve": 30, "damage": 115.0, "range_modifier": 0.99, "fire_interval": 1.45, "reload_time": 2.5, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 3, "bullet_type": "338magnum", "recoil_degrees": 0.0},
 	"scout": {"magazine_size": 10, "max_reserve": 90, "damage": 75.0, "range_modifier": 0.98, "fire_interval": 1.25, "reload_time": 2.0, "max_speed": 260.0, "max_speed_scoped": 220.0, "penetration_count": 3, "bullet_type": "762mm", "recoil_degrees": 0.0},
 	"g3sg1": {"magazine_size": 20, "max_reserve": 90, "damage": 80.0, "range_modifier": 0.98, "fire_interval": 0.25, "reload_time": 3.5, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 3, "bullet_type": "762mm", "accuracy_start": 0.2, "accuracy_max": 0.98},
@@ -230,19 +230,53 @@ func _run_audit() -> void:
 		_fail("GoldSrc punch decay must clamp the remaining recoil magnitude at zero.")
 		return
 
-	# Keep synthetic last_fire_time timestamps positive: -1.0 is the controller sentinel for “never fired”.
-	# The longest rifle recovery delay is 2.0 seconds, so wait until monotonic uptime can represent it.
-	await create_timer(2.1).timeout
+	controller.set_starting_weapon("ak47")
+	controller._rifle_shots_fired["ak47"] = 18
+	controller.accuracy = 1.25
+	controller._m_b_delay_fire = true
+	controller._decrease_rifle_shots(controller._now() + 10.0)
+	if int(controller._rifle_shots_fired["ak47"]) != 18:
+		_fail("GoldSrc shot count must not decay while primary attack is held.")
+		return
+	var release_time := controller._now()
+	controller.release_primary_attack()
+	if controller._m_b_delay_fire or int(controller._rifle_shots_fired["ak47"]) != 15 or controller._shots_decrease_at - release_time < 0.399:
+		_fail("Releasing primary attack must cap the shot count at 15 and start the 0.4-second recovery delay.")
+		return
+	var first_decrease := controller._shots_decrease_at
+	controller._decrease_rifle_shots(first_decrease - 0.001)
+	if int(controller._rifle_shots_fired["ak47"]) != 15:
+		_fail("GoldSrc shot count decreased before the 0.4-second release delay.")
+		return
+	controller._decrease_rifle_shots(first_decrease + 0.001)
+	if int(controller._rifle_shots_fired["ak47"]) != 14 or not _close(controller.accuracy, 1.25):
+		_fail("GoldSrc must decrease one shot every 0.0225 seconds without rewriting cached accuracy on each decrement.")
+		return
+	var second_decrease := controller._shots_decrease_at
+	controller._decrease_rifle_shots(second_decrease + 0.001)
+	if int(controller._rifle_shots_fired["ak47"]) != 13:
+		_fail("GoldSrc shot-count decay interval does not match 0.0225 seconds.")
+		return
+	controller._rifle_shots_fired["ak47"] = 1
+	controller.accuracy = 1.25
+	controller._shots_decrease_at = controller._now() - 0.1
+	controller._decrease_rifle_shots(controller._now())
+	if int(controller._rifle_shots_fired["ak47"]) != 0 or not _close(controller.accuracy, float(CS16WeaponController.WEAPONS["ak47"].accuracy_start)):
+		_fail("Shot-count recovery must restore base accuracy when the final shot expires.")
 
-	for weapon_name in ["ak47", "m4a1", "galil", "famas", "aug", "sg552"]:
-		controller.current_weapon = weapon_name
-		controller._rifle_shots_fired[weapon_name] = 5
-		controller.accuracy = 1.25
-		controller.last_fire_time = controller._now() - float(CS16WeaponController.WEAPONS[weapon_name].accuracy_reset_delay) - 0.1
-		controller._process(0.016)
-		if int(controller._rifle_shots_fired[weapon_name]) != 0 or not _close(controller.accuracy, float(CS16WeaponController.WEAPONS[weapon_name].accuracy_start)) or controller.last_fire_time >= 0.0:
-			_fail("%s idle-reset mismatch: shots=%s accuracy=%s expected=%s last_fire=%s now=%s delay=%s." % [weapon_name, controller._rifle_shots_fired[weapon_name], controller.accuracy, CS16WeaponController.WEAPONS[weapon_name].accuracy_start, controller.last_fire_time, controller._now(), CS16WeaponController.WEAPONS[weapon_name].accuracy_reset_delay])
-			return
+	controller.set_starting_weapon("ak47")
+	controller.magazine["ak47"] = 10
+	controller.reserve["ak47"] = 20
+	controller._rifle_shots_fired["ak47"] = 4
+	controller._m_b_delay_fire = true
+	controller.accuracy = 1.25
+	controller.last_fire_time = controller._now() - 0.2
+	if not controller.try_reload():
+		_fail("AK-47 reload recovery test could not start a reload.")
+		return
+	if int(controller._rifle_shots_fired["ak47"]) != 0 or controller._m_b_delay_fire or not _close(controller.accuracy, 1.25) or controller.last_fire_time < 0.0:
+		_fail("AK-47 reload must reset the source shot counter and delay flag without inventing an accuracy or last-fire reset.")
+		return
 
 	controller.set_starting_weapon("glock18")
 	controller.burst_mode = true
@@ -308,7 +342,7 @@ func _run_audit() -> void:
 
 	player.queue_free()
 	await process_frame
-	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47 recoil/spread, vector punch decay, AWP, SG550, USP/Glock accuracy order, fixed Glock burst spread, stored FAMAS burst spread, rifle recovery and AWP zoom recovery are verified.")
+	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47 recoil/spread, vector punch decay, auto-rifle shot decay/reload state, AWP, SG550, USP/Glock accuracy order and Glock/FAMAS burst spread are verified.")
 	quit(0)
 
 
