@@ -46,6 +46,10 @@ func get_mouse_sensitivity() -> float:
 	return mouse_sensitivity
 
 
+func is_menu_visible() -> bool:
+	return not game_started and ((_main_panel != null and _main_panel.visible) or (_settings_panel != null and _settings_panel.visible))
+
+
 func is_game_paused() -> bool:
 	return paused
 
@@ -92,6 +96,7 @@ func _input(event: InputEvent) -> void:
 	if key_code == KEY_ESCAPE:
 		if _settings_panel != null and _settings_panel.visible:
 			_close_settings()
+			get_viewport().set_input_as_handled()
 		elif game_started:
 			toggle_pause()
 			get_viewport().set_input_as_handled()
