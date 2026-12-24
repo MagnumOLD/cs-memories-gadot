@@ -73,6 +73,7 @@ func _ready() -> void:
 	main_menu = MAIN_MENU_SCRIPT.new()
 	main_menu.name = "CS16MainMenu"
 	add_child(main_menu)
+	main_menu.start_requested.connect(_on_start_requested)
 	if buy_menu != null:
 		buy_menu.team_selected.connect(_on_team_selected_start_menu)
 
@@ -142,6 +143,11 @@ func _on_team_selected(team_value: int) -> void:
 		else:
 			bomb_controller.clear_carried_bomb()
 
+
+
+func _on_start_requested(rules: Dictionary) -> void:
+	if match_state == null or not match_state.configure_rules(rules):
+		push_error("Could not apply the selected CS16 match rules before team selection.")
 
 
 func _on_team_selected_start_menu(_team_value: int) -> void:
