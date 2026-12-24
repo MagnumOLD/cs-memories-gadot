@@ -20,7 +20,6 @@ const STEP_VARIANTS := {
 	"pl_duct": 4,
 	"pl_dirt": 4,
 	"pl_slosh": 4,
-	"pl_tile": 4,
 	"pl_grate": 4,
 	"pl_tile": 5,
 	"pl_swim": 4,
