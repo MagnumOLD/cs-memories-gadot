@@ -60,7 +60,7 @@ const REQUIRED_FILES := [
 	"sg550_clipout.wav",
 	"sg550_clipin.wav",
 	"sg550_boltpull.wav",
-])
+]
 
 
 func _initialize() -> void:
