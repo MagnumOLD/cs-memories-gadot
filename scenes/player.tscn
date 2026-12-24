@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://addons/pmove/pmove_character_3d.gd" id="1_pmove"]
 [ext_resource type="Script" path="res://scripts/cs16_player_visual.gd" id="2_player_visual"]
 [ext_resource type="Script" path="res://scripts/cs16_viewmodel.gd" id="3_viewmodel"]
 [ext_resource type="Script" path="res://scripts/cs16_weapon_controller.gd" id="4_weapon_controller"]
 [ext_resource type="Script" path="res://scripts/cs16_damageable.gd" id="5_damageable"]
+[ext_resource type="Script" path="res://scripts/cs16_player_audio.gd" id="6_player_audio"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_player"]
 size = Vector3(0.8, 1.8, 0.8)
@@ -36,3 +37,6 @@ script = ExtResource("4_weapon_controller")
 
 [node name="CS16Damageable" type="Node" parent="."]
 script = ExtResource("5_damageable")
+
+[node name="PlayerAudio" type="Node" parent="."]
+script = ExtResource("6_player_audio")
