@@ -862,7 +862,7 @@ func _apply_rifle_kickback() -> void:
 	var params: Array[float]
 
 	if current_weapon == "ak47":
-		if horizontal_speed > 0.001:
+		if horizontal_speed > 0.0:
 			params = [1.5, 0.45, 0.225, 0.05, 6.5, 2.5, 7.0]
 		elif not on_floor:
 			params = [2.0, 1.0, 0.5, 0.35, 9.0, 6.0, 5.0]
@@ -871,7 +871,7 @@ func _apply_rifle_kickback() -> void:
 		else:
 			params = [1.0, 0.375, 0.175, 0.0375, 5.75, 1.75, 8.0]
 	elif current_weapon in ["m4a1", "galil"]:
-		if horizontal_speed > 0.001:
+		if horizontal_speed > 0.0:
 			params = [1.0, 0.45, 0.28, 0.045, 3.75, 3.0, 7.0]
 		elif not on_floor:
 			params = [1.2, 0.5, 0.23, 0.15, 5.5, 3.5, 6.0]
@@ -880,7 +880,7 @@ func _apply_rifle_kickback() -> void:
 		else:
 			params = [0.65, 0.35, 0.25, 0.015, 3.5, 2.25, 7.0]
 	elif current_weapon in ["famas", "aug"]:
-		if horizontal_speed > 0.001:
+		if horizontal_speed > 0.0:
 			params = [1.0, 0.45, 0.275, 0.05, 4.0, 2.5, 7.0]
 		elif not on_floor:
 			params = [1.25, 0.45, 0.22, 0.18, 5.5, 4.0, 5.0]
@@ -889,7 +889,7 @@ func _apply_rifle_kickback() -> void:
 		else:
 			params = [0.625, 0.375, 0.25, 0.0125, 3.5, 2.25, 8.0]
 	elif current_weapon == "sg552":
-		if horizontal_speed > 0.001:
+		if horizontal_speed > 0.0:
 			params = [1.0, 0.45, 0.28, 0.04, 4.25, 2.5, 7.0]
 		elif not on_floor:
 			params = [1.25, 0.45, 0.22, 0.18, 6.0, 4.0, 5.0]
