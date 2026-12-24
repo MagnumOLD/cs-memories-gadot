@@ -55,6 +55,7 @@ func _initialize() -> void:
 		return
 	var custom := MATCH_STATE.new()
 	var custom_rules := {
+		"mode": "custom",
 		"starting_money": 3200,
 		"max_money": 18000,
 		"round_time": 90.0,
