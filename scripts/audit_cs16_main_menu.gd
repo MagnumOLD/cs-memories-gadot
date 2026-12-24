@@ -26,6 +26,18 @@ func _run_audit() -> void:
 	if not menu.get("_settings_panel").visible:
 		_fail("Options did not open.")
 		return
+	var fps_changes: Array[bool] = []
+	menu.fps_visibility_changed.connect(func(enabled: bool) -> void:
+		fps_changes.append(enabled)
+	)
+	menu._on_fps_toggled(false)
+	if menu.show_fps or fps_changes != [false] or bool(menu.get("_config").get_value("graphics", "show_fps", true)):
+		_fail("FPS visibility did not disable and persist through Options.")
+		return
+	menu._on_fps_toggled(true)
+	if not menu.show_fps or fps_changes != [false, true] or not bool(menu.get("_config").get_value("graphics", "show_fps", false)):
+		_fail("FPS visibility did not enable and persist through Options.")
+		return
 	menu._on_sfx_volume_changed(0.42)
 	var sfx_bus := AudioServer.get_bus_index("SFX")
 	if sfx_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(sfx_bus)) - 0.42) > 0.001:
