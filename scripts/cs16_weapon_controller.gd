@@ -207,13 +207,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var rifle_recovery := _rifle_shots_fired.has(current_weapon)
-	var recovery_rate := 20.0 if rifle_recovery else 8.0
-	_recoil_pitch = move_toward(_recoil_pitch, 0.0, deg_to_rad(recovery_rate) * delta)
-	_recoil_yaw_degrees = move_toward(_recoil_yaw_degrees, 0.0, recovery_rate * delta)
 	if _camera != null and _player != null:
 		_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 		_camera.rotation.y = -deg_to_rad(_recoil_yaw_degrees)
+	_decay_recoil(delta)
 	var now := _now()
 	if _scope_resume_at >= 0.0 and now >= _scope_resume_at:
 		_resume_scope_after_shot()
@@ -1065,6 +1062,19 @@ func _ready_for_action(now: float) -> bool:
 func _emit_ammo() -> void:
 	if WEAPONS.has(current_weapon):
 		ammo_changed.emit(current_weapon, get_magazine(), get_reserve())
+
+
+func _decay_recoil(delta: float) -> void:
+	# Valve HLSDK V_DropPunchAngle: decay the punch vector by magnitude,
+	# preserving its direction instead of applying weapon-specific linear rates.
+	var recoil := Vector2(rad_to_deg(_recoil_pitch), _recoil_yaw_degrees)
+	var length := recoil.length()
+	if length <= 0.0:
+		return
+	length = maxf(length - (10.0 + length * 0.5) * delta, 0.0)
+	recoil = recoil.normalized() * length
+	_recoil_pitch = deg_to_rad(recoil.x)
+	_recoil_yaw_degrees = recoil.y
 
 
 func _now() -> float:
