@@ -163,3 +163,17 @@ The same reference also confirms that rifle `KickBack` selects moving recoil for
 
 Implementation commits: `3e9c647`, `4ca2ddb`, `f55aaa7`, `1c2501b`, `becfc1a`, `1741889`.
 
+## Expanded PMove regression coverage — 24 December 2026
+
+`scripts/audit_cs16_movement_config.gd` now checks the movement formulas directly against the pinned GoldSrc parameters:
+
+- Ground acceleration rate and the wishspeed ceiling.
+- Air acceleration's 30-Unit addspeed cap while retaining the uncapped wishspeed in the acceleration term.
+- Normal ground friction, doubled edge friction, the 100-Unit stop-speed control, the 0.1-Unit velocity epsilon and the `no_friction` flag.
+- Per-component `sv_maxvelocity` clamping, rather than incorrectly clamping the total velocity vector.
+- Existing crouch transition, duck cancellation, blocked unduck, jump impulse and bunnyhop cap checks remain in the same audit.
+
+The runtime PMove scene also passed its synthetic floor, 16-Unit step, jump, crouch and platform-edge checks. The complete validation workflow passed all 56 steps on commit `3d35c302f8f85d7bb24eb55b808e98dbbf3a1349` (run [51574795922](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51574795922)).
+
+This improves automated coverage; it does **not** establish full vanilla parity on every ramp, surface, ladder or on the real de_dust2 map. Those checks remain open, as does visual validation on the target PC.
+
