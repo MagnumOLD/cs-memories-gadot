@@ -40,6 +40,7 @@ var bomb_controller
 var round_controller
 var radio_controller: CS16RadioController
 var main_menu: CS16MainMenu
+var buy_zone_areas: Array[Area3D] = []
 
 
 func _ready() -> void:
@@ -154,6 +155,7 @@ func _on_team_selected(team_value: int) -> void:
 		push_error("Could not initialize the selected team's classic player model: " + starting_model)
 		return
 	_register_player_team(team_value)
+	call_deferred("_sync_player_buy_zone_membership")
 	if bomb_controller != null:
 		if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS:
 			bomb_controller.assign_bomb(player)
@@ -256,14 +258,35 @@ func _setup_buy_zones(node: Node) -> void:
 		var volume := node.get_node_or_null("Volume") as Area3D
 		if volume != null and team_value in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
 			volume.collision_layer = 0
-			volume.collision_mask = 2
+			volume.collision_mask = player.collision_layer if player != null else 0
 			volume.monitoring = true
 			volume.monitorable = true
 			volume.body_entered.connect(_on_buy_zone_entered.bind(team_value))
 			volume.body_exited.connect(_on_buy_zone_exited.bind(team_value))
-			print("Enabled original buy zone: ", node.name, " team=", team_value)
+			buy_zone_areas.append(volume)
+			print("Enabled original buy zone: ", node.name, " team=", team_value, " player_layer=", player.collision_layer if player != null else 0)
 	for child in node.get_children():
 		_setup_buy_zones(child)
+
+
+func _sync_player_buy_zone_membership() -> void:
+	if player == null or buy_system == null:
+		return
+	await get_tree().physics_frame
+	for volume in buy_zone_areas:
+		if not is_instance_valid(volume) or not volume.monitoring:
+			continue
+		if volume.get_overlapping_bodies().has(player):
+			var entity: Dictionary = volume.get_parent().get_meta("entity", {})
+			var team_value := int(entity.get("team", "0"))
+			if team_value in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
+				buy_system.set_buy_zone(team_value, true)
+				if buy_menu != null and buy_menu.visible_menu:
+					buy_menu.call("_refresh_items")
+				return
+	buy_system.set_buy_zone(0, false)
+	if buy_menu != null and buy_menu.visible_menu:
+		buy_menu.call("_refresh_items")
 
 
 func _on_buy_zone_entered(body: Node3D, team_value: int) -> void:
