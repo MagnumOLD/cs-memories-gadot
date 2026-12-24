@@ -192,9 +192,10 @@ ReGameDLL_CS — не оригинальный закрытый код Valve. Э
 - Для шести автоматических винтовок (`AK47`, `M4A1`, `Galil`, `FAMAS`, `AUG`, `SG552`) оригинал использует `m_bDelayFire`: после отпускания атаки ждёт 0.4 секунды, затем уменьшает `m_iShotsFired` на единицу каждые 0.0225 секунды; при отпускании счётчик ограничивается 15.
 - Прежние индивидуальные `accuracy_reset_delay` были неточным приближением и удалены. Теперь восстановление счётчика следует исходной последовательности.
 - В vanilla-поведении кэшированный `m_flAccuracy` не сбрасывается автоматически при достижении `m_iShotsFired == 0`. Сброс в этом месте находится под `REGAMEDLL_FIXES`; мы его не переносим, чтобы не подменять оригинальное поведение исправлением ReGameDLL. Поэтому первый выстрел после длительной паузы использует прежнюю точность, а затем оружие пересчитывает её внутри Fire.
-- Reload автоматических винтовок сбрасывает `m_iShotsFired` и `m_bDelayFire`, но не выдумывает сброс `m_flAccuracy` или времени последнего выстрела.
+- Reload автоматических винтовок сбрасывает `m_iShotsFired` и `m_bDelayFire`, а также точность по конкретному оружию: AK47/M4A1/Galil/SG552 → `0.2`; FAMAS/AUG → `0.0`.
 - USP и Glock-18 при успешном Reload возвращают точность к стартовой; G3SG1 возвращает `m_flAccuracy = 0.2`; SG550 сохраняет текущую точность. Время последнего выстрела при Reload сохраняется.
 - У каждого экземпляра оружия свой `m_flLastFire`. Теперь проект хранит timestamp отдельно для каждого оружия и восстанавливает его при holster/deploy; при этом Deploy сбрасывает точность там, где это делает оригинал.
+- Reload автоматически снимает прицел у AWP, Scout, G3SG1, SG550, AUG и SG552; также отменяется отложенное возвращение зума после выстрела AWP/Scout.
 - G3SG1 при Deploy/Reload получает `m_flAccuracy = 0.2`; spread первого выстрела рассчитывается по этому старому значению, а `G3SG1Fire` обновляет точность после расчёта spread. SG550 также обновляет точность после расчёта spread.
 - Burst follow-up shots Glock-18/FAMAS в оригинале выполняются через `FireRemaining`: используются фиксированный Glock spread и сохранённый FAMAS spread, без повторного обновления обычного shot counter/last-fire state. Проект сохраняет эту отдельную последовательность.
 - Camera punch decay переведён с разных линейных скоростей для оружия на векторное затухание HLSDK: `length -= (10 + length * 0.5) * frame_time`, с сохранением направления.
@@ -202,12 +203,15 @@ ReGameDLL_CS — не оригинальный закрытый код Valve. Э
 Реализация и регрессионные проверки:
 
 - `2b0745b`, `26ab942` — shot-count recovery и reload state автоматических винтовок.
+- `d8af99c`, `d0657ec` — отдельные last-fire timestamps и проверка holster/deploy.
+- `f51c1ab`, `980d863` — точные reload accuracy reset для всех автоматических винтовок.
+- `86a0274`, `a57c5ad` — снятие прицела при Reload и проверки всех scoped weapons.
 - `b93e1d9`, `f811a94` — сохранение vanilla cached accuracy и проверка первого выстрела после idle.
 - `ec9a4af`, `aa52e31` — порядок обновления точности G3SG1.
 - `cfdf9d4`, `8ebcb45` — векторное затухание punch angle.
 - `becfc1a`, `1741889` — moving KickBack при любой ненулевой скорости.
 
-Полная CI-проверка после per-weapon timer, reload и детерминизации penetration audit прошла успешно: [workflow run 51507446391](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51507446391). Windows portable-версия собрана в [run 51507011044](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51507011044), portable project ZIP — в [run 51507446391](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51507446391).
+Полная CI-проверка после per-weapon timer, source-specific reload и scope cancellation прошла успешно: [workflow run 51508522032](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51508522032). Windows portable-версия собрана в [run 51508521998](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51508521998), portable project ZIP — в [run 51508522013](https://github.com/MagnumOLD/cs-memories-gadot/actions/runs/51508522013).
 
 **Статус R2:** первичная сверка spread, shot-count recovery, reload, per-weapon last-fire state, burst-последовательностей и основных recoil-переходов выполнена и покрыта тестами. Остаются дополнительные тайминги и сочетания движения/прицела.
 
