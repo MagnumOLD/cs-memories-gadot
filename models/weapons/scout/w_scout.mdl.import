@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://clqle0wbbptgs"
+path="res://.godot/imported/w_scout.mdl-97d2a8fc44b5c1f079c950e4a04223e5.scn"
+
+[deps]
+
+source_file="res://models/weapons/scout/w_scout.mdl"
+dest_files=["res://.godot/imported/w_scout.mdl-97d2a8fc44b5c1f079c950e4a04223e5.scn"]
+
+[params]
+
+scale_factor=0.025
