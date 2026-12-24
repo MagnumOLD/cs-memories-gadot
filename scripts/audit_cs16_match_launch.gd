@@ -1,7 +1,7 @@
 extends SceneTree
-## End-to-end audit for the actual playable scene's main-menu-to-de_dust2 flow.
+## End-to-end audit of menu-only startup, local match creation and disconnect cleanup.
 
-const GAME_SCENE := preload("res://scenes/de_dust2_preview.tscn")
+const APP_SCENE := preload("res://scenes/main_menu.tscn")
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
 
 
@@ -10,43 +10,41 @@ func _initialize() -> void:
 
 
 func _run_audit() -> void:
-	var game := GAME_SCENE.instantiate()
-	if game == null:
-		_fail("Could not instantiate the playable de_dust2 scene.")
+	var app := APP_SCENE.instantiate()
+	root.add_child(app)
+	await process_frame
+	await process_frame
+	var menu := app.get("menu") as CS16MainMenu
+	if menu == null or not menu.is_menu_visible():
+		_fail("Application did not start in the standalone main menu.")
 		return
-	root.add_child(game)
+	if app.get("game_session") != null:
+		_fail("Gameplay scene was loaded before the user selected NEW GAME.")
+		return
+	var exit_button := menu.find_child("ExitButton", true, false) as Button
+	if exit_button == null or exit_button.text != "QUIT":
+		_fail("Main menu does not expose QUIT.")
+		return
+	menu._on_start_pressed()
+	menu._start_classic_match()
 	await process_frame
 	await process_frame
-
+	var game := app.get("game_session") as Node3D
+	if game == null:
+		_fail("START did not create a gameplay scene.")
+		return
 	var map_instance := game.get("map_instance") as Node3D
-	var menu := game.get("main_menu") as CS16MainMenu
 	var buy_menu := game.get("buy_menu") as CS16BuyMenu
 	var match_state := game.get("match_state") as CS16MatchState
-	if map_instance == null or not is_instance_valid(map_instance) or not map_instance.is_inside_tree():
-		_fail("The authored de_dust2 map was not loaded into the playable scene.")
-		return
-	if menu == null or buy_menu == null or match_state == null:
-		_fail("The main menu, team-selection menu or match state was not initialized.")
-		return
-
-	var exit_button := menu.get_node_or_null("MenuBackdrop/MenuCenter/MainPanel/MainMenuContent/ExitButton") as Button
-	if exit_button == null or exit_button.text != "ВЫХОД ИЗ ИГРЫ":
-		_fail("The main menu does not expose its exit-game button.")
-		return
-	if buy_menu.get("team_panel").visible:
-		_fail("Team selection should not appear before the player starts a match.")
-
-	menu.call("_start_classic_match")
-	await process_frame
-	var team_panel := buy_menu.get("team_panel") as Control
-	if menu.get("_backdrop").visible or team_panel == null or not team_panel.visible:
-		_fail("Classic match selection did not reveal the CT/T team selector.")
-		return
-	if buy_menu.layer <= menu.layer:
-		_fail("The CT/T selector is not layered above the main menu.")
+	if map_instance == null or not map_instance.is_inside_tree() or buy_menu == null or match_state == null:
+		_fail("de_dust2, team selector or match state was not initialized.")
 		return
 	if not map_instance.is_visible_in_tree():
-		_fail("The authored de_dust2 map is hidden after selecting classic match.")
+		_fail("de_dust2 is hidden after START.")
+		return
+	var team_panel := buy_menu.get("team_panel") as Control
+	if team_panel == null or not team_panel.visible:
+		_fail("CT/T selection did not appear after START.")
 		return
 	var visible_meshes := 0
 	for candidate in map_instance.find_children("*", "MeshInstance3D", true, false):
@@ -54,39 +52,32 @@ func _run_audit() -> void:
 		if mesh_instance != null and mesh_instance.mesh != null and mesh_instance.is_visible_in_tree():
 			visible_meshes += 1
 	if visible_meshes == 0:
-		_fail("The loaded de_dust2 scene has no visible map mesh geometry; the game would show only the player viewmodel.")
+		_fail("Loaded de_dust2 has no visible map geometry.")
 		return
-
 	buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
 	await process_frame
 	if match_state.team != MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS or not match_state.round_active:
 		_fail("Selecting CT did not start the first classic round.")
 		return
-	if not menu.game_started or team_panel.visible:
-		_fail("The game did not leave the menu and enter the playable match.")
-		return
 	var player := game.get("player") as CharacterBody3D
 	if player == null or not player.is_physics_processing():
-		_fail("The player was not activated after CT selection.")
+		_fail("Player did not activate after CT selection.")
 		return
-	var player_camera := player.get_node_or_null("Camera3D") as Camera3D
-	if player_camera == null:
-		_fail("The player has no first-person camera.")
+	var camera := player.get_node_or_null("Camera3D") as Camera3D
+	if camera == null or not camera.get_cull_mask_value(2) or not camera.get_cull_mask_value(3) or camera.get_cull_mask_value(4):
+		_fail("First-person camera layer configuration is incorrect.")
 		return
-	if not player_camera.get_cull_mask_value(2):
-		_fail("The first-person camera culls the de_dust2 world geometry on visual layer 2.")
+	menu.return_to_main_menu()
+	await process_frame
+	await process_frame
+	if app.get("game_session") != null or not menu.is_menu_visible():
+		_fail("DISCONNECT did not free gameplay and restore the main menu.")
 		return
-	if not player_camera.get_cull_mask_value(3):
-		_fail("The first-person camera does not render the weapon viewmodel on visual layer 3.")
-		return
-	if player_camera.get_cull_mask_value(4):
-		_fail("The first-person camera renders the local third-person body on visual layer 4.")
-		return
-
-	print("CS16 match launch audit passed: exit button, loaded de_dust2, classic mode, CT selection and first round.")
+	print("CS16 match launch audit passed: menu-only startup, de_dust2 creation, CT round and full disconnect cleanup.")
 	quit(0)
 
 
 func _fail(message: String) -> void:
 	push_error(message)
+	paused = false
 	quit(1)
