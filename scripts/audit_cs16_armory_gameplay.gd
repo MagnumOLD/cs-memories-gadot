@@ -138,6 +138,10 @@ func _run_audit() -> void:
 			if not controller.try_secondary() or camera.fov >= initial_fov:
 				_fail(weapon + " scope did not enter its first zoom level.")
 				return
+			var expected_scoped_speed := float(stats.get("max_speed_scoped", stats.max_speed))
+			if absf(float(player.game_speed_scale) - expected_scoped_speed / 320.0) > 0.001:
+				_fail(weapon + " scoped movement speed does not match the ReGameDLL reference.")
+				return
 			controller.set("action_lock_until", 0.0)
 			controller.set("next_fire_time", 0.0)
 			if not controller.try_fire():
@@ -147,10 +151,11 @@ func _run_audit() -> void:
 			if absf(scoped_interval - float(stats.get("scoped_fire_interval", EXPECTED_FIRE_INTERVALS[weapon]))) > 0.0001:
 				_fail(weapon + " scoped fire interval differs from its original profile.")
 				return
-			var expected_scoped_speed := float(stats.get("max_speed_scoped", stats.max_speed))
-			if absf(float(player.game_speed_scale) - expected_scoped_speed / 320.0) > 0.001:
-				_fail(weapon + " scoped movement speed does not match the ReGameDLL reference.")
-				return
+			# AWP and Scout briefly un-scope after firing; advance that real resume
+			# transition before testing the remaining scope-level cycle.
+			if weapon in ["awp", "scout"]:
+				controller.set("_scope_resume_at", 0.0)
+				controller.call("_process", 0.0)
 			for step in range(1, scope_steps):
 				controller.set("action_lock_until", 0.0)
 				controller.set("next_fire_time", 0.0)
