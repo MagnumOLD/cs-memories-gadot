@@ -169,6 +169,7 @@ func _run_audit() -> void:
 	controller.accuracy = 0.92
 	var usp_fire_time := controller._now()
 	controller.last_fire_time = usp_fire_time - 0.1
+	controller._last_fire_times["usp"] = controller.last_fire_time
 	controller.next_fire_time = usp_fire_time - 1.0
 	if not controller.try_fire():
 		_fail("USP accuracy-order test could not fire.")
@@ -182,6 +183,7 @@ func _run_audit() -> void:
 	controller.accuracy = 0.9
 	var glock_fire_time := controller._now()
 	controller.last_fire_time = glock_fire_time - 0.1
+	controller._last_fire_times["glock18"] = controller.last_fire_time
 	controller.next_fire_time = glock_fire_time - 1.0
 	if not controller.try_fire():
 		_fail("Glock-18 accuracy-order test could not fire.")
@@ -195,6 +197,7 @@ func _run_audit() -> void:
 	controller.accuracy = 0.9
 	var sg550_fire_time := controller._now()
 	controller.last_fire_time = sg550_fire_time - 0.1
+	controller._last_fire_times["sg550"] = controller.last_fire_time
 	controller.next_fire_time = sg550_fire_time - 1.0
 	if not controller.try_fire():
 		_fail("SG550 accuracy-order test could not fire.")
@@ -287,12 +290,21 @@ func _run_audit() -> void:
 	controller.accuracy = 0.98
 	var g3_fire_time := controller._now()
 	controller.last_fire_time = g3_fire_time - 0.1
+	controller._last_fire_times["g3sg1"] = controller.last_fire_time
 	controller.next_fire_time = g3_fire_time - 1.0
 	if not controller.try_fire():
 		_fail("G3SG1 recovered-accuracy test could not fire.")
 		return
 	if not _close(controller._last_shot_spread, 0.055 * (1.0 - 0.98) + 0.025) or not _close(controller.accuracy, 0.58):
 		_fail("G3SG1 must use pre-shot accuracy for spread and apply the 0.55 + elapsed × 0.3 recovery afterward.")
+		return
+
+	controller.set_starting_weapon("usp")
+	controller.owned_weapons = ["usp", "glock18"]
+	var stored_usp_fire_time := controller._now() - 0.1
+	controller._last_fire_times["usp"] = stored_usp_fire_time
+	if not controller.switch_weapon("glock18") or not controller.switch_weapon("usp") or not _close(controller.last_fire_time, stored_usp_fire_time):
+		_fail("Each weapon instance must retain its own last-fire timestamp across holster/deploy.")
 		return
 
 	controller.set_starting_weapon("ak47")
@@ -302,6 +314,7 @@ func _run_audit() -> void:
 	controller._m_b_delay_fire = true
 	controller.accuracy = 1.25
 	controller.last_fire_time = controller._now() - 0.2
+	controller._last_fire_times["ak47"] = controller.last_fire_time
 	if not controller.try_reload():
 		_fail("AK-47 reload recovery test could not start a reload.")
 		return
