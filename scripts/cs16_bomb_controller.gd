@@ -321,7 +321,7 @@ func _play_world_sound(file_name: String, volume_db: float = -3.0) -> void:
 	audio.unit_size = 1.0
 	audio.max_distance = 45.0
 	world.add_child(audio)
-	audio.global_position = planted_position if bomb_state in [BombState.PLANTED, BombState.DEFUSING, BombState.EXPLODED, BombState.DEFUSED] else (player.global_position if player != null else global_position)
+	audio.global_position = planted_position if bomb_state in [BombState.PLANTED, BombState.DEFUSING, BombState.EXPLODED, BombState.DEFUSED] else (player.global_position if player != null else Vector3.ZERO)
 	audio.finished.connect(audio.queue_free)
 	audio.play()
 
