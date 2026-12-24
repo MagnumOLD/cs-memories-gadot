@@ -40,7 +40,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $editorUrl = "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_win64_console.exe.zip"
+          $editorUrl = "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip"
           $templatesUrl = "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz"
           Invoke-WebRequest -Uri $editorUrl -OutFile godot-editor.zip
           Invoke-WebRequest -Uri $templatesUrl -OutFile export-templates.tpz
