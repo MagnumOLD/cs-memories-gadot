@@ -40,13 +40,16 @@ func _run_audit() -> void:
 	if not player.is_physics_processing():
 		_fail("Player physics did not activate after team selection.")
 		return
+	await physics_frame
 	var buyzone := preview.get_node_or_null("de_dust2/func_buyzone_29/Volume") as Area3D
-	if buyzone == null or not buyzone.monitoring or buyzone.collision_mask != 2:
-		_fail("Original CT buyzone Area3D was not enabled for player detection.")
+	if buyzone == null or not buyzone.monitoring or (buyzone.collision_mask & player.collision_layer) == 0:
+		_fail("Original CT buyzone Area3D is not configured to detect the player's collision layer.")
 		return
-	buyzone.emit_signal("body_entered", player)
+	if not buyzone.get_overlapping_bodies().has(player):
+		_fail("Player did not physically overlap the original CT buyzone after spawning.")
+		return
 	if not purchases.in_buy_zone or purchases.buy_zone_team != CT:
-		_fail("Original CT buyzone signal did not enable purchases.")
+		_fail("Entering the original CT buyzone did not enable purchases.")
 		return
 	var buy_key := InputEventKey.new()
 	buy_key.keycode = KEY_B
@@ -58,7 +61,15 @@ func _run_audit() -> void:
 	# Use a controlled balance to verify the exact $3100 purchase deduction.
 	state.money = 800
 	state.add_money(4000)
-	menu.call("_purchase", "m4a1")
+	menu.call("_select_category", "rifles")
+	if menu.item_list.get_child_count() == 0:
+		_fail("The rifle category did not populate purchase buttons.")
+		return
+	var m4_button := menu.item_list.get_child(0).get_child(1) as Button
+	if m4_button == null or m4_button.disabled:
+		_fail("The M4A1 purchase button is disabled despite an active buy zone and sufficient money.")
+		return
+	m4_button.pressed.emit()
 	if controller.current_weapon != "m4a1" or state.money != 1700:
 		_fail("Buy menu did not purchase and equip M4A1 for $3100.")
 		return
