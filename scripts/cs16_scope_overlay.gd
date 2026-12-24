@@ -7,11 +7,14 @@ var _weapon_name := ""
 var _scope_level := 0
 var _mask_material: ShaderMaterial
 var _mask_rect: ColorRect
+var _sniper_scope_texture: Texture2D
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	visible = false
+	_sniper_scope_texture = load("res://sprites/original_scope/sniper_scope.tga") as Texture2D
 	var shader := Shader.new()
 	shader.code = """
 shader_type canvas_item;
@@ -62,17 +65,16 @@ func _draw() -> void:
 	var center := size * 0.5
 	var is_sniper := _weapon_name in ["awp", "scout", "g3sg1", "sg550"]
 	if is_sniper:
-		var radius := minf(size.x, size.y) * 0.48
-		var ring_color := Color(0.035, 0.035, 0.035, 1.0)
-		draw_arc(center, radius, 0.0, TAU, 128, ring_color, 2.0, true)
-		var reticle := Color(0.04, 0.04, 0.04, 0.92)
-		var gap := 5.0
-		var reach := radius * 0.9
-		draw_line(Vector2(center.x, center.y - reach), Vector2(center.x, center.y - gap), reticle, 1.0, true)
-		draw_line(Vector2(center.x, center.y + gap), Vector2(center.x, center.y + reach), reticle, 1.0, true)
-		draw_line(Vector2(center.x - reach, center.y), Vector2(center.x - gap, center.y), reticle, 1.0, true)
-		draw_line(Vector2(center.x + gap, center.y), Vector2(center.x + reach, center.y), reticle, 1.0, true)
-		draw_circle(center, 1.25, reticle)
+		if _sniper_scope_texture != null:
+			var reticle_size := Vector2(256.0, 256.0)
+			draw_texture_rect(_sniper_scope_texture, Rect2(center - reticle_size * 0.5, reticle_size), false)
+		else:
+			push_warning("Original CS16 sniper scope sprite is unavailable; using the fallback reticle.")
+			var reticle := Color(0.04, 0.04, 0.04, 0.92)
+			draw_line(Vector2(center.x, center.y - 115.0), Vector2(center.x, center.y - 5.0), reticle, 1.0, true)
+			draw_line(Vector2(center.x, center.y + 5.0), Vector2(center.x, center.y + 115.0), reticle, 1.0, true)
+			draw_line(Vector2(center.x - 115.0, center.y), Vector2(center.x - 5.0, center.y), reticle, 1.0, true)
+			draw_line(Vector2(center.x + 5.0, center.y), Vector2(center.x + 115.0, center.y), reticle, 1.0, true)
 	else:
 		var reticle := Color(0.72, 0.9, 0.58, 0.95)
 		var gap := 4.0
