@@ -21,6 +21,8 @@ var master_volume := 0.8
 var sfx_volume := 1.0
 var fullscreen := false
 var vsync_enabled := true
+var resolution := Vector2i(1920, 1080)
+var _resolution_selector: OptionButton
 var game_started := false
 var paused := false
 
@@ -295,7 +297,9 @@ func _build_mode_panels(center: Control) -> void:
 	mode_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	server_box.add_child(mode_hint)
 	server_box.add_spacer(false)
-	server_box.add_child(_make_button("START", _start_classic_match, true))
+	var start_server_button := _make_button("START", _start_classic_match, true)
+	start_server_button.name = "StartServerButton"
+	server_box.add_child(start_server_button)
 	server_box.add_child(_make_button("CANCEL", _back_to_main))
 	_mode_panel.visible = false
 
@@ -352,6 +356,22 @@ func _build_settings_content() -> void:
 	fullscreen_toggle.button_pressed = fullscreen
 	fullscreen_toggle.toggled.connect(_on_fullscreen_toggled)
 	_settings_body.add_child(fullscreen_toggle)
+	var resolution_row := HBoxContainer.new()
+	_settings_body.add_child(resolution_row)
+	var resolution_label := Label.new()
+	resolution_label.text = "Разрешение окна"
+	resolution_label.custom_minimum_size = Vector2(170.0, 0.0)
+	resolution_row.add_child(resolution_label)
+	_resolution_selector = OptionButton.new()
+	_resolution_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for size in [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		_resolution_selector.add_item("%d × %d" % [size.x, size.y])
+		if size == resolution:
+			_resolution_selector.select(_resolution_selector.item_count - 1)
+	if _resolution_selector.selected < 0:
+		_resolution_selector.select(2)
+	_resolution_selector.item_selected.connect(_on_resolution_selected)
+	resolution_row.add_child(_resolution_selector)
 	var vsync_toggle := CheckButton.new()
 	vsync_toggle.text = "Вертикальная синхронизация"
 	vsync_toggle.button_pressed = vsync_enabled
@@ -457,7 +477,7 @@ func _on_start_pressed() -> void:
 	_main_panel.visible = false
 	_mode_panel.visible = true
 	_custom_panel.visible = false
-	var start_button := _mode_panel.find_child("START", true, false) as Button
+	var start_button := _mode_panel.find_child("StartServerButton", true, false) as Button
 	if start_button != null:
 		start_button.grab_focus()
 
@@ -568,6 +588,15 @@ func _action_label(action: StringName) -> String:
 	return String(labels.get(String(action), String(action)))
 
 
+func _on_resolution_selected(index: int) -> void:
+	var sizes := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+	if index < 0 or index >= sizes.size():
+		return
+	resolution = sizes[index]
+	_apply_display_settings()
+	_save_settings()
+
+
 func _on_fullscreen_toggled(enabled: bool) -> void:
 	fullscreen = enabled
 	_apply_display_settings()
@@ -602,6 +631,8 @@ func _apply_display_settings() -> void:
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
+	if not fullscreen:
+		DisplayServer.window_set_size(resolution)
 
 
 func _ensure_sfx_bus() -> int:
@@ -629,6 +660,7 @@ func _load_settings() -> void:
 	sfx_volume = clampf(float(_config.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
 	vsync_enabled = bool(_config.get_value("graphics", "vsync", true))
+	resolution = _config.get_value("graphics", "resolution", Vector2i(1920, 1080))
 	for rule_key in custom_rules:
 		custom_rules[rule_key] = int(_config.get_value("match", rule_key, custom_rules[rule_key]))
 	for action in DEFAULT_KEYS:
@@ -648,6 +680,7 @@ func _save_settings() -> void:
 	_config.set_value("audio", "sfx_volume", sfx_volume)
 	_config.set_value("graphics", "fullscreen", fullscreen)
 	_config.set_value("graphics", "vsync", vsync_enabled)
+	_config.set_value("graphics", "resolution", resolution)
 	for rule_key in custom_rules:
 		_config.set_value("match", rule_key, custom_rules[rule_key])
 	for action in DEFAULT_KEYS:
