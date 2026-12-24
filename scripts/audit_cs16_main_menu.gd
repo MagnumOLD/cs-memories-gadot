@@ -87,6 +87,10 @@ func _run_audit() -> void:
 	if start_request_count[0] != 2 or emitted_rules[0].get("mode") != "classic" or menu.is_menu_visible():
 		_fail("Classic match selection did not close the selector and emit classic rules.")
 		return
+	menu.begin_match_setup()
+	if menu._backdrop.visible or menu.is_menu_visible():
+		_fail("Match setup did not dismiss the main-menu backdrop and panels.")
+		return
 	menu.mark_game_started()
 	if menu.is_menu_visible():
 		_fail("Main menu remained visible after starting the game.")
