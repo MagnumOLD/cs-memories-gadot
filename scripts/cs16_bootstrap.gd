@@ -16,6 +16,7 @@ func _ready() -> void:
 	menu.start_requested.connect(_start_game)
 	menu.disconnect_requested.connect(_disconnect_game)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	print("CS Memories main menu ready; gameplay scene deferred until START.")
 
 
 func _start_game(rules: Dictionary) -> void:
