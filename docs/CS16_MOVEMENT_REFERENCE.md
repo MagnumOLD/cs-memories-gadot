@@ -148,3 +148,18 @@ GoldSrc player origin находится в центре standing hull, а `Pmov
 ## Проверка скорости для каждого оружия
 
 `scripts/audit_cs16_weapon_movement.gd` проверяет все 12 игровых оружий по значениям GoldSrc maxspeed, подтверждает применение скорости к живому контроллеру игрока, проверяет ходьбу, диагональное движение и приседание, а также scoped maxspeed и возврат к обычной скорости после выхода из прицела. Этот аудит запускается в validation workflow отдельно от конфигурационных PMove-тестов.
+
+
+## Vanilla GoldSrc jump and bunnyhop parity
+
+For the CS 1.6 target, use the pinned Valve HLSDK behavior rather than changed ReGameDLL_CS constants.
+
+- Vanilla `PM_PreventMegaBunnyJumping`: threshold is 1.7 × active maxspeed; above it, velocity is scaled by (threshold / speed) × 0.65. The cap runs before the vertical jump impulse.
+- ReGameDLL_CS changes the constants to 1.2 and 0.8; those values are not used for vanilla parity.
+- Jump gravity is split: half-step before movement, half-step after movement. Ground movement zeroes vertical velocity before its ground trace.
+- Runtime tests now check the first-frame vertical jump velocity and the bunnyhop threshold/cap.
+
+The same reference also confirms that rifle `KickBack` selects moving recoil for any non-zero horizontal velocity, without a 0.001-unit dead zone.
+
+Implementation commits: `3e9c647`, `4ca2ddb`, `f55aaa7`, `1c2501b`, `becfc1a`, `1741889`.
+
