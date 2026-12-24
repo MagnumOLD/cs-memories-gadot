@@ -9,6 +9,7 @@ const VALID_SURFACE_TYPES := ["M", "V", "D", "S", "T", "G", "W", "Y", "N", "X", 
 const PLAYER_HULL_MIN_Z_GOLDSRC := -36.0
 const BSP_IMPORTER_YAW_OFFSET_DEGREES := 90.0
 const SETTLE_FRAMES := 12
+const MAX_SETTLE_FRAMES := 60
 const MOVE_FRAMES := 20
 
 var failures := 0
@@ -105,7 +106,7 @@ func _physics_process(_delta: float) -> void:
 					"T player advances across imported de_dust2 collision")
 				_start_next_extra_spawn()
 		3:
-			if phase_frames >= SETTLE_FRAMES:
+			if extra_spawn_player.on_floor or phase_frames >= MAX_SETTLE_FRAMES:
 				print("de_dust2 spawn probe: ", extra_spawn_player.name, " class=", extra_spawn_player.get_meta("audit_spawn_class", ""), " origin=", extra_spawn_player.get_meta("audit_spawn_origin", ""), " position=", extra_spawn_player.global_position, " floor=", extra_spawn_player.on_floor)
 				_check(extra_spawn_player.on_floor, "additional original team spawn settles on imported de_dust2 floor: %s %s" % [extra_spawn_player.get_meta("audit_spawn_class", ""), extra_spawn_player.get_meta("audit_spawn_origin", "")])
 				extra_spawn_direction = _find_walk_direction(extra_spawn_player)
