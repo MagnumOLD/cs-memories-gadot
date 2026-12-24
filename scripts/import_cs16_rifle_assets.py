@@ -132,6 +132,7 @@ def main() -> int:
         "weapons": {},
         "sounds": [],
         "scope_sprites": [],
+        "additional_sounds": [],
     }
 
     for weapon in RIFLES:
@@ -175,6 +176,31 @@ def main() -> int:
             "sha256": hashlib.sha256(data).hexdigest(),
         })
 
+    # Import the original player, radio and item sound banks without pulling in
+    # unrelated ambient/music content. Prefer Counter-Strike files over shared HL files.
+    for sound_root in ("hl/cstrike/sound", "hl/sound"):
+        for sound_dir in ("player", "radio", "items"):
+            source_prefix = f"{sound_root}/{sound_dir}/"
+            for source_path in sorted(
+                name for name in names
+                if name.startswith(source_prefix) and name.lower().endswith(".wav")
+            ):
+                relative_path = source_path[len(sound_root) + 1:]
+                destination = root / "sound" / relative_path
+                if destination.exists():
+                    continue
+                data = source.read(source_path)
+                if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+                    raise SystemExit(f"Invalid original player/item WAV file: {source_path}")
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(data)
+                report["additional_sounds"].append({
+                    "file": relative_path,
+                    "source_path": source_path,
+                    "bytes": len(data),
+                    "sha256": hashlib.sha256(data).hexdigest(),
+                })
+
     # Preserve original optic-related sprites for a later exact scope conversion.
     scope_sprite_paths = sorted(
         name for name in names
@@ -212,7 +238,7 @@ def main() -> int:
 
     report_path = root / "data" / "cs16_rifle_source_audit.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Imported {len(RIFLES)} original rifle model sets, {len(report['sounds'])} weapon WAV files and {len(report['scope_sprites'])} scope sprite resources.")
+    print(f"Imported {len(RIFLES)} original rifle model sets, {len(report['sounds'])} weapon WAV files, {len(report['additional_sounds'])} player/radio/item WAV files and {len(report['scope_sprites'])} scope sprite resources.")
     print(f"Source audit: {report_path.relative_to(root)}")
     return 0
 
