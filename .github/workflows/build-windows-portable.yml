@@ -114,6 +114,22 @@ jobs:
             throw "Exported file is not a valid Windows PE executable."
           }
           Write-Host "Project startup passed; Windows executable is present and has a valid MZ header ($($exe.Length) bytes)."
+          $exePath = (Resolve-Path "build/CS-Memories.exe").Path
+          $exportedOutput = & $exePath --headless --quit-after 3 2>&1
+          $exportedExitCode = $LASTEXITCODE
+          $exportedOutput | Tee-Object -FilePath build/exported-game-smoke-test.log
+          if ($exportedExitCode -ne 0) { throw "Exported Windows game failed its headless runtime test." }
+          $exportedLog = Get-Content build/exported-game-smoke-test.log -Raw
+          if ($exportedLog -notmatch "de_dust2 visible map meshes: [1-9][0-9]*") {
+            throw "Exported Windows game did not load visible de_dust2 mesh geometry from its embedded PCK."
+          }
+          if ($exportedLog -notmatch "de_dust2 buy prototype ready") {
+            throw "Exported Windows game did not reach the playable map startup marker."
+          }
+          if ($exportedLog -match "SCRIPT ERROR|Parse Error|ERROR:") {
+            throw "Exported Windows game reported a runtime error."
+          }
+          Write-Host "Exported Windows PCK runtime test passed with visible de_dust2 map geometry."
 
       - name: Package portable ZIP
         shell: pwsh
