@@ -359,7 +359,6 @@ func _reset_rifle(controller: CS16WeaponController, weapon: String) -> void:
 	controller.set("_m_b_delay_fire", false)
 	controller.set("_shots_decrease_at", 0.0)
 	controller.set("_scope_enabled", weapon in ["awp", "scout", "g3sg1", "sg550"])
-	controller.set("_is_burst_followup", false)
 	controller.burst_shots_remaining = 0
 	controller.set("_recoil_pitch", 0.0)
 	controller.set("_recoil_yaw_degrees", 0.0)
