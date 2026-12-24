@@ -75,9 +75,11 @@ func toggle_pause() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo:
+	if not (event is InputEventKey):
 		return
 	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
 	var key_code := int(key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
 	if not _awaiting_action.is_empty():
 		if key_code == KEY_ESCAPE:
