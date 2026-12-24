@@ -217,6 +217,19 @@ func _run_audit() -> void:
 	controller._recoil_pitch = 0.0
 	controller._recoil_yaw_degrees = 0.0
 
+	controller._recoil_pitch = deg_to_rad(4.0)
+	controller._recoil_yaw_degrees = 3.0
+	controller._decay_recoil(0.1)
+	if not _close(rad_to_deg(controller._recoil_pitch), 3.0) or not _close(controller._recoil_yaw_degrees, 2.25):
+		_fail("GoldSrc punch decay must reduce vector magnitude by (10 + length × 0.5) × frame time while preserving direction.")
+		return
+	controller._recoil_pitch = deg_to_rad(1.0)
+	controller._recoil_yaw_degrees = 0.0
+	controller._decay_recoil(0.2)
+	if not _close(controller._recoil_pitch, 0.0):
+		_fail("GoldSrc punch decay must clamp the remaining recoil magnitude at zero.")
+		return
+
 	# Keep synthetic last_fire_time timestamps positive: -1.0 is the controller sentinel for “never fired”.
 	# The longest rifle recovery delay is 2.0 seconds, so wait until monotonic uptime can represent it.
 	await create_timer(2.1).timeout
@@ -295,7 +308,7 @@ func _run_audit() -> void:
 
 	player.queue_free()
 	await process_frame
-	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47 recoil/spread, AWP, SG550, USP/Glock accuracy order, fixed Glock burst spread, stored FAMAS burst spread, rifle recovery and AWP zoom recovery are verified.")
+	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47 recoil/spread, vector punch decay, AWP, SG550, USP/Glock accuracy order, fixed Glock burst spread, stored FAMAS burst spread, rifle recovery and AWP zoom recovery are verified.")
 	quit(0)
 
 
