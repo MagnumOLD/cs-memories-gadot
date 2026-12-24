@@ -21,6 +21,7 @@ func _run_audit() -> void:
 	var state := preview.get("match_state") as CS16MatchState
 	var purchases := preview.get("buy_system") as CS16BuySystem
 	var menu := preview.get("buy_menu") as CS16BuyMenu
+	var round_controller := preview.get("round_controller") as CS16RoundController
 	var player := preview.get("player") as CharacterBody3D
 	var controller := player.get_node("WeaponController") as CS16WeaponController
 	if state == null or purchases == null or menu == null or player == null:
