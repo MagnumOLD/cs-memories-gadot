@@ -49,13 +49,33 @@ func _render_player_spawn() -> void:
 		return
 
 	var visible_meshes := 0
+	var have_bounds := false
+	var map_bounds := AABB()
 	for candidate in map_instance.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := candidate as MeshInstance3D
-		if mesh_instance != null and mesh_instance.mesh != null and mesh_instance.is_visible_in_tree():
-			visible_meshes += 1
+		if mesh_instance == null or mesh_instance.mesh == null or not mesh_instance.is_visible_in_tree():
+			continue
+		visible_meshes += 1
+		var world_bounds: AABB = mesh_instance.get_aabb() * mesh_instance.global_transform
+		map_bounds = world_bounds if not have_bounds else map_bounds.merge(world_bounds)
+		have_bounds = true
+	print("CS16 CT spawn player position: ", player.global_position)
 	print("CS16 CT spawn camera: position=", camera.global_position, " rotation=", camera.global_rotation)
 	print("CS16 CT spawn map meshes in scene: ", visible_meshes)
-	_emit_capture("CT_SPAWN", image)
+	if have_bounds:
+		print("CS16 de_dust2 world bounds: ", map_bounds, " contains player=", map_bounds.has_point(player.global_position))
+
+	var original_global_rotation := camera.global_rotation
+	for yaw_offset in [0.0, 90.0, 180.0, 270.0]:
+		camera.global_rotation = Vector3(
+			original_global_rotation.x,
+			original_global_rotation.y + deg_to_rad(yaw_offset),
+			original_global_rotation.z
+		)
+		for _frame in range(8):
+			await process_frame
+		var frame_image := root.get_texture().get_image()
+		_emit_capture("CT_SPAWN_YAW_" + str(int(yaw_offset)), frame_image)
 	print("CS16 CT first-person spawn capture completed.")
 	quit(0)
 
