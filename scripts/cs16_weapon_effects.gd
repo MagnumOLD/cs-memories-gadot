@@ -115,6 +115,7 @@ func _spawn_player_hit_effect(world: Node, position: Vector3, normal: Vector3) -
 		return
 	var particles := CPUParticles3D.new()
 	particles.name = "CS16BloodImpact"
+	particles.set_meta("cs16_effect_type", "player_hit")
 	particles.amount = 5
 	particles.lifetime = 0.24
 	particles.one_shot = true
@@ -153,6 +154,8 @@ func _spawn_surface_impact(world: Node, position: Vector3, normal: Vector3, mate
 	var impact_color: Color = colors.get(material_type, colors.C)
 	var particles := CPUParticles3D.new()
 	particles.name = "CS16SurfaceImpact"
+	particles.set_meta("cs16_effect_type", "surface_impact")
+	particles.set_meta("cs16_material_type", material_type)
 	particles.amount = 10 if material_type == "M" else 7
 	particles.lifetime = 0.28 if material_type == "M" else 0.38
 	particles.one_shot = true
