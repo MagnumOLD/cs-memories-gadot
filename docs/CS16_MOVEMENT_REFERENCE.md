@@ -111,7 +111,7 @@ GoldSrc client формирует командные оси из стандар�
 
 ## Duck transition timing
 
-По ReGameDLL_CS `PM_Duck` при приседании на земле сначала начинает плавный переход eye offset через `PM_SplineFraction` длительностью `TIME_TO_DUCK=0.4s`; standing hull остаётся активным до завершения перехода. После этого включается crouched hull и origin сдвигается так, чтобы ступни остались на месте. В воздухе переход завершается сразу: hull переключается немедленно, а ступни поднимаются на 18 Units. Отпускание duck вызывает `PM_UnDuck`: при наличии headroom hull и view offset возвращаются сразу, без обратного spline; если места нет, игрок остаётся crouched.
+По ReGameDLL_CS `PM_Duck` при приседании на земле сначала начинает плавный переход eye offset через `PM_SplineFraction` длительностью `TIME_TO_DUCK=0.4s`; standing hull остаётся активным до завершения перехода. После этого включается crouched hull и origin сдвигается так, чтобы ступни остались на месте. В воздухе переход завершается сразу: hull переключается немедленно, а ступни поднимаются на 18 Units. Отпускание duck вызывает `PM_UnDuck`: при наличии headroom hull и view offset возвращаются сразу, без обратного spline; если места нет, игрок остаётся crouched. Командное замедление от duck также должно сниматься в тот же физический тик, когда отпускание отменяет незавершённый переход или успешно возвращает standing hull; если над головой недостаточно места, замедление остаётся активным вместе с crouched hull. Это отдельно покрыто в `audit_cs16_movement_config.gd`.
 
 Источники: [PM_Duck](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.cpp), [PM_UnDuck](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/pm_shared/pm_shared.cpp).
 
@@ -143,3 +143,8 @@ GoldSrc player origin находится в центре standing hull, а `Pmov
 - при duck в воздухе ступни поднимаются на 18 Units. Это отдельное значение `crouch_air_lift`, а не половина разницы высот hull.
 
 Эти преобразования используются в первом прототипе. Подробности и различия upstream-библиотеки — в [PMOVE_GODOT_EVALUATION.md](PMOVE_GODOT_EVALUATION.md).
+
+
+## Проверка скорости для каждого оружия
+
+`scripts/audit_cs16_weapon_movement.gd` проверяет все 12 игровых оружий по значениям GoldSrc maxspeed, подтверждает применение скорости к живому контроллеру игрока, проверяет ходьбу, диагональное движение и приседание, а также scoped maxspeed и возврат к обычной скорости после выхода из прицела. Этот аудит запускается в validation workflow отдельно от конфигурационных PMove-тестов.
