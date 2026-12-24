@@ -5,10 +5,10 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const REQUIRED_FILES := [
 	"pl_step1.wav", "pl_step2.wav", "pl_step3.wav", "pl_step4.wav",
 	"pl_metal1.wav", "pl_dirt1.wav", "pl_duct1.wav", "pl_grate1.wav",
-	"pl_tile1.wav", "pl_snow1.wav", "pl_ladder1.wav",
+	"pl_tile1.wav", "pl_tile5.wav", "pl_snow1.wav", "pl_ladder1.wav", "pl_swim1.wav",
 	"pl_jump1.wav", "pl_jump2.wav",
 	"pl_fallpain1.wav", "pl_fallpain2.wav", "pl_fallpain3.wav",
-	"pl_pain1.wav", "pl_pain2.wav", "pl_pain3.wav", "pl_pain4.wav", "pl_pain5.wav",
+	"pl_pain2.wav", "pl_pain4.wav", "pl_pain5.wav", "pl_pain6.wav", "pl_pain7.wav",
 	"die1.wav", "die2.wav", "die3.wav",
 ]
 
