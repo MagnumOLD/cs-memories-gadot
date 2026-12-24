@@ -95,8 +95,8 @@ jobs:
           $output | Tee-Object -FilePath build/project-smoke-test.log
           if ($exitCode -ne 0) { throw "Project startup validation failed." }
           $log = Get-Content build/project-smoke-test.log -Raw
-          if ($log -notmatch "de_dust2 buy prototype ready") {
-            throw "Project did not reach the playable map startup marker."
+          if ($log -notmatch "CS Memories main menu ready; gameplay scene deferred until START.") {
+            throw "Project did not reach the standalone main-menu startup marker."
           }
           if ($log -match "SCRIPT ERROR|Parse Error|ERROR:") {
             throw "Godot reported an error while starting the project."
@@ -117,19 +117,19 @@ jobs:
           $exePath = (Resolve-Path "build/CS-Memories.exe").Path
           $stdoutLog = "build/exported-game-smoke-test.log"
           $stderrLog = "build/exported-game-smoke-test-error.log"
-          $exportedProcess = Start-Process -FilePath $exePath -ArgumentList @("--headless", "--quit-after", "3") -WorkingDirectory $PWD.Path -NoNewWindow -Wait -PassThru -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
+          $exportedProcess = Start-Process -FilePath $exePath -ArgumentList @("--headless", "--quit-after", "3", "--", "--cs16-smoke-start-match") -WorkingDirectory $PWD.Path -NoNewWindow -Wait -PassThru -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
           if ($exportedProcess.ExitCode -ne 0) { throw "Exported Windows game failed its headless runtime test with exit code $($exportedProcess.ExitCode)." }
           $exportedLog = (Get-Content $stdoutLog -Raw) + (Get-Content $stderrLog -Raw)
           if ($exportedLog -notmatch "de_dust2 visible map meshes: [1-9][0-9]*") {
-            throw "Exported Windows game did not load visible de_dust2 mesh geometry from its embedded PCK."
+            throw "Exported Windows game did not load visible de_dust2 mesh geometry from its embedded PCK after the smoke-start request."
           }
           if ($exportedLog -notmatch "de_dust2 buy prototype ready") {
-            throw "Exported Windows game did not reach the playable map startup marker."
+            throw "Exported Windows game did not reach the playable match startup marker after the smoke-start request."
           }
           if ($exportedLog -match "SCRIPT ERROR|Parse Error|ERROR:") {
             throw "Exported Windows game reported a runtime error."
           }
-          Write-Host "Exported Windows PCK runtime test passed with visible de_dust2 map geometry."
+          Write-Host "Exported Windows PCK runtime test passed: menu startup, smoke-start match and visible de_dust2 map geometry."
 
       - name: Package portable ZIP
         shell: pwsh
