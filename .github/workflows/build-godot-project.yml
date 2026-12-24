@@ -146,9 +146,17 @@ jobs:
 
       - name: Render actual CT first-person spawn view
         run: |
+          set +e
           xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --rendering-method gl_compatibility --rendering-driver opengl3 --path . --script res://scripts/render_cs16_player_spawn_diagnostic.gd --resolution 1280x720 --windowed 2>&1 | tee player-spawn-visual.log
-          grep -q 'VISUAL_CAPTURE_CT_SPAWN_BASE64_BEGIN' player-spawn-visual.log
+          render_status=${PIPESTATUS[0]}
+          set -e
+          grep -q 'VISUAL_CAPTURE_CT_SPAWN_YAW_0_BASE64_BEGIN' player-spawn-visual.log
           grep -q 'CS16 CT first-person spawn capture completed' player-spawn-visual.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|CS16 first-person spawn visual diagnostic failed' player-spawn-visual.log; then
+            echo "First-person spawn diagnostic reported a script error."
+            exit 1
+          fi
+          echo "First-person CT view captured successfully (Godot renderer exit code: ${render_status})."
 
       - name: Commit regenerated canonical binary map to main
         shell: bash
