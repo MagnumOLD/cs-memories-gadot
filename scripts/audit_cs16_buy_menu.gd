@@ -139,9 +139,13 @@ func _run_audit() -> void:
 		_fail("T preview did not create its match and purchase systems.")
 		return
 	t_menu.call("_select_team", CS16MatchState.Team.TERRORISTS)
-	await physics_frame
+	for _frame in range(3):
+		await physics_frame
 	var t_buyzone := t_preview.get_node_or_null("de_dust2/func_buyzone_30/Volume") as Area3D
 	if t_buyzone == null or not t_buyzone.get_overlapping_bodies().has(t_player):
+		var zone_position := t_buyzone.global_position if t_buyzone != null else Vector3.ZERO
+		var overlap_count := t_buyzone.get_overlapping_bodies().size() if t_buyzone != null else -1
+		print("T buyzone diagnostic: player=", t_player.global_position, " player_layer=", t_player.collision_layer, " zone_position=", zone_position, " zone_mask=", t_buyzone.collision_mask if t_buyzone != null else -1, " overlaps=", overlap_count)
 		_fail("T player did not physically overlap the original T buyzone after spawning.")
 		return
 	if not t_purchases.in_buy_zone or t_purchases.buy_zone_team != CS16MatchState.Team.TERRORISTS:
