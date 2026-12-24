@@ -4,6 +4,7 @@ class_name CS16MainMenu
 
 signal start_requested(rules: Dictionary)
 signal disconnect_requested
+signal fps_visibility_changed(enabled: bool)
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
 const DEFAULT_KEYS := {
@@ -21,6 +22,7 @@ var master_volume := 0.8
 var sfx_volume := 1.0
 var fullscreen := false
 var vsync_enabled := true
+var show_fps := true
 var resolution := Vector2i(1920, 1080)
 var _resolution_selector: OptionButton
 var game_started := false
@@ -377,6 +379,11 @@ func _build_settings_content() -> void:
 	vsync_toggle.button_pressed = vsync_enabled
 	vsync_toggle.toggled.connect(_on_vsync_toggled)
 	_settings_body.add_child(vsync_toggle)
+	var fps_toggle := CheckButton.new()
+	fps_toggle.text = "Показывать FPS"
+	fps_toggle.button_pressed = show_fps
+	fps_toggle.toggled.connect(_on_fps_toggled)
+	_settings_body.add_child(fps_toggle)
 
 	_add_section_title("ЗВУК")
 	_add_slider_row("Общая громкость", master_volume, 0.0, 1.0, 0.01, _on_master_volume_changed)
@@ -609,6 +616,12 @@ func _on_vsync_toggled(enabled: bool) -> void:
 	_save_settings()
 
 
+func _on_fps_toggled(enabled: bool) -> void:
+	show_fps = enabled
+	fps_visibility_changed.emit(show_fps)
+	_save_settings()
+
+
 func _on_master_volume_changed(value: float) -> void:
 	master_volume = value
 	_apply_audio_settings()
@@ -660,6 +673,7 @@ func _load_settings() -> void:
 	sfx_volume = clampf(float(_config.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
 	vsync_enabled = bool(_config.get_value("graphics", "vsync", true))
+	show_fps = bool(_config.get_value("graphics", "show_fps", true))
 	resolution = _config.get_value("graphics", "resolution", Vector2i(1920, 1080))
 	for rule_key in custom_rules:
 		custom_rules[rule_key] = int(_config.get_value("match", rule_key, custom_rules[rule_key]))
@@ -680,6 +694,7 @@ func _save_settings() -> void:
 	_config.set_value("audio", "sfx_volume", sfx_volume)
 	_config.set_value("graphics", "fullscreen", fullscreen)
 	_config.set_value("graphics", "vsync", vsync_enabled)
+	_config.set_value("graphics", "show_fps", show_fps)
 	_config.set_value("graphics", "resolution", resolution)
 	for rule_key in custom_rules:
 		_config.set_value("match", rule_key, custom_rules[rule_key])
