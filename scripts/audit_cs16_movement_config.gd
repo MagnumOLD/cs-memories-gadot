@@ -96,8 +96,9 @@ func _initialize() -> void:
 	var ground_accel_state = Movement.MovementState.new()
 	simulation.ground_accelerate(ground_accel_state, Vector3.RIGHT, 6.0, 0.01)
 	_check(ground_accel_state.velocity.x / UNIT, 24.0, "ground acceleration rate")
+	ground_accel_state.velocity.x = 6.0
 	simulation.ground_accelerate(ground_accel_state, Vector3.RIGHT, 6.0, 0.01)
-	_check(ground_accel_state.velocity.x / UNIT, 24.0, "ground acceleration stops at wishspeed")
+	_check(ground_accel_state.velocity.x / UNIT, 240.0, "ground acceleration stops at wishspeed")
 
 	# GoldSrc PM_AirAccelerate caps wishspeed for the addspeed test (30 Units/s),
 	# but computes acceleration using the original uncapped wishspeed.
