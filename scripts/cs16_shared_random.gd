@@ -36,7 +36,11 @@ static func shared_random_float(seed: int, low: float, high: float) -> float:
 	gl_seed = (gl_seed * 69069 + SEED_TABLE[gl_seed & 0xFF] + 1) & 0xFFFFFFFF
 	gl_seed = (gl_seed * 69069 + SEED_TABLE[gl_seed & 0xFF] + 1) & 0xFFFFFFFF
 	gl_seed = (gl_seed * 69069 + SEED_TABLE[gl_seed & 0xFF] + 1) & 0xFFFFFFFF
-	return low + (float(gl_seed & 0xFFFF) / 65536.0) * (high - low)
+	# GoldSrc stores (high - low) in an unsigned int before scaling the 16-bit sample.
+	var range := int(high - low) & 0xFFFFFFFF
+	if range == 0:
+		return low
+	return low + (float(gl_seed & 0xFFFF) / 65536.0) * float(range)
 
 
 
