@@ -2,7 +2,7 @@ extends SceneTree
 ## Captures the real first-person view after the same classic-match/CT selection
 ## sequence used by the main menu. This checks what the player camera actually sees.
 
-const GAME_SCENE := preload("res://scenes/de_dust2_preview.tscn")
+const APP_SCENE := preload("res://scenes/main_menu.tscn")
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
 const CAPTURE_SIZE := Vector2i(1280, 720)
 
@@ -13,24 +13,34 @@ func _initialize() -> void:
 
 func _render_player_spawn() -> void:
 	root.size = CAPTURE_SIZE
-	var game := GAME_SCENE.instantiate()
-	if game == null:
-		_fail("Could not instantiate the playable de_dust2 scene.")
+	var app := APP_SCENE.instantiate()
+	if app == null:
+		_fail("Could not instantiate the standalone application scene.")
 		return
-	root.add_child(game)
+	root.add_child(app)
+	for _frame in range(3):
+		await process_frame
+
+	var menu := app.get("menu") as CS16MainMenu
+	if menu == null:
+		_fail("The standalone main menu was not initialized.")
+		return
+	menu.call("_on_start_pressed")
+	menu.call("_start_classic_match")
 	for _frame in range(20):
 		await process_frame
 
-	var menu := game.get("main_menu") as CS16MainMenu
+	var game := app.get("game_session") as Node3D
+	if game == null:
+		_fail("Create Server did not instantiate the de_dust2 game session.")
+		return
 	var buy_menu := game.get("buy_menu") as CS16BuyMenu
 	var map_instance := game.get("map_instance") as Node3D
 	var player := game.get("player") as CharacterBody3D
-	if menu == null or buy_menu == null or map_instance == null or player == null:
-		_fail("The main menu, team selector, map or player was not initialized.")
+	if buy_menu == null or map_instance == null or player == null:
+		_fail("The team selector, map or player was not initialized after START.")
 		return
 
-	menu.call("_start_classic_match")
-	await process_frame
 	buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
 	for _frame in range(30):
 		await process_frame
