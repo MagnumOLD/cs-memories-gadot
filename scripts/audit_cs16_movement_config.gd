@@ -61,7 +61,7 @@ func _initialize() -> void:
 	jump_state.speed_scale = 240.0 / 320.0
 	simulation.normal_movement(MockBody.new(), jump_state, jump_command)
 	_check(jump_state.is_jumping as int, 1.0, "ground jump starts")
-	_check(jump_state.velocity.y / UNIT, cfg.jump_speed / UNIT - 800.0 / 60.0, "jump applies the full same-tick gravity correction")
+	_check(jump_state.velocity.y / UNIT, cfg.jump_speed / UNIT - 800.0 / 120.0, "jump applies the first half-gravity step before movement")
 
 	var below_bhop_cap = Movement.MovementState.new()
 	below_bhop_cap.on_floor = true
@@ -76,7 +76,7 @@ func _initialize() -> void:
 	above_bhop_cap.velocity = Vector3(12.0, 0.0, 0.0)
 	simulation.normal_movement(MockBody.new(), above_bhop_cap, jump_command)
 	_check(above_bhop_cap.velocity.x / UNIT, 240.0 * 1.7 * 0.65, "vanilla PM_PreventMegaBunnyJumping caps pre-jump horizontal speed")
-	_check(above_bhop_cap.velocity.y / UNIT, cfg.jump_speed / UNIT - 800.0 / 60.0, "bunnyhop cap runs before vertical jump impulse")
+	_check(above_bhop_cap.velocity.y / UNIT, cfg.jump_speed / UNIT - 800.0 / 120.0, "bunnyhop cap runs before vertical jump impulse and pre-move half gravity")
 
 	var friction_state = Movement.MovementState.new()
 	friction_state.on_floor = true
