@@ -1,0 +1,174 @@
+extends Node3D
+## Exercises the imported de_dust2 BSP collision at both original team spawns.
+
+const MAP_SCENE := preload("res://maps/imported/de_dust2.scn")
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
+
+const PLAYER_HULL_MIN_Z_GOLDSRC := -36.0
+const BSP_IMPORTER_YAW_OFFSET_DEGREES := 90.0
+const SETTLE_FRAMES := 12
+const MOVE_FRAMES := 20
+
+var failures := 0
+var phase := 0
+var phase_frames := 0
+var map_instance: Node3D
+var ct_player
+var t_player
+var ct_start := Vector3.ZERO
+var t_start := Vector3.ZERO
+var ct_direction := Vector3.ZERO
+var t_direction := Vector3.ZERO
+
+
+func _ready() -> void:
+	Engine.physics_ticks_per_second = 60
+	map_instance = MAP_SCENE.instantiate()
+	map_instance.name = "de_dust2"
+	add_child(map_instance)
+	_disable_buyzone_collision(map_instance)
+	_enable_concave_backface_collision(map_instance)
+
+	var ct_spawn := _find_entity_by_class(map_instance, "info_player_start")
+	var t_spawn := _find_entity_by_class(map_instance, "info_player_deathmatch")
+	if ct_spawn == null or t_spawn == null:
+		_fail("Imported de_dust2 is missing an original CT or T spawn entity.")
+		return
+
+	ct_player = _make_player(ct_spawn, "CTSpawnAuditPlayer")
+	t_player = _make_player(t_spawn, "TSpawnAuditPlayer")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+
+func _physics_process(_delta: float) -> void:
+	phase_frames += 1
+	match phase:
+		0:
+			if phase_frames >= SETTLE_FRAMES:
+				_check(ct_player.on_floor, "CT player settles on the imported de_dust2 spawn floor")
+				_check(t_player.on_floor, "T player settles on the imported de_dust2 spawn floor")
+				ct_direction = _find_walk_direction(ct_player)
+				t_direction = _find_walk_direction(t_player)
+				_check(ct_direction != Vector3.ZERO, "CT spawn has a clear walkable direction with floor support")
+				_check(t_direction != Vector3.ZERO, "T spawn has a clear walkable direction with floor support")
+				if failures > 0:
+					_finish()
+					return
+				ct_start = ct_player.global_position
+				_set_forward_direction(ct_player, ct_direction)
+				phase = 1
+				phase_frames = 0
+		1:
+			if phase_frames >= MOVE_FRAMES:
+				ct_player.move_input = Vector2.ZERO
+				_check(ct_player.on_floor, "CT player remains grounded while walking on imported BSP")
+				_check(Vector2(ct_player.global_position.x - ct_start.x, ct_player.global_position.z - ct_start.z).length() > 0.2,
+					"CT player advances across imported de_dust2 collision")
+				t_start = t_player.global_position
+				_set_forward_direction(t_player, t_direction)
+				phase = 2
+				phase_frames = 0
+		2:
+			if phase_frames >= MOVE_FRAMES:
+				t_player.move_input = Vector2.ZERO
+				_check(t_player.on_floor, "T player remains grounded while walking on imported BSP")
+				_check(Vector2(t_player.global_position.x - t_start.x, t_player.global_position.z - t_start.z).length() > 0.2,
+					"T player advances across imported de_dust2 collision")
+				_finish()
+
+
+func _make_player(spawn: Node, node_name: String):
+	var entity: Dictionary = spawn.get_meta("entity", {})
+	var origin_values := str(entity.get("origin", "")).split(" ", false)
+	if origin_values.size() < 3:
+		_fail(node_name + " has no valid GoldSrc origin.")
+		return null
+	var origin := Vector3(float(origin_values[0]), float(origin_values[1]), float(origin_values[2]))
+	var instance = PLAYER_SCENE.instantiate()
+	instance.name = node_name
+	instance.config = CS16_CONFIG.create()
+	instance.read_input = false
+	instance.move_input = Vector2.ZERO
+	instance.jump = false
+	instance.crouch = false
+	instance.walk = false
+	instance.position = Vector3(-origin.x, origin.z + PLAYER_HULL_MIN_Z_GOLDSRC, origin.y) * CS16_CONFIG.UNIT_SCALE
+	var angles := str(entity.get("angles", "0 0 0")).split(" ", false)
+	if angles.size() >= 2:
+		instance.rotation.y = deg_to_rad(float(angles[1]) + BSP_IMPORTER_YAW_OFFSET_DEGREES)
+	add_child(instance)
+	instance.contacts.unit = CS16_CONFIG.UNIT_SCALE
+	return instance
+
+
+func _find_walk_direction(player) -> Vector3:
+	var directions := [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]
+	var space := player.get_world_3d().direct_space_state
+	for direction in directions:
+		var from := player.global_position + Vector3.UP * 0.9
+		var query := PhysicsRayQueryParameters3D.create(from, from + direction * 1.0)
+		query.collision_mask = 1
+		query.exclude = [player.get_rid()]
+		if space.intersect_ray(query).is_empty() and player._body.has_ground_ahead(
+				direction, 16.0 * CS16_CONFIG.UNIT_SCALE, 34.0 * CS16_CONFIG.UNIT_SCALE):
+			return direction
+	return Vector3.ZERO
+
+
+func _set_forward_direction(player, direction: Vector3) -> void:
+	player.rotation.y = atan2(-direction.x, -direction.z)
+	player.move_input = Vector2(0.0, -1.0)
+
+
+func _find_entity_by_class(node: Node, entity_class: String) -> Node:
+	var entity: Dictionary = node.get_meta("entity", {})
+	if str(entity.get("classname", "")) == entity_class:
+		return node
+	for child in node.get_children():
+		var found := _find_entity_by_class(child, entity_class)
+		if found != null:
+			return found
+	return null
+
+
+func _disable_buyzone_collision(node: Node) -> void:
+	if node is CollisionObject3D and node.name.begins_with("func_buyzone"):
+		node.collision_layer = 0
+		node.collision_mask = 0
+	for child in node.get_children():
+		_disable_buyzone_collision(child)
+
+
+func _enable_concave_backface_collision(node: Node) -> void:
+	if node is CollisionShape3D and node.shape is ConcavePolygonShape3D:
+		var original_shape := node.shape as ConcavePolygonShape3D
+		var two_sided_shape := ConcavePolygonShape3D.new()
+		two_sided_shape.margin = original_shape.margin
+		two_sided_shape.set_faces(original_shape.get_faces())
+		two_sided_shape.backface_collision = true
+		node.shape = two_sided_shape
+	for child in node.get_children():
+		_enable_concave_backface_collision(child)
+
+
+func _check(condition: bool, label: String) -> void:
+	if not condition:
+		_fail(label)
+
+
+func _fail(message: String) -> void:
+	failures += 1
+	push_error(message)
+
+
+func _finish() -> void:
+	ct_player.set_physics_process(false)
+	t_player.set_physics_process(false)
+	if failures > 0:
+		push_error("de_dust2 spawn movement audit failed with %d error(s)." % failures)
+		get_tree().quit(1)
+		return
+	print("de_dust2 spawn movement audit passed: CT and T spawn collision, ground contact and walking.")
+	get_tree().quit(0)
