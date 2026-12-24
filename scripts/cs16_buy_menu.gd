@@ -185,7 +185,7 @@ func _process(_delta: float) -> void:
 		var weapon_name := weapon_controller.current_weapon.to_upper() if weapon_controller != null else "--"
 		var magazine := weapon_controller.get_magazine() if weapon_controller != null else 0
 		var reserve := weapon_controller.get_reserve() if weapon_controller != null else 0
-		hud_label.text = "%s   HP %d   AP %d   $%d\\n%s   %d/%d" % [team_name, health, armor, match_state.money, weapon_name, magazine, reserve]
+		hud_label.text = "%s   HP %d   AP %d   $%d\\n%s   %d/%d\\n%s" % [team_name, health, armor, match_state.money, weapon_name, magazine, reserve, match_state.get_score_text()]
 		if grenade_controller != null and grenade_controller.has_selected_grenade():
 			var selected: String = grenade_controller.selected_grenade
 			hud_label.text += "\\n%s x%d" % [selected.to_upper(), grenade_controller.get_grenade_count(selected)]
@@ -260,7 +260,17 @@ func _refresh_items() -> void:
 		buy_button.pressed.connect(_purchase.bind(item_id))
 		row.add_child(buy_button)
 		if item_list.get_child_count() == 1:
-			buy_button.grab_focus()
+			call_deferred("_focus_first_purchase_button")
+
+
+func _focus_first_purchase_button() -> void:
+	if item_list == null or not item_list.is_inside_tree():
+		return
+	for row in item_list.get_children():
+		for child in row.get_children():
+			if child is Button and not (child as Button).disabled:
+				(child as Button).grab_focus()
+				return
 
 
 func _purchase(item_id: String) -> void:
