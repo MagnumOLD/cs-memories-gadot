@@ -203,6 +203,20 @@ func _run_audit() -> void:
 		_fail("SG550 spread must use pre-shot accuracy 0.9, then recover accuracy to approximately 0.685.")
 		return
 
+	controller.set_starting_weapon("ak47")
+	controller._rifle_shots_fired["ak47"] = 1
+	controller._recoil_pitch = 0.0
+	controller._recoil_yaw_degrees = 0.0
+	controller._rifle_recoil_direction["ak47"] = 1
+	player.velocity = Vector3(0.0000125, 0.0, 0.0)
+	controller._apply_rifle_kickback()
+	if not _close(rad_to_deg(controller._recoil_pitch), 1.5) or not _close(controller._recoil_yaw_degrees, 0.45):
+		_fail("GoldSrc KickBack must select moving recoil for any non-zero horizontal velocity, even below the former 0.001-unit threshold.")
+		return
+	player.velocity = Vector3.ZERO
+	controller._recoil_pitch = 0.0
+	controller._recoil_yaw_degrees = 0.0
+
 	# Keep synthetic last_fire_time timestamps positive: -1.0 is the controller sentinel for “never fired”.
 	# The longest rifle recovery delay is 2.0 seconds, so wait until monotonic uptime can represent it.
 	await create_timer(2.1).timeout
@@ -281,7 +295,7 @@ func _run_audit() -> void:
 
 	player.queue_free()
 	await process_frame
-	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47, AWP, SG550, USP/Glock accuracy order, fixed Glock burst spread, stored FAMAS burst spread, rifle recovery and AWP zoom recovery are verified.")
+	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47 recoil/spread, AWP, SG550, USP/Glock accuracy order, fixed Glock burst spread, stored FAMAS burst spread, rifle recovery and AWP zoom recovery are verified.")
 	quit(0)
 
 
