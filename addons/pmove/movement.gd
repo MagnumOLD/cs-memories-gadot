@@ -522,6 +522,7 @@ class Simulation:
 			# Releasing before the duck finishes cancels it; PM_UnDuck snaps the view back.
 			state.duck_transition_active = false
 			state.duck_progress = 0.0
+			state.duck_command_active = false
 			state.eye_y = cfg.stand_eye
 			return
 
@@ -532,8 +533,10 @@ class Simulation:
 				if drop != 0.0:
 					state.position.y -= drop
 				state.is_crouched = false
+				state.duck_command_active = false
 				state.eye_y = cfg.stand_eye
 			else:
+				state.duck_command_active = true
 				state.eye_y = cfg.crouch_eye
 			return
 
