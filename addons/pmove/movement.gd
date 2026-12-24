@@ -485,21 +485,24 @@ class Simulation:
 			if cmd.jump and not state.jump_held and not state.skip_jump:
 				prevent_mega_bunny_jump(state, get_max_speed(state, cmd))
 				state.velocity.y = cfg.jump_speed
-				# PM_Jump applies half gravity internally and PM_PlayerMove applies
-				# the other half after PM_AirMove. Collapse both into this tick.
-				state.velocity.y -= cfg.gravity * state.gravity_scale * dt
+				# PM_Jump applies the first half-step before PM_AirMove; _tick applies
+				# the second half after movement, matching GoldSrc's split integration.
+				state.velocity.y -= cfg.gravity * state.gravity_scale * dt * 0.5
 				state.is_jumping = true
 				air_accelerate(state, wish_dir, wish_speed, dt)
 			else:
 				apply_friction(body, state, dt)
-				state.velocity.y -= cfg.gravity * state.gravity_scale * dt
 				ground_accelerate(state, wish_dir, wish_speed, dt)
+				# PM_WalkMove zeroes vertical velocity before its ground trace.
+				state.velocity.y = 0.0
 				var horizontal_speed := Vector2(state.velocity.x, state.velocity.z).length()
 				if horizontal_speed < cfg.walk_stop_speed:
 					state.velocity.x = 0.0
 					state.velocity.z = 0.0
 		else:
-			state.velocity.y -= cfg.gravity * state.gravity_scale * dt
+			# PM_AddCorrectGravity applies half before movement; _tick applies the
+			# remaining half after PM_AirMove.
+			state.velocity.y -= cfg.gravity * state.gravity_scale * dt * 0.5
 			air_accelerate(state, wish_dir, wish_speed, dt)
 
 
@@ -836,6 +839,11 @@ class Simulation:
 		# Extract player's own velocity by removing the base contribution. Then sync
 		# body.velocity so next tick's predict() reads the clean own-velocity.
 		state.velocity = body.velocity - state.base_velocity
+		if not state.velocity_override_active and not state.skip_jump:
+			if not was_on_floor or state.is_jumping or not on_floor_after_move:
+				state.velocity.y -= cfg.gravity * state.gravity_scale * float(cmd.delta) * 0.5
+			if on_floor_after_move:
+				state.velocity.y = 0.0
 		state.base_velocity = Vector3.ZERO
 		body.velocity = state.velocity
 		state.on_floor = on_floor_after_move
