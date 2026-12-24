@@ -70,7 +70,10 @@ func _run_audit() -> void:
 		_fail("RESUME GAME did not unpause the SceneTree.")
 		return
 	var disconnect_count := [0]
-	menu.disconnect_requested.connect(func() -> void: disconnect_count[0] += 1)
+	menu.disconnect_requested.connect(func() -> void:
+		disconnect_count[0] += 1
+		menu.show_main_menu()
+	)
 	menu.return_to_main_menu()
 	if disconnect_count[0] != 1 or menu.game_started or not menu.is_menu_visible():
 		_fail("DISCONNECT did not request a return to the standalone main menu.")
