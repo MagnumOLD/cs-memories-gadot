@@ -6,7 +6,7 @@ class_name CS16ViewModel
 const MAP_VISUAL_LAYER := 2
 const VIEWMODEL_LAYER := 4
 const VIEWMODEL_OFFSET := Vector3(0.2, -0.15, -0.5)
-const VIEWMODEL_YAW_CORRECTION_DEGREES := 90.0
+const VIEWMODEL_YAW_CORRECTION_DEGREES := 0.0
 const WEAPON_SCENES := {
 	"glock18": "res://models/weapons/glock18/viewmodel.scn",
 	"usp": "res://models/weapons/usp/viewmodel.scn",
@@ -46,7 +46,9 @@ func _ready() -> void:
 		push_error("CS16ViewModel must be a child of Camera3D.")
 		return
 
-	# Keep the world visible, hide the local third-person body, and render the viewmodel.
+	# The imported GoldSrc MDL scene root already applies the +90-degree axis conversion.
+	# A second camera-space yaw turns the original pistol sideways across the screen.
+	# Keep the imported orientation intact and only apply the camera-relative offset.
 	_camera.cull_mask = 1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER
 	position = VIEWMODEL_OFFSET
 	rotation.y = deg_to_rad(VIEWMODEL_YAW_CORRECTION_DEGREES)
