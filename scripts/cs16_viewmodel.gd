@@ -145,12 +145,18 @@ func play_fire(empty_magazine: bool = false) -> bool:
 			_shot_variant_index += 1
 	return _play_action(animation_name, "fire")
 
-func play_reload() -> bool:
+func get_reload_animation_name() -> String:
+	if weapon_name in ["usp", "m4a1"] and not silenced:
+		return "reload_unsil"
+	return "reload"
+
+
+func play_reload(animation_name_override: String = "") -> bool:
 	if not animation_ready:
 		return false
-	var animation_name := "reload"
-	if weapon_name in ["usp", "m4a1"] and not silenced:
-		animation_name = "reload_unsil"
+	var animation_name := animation_name_override
+	if animation_name.is_empty():
+		animation_name = get_reload_animation_name()
 	return _play_action(animation_name, "reload")
 
 
