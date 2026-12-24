@@ -72,13 +72,13 @@ func _initialize() -> void:
 func _run() -> void:
 	var checked := 0
 	for filename in REQUIRED_FILES:
-		var path: String = "res://sound/weapons/" + String(filename)
-		if not ResourceLoader.exists(path):
-			_fail("Missing original weapon audio resource: " + path)
+		var required_audio_path: String = "res://sound/weapons/" + String(filename)
+		if not ResourceLoader.exists(required_audio_path):
+			_fail("Missing original weapon audio resource: " + required_audio_path)
 			return
-		var stream := load(path) as AudioStream
+		var stream := load(required_audio_path) as AudioStream
 		if stream == null:
-			_fail("Weapon audio resource did not load as AudioStream: " + path)
+			_fail("Weapon audio resource did not load as AudioStream: " + required_audio_path)
 			return
 		checked += 1
 
@@ -98,9 +98,9 @@ func _run() -> void:
 		if not entry is Dictionary or not entry.has("file"):
 			_fail("Original sound manifest contains an invalid entry.")
 			return
-		var path: String = "res://sound/weapons/" + String(entry["file"])
-		if not FileAccess.file_exists(path):
-			_fail("Manifested original sound is missing from the project: " + path)
+		var manifest_audio_path: String = "res://sound/weapons/" + String(entry["file"])
+		if not FileAccess.file_exists(manifest_audio_path):
+			_fail("Manifested original sound is missing from the project: " + required_audio_path)
 			return
 
 	print("CS16 weapon audio audit passed: %d wired original sounds load; all %d imported source WAV files are present." % [checked, imported_sounds.size()])
