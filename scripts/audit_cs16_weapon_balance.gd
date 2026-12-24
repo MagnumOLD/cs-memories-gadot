@@ -373,6 +373,24 @@ func _run_audit() -> void:
 		_fail("SG550 reload must preserve its current accuracy and last-fire timestamp.")
 		return
 
+	for scope_weapon in ["awp", "scout", "g3sg1", "sg550", "aug", "sg552"]:
+		controller.set_starting_weapon(scope_weapon)
+		controller.magazine[scope_weapon] = 5
+		controller.reserve[scope_weapon] = 20
+		controller._scope_level = 1
+		controller._scope_enabled = true
+		controller._scope_resume_at = controller._now() + 0.1
+		controller._scope_resume_fov = 40.0
+		controller._camera.fov = 40.0
+		controller._player.game_speed_scale = 0.1
+		if not controller.try_reload():
+			_fail("%s reload scope-cancel test could not start a reload." % scope_weapon)
+			return
+		var expected_unscoped_speed := float(CS16WeaponController.WEAPONS[scope_weapon].max_speed) / 320.0
+		if controller._scope_enabled or controller._scope_level != 0 or controller._scope_resume_at >= 0.0 or controller._scope_resume_fov != 0.0 or not _close(controller._camera.fov, controller._default_camera_fov) or not _close(controller._player.game_speed_scale, expected_unscoped_speed):
+			_fail("%s reload must cancel active and pending scope state and restore unscoped movement speed." % scope_weapon)
+			return
+
 	controller.set_starting_weapon("glock18")
 	controller.burst_mode = true
 	var glock_started := controller._now()
