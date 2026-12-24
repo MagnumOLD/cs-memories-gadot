@@ -127,6 +127,7 @@ func begin_plant() -> bool:
 	if not match_state.round_active or match_state.team != CS16MatchState.Team.TERRORISTS:
 		return false
 	_plant_started_at_msec = Time.get_ticks_msec()
+	_play_world_sound("c4_click.wav")
 	_plant_origin = player.global_position
 	_set_state(BombState.PLANTING)
 	return true
@@ -148,6 +149,7 @@ func try_interact() -> bool:
 	_defuse_started_at_msec = Time.get_ticks_msec()
 	_defuse_duration = DEFUSE_WITH_KIT_SECONDS if buy_system != null and buy_system.defuse_kit_owned else DEFUSE_SECONDS
 	_set_state(BombState.DEFUSING)
+	_play_world_sound("c4_disarm.wav")
 	return true
 
 
@@ -214,6 +216,7 @@ func _complete_plant() -> void:
 	_planted_at_msec = Time.get_ticks_msec()
 	_last_timer_second = -1
 	_spawn_planted_device()
+	_play_world_sound("c4_plant.wav")
 	_set_state(BombState.PLANTED)
 	bomb_planted.emit(current_bomb_site)
 
@@ -248,6 +251,7 @@ func _spawn_planted_device() -> void:
 
 func _complete_defuse() -> void:
 	_set_state(BombState.DEFUSED)
+	_play_world_sound("c4_disarmed.wav")
 	_remove_planted_device()
 	if match_state != null:
 		match_state.finish_round(CS16MatchState.Team.COUNTER_TERRORISTS)
@@ -258,6 +262,7 @@ func _explode_bomb() -> void:
 	if bomb_state not in [BombState.PLANTED, BombState.DEFUSING]:
 		return
 	_set_state(BombState.EXPLODED)
+	_play_world_sound("c4_explode1.wav", -1.0)
 	_apply_bomb_damage()
 	_spawn_bomb_blast()
 	_remove_planted_device()
@@ -299,6 +304,26 @@ func _spawn_bomb_blast() -> void:
 	var tween := get_tree().create_tween()
 	tween.tween_property(light, "light_energy", 0.0, 0.35)
 	tween.tween_callback(light.queue_free)
+
+
+func _play_world_sound(file_name: String, volume_db: float = -3.0) -> void:
+	var world := get_parent()
+	if world == null:
+		return
+	var stream := load("res://sound/weapons/" + file_name) as AudioStream
+	if stream == null:
+		push_warning("Original CS16 C4 sound is unavailable: " + file_name)
+		return
+	var audio := AudioStreamPlayer3D.new()
+	audio.name = "CS16C4Audio"
+	audio.stream = stream
+	audio.volume_db = volume_db
+	audio.unit_size = 1.0
+	audio.max_distance = 45.0
+	world.add_child(audio)
+	audio.global_position = planted_position if bomb_state in [BombState.PLANTED, BombState.DEFUSING, BombState.EXPLODED, BombState.DEFUSED] else (player.global_position if player != null else global_position)
+	audio.finished.connect(audio.queue_free)
+	audio.play()
 
 
 func _remove_planted_device() -> void:
