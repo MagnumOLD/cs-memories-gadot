@@ -82,6 +82,42 @@ def open_source_archive(path: Path) -> zipfile.ZipFile:
     return zipfile.ZipFile(io.BytesIO(outer.read(nested)))
 
 
+def convert_goldsrc_sprite_to_tga(data: bytes, label: str) -> bytes:
+    """Convert a single-frame paletted GoldSrc SPR v2 image to RGBA TGA."""
+    if len(data) < 42 or data[:4] != b"IDSP":
+        raise ValueError(f"{label}: invalid GoldSrc sprite header")
+    version, texture_format = struct.unpack_from("<ii", data, 4)
+    width, height, frame_count = struct.unpack_from("<iii", data, 20)
+    if version != 2 or frame_count != 1 or width <= 0 or height <= 0:
+        raise ValueError(f"{label}: unsupported sprite version/frame layout")
+    palette_count = struct.unpack_from("<H", data, 40)[0]
+    if not 1 <= palette_count <= 256:
+        raise ValueError(f"{label}: invalid sprite palette size {palette_count}")
+    palette_start = 42
+    palette_end = palette_start + palette_count * 3
+    if palette_end + 20 > len(data):
+        raise ValueError(f"{label}: truncated sprite palette/frame")
+    frame_type = struct.unpack_from("<i", data, palette_end)[0]
+    if frame_type != 0:
+        raise ValueError(f"{label}: grouped sprite frames are not supported")
+    origin_x, origin_y, frame_width, frame_height = struct.unpack_from("<iiii", data, palette_end + 4)
+    pixel_start = palette_end + 20
+    pixel_end = pixel_start + frame_width * frame_height
+    if frame_width != width or frame_height != height or pixel_end != len(data):
+        raise ValueError(f"{label}: sprite frame dimensions or byte length mismatch")
+    palette = data[palette_start:palette_end]
+    rgba_bgra = bytearray()
+    for index in data[pixel_start:pixel_end]:
+        color_offset = index * 3
+        if color_offset + 2 >= len(palette):
+            raise ValueError(f"{label}: pixel references an invalid palette index")
+        red, green, blue = palette[color_offset:color_offset + 3]
+        alpha = 0 if texture_format == 3 and index == 255 else 255
+        rgba_bgra.extend((blue, green, red, alpha))
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, frame_width, frame_height, 32, 0x28)
+    return header + rgba_bgra
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("archive", type=Path, help="Artifact ZIP containing the user's original hl.zip")
@@ -151,12 +187,19 @@ def main() -> int:
         destination = root / "sprites" / "original_scope" / filename
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(data)
-        report["scope_sprites"].append({
+        sprite_entry = {
             "file": filename,
             "source_path": source_path,
             "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(),
-        })
+        }
+        if filename.lower() == "sniper_scope.spr":
+            converted = convert_goldsrc_sprite_to_tga(data, source_path)
+            converted_path = destination.with_suffix(".tga")
+            converted_path.write_bytes(converted)
+            sprite_entry["converted_to"] = converted_path.relative_to(root).as_posix()
+            sprite_entry["converted_bytes"] = len(converted)
+        report["scope_sprites"].append(sprite_entry)
 
     materials_path = "hl/cstrike/sound/materials.txt"
     if materials_path not in names:
