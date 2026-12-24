@@ -453,11 +453,7 @@ func _create_player() -> void:
 	player.contacts.unit = CS16_CONFIG.UNIT_SCALE
 	player.game_speed_scale = 250.0 / 320.0
 	player_camera = player.get_node("Camera3D") as Camera3D
-	# GoldSrc CS 1.6 uses a 90-degree horizontal FOV. Godot defaults to
-	# preserving vertical FOV, which makes the 16:9 view excessively wide.
-	player_camera.keep_aspect = Camera3D.KEEP_WIDTH
-	player_camera.fov = 90.0
-	player_camera.position.y = player.eye_height
+	# CS16PlayerCamera owns the GoldSrc horizontal FOV, eye height and view bob.
 	player_camera.make_current()
 
 
@@ -685,8 +681,6 @@ func _process(delta: float) -> void:
 			if Input.is_action_pressed("cs_walk"):
 				speed *= 2.0
 			preview_camera.global_position += direction.normalized() * speed * delta
-	elif player_camera != null:
-		player_camera.position.y = player.eye_height
 
 
 func _goldsrc_spawn_to_godot_feet(origin: Vector3) -> Vector3:
