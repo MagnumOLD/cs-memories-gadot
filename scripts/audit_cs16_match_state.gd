@@ -66,6 +66,7 @@ func _initialize() -> void:
 	if not custom.configure_rules(custom_rules):
 		_fail("Custom match rules could not be configured before team selection.")
 		return
+	print("Custom match values: mode=%s money=%d max=%d round=%.2f buy=%.2f" % [custom.game_mode, custom.money, custom.max_money, custom.round_time_seconds, custom.buy_time_seconds])
 	if custom.game_mode != "custom" or custom.money != 3200 or custom.max_money != 18000 or custom.round_time_seconds != 90.0 or custom.buy_time_seconds != 20.0:
 		_fail("Custom economy or timer values were not applied.")
 		return
