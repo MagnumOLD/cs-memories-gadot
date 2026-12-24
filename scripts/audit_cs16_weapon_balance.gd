@@ -261,8 +261,17 @@ func _run_audit() -> void:
 	controller.accuracy = 1.25
 	controller._shots_decrease_at = controller._now() - 0.1
 	controller._decrease_rifle_shots(controller._now())
-	if int(controller._rifle_shots_fired["ak47"]) != 0 or not _close(controller.accuracy, float(CS16WeaponController.WEAPONS["ak47"].accuracy_start)):
-		_fail("Shot-count recovery must restore base accuracy when the final shot expires.")
+	if int(controller._rifle_shots_fired["ak47"]) != 0 or not _close(controller.accuracy, 1.25):
+		_fail("Vanilla CS must retain cached m_flAccuracy after m_iShotsFired reaches zero.")
+		return
+	controller.set_starting_weapon("ak47")
+	controller.accuracy = 1.25
+	controller.next_fire_time = controller._now() - 1.0
+	if not controller.try_fire():
+		_fail("Post-idle AK-47 first-shot accuracy test could not fire.")
+		return
+	if not _close(controller._last_shot_spread, 0.0275 * 1.25) or not _close(controller.accuracy, 0.3505):
+		_fail("Vanilla AK-47 must use cached accuracy for the first shot after idle, then recalculate m_flAccuracy inside AK47Fire.")
 
 	controller.set_starting_weapon("ak47")
 	controller.magazine["ak47"] = 10
