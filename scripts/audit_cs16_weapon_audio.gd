@@ -72,7 +72,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var checked := 0
 	for filename in REQUIRED_FILES:
-		var path := "res://sound/weapons/" + filename
+		var path: String = "res://sound/weapons/" + String(filename)
 		if not ResourceLoader.exists(path):
 			_fail("Missing original weapon audio resource: " + path)
 			return
@@ -98,7 +98,7 @@ func _run() -> void:
 		if not entry is Dictionary or not entry.has("file"):
 			_fail("Original sound manifest contains an invalid entry.")
 			return
-		var path := "res://sound/weapons/" + String(entry["file"])
+		var path: String = "res://sound/weapons/" + String(entry["file"])
 		if not FileAccess.file_exists(path):
 			_fail("Manifested original sound is missing from the project: " + path)
 			return
