@@ -26,6 +26,7 @@ var paused := false
 var _config := ConfigFile.new()
 var _awaiting_action: StringName = &""
 var _settings_return_to_pause := false
+var _backdrop: ColorRect
 var _main_panel: PanelContainer
 var _mode_panel: PanelContainer
 var _custom_panel: PanelContainer
@@ -75,7 +76,19 @@ func mark_game_started() -> void:
 	_custom_panel.visible = false
 	_pause_panel.visible = false
 	_settings_panel.visible = false
+	_backdrop.visible = false
+	_backdrop.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func begin_match_setup() -> void:
+	_main_panel.visible = false
+	_mode_panel.visible = false
+	_custom_panel.visible = false
+	_settings_panel.visible = false
+	_pause_panel.visible = false
+	_backdrop.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func toggle_pause() -> void:
@@ -126,16 +139,16 @@ func _input(event: InputEvent) -> void:
 
 
 func _build_ui() -> void:
-	var backdrop := ColorRect.new()
-	backdrop.name = "MenuBackdrop"
-	backdrop.color = Color(0.015, 0.02, 0.03, 0.91)
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(backdrop)
+	_backdrop = ColorRect.new()
+	_backdrop.name = "MenuBackdrop"
+	_backdrop.color = Color(0.015, 0.02, 0.03, 1.0)
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_backdrop)
 
 	var center := CenterContainer.new()
 	center.name = "MenuCenter"
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.add_child(center)
+	_backdrop.add_child(center)
 
 	_main_panel = _make_panel(Vector2(440.0, 360.0))
 	_main_panel.name = "MainPanel"
