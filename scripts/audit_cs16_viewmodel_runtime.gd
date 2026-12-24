@@ -31,8 +31,12 @@ func _run_audit() -> void:
 	if viewmodel == null or not bool(viewmodel.get("animation_ready")):
 		_fail("Original CS16 viewmodel did not initialize under the first-person camera.")
 		return
-	if absf(rad_to_deg(viewmodel.rotation.y) - 90.0) > 0.001:
-		_fail("Viewmodel camera-space yaw correction must be 90 degrees.")
+	if absf(rad_to_deg(viewmodel.rotation.y)) > 0.001:
+		_fail("Viewmodel must preserve the imported GoldSrc MDL root orientation without a second camera-space yaw.")
+		return
+	var imported_model := viewmodel.get("model_instance") as Node3D
+	if imported_model == null or absf(rad_to_deg(imported_model.rotation.y) - 90.0) > 0.001:
+		_fail("Imported GoldSrc viewmodel root must retain its original +90-degree axis conversion.")
 		return
 	if str(viewmodel.get("weapon_name")) != "usp":
 		_fail("CT first-person default weapon must be the original USP.")
