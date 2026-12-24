@@ -15,6 +15,7 @@ func _run_audit() -> void:
 	for _frame in range(5):
 		await physics_frame
 	var player := preview.get_node("Player") as CharacterBody3D
+	var movement_state: Variant = player.get("state") if player != null else null
 	var state := preview.get_node("CS16MatchState") as CS16MatchState
 	var buy_system := preview.get_node("CS16BuySystem") as CS16BuySystem
 	var bomb := preview.get_node("BombController") as CS16BombController
@@ -23,7 +24,7 @@ func _run_audit() -> void:
 	var weapons := player.get_node("WeaponController") as CS16WeaponController
 	var damageable := player.get_node("CS16Damageable") as CS16Damageable
 	var menu := preview.get_node("CS16BuyMenu")
-	if player == null or state == null or bomb == null or rounds == null or damageable == null:
+	if player == null or movement_state == null or state == null or bomb == null or rounds == null or damageable == null:
 		_fail("Round prototype nodes were not initialized.")
 		return
 
@@ -99,6 +100,7 @@ func _run_audit() -> void:
 	enemy.add_child(enemy_damageable)
 	preview.add_child(enemy)
 	enemy.global_position = player.global_position
+	movement_state.on_floor = true
 	bomb.set_bomb_zone("A", true)
 	bomb.toggle_selection()
 	if not bomb.begin_plant():
