@@ -2738,7 +2738,9 @@
       "file": "sniper_scope.spr",
       "source_path": "hl/cstrike/sprites/sniper_scope.spr",
       "bytes": 66366,
-      "sha256": "eb65dd96208e029c9c92d4de5b74a2654f7e7d5ee29659a63296eb025cbf7f72"
+      "sha256": "eb65dd96208e029c9c92d4de5b74a2654f7e7d5ee29659a63296eb025cbf7f72",
+      "converted_to": "sprites/original_scope/sniper_scope.tga",
+      "converted_bytes": 262162
     }
   ]
 }
