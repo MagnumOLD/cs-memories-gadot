@@ -79,15 +79,17 @@ func _ready() -> void:
 	_setup_buy_zones(map_instance)
 	_create_match_and_buy_ui()
 	_setup_bomb_zones(map_instance)
-	main_menu = MAIN_MENU_SCRIPT.new()
-	main_menu.name = "CS16MainMenu"
-	add_child(main_menu)
-	main_menu.start_requested.connect(_on_start_requested)
-	if buy_menu != null:
-		buy_menu.team_selected.connect(_on_team_selected_start_menu)
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw/plant, RMB secondary, R reload, V cycles grenades, C selects C4, E defuses/picks up, G drops, F1 free-fly.")
+
+
+func configure_menu(menu: CS16MainMenu) -> void:
+	main_menu = menu
+	if main_menu != null and not main_menu.start_requested.is_connected(_on_start_requested):
+		main_menu.start_requested.connect(_on_start_requested)
+	if buy_menu != null and not buy_menu.team_selected.is_connected(_on_team_selected_start_menu):
+		buy_menu.team_selected.connect(_on_team_selected_start_menu)
 
 
 func _configure_audio_buses() -> void:
