@@ -190,6 +190,7 @@ func _process(_delta: float) -> void:
 		if second != _last_timer_second:
 			_last_timer_second = second
 			bomb_timer_changed.emit(remaining)
+			_play_world_sound(_get_bomb_beep_file(remaining), -8.0)
 		if remaining <= 0.0:
 			_explode_bomb()
 			return
@@ -304,6 +305,18 @@ func _spawn_bomb_blast() -> void:
 	var tween := get_tree().create_tween()
 	tween.tween_property(light, "light_energy", 0.0, 0.35)
 	tween.tween_callback(light.queue_free)
+
+
+func _get_bomb_beep_file(seconds_left: float) -> String:
+	if seconds_left > 28.0:
+		return "c4_beep1.wav"
+	if seconds_left > 21.0:
+		return "c4_beep2.wav"
+	if seconds_left > 14.0:
+		return "c4_beep3.wav"
+	if seconds_left > 7.0:
+		return "c4_beep4.wav"
+	return "c4_beep5.wav"
 
 
 func _play_world_sound(file_name: String, volume_db: float = -3.0) -> void:
