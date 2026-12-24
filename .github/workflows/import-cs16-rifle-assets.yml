@@ -148,6 +148,9 @@ jobs:
             exit 1
           fi
           git add models/weapons sound/weapons data/cs16_materials.txt data/cs16_rifle_source_audit.json data/cs16_weapon_animation_manifest.json
+          if [[ -d sprites/original_scope ]]; then
+            git add sprites/original_scope
+          fi
           if git diff --cached --quiet; then
             echo "Original rifle resources are already up to date."
             exit 0
