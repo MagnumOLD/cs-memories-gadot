@@ -94,6 +94,7 @@ def main() -> int:
         "source": "user-provided licensed CS 1.6 installation archive",
         "weapons": {},
         "sounds": [],
+        "scope_sprites": [],
     }
 
     for weapon in RIFLES:
@@ -137,6 +138,26 @@ def main() -> int:
             "sha256": hashlib.sha256(data).hexdigest(),
         })
 
+    # Preserve original optic-related sprites for a later exact scope conversion.
+    scope_sprite_paths = sorted(
+        name for name in names
+        if name.lower().startswith("hl/cstrike/sprites/")
+        and any(token in Path(name).name.lower() for token in ("scope", "zoom"))
+        and Path(name).suffix.lower() in {".spr", ".tga", ".bmp", ".png"}
+    )
+    for source_path in scope_sprite_paths:
+        data = source.read(source_path)
+        filename = Path(source_path).name
+        destination = root / "sprites" / "original_scope" / filename
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+        report["scope_sprites"].append({
+            "file": filename,
+            "source_path": source_path,
+            "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+        })
+
     materials_path = "hl/cstrike/sound/materials.txt"
     if materials_path not in names:
         raise SystemExit("Original Counter-Strike sound/materials.txt is missing")
@@ -147,7 +168,7 @@ def main() -> int:
 
     report_path = root / "data" / "cs16_rifle_source_audit.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Imported {len(RIFLES)} original rifle model sets and {len(report['sounds'])} weapon WAV files.")
+    print(f"Imported {len(RIFLES)} original rifle model sets, {len(report['sounds'])} weapon WAV files and {len(report['scope_sprites'])} scope sprite resources.")
     print(f"Source audit: {report_path.relative_to(root)}")
     return 0
 
