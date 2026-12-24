@@ -31,6 +31,7 @@ var round_time_seconds := ROUND_TIME_SECONDS
 var rounds_to_win := 16
 var max_rounds := 30
 var match_finished := false
+var game_mode := "classic"
 var round_number := 0
 var round_winner: Team = Team.NONE
 var team_wins := {Team.TERRORISTS: 0, Team.COUNTER_TERRORISTS: 0}
@@ -124,6 +125,10 @@ func finish_round(winner: Team) -> int:
 func configure_rules(settings: Dictionary) -> bool:
 	if round_active or round_number > 0:
 		return false
+	var requested_mode := String(settings.get("mode", "classic"))
+	if requested_mode not in ["classic", "custom"]:
+		return false
+	game_mode = requested_mode
 	starting_money = clampi(int(settings.get("starting_money", STARTING_MONEY)), 800, 16000)
 	max_money = maxi(starting_money, clampi(int(settings.get("max_money", MAX_MONEY)), 16000, 65000))
 	round_time_seconds = clampf(float(settings.get("round_time", ROUND_TIME_SECONDS)), 30.0, 180.0)
