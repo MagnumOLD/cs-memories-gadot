@@ -37,3 +37,12 @@ static func shared_random_float(seed: int, low: float, high: float) -> float:
 	gl_seed = (gl_seed * 69069 + SEED_TABLE[gl_seed & 0xFF] + 1) & 0xFFFFFFFF
 	gl_seed = (gl_seed * 69069 + SEED_TABLE[gl_seed & 0xFF] + 1) & 0xFFFFFFFF
 	return low + (float(gl_seed & 0xFFFF) / 65536.0) * (high - low)
+
+
+
+static func fire_bullets3_spread(seed: int) -> Vector2:
+	## ReGameDLL CBaseEntity::FireBullets3: sum two shared samples per axis.
+	return Vector2(
+		shared_random_float(seed, -0.5, 0.5) + shared_random_float(seed + 1, -0.5, 0.5),
+		shared_random_float(seed + 2, -0.5, 0.5) + shared_random_float(seed + 3, -0.5, 0.5)
+	)
