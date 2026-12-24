@@ -9,6 +9,7 @@ on:
       - "scripts/**"
       - "data/**"
       - "sound/**"
+      - "sprites/**"
       - "addons/pmove/**"
       - "shaders/**"
       - "maps/imported/**"
