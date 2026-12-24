@@ -1094,9 +1094,8 @@ func _decrease_rifle_shots(now: float) -> void:
 	shots -= 1
 	_rifle_shots_fired[current_weapon] = shots
 	_shots_decrease_at = now + 0.0225
-	if shots == 0:
-		# REGAMEDLL_FIXES resets the cached spread when the source shot counter reaches zero.
-		accuracy = float(WEAPONS[current_weapon].accuracy_start)
+	# Vanilla CS leaves cached m_flAccuracy unchanged when m_iShotsFired reaches zero.
+	# The next PrimaryAttack uses that value once; its Fire method then recalculates accuracy.
 
 
 func _decay_recoil(delta: float) -> void:
