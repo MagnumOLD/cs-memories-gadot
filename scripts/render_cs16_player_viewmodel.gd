@@ -63,6 +63,22 @@ func _render() -> void:
 		await process_frame
 	_save_capture("glock18-idle")
 
+	# Diagnostic angle sweep: compare the imported MDL orientation against
+	# the classic lower-right pistol presentation before choosing a final offset.
+	var angle_variants := [
+		["yaw30-roll0", 30.0, 0.0],
+		["yaw45-roll0", 45.0, 0.0],
+		["yaw60-roll0", 60.0, 0.0],
+		["yaw45-roll20", 45.0, 20.0],
+		["yaw45-roll30", 45.0, 30.0],
+		["yaw60-roll20", 60.0, 20.0]
+	]
+	for variant in angle_variants:
+		viewmodel.rotation = Vector3(0.0, deg_to_rad(float(variant[1])), deg_to_rad(float(variant[2])))
+		for _frame in range(12):
+			await process_frame
+		_save_capture("glock18-" + str(variant[0]))
+
 	print("Live CS16 first-person viewmodel captures completed.")
 	quit(0)
 
