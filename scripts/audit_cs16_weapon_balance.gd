@@ -91,13 +91,22 @@ func _run_audit() -> void:
 	movement_state.is_crouched = false
 	controller.current_weapon = "awp"
 	var awp_unscoped_spread := controller._calculate_spread()
-	if not _close(awp_unscoped_spread, 0.08):
-		_fail("Unscoped AWP standing spread mismatch: expected 0.08, got %s (on_floor=%s, crouched=%s, velocity=%s)." % [awp_unscoped_spread, movement_state.on_floor, movement_state.is_crouched, player.velocity])
+	if not _close(awp_unscoped_spread, 0.081):
+		_fail("Unscoped AWP standing spread must include the original 0.001 base plus 0.08 unscoped penalty.")
 		return
 	controller._scope_enabled = true
-	if not _close(controller._calculate_spread(), 0.0):
-		_fail("Scoped AWP standing spread does not match the original zero stationary spread.")
+	if not _close(controller._calculate_spread(), 0.001):
+		_fail("Scoped AWP standing spread must retain the original 0.001 base.")
 		return
+	movement_state.is_crouched = true
+	if not _close(controller._calculate_spread(), 0.0):
+		_fail("Scoped AWP crouched spread must be zero.")
+		return
+	controller._scope_enabled = false
+	if not _close(controller._calculate_spread(), 0.08):
+		_fail("Unscoped AWP crouched spread must contain only the 0.08 unscoped penalty.")
+		return
+	movement_state.is_crouched = false
 
 	var spread_direction := controller._spread_direction(0.1)
 	if spread_direction.length() <= 1.0:
@@ -131,6 +140,67 @@ func _run_audit() -> void:
 	controller._scope_enabled = true
 	if not _close(controller._calculate_spread(), 0.005):
 		_fail("Scoped SG550 standing spread does not match the original accuracy formula.")
+		return
+	player.velocity = Vector3(0.025, 0.0, 0.0)
+	if not _close(controller._calculate_spread(), 0.15):
+		_fail("Scoped SG550 moving spread must remain 0.15 and must not be multiplied by the accuracy modifier.")
+		return
+	controller._scope_enabled = false
+	if not _close(controller._calculate_spread(), 0.175):
+		_fail("Unscoped SG550 moving spread must add only the original 0.025 unscoped penalty.")
+		return
+	player.velocity = Vector3.ZERO
+
+	controller.current_weapon = "usp"
+	controller.accuracy = 0.92
+	player.velocity = Vector3(0.000125, 0.0, 0.0)
+	if not _close(controller._calculate_spread(), 0.225 * (1.0 - 0.92)):
+		_fail("USP must use moving spread for any non-zero horizontal velocity, as GoldSrc does.")
+		return
+	controller.current_weapon = "glock18"
+	controller.accuracy = 0.9
+	controller.burst_mode = false
+	if not _close(controller._calculate_spread(), 0.165 * (1.0 - 0.9)):
+		_fail("Glock-18 must use moving spread for any non-zero horizontal velocity, as GoldSrc does.")
+		return
+	player.velocity = Vector3.ZERO
+
+	controller.set_starting_weapon("usp")
+	controller.accuracy = 0.92
+	var usp_fire_time := controller._now()
+	controller.last_fire_time = usp_fire_time - 0.1
+	controller.next_fire_time = usp_fire_time - 1.0
+	if not controller.try_fire():
+		_fail("USP accuracy-order test could not fire.")
+		return
+	if not _close(controller._last_shot_spread, 0.008) or not _close(controller.accuracy, 0.865):
+		_fail("USP spread must use pre-shot accuracy 0.92, then recover accuracy to approximately 0.865.")
+		return
+
+	controller.set_starting_weapon("glock18")
+	controller.burst_mode = false
+	controller.accuracy = 0.9
+	var glock_fire_time := controller._now()
+	controller.last_fire_time = glock_fire_time - 0.1
+	controller.next_fire_time = glock_fire_time - 1.0
+	if not controller.try_fire():
+		_fail("Glock-18 accuracy-order test could not fire.")
+		return
+	if not _close(controller._last_shot_spread, 0.01) or not _close(controller.accuracy, 0.838125):
+		_fail("Glock-18 spread must use pre-shot accuracy 0.9, then recover accuracy to approximately 0.838125.")
+		return
+
+	controller.set_starting_weapon("sg550")
+	controller._scope_enabled = true
+	controller.accuracy = 0.9
+	var sg550_fire_time := controller._now()
+	controller.last_fire_time = sg550_fire_time - 0.1
+	controller.next_fire_time = sg550_fire_time - 1.0
+	if not controller.try_fire():
+		_fail("SG550 accuracy-order test could not fire.")
+		return
+	if not _close(controller._last_shot_spread, 0.005) or not _close(controller.accuracy, 0.685):
+		_fail("SG550 spread must use pre-shot accuracy 0.9, then recover accuracy to approximately 0.685.")
 		return
 
 	# Keep synthetic last_fire_time timestamps positive: -1.0 is the controller sentinel for “never fired”.
@@ -191,7 +261,7 @@ func _run_audit() -> void:
 
 	player.queue_free()
 	await process_frame
-	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47 spread across movement states, scoped spread, accuracy recovery, Glock/FAMAS burst cadence and AWP zoom recovery are verified.")
+	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47, AWP, SG550, USP and Glock-18 spread states/order, rifle recovery, Glock/FAMAS burst cadence and AWP zoom recovery are verified.")
 	quit(0)
 
 
