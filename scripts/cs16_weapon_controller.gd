@@ -143,6 +143,7 @@ var burst_mode := false
 var silenced := false
 var accuracy := 0.92
 var _last_shot_spread := 0.0
+var _burst_spread := 0.0
 var last_fire_time := -1.0
 var next_fire_time := 0.0
 var action_lock_until := 0.0
@@ -253,6 +254,7 @@ func try_fire() -> bool:
 
 	_fire_one(now, false)
 	if (current_weapon == "glock18" or bool(WEAPONS[current_weapon].get("burst_capable", false))) and burst_mode:
+		_burst_spread = _last_shot_spread
 		burst_shots_remaining = mini(2, int(magazine[current_weapon]))
 		burst_next_shot_at = now + float(WEAPONS[current_weapon].get("burst_shot_interval", 0.1))
 		next_fire_time = now + float(WEAPONS[current_weapon].get("burst_cycle_time", 0.5))
@@ -349,6 +351,7 @@ func set_starting_weapon(weapon_name: String) -> bool:
 	reload_finishes_at = -1.0
 	burst_shots_remaining = 0
 	burst_next_shot_at = 0.0
+	_burst_spread = 0.0
 	_recoil_pitch = 0.0
 	_recoil_yaw_degrees = 0.0
 	_reload_sound_midpoint_at = -1.0
@@ -661,6 +664,13 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 		last_fire_time = now
 
 	var spread := _calculate_spread()
+	if is_burst_round:
+		if current_weapon == "glock18":
+			# GoldSrc FireRemaining uses a fixed 0.05 spread for Glock burst follow-up shots.
+			spread = 0.05
+		elif current_weapon == "famas":
+			# GoldSrc stores the first FAMAS burst spread and reuses it for both remaining rounds.
+			spread = _burst_spread
 	_last_shot_spread = spread
 	if accuracy_after_spread >= 0.0:
 		accuracy = accuracy_after_spread
