@@ -27,6 +27,9 @@ func _run_audit() -> void:
 	if camera.cull_mask != (1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER):
 		_fail("First-person camera cull mask must include world, map and viewmodel, but exclude the local body.")
 		return
+	if camera.keep_aspect != Camera3D.KEEP_WIDTH or absf(camera.fov - 90.0) > 0.001:
+		_fail("First-person camera must preserve the original GoldSrc 90-degree horizontal FOV.")
+		return
 	var viewmodel: Node = camera.get_node_or_null("ViewModel")
 	if viewmodel == null or not bool(viewmodel.get("animation_ready")):
 		_fail("Original CS16 viewmodel did not initialize under the first-person camera.")
