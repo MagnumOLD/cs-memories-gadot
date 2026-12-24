@@ -1,7 +1,7 @@
 extends SceneTree
 ## Verifies that every original weapon sound currently wired into gameplay is present and loadable.
 
-const REQUIRED_FILES := PackedStringArray([
+const REQUIRED_FILES := [
 	"usp1.wav",
 	"usp2.wav",
 	"usp_unsil-1.wav",
