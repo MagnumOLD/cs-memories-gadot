@@ -303,7 +303,11 @@ func _run_audit() -> void:
 	controller.owned_weapons = ["usp", "glock18"]
 	var stored_usp_fire_time := controller._now() - 0.1
 	controller._last_fire_times["usp"] = stored_usp_fire_time
-	if not controller.switch_weapon("glock18") or not controller.switch_weapon("usp") or not _close(controller.last_fire_time, stored_usp_fire_time):
+	if not controller.switch_weapon("glock18"):
+		_fail("Per-weapon last-fire test could not switch to Glock-18.")
+		return
+	controller.action_lock_until = 0.0
+	if not controller.switch_weapon("usp") or not _close(controller.last_fire_time, stored_usp_fire_time):
 		_fail("Each weapon instance must retain its own last-fire timestamp across holster/deploy.")
 		return
 
