@@ -111,8 +111,8 @@ func _run_audit() -> void:
 		return
 	damageable.health = 87.0
 	await process_frame
+	await process_frame
 	var hud_text := (menu.get("hud_label") as Label).text
-	print("CS16 HUD audit content: ", hud_text.replace("\\n", " | "), " expected_score=", state.get_score_text())
 	if not hud_text.contains("HP 87") or not hud_text.contains("AP 100") or not hud_text.contains("$1050") or not hud_text.contains("M4A1") or not hud_text.contains("30/90") or not hud_text.contains(state.get_score_text()):
 		_fail("CS16 HUD is missing health, armor, money, weapon ammo or team score.")
 		return
@@ -122,7 +122,47 @@ func _run_audit() -> void:
 	menu.hide_menu()
 	preview.queue_free()
 	await process_frame
-	print("CS16 buy-menu integration audit passed: CT selection, original spawn, USP loadout, CT buyzone signal, B key, M4A1 purchase and money HUD state.")
+
+	var t_preview := PREVIEW_SCENE.instantiate() as Node3D
+	if t_preview == null:
+		_fail("Could not instantiate de_dust2 for the T buyzone audit.")
+		return
+	get_root().add_child(t_preview)
+	for _frame in range(3):
+		await process_frame
+	var t_state := t_preview.get("match_state") as CS16MatchState
+	var t_purchases := t_preview.get("buy_system") as CS16BuySystem
+	var t_menu := t_preview.get("buy_menu") as CS16BuyMenu
+	var t_player := t_preview.get("player") as CharacterBody3D
+	var t_controller := t_player.get_node("WeaponController") as CS16WeaponController
+	if t_state == null or t_purchases == null or t_menu == null or t_player == null:
+		_fail("T preview did not create its match and purchase systems.")
+		return
+	t_menu.call("_select_team", CS16MatchState.Team.TERRORISTS)
+	await physics_frame
+	var t_buyzone := t_preview.get_node_or_null("de_dust2/func_buyzone_30/Volume") as Area3D
+	if t_buyzone == null or not t_buyzone.get_overlapping_bodies().has(t_player):
+		_fail("T player did not physically overlap the original T buyzone after spawning.")
+		return
+	if not t_purchases.in_buy_zone or t_purchases.buy_zone_team != CS16MatchState.Team.TERRORISTS:
+		_fail("Original T buyzone did not enable T purchases.")
+		return
+	var t_buy_key := InputEventKey.new()
+	t_buy_key.keycode = KEY_B
+	t_buy_key.pressed = true
+	t_preview.call("_unhandled_input", t_buy_key)
+	t_menu.call("_select_category", "rifles")
+	var ak_button := t_menu.item_list.get_child(0).get_child(1) as Button
+	if ak_button == null or ak_button.disabled:
+		_fail("T AK-47 purchase button is disabled inside the original T buyzone.")
+		return
+	ak_button.pressed.emit()
+	if t_controller.current_weapon != "ak47" or t_state.money != 13500:
+		_fail("T buy menu did not purchase and equip AK-47 for $2500.")
+		return
+	t_preview.queue_free()
+	await process_frame
+	print("CS16 buy-menu integration audit passed: CT/T original buyzones, B key, M4A1/AK-47 purchases, money deduction and HUD state.")
 	quit(0)
 
 
