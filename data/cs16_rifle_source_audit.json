@@ -2708,5 +2708,37 @@
       "bytes": 8016,
       "sha256": "15bc0611f8e78fb5cfa360cf1b821973cf025ea2d32db90171420804be3fd9ef"
     }
+  ],
+  "scope_sprites": [
+    {
+      "file": "scope_arc.tga",
+      "source_path": "hl/cstrike/sprites/scope_arc.tga",
+      "bytes": 262188,
+      "sha256": "2a35485fc918c1578471bcce31ecf68df1304f22b84cb8881f55132c0c1f4c4f"
+    },
+    {
+      "file": "scope_arc_ne.tga",
+      "source_path": "hl/cstrike/sprites/scope_arc_ne.tga",
+      "bytes": 262188,
+      "sha256": "b128fe00dbdc3d859b87ff40e9ee7ddde8173e5b61470eecf1936385da0694be"
+    },
+    {
+      "file": "scope_arc_nw.tga",
+      "source_path": "hl/cstrike/sprites/scope_arc_nw.tga",
+      "bytes": 262188,
+      "sha256": "1b7458b0909c205e4ed5f749f9755b8cfee8e5ea1a1777259319141c0b2495c7"
+    },
+    {
+      "file": "scope_arc_sw.tga",
+      "source_path": "hl/cstrike/sprites/scope_arc_sw.tga",
+      "bytes": 262188,
+      "sha256": "e348a80e75531e2b13606dbd259bf73891ca06be655ee639707b2dfb28b0fd9d"
+    },
+    {
+      "file": "sniper_scope.spr",
+      "source_path": "hl/cstrike/sprites/sniper_scope.spr",
+      "bytes": 66366,
+      "sha256": "eb65dd96208e029c9c92d4de5b74a2654f7e7d5ee29659a63296eb025cbf7f72"
+    }
   ]
 }
