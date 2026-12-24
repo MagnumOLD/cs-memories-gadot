@@ -106,7 +106,8 @@ func _physics_process(_delta: float) -> void:
 				_start_next_extra_spawn()
 		3:
 			if phase_frames >= SETTLE_FRAMES:
-				_check(extra_spawn_player.on_floor, "additional original team spawn settles on imported de_dust2 floor")
+				print("de_dust2 spawn probe: ", extra_spawn_player.name, " class=", extra_spawn_player.get_meta("audit_spawn_class", ""), " origin=", extra_spawn_player.get_meta("audit_spawn_origin", ""), " position=", extra_spawn_player.global_position, " floor=", extra_spawn_player.on_floor)
+				_check(extra_spawn_player.on_floor, "additional original team spawn settles on imported de_dust2 floor: %s %s" % [extra_spawn_player.get_meta("audit_spawn_class", ""), extra_spawn_player.get_meta("audit_spawn_origin", "")])
 				extra_spawn_direction = _find_walk_direction(extra_spawn_player)
 				_check(extra_spawn_direction != Vector3.ZERO, "additional original team spawn has a clear walkable direction")
 				if extra_spawn_direction == Vector3.ZERO:
@@ -135,6 +136,8 @@ func _make_player(spawn: Node, node_name: String):
 	var origin := Vector3(float(origin_values[0]), float(origin_values[1]), float(origin_values[2]))
 	var instance = PLAYER_SCENE.instantiate()
 	instance.name = node_name
+	instance.set_meta("audit_spawn_class", str(entity.get("classname", "")))
+	instance.set_meta("audit_spawn_origin", str(entity.get("origin", "")))
 	instance.config = CS16_CONFIG.create()
 	# This audit exercises movement only; omit presentation/gameplay children to keep
 	# one-at-a-time spawn checks lightweight and independent of model import state.
