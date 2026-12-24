@@ -246,6 +246,7 @@ func try_fire() -> bool:
 		return false
 	if int(magazine[current_weapon]) <= 0:
 		_viewmodel.play_fire(true)
+		_play_sound("dryfire_pistol.wav" if current_weapon in ["usp", "glock18"] else "dryfire_rifle.wav")
 		next_fire_time = now + float(WEAPONS[current_weapon].empty_interval)
 		return true
 
@@ -425,6 +426,7 @@ func try_secondary() -> bool:
 		action_lock_until = now + float(WEAPONS.usp.silencer_time)
 		next_fire_time = action_lock_until
 		silenced = desired
+		_play_sound("usp_silencer_on.wav" if desired else "usp_silencer_off.wav")
 		return true
 	if current_weapon == "glock18" or bool(WEAPONS[current_weapon].get("burst_capable", false)):
 		burst_mode = not burst_mode
@@ -938,6 +940,13 @@ func _finish_reload() -> void:
 
 func _play_fire_sound() -> void:
 	match current_weapon:
+		"usp":
+			if silenced:
+				_play_sound("usp%d.wav" % _rng.randi_range(1, 2))
+			else:
+				_play_sound("usp_unsil-1.wav")
+		"glock18":
+			_play_sound("glock18-%d.wav" % _rng.randi_range(1, 2))
 		"ak47":
 			_play_sound("ak47-%d.wav" % _rng.randi_range(1, 2))
 		"m4a1":
@@ -973,6 +982,10 @@ func _play_reload_insert_sound() -> void:
 
 func _play_reload_finish_sound() -> void:
 	match current_weapon:
+		"usp":
+			_play_sound("usp_sliderelease.wav")
+		"glock18":
+			_play_sound("sliderelease1.wav")
 		"ak47":
 			_play_sound("ak47_boltpull.wav")
 		"m4a1":
