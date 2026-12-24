@@ -65,6 +65,30 @@ func _run_audit() -> void:
 	movement_state.is_crouched = false
 	player.velocity = Vector3.ZERO
 	controller._scope_enabled = false
+	controller.current_weapon = "ak47"
+	controller.accuracy = 0.2
+	if not _close(controller._calculate_spread(), 0.0055):
+		_fail("AK-47 stationary spread does not match the original 0.0275 × 0.2 formula.")
+		return
+	player.velocity = Vector3(3.5, 0.0, 0.0)
+	if not _close(controller._calculate_spread(), 0.0055):
+		_fail("AK-47 movement spread threshold must remain inactive at exactly 140 GoldSrc units per second.")
+		return
+	player.velocity = Vector3(3.525, 0.0, 0.0)
+	if not _close(controller._calculate_spread(), 0.054):
+		_fail("AK-47 moving spread does not match the original 0.04 + 0.07 × accuracy formula above 140 units per second.")
+		return
+	player.velocity = Vector3.ZERO
+	movement_state.on_floor = false
+	if not _close(controller._calculate_spread(), 0.12):
+		_fail("AK-47 airborne spread does not match the original 0.04 + 0.4 × accuracy formula.")
+		return
+	movement_state.on_floor = true
+	movement_state.is_crouched = true
+	if not _close(controller._calculate_spread(), 0.0055):
+		_fail("AK-47 crouched stationary spread does not match the original stationary formula.")
+		return
+	movement_state.is_crouched = false
 	controller.current_weapon = "awp"
 	var awp_unscoped_spread := controller._calculate_spread()
 	if not _close(awp_unscoped_spread, 0.08):
@@ -167,7 +191,7 @@ func _run_audit() -> void:
 
 	player.queue_free()
 	await process_frame
-	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; scoped spread, accuracy recovery, Glock/FAMAS burst cadence and AWP zoom recovery are verified.")
+	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47 spread across movement states, scoped spread, accuracy recovery, Glock/FAMAS burst cadence and AWP zoom recovery are verified.")
 	quit(0)
 
 
