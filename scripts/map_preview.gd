@@ -370,15 +370,15 @@ func _configure_sun_light() -> void:
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 
 	# GoldSrc de_dust2 light_environment: angle 43, pitch -60,
-	# _light 255 255 128 70. The GoldSrc light compiler stores the
-	# direction toward the map as (cos(pitch)*cos(yaw),
-	# cos(pitch)*sin(yaw), sin(pitch)); do not negate its horizontal axes.
+	# _light 255 255 128 70. Valve's qrad lightmap.c constructs the ray
+	# direction as (cos(yaw), sin(yaw), sin(pitch)); pitch is NOT multiplied
+	# into the horizontal components. Preserve that source formula exactly.
 	# BSP axes map to Godot as (-X, Z, Y). DirectionalLight3D emits along -Z.
 	var yaw := deg_to_rad(43.0)
 	var pitch := deg_to_rad(-60.0)
 	var goldsrc_light_direction := Vector3(
-		cos(pitch) * cos(yaw),
-		cos(pitch) * sin(yaw),
+		cos(yaw),
+		sin(yaw),
 		sin(pitch)
 	)
 	var sun_ray_direction := Vector3(
