@@ -21,7 +21,11 @@ func _run() -> void:
 	var checked := 0
 	for file_name in REQUIRED_FILES:
 		var path := "res://sound/player/" + file_name
-		if not ResourceLoader.exists(path) or load(path) as AudioStream == null:
+		if not ResourceLoader.exists(path):
+			_fail("Original CS16 player audio resource is missing: " + path)
+			return
+		var stream := load(path) as AudioStream
+		if stream == null:
 			_fail("Original CS16 player audio failed to load: " + path)
 			return
 		checked += 1
