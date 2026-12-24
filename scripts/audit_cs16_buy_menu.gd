@@ -18,6 +18,15 @@ func _run_audit() -> void:
 	get_root().add_child(preview)
 	for _frame in range(3):
 		await process_frame
+	var sun := preview.get_node_or_null("SunLight") as DirectionalLight3D
+	if sun == null:
+		_fail("de_dust2 directional sunlight is missing.")
+		return
+	var expected_sun_direction := Vector3(-0.365998, -0.866025, 0.341008)
+	var actual_sun_direction := sun.global_basis * Vector3.FORWARD
+	if actual_sun_direction.distance_to(expected_sun_direction) > 0.002:
+		_fail("de_dust2 sun direction does not match the original GoldSrc light_environment vector.")
+		return
 	var state := preview.get("match_state") as CS16MatchState
 	var purchases := preview.get("buy_system") as CS16BuySystem
 	var menu := preview.get("buy_menu") as CS16BuyMenu
@@ -103,6 +112,7 @@ func _run_audit() -> void:
 	damageable.health = 87.0
 	await process_frame
 	var hud_text := (menu.get("hud_label") as Label).text
+	print("CS16 HUD audit content: ", hud_text.replace("\\n", " | "), " expected_score=", state.get_score_text())
 	if not hud_text.contains("HP 87") or not hud_text.contains("AP 100") or not hud_text.contains("$1050") or not hud_text.contains("M4A1") or not hud_text.contains("30/90") or not hud_text.contains(state.get_score_text()):
 		_fail("CS16 HUD is missing health, armor, money, weapon ammo or team score.")
 		return
