@@ -309,6 +309,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
           grep -q 'CS16 movement config audit passed' movement-config-audit.log
 
+      - name: Audit GoldSrc shared random float
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_shared_random.gd 2>&1 | tee shared-random-audit.log
+          grep -q 'GoldSrc shared random audit passed' shared-random-audit.log
+
       - name: Exercise movement on synthetic floor, step, and edge geometry
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 1800 res://scenes/tests/pmove_runtime_test.tscn 2>&1 | tee pmove-runtime-audit.log

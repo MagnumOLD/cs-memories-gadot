@@ -289,3 +289,17 @@ USP/M4A1 используют `reload` или `reload_unsil` в зависимо
 - **R9 — сводная матрица соответствия:** оригинал → текущая реализация → автоматический тест → статус → необходимая корректировка.
 
 **Правило:** не переносить все содержимое архива в игру автоматически. Сначала определять назначение каждого ресурса и соответствие утверждённому объёму проекта. VIP исключён. Онлайн/серверные пункты интерфейса не показывать до их реализации.
+
+
+## GoldSrc shared random primitive — 24 December 2026
+
+Added `scripts/cs16_shared_random.gd`, a direct GDScript port of the pinned ReGameDLL_CS `UTIL_SharedRandomFloat` implementation in `regamedll/dlls/util.cpp`:
+
+- Includes the complete 256-entry GoldSrc seed table.
+- Preserves 32-bit unsigned wraparound in `U_Random`, its 28-bit return mask, the two discarded draws, and the final 16-bit fraction.
+- Reinterprets the float bounds as their 32-bit IEEE-754 bit patterns before combining them with the supplied seed, matching the C++ implementation.
+- Regression vectors cover fixed seeds, repeatability, adjacent-seed variation and a zero-width interval. The audit runs in the validation workflow.
+
+**Important boundary:** this commit implements and tests the random primitive only. It does not yet connect it to firing. The current single-player input path does not expose GoldSrc's engine-generated `usercmd.random_seed`; fabricating a seed from wall-clock time or a local counter would not establish original shot-by-shot parity. The next R2 task is to trace the exact GoldSrc FireBullets3 seed offsets/call order and define a legitimate local command-seed source before replacing the current Godot RNG for spread.
+
+Source: [ReGameDLL_CS util.cpp, pinned commit](https://github.com/rehlds/ReGameDLL_CS/blob/856e0d2361cf1f07bc004ad1c7f9aa3871030d33/regamedll/dlls/util.cpp).
