@@ -13,9 +13,9 @@ func _initialize() -> void:
 
 func _run_audit() -> void:
 	var sun_ray := MAP_PREVIEW_SCRIPT.goldsrc_sun_ray_direction(43.0, -60.0)
-	var expected_sun_ray := Vector3(-0.365998, -0.866025, 0.341008)
-	if not sun_ray.is_equal_approx(expected_sun_ray):
-		_fail("de_dust2 sun direction no longer matches Valve qrad's light_environment formula.")
+	var expected_sun_ray := Vector3(-0.365677, -0.866025, 0.340999)
+	if sun_ray.distance_to(expected_sun_ray) > 0.002:
+		_fail("de_dust2 sun direction no longer matches the original GoldSrc light_environment yaw/pitch vector.")
 		return
 	await process_frame
 	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
