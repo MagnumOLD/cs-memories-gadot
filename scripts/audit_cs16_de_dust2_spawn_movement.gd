@@ -38,6 +38,10 @@ func _ready() -> void:
 
 	ct_player = _make_player(ct_spawn, "CTSpawnAuditPlayer")
 	t_player = _make_player(t_spawn, "TSpawnAuditPlayer")
+	if ct_player == null or t_player == null:
+		set_physics_process(false)
+		get_tree().quit(1)
+		return
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 
