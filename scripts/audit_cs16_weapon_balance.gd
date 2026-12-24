@@ -109,6 +109,10 @@ func _run_audit() -> void:
 		_fail("Scoped SG550 standing spread does not match the original accuracy formula.")
 		return
 
+	# Keep synthetic last_fire_time timestamps positive: -1.0 is the controller sentinel for “never fired”.
+	# The longest rifle recovery delay is 2.0 seconds, so wait until monotonic uptime can represent it.
+	await create_timer(2.1).timeout
+
 	for weapon_name in ["ak47", "m4a1", "galil", "famas", "aug", "sg552"]:
 		controller.current_weapon = weapon_name
 		controller._rifle_shots_fired[weapon_name] = 5
