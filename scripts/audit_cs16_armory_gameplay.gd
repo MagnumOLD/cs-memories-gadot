@@ -8,10 +8,13 @@ const EXPECTED_MAGAZINES := {
 	"sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30,
 }
 const EXPECTED_FIRE_INTERVALS := {
+	"usp": 0.15, "glock18": 0.15,
+	"ak47": 0.0955, "m4a1": 0.0875,
 	"galil": 0.0875, "famas": 0.0825, "aug": 0.0825, "sg552": 0.0825,
 	"awp": 1.45, "scout": 1.25, "g3sg1": 0.25, "sg550": 0.25,
 }
 const EXPECTED_RELOADS := {
+	"usp": 2.7, "glock18": 2.2, "ak47": 2.45, "m4a1": 3.05,
 	"galil": 2.45, "famas": 3.3, "aug": 3.3, "sg552": 3.0,
 	"awp": 2.5, "scout": 2.0, "g3sg1": 3.5, "sg550": 3.35,
 }
@@ -61,6 +64,9 @@ func _run_audit() -> void:
 		if not stats.has("damage") or float(stats.damage) <= 0.0 or not stats.has("fire_interval"):
 			_fail(weapon + " combat profile is incomplete.")
 			return
+		if not EXPECTED_FIRE_INTERVALS.has(weapon) or not EXPECTED_RELOADS.has(weapon):
+			_fail(weapon + " is missing an original fire/reload timing regression vector.")
+			return
 		if EXPECTED_FIRE_INTERVALS.has(weapon) and absf(float(stats.fire_interval) - EXPECTED_FIRE_INTERVALS[weapon]) > 0.0001:
 			_fail(weapon + " firing interval differs from the ReGameDLL reference.")
 			return
@@ -98,6 +104,10 @@ func _run_audit() -> void:
 		if not controller.try_fire() or controller.get_magazine() != EXPECTED_MAGAZINES[weapon] - 1:
 			_fail(weapon + " did not fire or consume exactly one round.")
 			return
+		var observed_fire_interval := float(controller.get("next_fire_time")) - float(controller.get("last_fire_time"))
+		if absf(observed_fire_interval - EXPECTED_FIRE_INTERVALS[weapon]) > 0.0001:
+			_fail(weapon + " next-shot lockout differs from its original fire interval.")
+			return
 		var recoil_pitch := controller.get_recoil_pitch()
 		var recoil_yaw := float(controller.get("_recoil_yaw_degrees"))
 		var recoil_up_degrees := rad_to_deg(recoil_pitch)
@@ -127,6 +137,15 @@ func _run_audit() -> void:
 			controller.set("next_fire_time", 0.0)
 			if not controller.try_secondary() or camera.fov >= initial_fov:
 				_fail(weapon + " scope did not enter its first zoom level.")
+				return
+			controller.set("action_lock_until", 0.0)
+			controller.set("next_fire_time", 0.0)
+			if not controller.try_fire():
+				_fail(weapon + " refused a valid scoped shot.")
+				return
+			var scoped_interval := float(controller.get("next_fire_time")) - float(controller.get("last_fire_time"))
+			if absf(scoped_interval - float(stats.get("scoped_fire_interval", EXPECTED_FIRE_INTERVALS[weapon]))) > 0.0001:
+				_fail(weapon + " scoped fire interval differs from its original profile.")
 				return
 			var expected_scoped_speed := float(stats.get("max_speed_scoped", stats.max_speed))
 			if absf(float(player.game_speed_scale) - expected_scoped_speed / 320.0) > 0.001:
