@@ -329,14 +329,16 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 1800 res://scenes/tests/pmove_runtime_test.tscn 2>&1 | tee pmove-runtime-audit.log
           grep -q 'CS16 pmove runtime audit passed' pmove-runtime-audit.log
 
-      - name: Validate playable main scene without GDExtension
+      - name: Validate standalone main menu startup without GDExtension
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
-          grep -q 'de_dust2 buy prototype ready' godot-run.log
-          grep -q 'Enabled original buy zone: func_buyzone_29 team=2' godot-run.log
-          grep -q 'Enabled original buy zone: func_buyzone_30 team=1' godot-run.log
+          grep -q 'CS Memories main menu ready; gameplay scene deferred until START.' godot-run.log
+          if grep -q 'de_dust2 visible map meshes:' godot-run.log; then
+            echo 'The de_dust2 gameplay scene was loaded before the user selected START.'
+            exit 1
+          fi
           if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' godot-run.log; then
-            echo 'Godot reported an error while starting the authored de_dust2 scene.'
+            echo 'Godot reported an error while starting the standalone main menu.'
             exit 1
           fi
 
