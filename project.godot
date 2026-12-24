@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Counter-Strike: Memories"
-run/main_scene="res://scenes/de_dust2_preview.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.8")
 
 [importer_defaults]
