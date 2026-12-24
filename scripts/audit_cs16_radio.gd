@@ -39,7 +39,8 @@ func _run() -> void:
 				if path.is_empty() or not ResourceLoader.exists(path):
 					_fail("Radio command maps to a missing original voice file: " + path)
 					return
-				if load(path) as AudioStream == null:
+				var stream := load(path) as AudioStream
+				if stream == null:
 					_fail("Original CS16 radio voice failed to load: " + path)
 					return
 
