@@ -99,6 +99,17 @@ func _run_audit() -> void:
 	if not menu.is_game_paused() or not paused:
 		_fail("Pause menu did not pause the Godot scene tree.")
 		return
+	if not menu._backdrop.visible or not menu._pause_panel.visible:
+		_fail("Pause overlay is hidden behind the gameplay because its backdrop is not visible.")
+		return
+	var pause_main_menu_button := menu._pause_panel.find_child("PauseMainMenuButton", true, false) as Button
+	var pause_exit_button := menu._pause_panel.find_child("PauseExitButton", true, false) as Button
+	if pause_main_menu_button == null or pause_main_menu_button.text != "В ГЛАВНОЕ МЕНЮ":
+		_fail("Pause menu has no working return-to-main-menu action.")
+		return
+	if pause_exit_button == null or pause_exit_button.text != "ВЫХОД ИЗ ИГРЫ":
+		_fail("Pause menu has no exit-game action.")
+		return
 	menu._open_settings_from_pause()
 	if not menu._settings_panel.visible:
 		_fail("Settings screen did not open from pause.")
@@ -113,6 +124,9 @@ func _run_audit() -> void:
 	menu._input(escape_event)
 	if menu.is_game_paused() or paused:
 		_fail("Escape did not resume the paused scene tree.")
+		return
+	if menu._backdrop.visible:
+		_fail("Pause backdrop remained visible after resuming gameplay.")
 		return
 
 	# Restore the project defaults after this isolated user:// settings audit.

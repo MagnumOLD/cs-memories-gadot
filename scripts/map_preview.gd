@@ -2,6 +2,8 @@ extends Node3D
 ## First-person de_dust2 prototype with an optional free-fly inspection camera.
 
 const MAP_PATH := "res://maps/imported/de_dust2.scn"
+# Static dependency ensures the canonical BSP scene is included in exported PCK files.
+const MAP_SCENE: PackedScene = preload("res://maps/imported/de_dust2.scn")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
@@ -40,18 +42,22 @@ var main_menu: CS16MainMenu
 
 
 func _ready() -> void:
-	if not ResourceLoader.exists(MAP_PATH):
-		push_error("Imported de_dust2 scene is missing. Run the project bootstrap workflow first.")
-		return
-
-	var packed_map := load(MAP_PATH) as PackedScene
+	var packed_map := MAP_SCENE
 	if packed_map == null:
-		push_error("The imported de_dust2 scene could not be loaded.")
+		push_error("The canonical de_dust2 scene could not be loaded: " + MAP_PATH)
 		return
 
 	map_instance = packed_map.instantiate()
+	if map_instance == null:
+		push_error("The canonical de_dust2 PackedScene could not be instantiated.")
+		return
 	map_instance.name = "de_dust2"
+	map_instance.visible = true
 	add_child(map_instance)
+	var visible_map_meshes := _count_visible_map_meshes(map_instance)
+	print("de_dust2 visible map meshes: ", visible_map_meshes)
+	if visible_map_meshes == 0:
+		push_error("The canonical de_dust2 scene contains no visible MeshInstance3D geometry. Refusing to start an empty map.")
 	_configure_sun_light()
 	var disabled_buyzones := _disable_buyzone_collision(map_instance)
 	print("de_dust2 non-solid buyzone brushes: ", disabled_buyzones)
@@ -155,8 +161,16 @@ func _on_team_selected(team_value: int) -> void:
 
 
 
-	if false:
-		pass
+
+func _count_visible_map_meshes(node: Node) -> int:
+	var count := 0
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh != null and mesh_instance.is_visible_in_tree():
+			count += 1
+	for child in node.get_children():
+		count += _count_visible_map_meshes(child)
+	return count
 
 
 func _on_start_requested(rules: Dictionary) -> void:

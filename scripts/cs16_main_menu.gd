@@ -96,9 +96,19 @@ func toggle_pause() -> void:
 	paused = not paused
 	_pause_panel.visible = paused
 	_settings_panel.visible = false
+	_backdrop.visible = paused
 	_awaiting_action = &""
 	get_tree().paused = paused
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
+
+
+func return_to_main_menu() -> void:
+	_save_settings()
+	get_tree().paused = false
+	paused = false
+	game_started = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().reload_current_scene()
 
 
 func _input(event: InputEvent) -> void:
@@ -199,6 +209,9 @@ func _build_ui() -> void:
 	pause_box.add_child(pause_title)
 	pause_box.add_child(_make_button("ПРОДОЛЖИТЬ", toggle_pause, true))
 	pause_box.add_child(_make_button("НАСТРОЙКИ", _open_settings_from_pause))
+	var pause_main_menu_button := _make_button("В ГЛАВНОЕ МЕНЮ", return_to_main_menu)
+	pause_main_menu_button.name = "PauseMainMenuButton"
+	pause_box.add_child(pause_main_menu_button)
 	var pause_exit_button := _make_button("ВЫХОД ИЗ ИГРЫ", _exit_game)
 	pause_exit_button.name = "PauseExitButton"
 	pause_box.add_child(pause_exit_button)

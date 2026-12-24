@@ -191,7 +191,206 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_launch.gd 2>&1 | tee match-launch-audit.log
           grep -q 'CS16 match launch audit passed' match-launch-audit.log
 
+      - name: Audit end-to-end classic match launch on de_dust2
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_launch.gd 2>&1 | tee match-launch-audit.log
+          grep -q 'CS16 match launch audit passed' match-launch-audit.log
+
       - name: Audit original CS16 radio menus and team voice resources
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_radio.gd 2>&1 | tee radio-audit.log
+          grep -q 'CS16 radio audit passed' radio-audit.log
+
+      - name: Audit CS16 grenade purchases and gameplay
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_grenades.gd 2>&1 | tee grenade-audit.log
+          grep -q 'CS16 grenade audit passed' grenade-audit.log
+
+      - name: Audit original CS16 grenade and C4 world model imports
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_equipment_import.gd 2>&1 | tee equipment-import-audit.log
+          grep -q 'CS16 equipment import audit passed' equipment-import-audit.log
+          python -m json.tool cs16-equipment-import-audit.json > /dev/null
+
+      - name: Audit CS16 C4 planting, defusing and round outcomes
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_bomb.gd 2>&1 | tee bomb-audit.log
+          grep -q 'CS16 C4 audit passed' bomb-audit.log
+
+      - name: Audit CS16 round timer, scores and respawns
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_rounds.gd 2>&1 | tee rounds-audit.log
+          grep -q 'CS16 round audit passed' rounds-audit.log
+
+      - name: Audit CS16 hitgroup and armor calculations
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_damage_rules.gd 2>&1 | tee damage-rules-audit.log
+          grep -q 'CS16 hitgroup and armor audit passed' damage-rules-audit.log
+
+      - name: Audit first-person original CS16 weapon viewmodels
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_runtime.gd 2>&1 | tee viewmodel-runtime-audit.log
+          grep -q 'CS16 first-person viewmodel audit passed' viewmodel-runtime-audit.log
+
+      - name: Audit live CS16 pistol gameplay
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_gameplay.gd 2>&1 | tee weapon-gameplay-audit.log
+          grep -q 'CS16 pistol gameplay audit passed' weapon-gameplay-audit.log
+
+      - name: Audit live CS16 AK-47 and M4A1 gameplay and penetration
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_rifle_gameplay.gd 2>&1 | tee rifle-gameplay-audit.log
+          grep -q 'CS16 rifle gameplay audit passed' rifle-gameplay-audit.log
+
+      - name: Audit complete CS16 rifle and sniper armory gameplay
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_armory_gameplay.gd 2>&1 | tee armory-gameplay-audit.log
+          grep -q 'CS16 armory gameplay audit passed' armory-gameplay-audit.log
+
+      - name: Render live CS16 optic overlays
+        run: |
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_scope_overlay.gd 2>&1 | tee optic-overlay-render.log
+          grep -q 'CS16 optic overlay captures completed' optic-overlay-render.log
+          for image in awp-scope.png aug-scope.png; do
+            test -s "cs16-optic-captures/$image"
+          done
+
+      - name: Upload live CS16 optic captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs16-live-optic-overlays
+          path: cs16-optic-captures/*.png
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Audit CS16 optical scope overlays
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_scope_overlay.gd 2>&1 | tee scope-overlay-audit.log
+          grep -q 'CS16 optic overlay audit passed' scope-overlay-audit.log
+
+      - name: Audit CS16 muzzle flash, shell casing and impact effects
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_effects.gd 2>&1 | tee weapon-effects-audit.log
+          grep -q 'CS16 weapon effects audit passed' weapon-effects-audit.log
+
+      - name: Audit original CS16 world weapon pickup and drop
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_pickup.gd 2>&1 | tee world-weapon-audit.log
+          grep -q 'CS16 world weapon pickup/drop audit passed' world-weapon-audit.log
+
+      - name: Audit CS16 death drops, grenade pickups and C4 transfer
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_world_pickups.gd 2>&1 | tee world-pickups-audit.log
+          grep -q 'CS16 world pickup audit passed' world-pickups-audit.log
+
+      - name: Audit CS16 weapon balance against GoldSrc reference
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_balance.gd 2>&1 | tee weapon-balance-audit.log
+          grep -q 'CS16 weapon balance audit passed' weapon-balance-audit.log
+
+      - name: Audit original CS16 weapon audio resources
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_audio.gd 2>&1 | tee weapon-audio-audit.log
+          grep -q 'CS16 weapon audio audit passed' weapon-audio-audit.log
+
+      - name: Audit original CS16 player movement audio
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_player_audio.gd 2>&1 | tee player-audio-audit.log
+          grep -q 'CS16 player audio audit passed' player-audio-audit.log
+
+      - name: Audit imported CS16 weapon model scenes
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_import.gd 2>&1 | tee viewmodel-import-audit.log
+          grep -q 'CS16 weapon import audit passed' viewmodel-import-audit.log
+          python -m json.tool cs16-viewmodel-import-audit.json > /dev/null
+
+      - name: Upload CS16 weapon source and scene audits
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs16-weapon-resource-audits
+          path: |
+            cs16-weapon-source-audit.json
+            cs16-viewmodel-import-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Audit all playable CS16 weapon movement speeds
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_movement.gd 2>&1 | tee weapon-movement-audit.log
+          grep -q 'CS16 weapon movement audit passed' weapon-movement-audit.log
+
+      - name: Audit CS movement constants and crouch transitions
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
+          grep -q 'CS16 movement config audit passed' movement-config-audit.log
+
+      - name: Audit GoldSrc shared random float
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 2 --script res://scripts/audit_cs16_shared_random.gd 2>&1 | tee shared-random-audit.log
+          grep -q 'GoldSrc shared random audit passed' shared-random-audit.log
+
+      - name: Exercise movement on synthetic floor, step, edge, ramp and ladder geometry
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 1800 res://scenes/tests/pmove_runtime_test.tscn 2>&1 | tee pmove-runtime-audit.log
+          grep -q 'CS16 pmove runtime audit passed' pmove-runtime-audit.log
+
+      - name: Validate playable main scene without GDExtension
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-run.log
+          grep -q 'de_dust2 buy prototype ready' godot-run.log
+          grep -q 'Enabled original buy zone: func_buyzone_29 team=2' godot-run.log
+          grep -q 'Enabled original buy zone: func_buyzone_30 team=1' godot-run.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' godot-run.log; then
+            echo 'Godot reported an error while starting the authored de_dust2 scene.'
+            exit 1
+          fi
+
+      - name: Exercise movement on original de_dust2 CT and T spawns
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3600 res://scenes/tests/de_dust2_spawn_movement_test.tscn 2>&1 | tee de-dust2-movement-audit.log
+          grep -q 'de_dust2 movement and surface audit passed' de-dust2-movement-audit.log
+
+      - name: Render live first-person weapon presentation
+        run: |
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_player_viewmodel.gd 2>&1 | tee live-viewmodel-render.log
+          grep -q 'Live CS16 first-person viewmodel captures completed' live-viewmodel-render.log
+          for image in usp-idle.png usp-fire.png usp-reload.png glock18-idle.png; do
+            test -s "cs16-viewmodel-live-captures/$image"
+          done
+
+      - name: Upload live first-person weapon captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs16-live-first-person-viewmodels
+          path: cs16-viewmodel-live-captures/*.png
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Package portable project with authored map scene
+        run: |
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models materials data sound addons/pmove README.md docs third_party -x 'scenes/tests/*'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scenes/player.tscn'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust_2_roof_work.tscn'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust2.scn'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust2_original_import.scn'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'materials/roofs/roof_texture.png'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_movement_config.gd'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'addons/pmove/pmove_character_3d.gd'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'third_party/licenses/pmove-godot-MIT.txt'
+          if unzip -Z1 cs-memories-godot-project.zip | grep -q '^addons/goldsrc/'; then
+            echo 'Temporary importer extension must not be included in the runtime package.'
+            exit 1
+          fi
+          sha256sum cs-memories-godot-project.zip
+
+      - name: Upload project package
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs-memories-godot-project
+          path: cs-memories-godot-project.zip
+          if-no-files-found: error
+          retention-days: 14
+
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_radio.gd 2>&1 | tee radio-audit.log
           grep -q 'CS16 radio audit passed' radio-audit.log

@@ -45,8 +45,16 @@ func _run_audit() -> void:
 	if buy_menu.layer <= menu.layer:
 		_fail("The CT/T selector is not layered above the main menu.")
 		return
-	if not map_instance.visible:
+	if not map_instance.is_visible_in_tree():
 		_fail("The authored de_dust2 map is hidden after selecting classic match.")
+		return
+	var visible_meshes := 0
+	for candidate in map_instance.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := candidate as MeshInstance3D
+		if mesh_instance != null and mesh_instance.mesh != null and mesh_instance.is_visible_in_tree():
+			visible_meshes += 1
+	if visible_meshes == 0:
+		_fail("The loaded de_dust2 scene has no visible map mesh geometry; the game would show only the player viewmodel.")
 		return
 
 	buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
