@@ -115,10 +115,11 @@ jobs:
           }
           Write-Host "Project startup passed; Windows executable is present and has a valid MZ header ($($exe.Length) bytes)."
           $exePath = (Resolve-Path "build/CS-Memories.exe").Path
-          $exportedOutput = & $exePath --headless --quit-after 3 2>&1
-          $exportedExitCode = $LASTEXITCODE
-          if ($exportedExitCode -ne 0) { throw "Exported Windows game failed its headless runtime test." }
-          $exportedLog = $exportedOutput | Out-String
+          $stdoutLog = "build/exported-game-smoke-test.log"
+          $stderrLog = "build/exported-game-smoke-test-error.log"
+          $exportedProcess = Start-Process -FilePath $exePath -ArgumentList @("--headless", "--quit-after", "3") -WorkingDirectory $PWD.Path -NoNewWindow -Wait -PassThru -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
+          if ($exportedProcess.ExitCode -ne 0) { throw "Exported Windows game failed its headless runtime test with exit code $($exportedProcess.ExitCode)." }
+          $exportedLog = (Get-Content $stdoutLog -Raw) + (Get-Content $stderrLog -Raw)
           if ($exportedLog -notmatch "de_dust2 visible map meshes: [1-9][0-9]*") {
             throw "Exported Windows game did not load visible de_dust2 mesh geometry from its embedded PCK."
           }
