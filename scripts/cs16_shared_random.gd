@@ -3,7 +3,7 @@ class_name CS16SharedRandom
 ## GoldSrc UTIL_SharedRandomFloat port from the pinned ReGameDLL_CS util.cpp.
 ## The caller must supply the actual usercmd.random_seed; this helper does not invent one.
 
-const SEED_TABLE := PackedInt32Array([
+const SEED_TABLE := [
 	28985, 27138, 26457, 9451, 17764, 10909, 28790, 8716, 6361, 4853, 17798, 21977, 19643, 20662, 10834, 20103,
 	27067, 28634, 18623, 25849, 8576, 26234, 23887, 18228, 32587, 4836, 3306, 1811, 3035, 24559, 18399, 315,
 	26766, 907, 24102, 12370, 9674, 2972, 10472, 16492, 22683, 11529, 27968, 30406, 13213, 2319, 23620, 16823,
@@ -20,7 +20,7 @@ const SEED_TABLE := PackedInt32Array([
 	9685, 11070, 21369, 27155, 3663, 26542, 20169, 12161, 15411, 30401, 7580, 31784, 8985, 29367, 20989, 14203,
 	29694, 21167, 10337, 1706, 28578, 887, 3373, 19477, 14382, 675, 7033, 15111, 26138, 12252, 30996, 21409,
 	25678, 18555, 13256, 23316, 22407, 16727, 991, 9236, 5373, 29402, 6117, 15241, 27715, 19291, 19888, 19847
-])
+]
 
 
 static func shared_random_float(seed: int, low: float, high: float) -> float:
