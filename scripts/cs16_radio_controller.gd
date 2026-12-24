@@ -98,7 +98,9 @@ func handle_menu_key(keycode: int) -> bool:
 		close_menu()
 		return true
 	if keycode == KEY_0:
-		if _selected_menu != 0:
+		if _selected_menu == 0:
+			close_menu()
+		else:
 			_selected_menu = 0
 			_refresh_menu()
 		return true
