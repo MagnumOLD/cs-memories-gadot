@@ -115,12 +115,12 @@ def main() -> int:
             raise SystemExit(f"{weapon}: viewmodel has no original animation sequences")
         report["weapons"][weapon] = models
 
-    sound_prefixes = tuple(weapon for weapon in RIFLES)
+    # Import the complete original CS weapon sound bank, not only rifle samples.
+    # This includes pistol, knife and equipment sounds needed by later gameplay wiring.
     sound_paths = sorted(
         name for name in names
         if name.startswith("hl/cstrike/sound/weapons/")
         and name.lower().endswith(".wav")
-        and Path(name).name.lower().startswith(sound_prefixes)
     )
     for source_path in sound_paths:
         data = source.read(source_path)
@@ -132,6 +132,7 @@ def main() -> int:
         destination.write_bytes(data)
         report["sounds"].append({
             "file": filename,
+            "source_path": source_path,
             "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(),
         })
