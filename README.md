@@ -15,6 +15,7 @@
 - [Концепция игры](docs/GAME_CONCEPT.md)
 - [План разработки](docs/DEVELOPMENT_PLAN.md)
 - [Аудит ресурсов и предварительный эталон масштаба](docs/RESOURCE_AUDIT.md)
+- [Аудит оригинальной CS 1.6 и источники для сверки](docs/CS16_ORIGINAL_REFERENCE_AUDIT.md)
 - [Правила разработки](docs/DEVELOPMENT_RULES.md)
 - [Чек-лист проверки на ПК](docs/PC_TEST_CHECKLIST.md)
 
