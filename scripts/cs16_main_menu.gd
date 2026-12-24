@@ -34,6 +34,7 @@ var _prompt_label: Label
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 20
 	_load_settings()
 	_apply_display_settings()
@@ -65,15 +66,16 @@ func toggle_pause() -> void:
 	_pause_panel.visible = paused
 	_settings_panel.visible = false
 	_awaiting_action = &""
+	get_tree().paused = paused
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
 
 
 func _input(event: InputEvent) -> void:
-	if _awaiting_action.is_empty():
+	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var key_event := event as InputEventKey
-		var key_code := int(key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
+	var key_event := event as InputEventKey
+	var key_code := int(key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
+	if not _awaiting_action.is_empty():
 		if key_code == KEY_ESCAPE:
 			_awaiting_action = &""
 			_prompt_label.text = "Нажатие клавиши отменено."
@@ -81,13 +83,18 @@ func _input(event: InputEvent) -> void:
 			return
 		if key_code == 0:
 			return
-		_set_key_binding(_awaiting_action, key_code)
+		var action_to_bind := _awaiting_action
+		_set_key_binding(action_to_bind, key_code)
 		_awaiting_action = &""
 		_prompt_label.text = "Настройки сохранены."
-		var button: Button = _rebind_buttons.get(_awaiting_action, null)
-		if button != null:
-			button.text = _key_name(key_code)
 		get_viewport().set_input_as_handled()
+		return
+	if key_code == KEY_ESCAPE:
+		if _settings_panel != null and _settings_panel.visible:
+			_close_settings()
+		elif game_started:
+			toggle_pause()
+			get_viewport().set_input_as_handled()
 
 
 func _build_ui() -> void:
