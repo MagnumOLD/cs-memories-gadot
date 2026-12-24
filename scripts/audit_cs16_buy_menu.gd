@@ -71,8 +71,9 @@ func _run_audit() -> void:
 		_fail("T armor purchase did not resolve to the original T Kevlar voice.")
 		return
 	menu.call("_purchase", "kevlar")
+	var damageable := player.get_node("CS16Damageable") as CS16Damageable
 	var item_audio := menu.get("_item_audio") as AudioStreamPlayer
-	if player.get_node("CS16Damageable").armor != 100.0 or item_audio == null or item_audio.stream == null or item_audio.stream.resource_path != "res://sound/items/kevlar.wav":
+	if damageable == null or damageable.armor != 100.0 or item_audio == null or item_audio.stream == null or item_audio.stream.resource_path != "res://sound/items/kevlar.wav":
 		_fail("Kevlar purchase did not apply armor and load the original equipment purchase sound.")
 		return
 	menu.hide_menu()
