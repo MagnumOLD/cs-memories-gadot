@@ -76,6 +76,15 @@ func _run_audit() -> void:
 	if damageable == null or damageable.armor != 100.0 or item_audio == null or item_audio.stream == null or item_audio.stream.resource_path != "res://sound/items/kevlar.wav":
 		_fail("Kevlar purchase did not apply armor and load the original equipment purchase sound.")
 		return
+	damageable.health = 87.0
+	await process_frame
+	var hud_text := (menu.get("hud_label") as Label).text
+	if not hud_text.contains("HP 87") or not hud_text.contains("AP 100") or not hud_text.contains("$1050") or not hud_text.contains("M4A1") or not hud_text.contains("30/90") or not hud_text.contains(state.get_score_text()):
+		_fail("CS16 HUD is missing health, armor, money, weapon ammo or team score.")
+		return
+	if round_controller == null or not hud_text.contains(round_controller.get_hud_text()):
+		_fail("CS16 HUD is missing the active round timer.")
+		return
 	menu.hide_menu()
 	preview.queue_free()
 	await process_frame
