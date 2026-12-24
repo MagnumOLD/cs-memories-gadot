@@ -270,8 +270,30 @@ func _run_audit() -> void:
 	if not controller.try_fire():
 		_fail("Post-idle AK-47 first-shot accuracy test could not fire.")
 		return
-	if not _close(controller._last_shot_spread, 0.0275 * 1.25) or not _close(controller.accuracy, 0.3505):
+	if not _close(controller._last_shot_spread, 0.0275 * 1.25) or not _close(controller.accuracy, 0.355):
 		_fail("Vanilla AK-47 must use cached accuracy for the first shot after idle, then recalculate m_flAccuracy inside AK47Fire.")
+
+	controller.set_starting_weapon("g3sg1")
+	if not _close(controller.accuracy, 0.2):
+		_fail("G3SG1 deploy must start with the original 0.2 accuracy value.")
+		return
+	controller.next_fire_time = controller._now() - 1.0
+	if not controller.try_fire():
+		_fail("G3SG1 first-shot accuracy-order test could not fire.")
+		return
+	if not _close(controller._last_shot_spread, 0.055 * (1.0 - 0.2) + 0.025) or not _close(controller.accuracy, 0.98):
+		_fail("G3SG1 first shot must use deploy accuracy 0.2, then update m_flAccuracy to 0.98 inside G3SG1Fire.")
+		return
+	controller.accuracy = 0.98
+	var g3_fire_time := controller._now()
+	controller.last_fire_time = g3_fire_time - 0.1
+	controller.next_fire_time = g3_fire_time - 1.0
+	if not controller.try_fire():
+		_fail("G3SG1 recovered-accuracy test could not fire.")
+		return
+	if not _close(controller._last_shot_spread, 0.055 * (1.0 - 0.98) + 0.025) or not _close(controller.accuracy, 0.58):
+		_fail("G3SG1 must use pre-shot accuracy for spread and apply the 0.55 + elapsed × 0.3 recovery afterward.")
+		return
 
 	controller.set_starting_weapon("ak47")
 	controller.magazine["ak47"] = 10
@@ -351,7 +373,7 @@ func _run_audit() -> void:
 
 	player.queue_free()
 	await process_frame
-	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47 recoil/spread, vector punch decay, auto-rifle shot decay/reload state, AWP, SG550, USP/Glock accuracy order and Glock/FAMAS burst spread are verified.")
+	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47 recoil/spread and shot decay, vector punch decay, G3SG1/SG550/pistol accuracy order, AWP, fixed Glock and stored FAMAS burst spread are verified.")
 	quit(0)
 
 
