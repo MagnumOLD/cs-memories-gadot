@@ -226,6 +226,16 @@ func _run_audit() -> void:
 	if controller.burst_shots_remaining != 2 or not _close(controller.next_fire_time - controller.last_fire_time, 0.5) or not _close(controller.burst_next_shot_at - controller.last_fire_time, 0.1):
 		_fail("Glock18 burst cadence or cycle delay does not match GoldSrc.")
 		return
+	if not _close(controller._last_shot_spread, 0.03):
+		_fail("Glock-18 first burst shot spread does not match the original 0.3 × (1 - accuracy) formula.")
+		return
+	movement_state.on_floor = false
+	controller.burst_next_shot_at = controller._now() - 1.0
+	controller._process(0.016)
+	if not _close(controller._last_shot_spread, 0.05):
+		_fail("Glock-18 burst follow-up shots must use FireRemaining's fixed 0.05 spread.")
+		return
+	movement_state.on_floor = true
 
 	controller.set_starting_weapon("famas")
 	controller.burst_mode = true
@@ -235,6 +245,16 @@ func _run_audit() -> void:
 	if controller.burst_shots_remaining != 2 or not _close(controller.next_fire_time - controller.last_fire_time, 0.55) or not _close(controller.burst_next_shot_at - controller.last_fire_time, 0.1):
 		_fail("FAMAS burst cadence or cycle delay does not match GoldSrc.")
 		return
+	if not _close(controller._last_shot_spread, 0.004):
+		_fail("FAMAS first burst shot spread does not match the original 0.02 × accuracy formula.")
+		return
+	movement_state.on_floor = false
+	controller.burst_next_shot_at = controller._now() - 1.0
+	controller._process(0.016)
+	if not _close(controller._last_shot_spread, 0.004):
+		_fail("FAMAS burst follow-up shots must reuse the first shot's stored spread.")
+		return
+	movement_state.on_floor = true
 
 	controller.set_starting_weapon("g3sg1")
 	if not _close(controller.accuracy, 0.2):
@@ -261,7 +281,7 @@ func _run_audit() -> void:
 
 	player.queue_free()
 	await process_frame
-	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47, AWP, SG550, USP and Glock-18 spread states/order, rifle recovery, Glock/FAMAS burst cadence and AWP zoom recovery are verified.")
+	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; AK-47, AWP, SG550, USP/Glock accuracy order, fixed Glock burst spread, stored FAMAS burst spread, rifle recovery and AWP zoom recovery are verified.")
 	quit(0)
 
 
