@@ -106,9 +106,9 @@ func _initialize() -> void:
 	_check(air_accel_state.velocity.x / UNIT, 24.0, "air acceleration uses uncapped wishspeed for acceleration")
 	simulation.air_accelerate(air_accel_state, Vector3.RIGHT, 6.0, 0.01)
 	_check(air_accel_state.velocity.x / UNIT, 30.0, "air acceleration caps addspeed at 30 Units/s")
-	air_accel_state.velocity.x = 1.0 * UNIT
+	air_accel_state.velocity.x = 20.0 * UNIT
 	simulation.air_accelerate(air_accel_state, Vector3.RIGHT, 6.0, 0.01)
-	_check(air_accel_state.velocity.x / UNIT, 40.0, "air acceleration can add speed while below the air cap")
+	_check(air_accel_state.velocity.x / UNIT, 30.0, "air acceleration can add speed while below the air cap")
 
 	# PM_Friction's stop-speed control and 0.1-Unit epsilon are easy to regress.
 	var slow_friction_state = Movement.MovementState.new()
