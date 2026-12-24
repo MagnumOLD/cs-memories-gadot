@@ -485,11 +485,57 @@ func _run_audit() -> void:
 		_fail("Glock-18 reload2 audio schedule does not preserve its alternate original MDL sequence.")
 		return
 	controller._cancel_reload_audio_events()
+	if not _audit_auto_rifle_spread_matrix(controller, player, movement_state):
+		return
 
 	player.queue_free()
 	await process_frame
 	print("CS16 weapon balance audit passed: 12 GoldSrc weapons, recoil/shot decay, per-weapon timing, source reload accuracy/scope behavior, MDL reload event timing and burst spread are verified.")
 	quit(0)
+
+
+func _audit_auto_rifle_spread_matrix(controller: CS16WeaponController, player: CharacterBody3D, movement_state: Variant) -> bool:
+	# Regress every automatic rifle's standing, moving, airborne and crouched spread.
+	# Expected values are evaluated from the pinned ReGameDLL weapon formulas.
+	var expected := {
+		"ak47": [0.022, 0.096, 0.36, 0.022],
+		"m4a1": [0.016, 0.091, 0.355, 0.016],
+		"galil": [0.03, 0.096, 0.28, 0.03],
+		"famas": [0.026, 0.096, 0.28, 0.026],
+		"aug": [0.016, 0.091, 0.355, 0.016],
+		"sg552": [0.016, 0.095, 0.395, 0.016],
+	}
+	controller.accuracy = 0.8
+	controller.silenced = false
+	controller.burst_mode = false
+	controller._scope_enabled = false
+	movement_state.on_floor = true
+	movement_state.is_crouched = false
+	player.velocity = Vector3.ZERO
+	for weapon_name in expected:
+		controller.current_weapon = weapon_name
+		var values: Array = expected[weapon_name]
+		if not _close(controller._calculate_spread(), float(values[0])):
+			_fail("%s standing spread differs from the GoldSrc reference." % weapon_name)
+			return false
+		player.velocity = Vector3(3.6, 0.0, 0.0)
+		if not _close(controller._calculate_spread(), float(values[1])):
+			_fail("%s moving spread differs from the GoldSrc reference above 140 Units/s." % weapon_name)
+			return false
+		player.velocity = Vector3.ZERO
+		movement_state.on_floor = false
+		if not _close(controller._calculate_spread(), float(values[2])):
+			_fail("%s airborne spread differs from the GoldSrc reference." % weapon_name)
+			return false
+		movement_state.on_floor = true
+		movement_state.is_crouched = true
+		if not _close(controller._calculate_spread(), float(values[3])):
+			_fail("%s crouched spread differs from the GoldSrc reference." % weapon_name)
+			return false
+		movement_state.is_crouched = false
+	movement_state.on_floor = true
+	player.velocity = Vector3.ZERO
+	return true
 
 
 func _close(actual: float, expected: float) -> bool:
