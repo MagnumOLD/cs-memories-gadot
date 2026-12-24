@@ -22,6 +22,8 @@ const STEP_VARIANTS := {
 	"pl_slosh": 4,
 	"pl_tile": 4,
 	"pl_grate": 4,
+	"pl_tile": 5,
+	"pl_swim": 4,
 	"pl_ladder": 4,
 }
 
@@ -69,6 +71,15 @@ func _physics_process(delta: float) -> void:
 
 	if _player.is_crouched:
 		_step_distance = 0.0
+		return
+
+	if _player.in_water:
+		var swim_speed := _player.velocity.length() / UNIT_SCALE
+		if swim_speed > 8.0:
+			_step_distance += swim_speed * delta
+			if _step_distance >= STEP_DISTANCE:
+				_step_distance = fmod(_step_distance, STEP_DISTANCE)
+				_play_variant("pl_swim", 4)
 		return
 
 	if _player.on_ladder:
@@ -145,7 +156,7 @@ func _on_landed(impact_speed: float) -> void:
 
 
 func _on_damaged(_health_damage: float, _remaining_health: float, _source: Node) -> void:
-	_play_variant("pl_pain", 5)
+	_play_variant("pl_pain", 7)
 
 
 func _on_died(_source: Node) -> void:
