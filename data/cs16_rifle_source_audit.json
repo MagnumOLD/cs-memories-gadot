@@ -2742,5 +2742,751 @@
       "converted_to": "sprites/original_scope/sniper_scope.tga",
       "converted_bytes": 262162
     }
+  ],
+  "additional_sounds": [
+    {
+      "file": "player/bhit_flesh-1.wav",
+      "source_path": "hl/cstrike/sound/player/bhit_flesh-1.wav",
+      "bytes": 7020,
+      "sha256": "1ff855e59dc1d55fbdd899b3734bf65747078f41738b7ebdb1e6fdda54298e6b"
+    },
+    {
+      "file": "player/bhit_flesh-2.wav",
+      "source_path": "hl/cstrike/sound/player/bhit_flesh-2.wav",
+      "bytes": 7650,
+      "sha256": "bb2b7393b580220df80966a5d4ed89c1f4eaa7e0d4690f27221e9dc021c4d9f2"
+    },
+    {
+      "file": "player/bhit_flesh-3.wav",
+      "source_path": "hl/cstrike/sound/player/bhit_flesh-3.wav",
+      "bytes": 6520,
+      "sha256": "ebabd453fd91ef46f4067720bedf2ff51140e1d0f9f5cafd29c530c29bfddd4a"
+    },
+    {
+      "file": "player/bhit_helmet-1.wav",
+      "source_path": "hl/cstrike/sound/player/bhit_helmet-1.wav",
+      "bytes": 5670,
+      "sha256": "7f1580af4027326e93e53f70f377b2af7d7d0bab676174c6a3ca6e5db2e1f9a8"
+    },
+    {
+      "file": "player/bhit_kevlar-1.wav",
+      "source_path": "hl/cstrike/sound/player/bhit_kevlar-1.wav",
+      "bytes": 7238,
+      "sha256": "ab1505cf915c54896b669da0e4e563c213ecf7b84554160854af07dcaa804513"
+    },
+    {
+      "file": "player/breathe1.wav",
+      "source_path": "hl/cstrike/sound/player/breathe1.wav",
+      "bytes": 79562,
+      "sha256": "7e7cf2e83517cb52ee8990040bc60c2817495fb74a0a9eaa85ed9c866ddb8a0d"
+    },
+    {
+      "file": "player/breathe2.wav",
+      "source_path": "hl/cstrike/sound/player/breathe2.wav",
+      "bytes": 20070,
+      "sha256": "b0518e0fa3324e1fabbc6d0c333cc897a367b2e21a66d36989e44ebfe40a5fdb"
+    },
+    {
+      "file": "player/death6.wav",
+      "source_path": "hl/cstrike/sound/player/death6.wav",
+      "bytes": 27823,
+      "sha256": "94fef13ec3e1be62fc152cd5e3569349f512d541abc9b14cf74e57000076282a"
+    },
+    {
+      "file": "player/die1.wav",
+      "source_path": "hl/cstrike/sound/player/die1.wav",
+      "bytes": 21244,
+      "sha256": "529f36cfe49fbba140d3cf0c098c9699ebbbf3362872cb92090be2a7a665fcbf"
+    },
+    {
+      "file": "player/die2.wav",
+      "source_path": "hl/cstrike/sound/player/die2.wav",
+      "bytes": 43776,
+      "sha256": "144929d82bbaa7a6bab07e2d9b8d713e16c0fcae64273ed7cd921c6fd6301af9"
+    },
+    {
+      "file": "player/die3.wav",
+      "source_path": "hl/cstrike/sound/player/die3.wav",
+      "bytes": 21646,
+      "sha256": "e60f173d9985c57024ccf5b4264e9017487c569c7dca3da9512b5f4ca191a1d9"
+    },
+    {
+      "file": "player/headshot1.wav",
+      "source_path": "hl/cstrike/sound/player/headshot1.wav",
+      "bytes": 19134,
+      "sha256": "578e8d2b4a44fa3fc3d06855eb9de061df368e628b8a800461e2c08c50977a59"
+    },
+    {
+      "file": "player/headshot2.wav",
+      "source_path": "hl/cstrike/sound/player/headshot2.wav",
+      "bytes": 22184,
+      "sha256": "b951d5a5f8d13b3d0490493aca14642dcc07a269b698e1d94bc79dde76447920"
+    },
+    {
+      "file": "player/headshot3.wav",
+      "source_path": "hl/cstrike/sound/player/headshot3.wav",
+      "bytes": 15700,
+      "sha256": "3f4b68573da14c7329b96fbef96fdd7e884009c03d344b1186a86c0ec38cc8d5"
+    },
+    {
+      "file": "player/pl_die1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_die1.wav",
+      "bytes": 15824,
+      "sha256": "c756a1922b52f028f325a7a6fc35059cc572b26602c57d4326b4f29937c78c6c"
+    },
+    {
+      "file": "player/pl_dirt1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_dirt1.wav",
+      "bytes": 3894,
+      "sha256": "fcb33d313c4a30a1eee6b0428881c06d1924aa8d753fd38079d1962268250fae"
+    },
+    {
+      "file": "player/pl_dirt2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_dirt2.wav",
+      "bytes": 3368,
+      "sha256": "7eda8b0e72aa8c950f0f2249b1a6969e1534fda57e334c469b963bf59565f155"
+    },
+    {
+      "file": "player/pl_dirt3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_dirt3.wav",
+      "bytes": 4234,
+      "sha256": "dc936d6d7001fdf6f75b98621a029df1bb0eae7dd38833cc6bcb1f9c609760c5"
+    },
+    {
+      "file": "player/pl_dirt4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_dirt4.wav",
+      "bytes": 5060,
+      "sha256": "767404ec2f441c730e6081c6a482440d3a5d8518ee4a84f491db0d66905b27b6"
+    },
+    {
+      "file": "player/pl_duct1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_duct1.wav",
+      "bytes": 9500,
+      "sha256": "b83fdaeeb2a3ae304bc34d4259ce90b623293446bc611eaff326e399743b43d4"
+    },
+    {
+      "file": "player/pl_duct2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_duct2.wav",
+      "bytes": 9532,
+      "sha256": "a41d652c5857d18d2df63622260c7fc1615857e3f89c53f293f6bf364a8a9303"
+    },
+    {
+      "file": "player/pl_duct3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_duct3.wav",
+      "bytes": 10184,
+      "sha256": "cc6315d5c1a30ed910029fb32d1b85c2cc3f497c3f03e7669109fd9c13b55c73"
+    },
+    {
+      "file": "player/pl_duct4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_duct4.wav",
+      "bytes": 9160,
+      "sha256": "277b6b0b9f8f2b423bb335640c7dd0bf0fb840fb45c24426db147fa578b15417"
+    },
+    {
+      "file": "player/pl_fallpain1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_fallpain1.wav",
+      "bytes": 11080,
+      "sha256": "7d7813ebb70a7a839358f8d3011c1af258b4039ce5751390b4bf1db7f200c664"
+    },
+    {
+      "file": "player/pl_fallpain2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_fallpain2.wav",
+      "bytes": 11080,
+      "sha256": "03b9d2dcb4039173272bbfd3f4c3c2b41d5246ddb346c684f8e21358dedfc822"
+    },
+    {
+      "file": "player/pl_fallpain3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_fallpain3.wav",
+      "bytes": 7308,
+      "sha256": "8a7438e218419929e69f59ebdc217edb60c81c2437f7ef3c8136499ccf08f377"
+    },
+    {
+      "file": "player/pl_grate1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_grate1.wav",
+      "bytes": 9188,
+      "sha256": "1cdf3fed37f77c938c6666313eac0feff70ca10c50e28d5c38c0f01c548333ff"
+    },
+    {
+      "file": "player/pl_grate2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_grate2.wav",
+      "bytes": 9618,
+      "sha256": "d49dade9765fd7bba37c607d60ea7573503ddf627bbbadee8ec7d44c972c0128"
+    },
+    {
+      "file": "player/pl_grate3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_grate3.wav",
+      "bytes": 9342,
+      "sha256": "9177f653f4db8b73d283d9656a33c55a5add708172742481990f8bdad992579c"
+    },
+    {
+      "file": "player/pl_grate4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_grate4.wav",
+      "bytes": 10314,
+      "sha256": "a32d5a993c4089ff5ef8dc0569fbe7a288e2a845e8bee41eb9b8e50e4337d5b1"
+    },
+    {
+      "file": "player/pl_jump1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_jump1.wav",
+      "bytes": 6198,
+      "sha256": "bfc849a26357a6a46060c61fde15fcfdfcbe8027cc8a9b0ad96f48945808fcea"
+    },
+    {
+      "file": "player/pl_jump2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_jump2.wav",
+      "bytes": 5268,
+      "sha256": "45244e8fa68ddc383449ee9f60c03dad52dcc9a41e135e1d9b4e65512afc39a9"
+    },
+    {
+      "file": "player/pl_ladder1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_ladder1.wav",
+      "bytes": 4098,
+      "sha256": "4f048d9c98bcb561ddf825c3ff4b2fbc74df561ac1360c5f4de4a20669da86a2"
+    },
+    {
+      "file": "player/pl_ladder2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_ladder2.wav",
+      "bytes": 4054,
+      "sha256": "4954ae11600736de1b9cbad92535d121422a2e0f96dbcc9712eaa3b002c98805"
+    },
+    {
+      "file": "player/pl_ladder3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_ladder3.wav",
+      "bytes": 5006,
+      "sha256": "f2b23d5ce9f942d9cb2b9623e9fdc1191b34490c757508911423b33fac9925a7"
+    },
+    {
+      "file": "player/pl_ladder4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_ladder4.wav",
+      "bytes": 4910,
+      "sha256": "60ce92b08b346cf3ba7d8a8099bcbca85066d738297603ef945fbe7e999d498b"
+    },
+    {
+      "file": "player/pl_metal1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_metal1.wav",
+      "bytes": 6546,
+      "sha256": "7d4458e1ce4bb12fb016c5e47b5a38b7f0365e0f9bec0864ad2333eb4f510918"
+    },
+    {
+      "file": "player/pl_metal2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_metal2.wav",
+      "bytes": 6216,
+      "sha256": "b2a5e41dafa1b1326d3b10b884d0cdb4c4badfc1f5382f673738e37904b6372e"
+    },
+    {
+      "file": "player/pl_metal3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_metal3.wav",
+      "bytes": 6808,
+      "sha256": "1ed0c8e87a42b77bccf767524aaf884daadb3a6b47da87d1aa114bd419e04937"
+    },
+    {
+      "file": "player/pl_metal4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_metal4.wav",
+      "bytes": 6190,
+      "sha256": "ad9916f30ed83c0dc832733ab961afeff54119f0863a7c182aa2b6ceedd05eed"
+    },
+    {
+      "file": "player/pl_pain2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_pain2.wav",
+      "bytes": 7650,
+      "sha256": "47355ecc7540834db51b7e5184a08ce7aeee6d2d2092d485e1f0742d678ace8b"
+    },
+    {
+      "file": "player/pl_pain4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_pain4.wav",
+      "bytes": 7020,
+      "sha256": "7d47f61514a0ae116b6fa8cd93563c52885624d0b7d71011e78f2177acb203ea"
+    },
+    {
+      "file": "player/pl_pain5.wav",
+      "source_path": "hl/cstrike/sound/player/pl_pain5.wav",
+      "bytes": 7020,
+      "sha256": "7d47f61514a0ae116b6fa8cd93563c52885624d0b7d71011e78f2177acb203ea"
+    },
+    {
+      "file": "player/pl_pain6.wav",
+      "source_path": "hl/cstrike/sound/player/pl_pain6.wav",
+      "bytes": 7650,
+      "sha256": "47355ecc7540834db51b7e5184a08ce7aeee6d2d2092d485e1f0742d678ace8b"
+    },
+    {
+      "file": "player/pl_pain7.wav",
+      "source_path": "hl/cstrike/sound/player/pl_pain7.wav",
+      "bytes": 6520,
+      "sha256": "dbe1f165e3e986dfbe97551c98a761c133040c26f020f54ccebcbef99e4516b1"
+    },
+    {
+      "file": "player/pl_shell1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_shell1.wav",
+      "bytes": 4904,
+      "sha256": "abfcd98f0ff44be35d2ba4ddfe9d84862a643239ece961e0de2176d7fcc499aa"
+    },
+    {
+      "file": "player/pl_shot1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_shot1.wav",
+      "bytes": 6520,
+      "sha256": "dbe1f165e3e986dfbe97551c98a761c133040c26f020f54ccebcbef99e4516b1"
+    },
+    {
+      "file": "player/pl_slosh1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_slosh1.wav",
+      "bytes": 9892,
+      "sha256": "8f8e4d4402e70680c620090d4e2b91d739ce1836328ef789bb31d5a1515c0d1c"
+    },
+    {
+      "file": "player/pl_slosh2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_slosh2.wav",
+      "bytes": 9440,
+      "sha256": "853baeea685193ea46908aa748e014afe097ad23b47c603152eeef822c3a4908"
+    },
+    {
+      "file": "player/pl_slosh3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_slosh3.wav",
+      "bytes": 8990,
+      "sha256": "85bca96463e6e1be8c61b6ba8fb95256b079b0e2e7edf0de77be85416ee79eb3"
+    },
+    {
+      "file": "player/pl_slosh4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_slosh4.wav",
+      "bytes": 7688,
+      "sha256": "f7072aaa82208f2b16144d6bde7a26652f0569c151848c86ae556ab012b28de0"
+    },
+    {
+      "file": "player/pl_snow1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_snow1.wav",
+      "bytes": 9132,
+      "sha256": "8c4f8b24972048a7dd270d60fe8176560cca8691926bd8f83121637b44c7e64a"
+    },
+    {
+      "file": "player/pl_snow2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_snow2.wav",
+      "bytes": 7148,
+      "sha256": "daea226034d9c72ff4e933ed755e7afe53b35dd88e8a251de1283d22c30242b8"
+    },
+    {
+      "file": "player/pl_snow3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_snow3.wav",
+      "bytes": 6124,
+      "sha256": "4689b557da2c8e8ccf60eee0b324b0c4d81f7621ba2956daaf1f2070e5f7b305"
+    },
+    {
+      "file": "player/pl_snow4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_snow4.wav",
+      "bytes": 9132,
+      "sha256": "2616398d9b2897e4d07325abe6a663a0fed68fe476ebe61893ea965ef1be4d12"
+    },
+    {
+      "file": "player/pl_snow5.wav",
+      "source_path": "hl/cstrike/sound/player/pl_snow5.wav",
+      "bytes": 6892,
+      "sha256": "bf40495639dfa442510e01e823cd88acafd4a0b1354537bda0573e229a7732b3"
+    },
+    {
+      "file": "player/pl_snow6.wav",
+      "source_path": "hl/cstrike/sound/player/pl_snow6.wav",
+      "bytes": 6124,
+      "sha256": "de26c53c0db901662992f6765b5b12c281475caa60f1e4a2daf15f70b735eea7"
+    },
+    {
+      "file": "player/pl_step1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_step1.wav",
+      "bytes": 3064,
+      "sha256": "287fcb5e7514076308895f741c1f6c9eea49a301e6026e24b806c5516798028f"
+    },
+    {
+      "file": "player/pl_step2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_step2.wav",
+      "bytes": 2556,
+      "sha256": "54ff1723d360277f38ea8afdbeeb91b3c0fd5136c23ff0ba603ba280d3a9b89a"
+    },
+    {
+      "file": "player/pl_step3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_step3.wav",
+      "bytes": 2344,
+      "sha256": "fdfb38b853f854939da2ad4d9f73c8f0198ef77e465b965546a8c015171cc818"
+    },
+    {
+      "file": "player/pl_step4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_step4.wav",
+      "bytes": 2948,
+      "sha256": "233580d4dadaf111df1ceaa2f1e93d2f7e487b34ce4a90f86f29f0241e3a36dc"
+    },
+    {
+      "file": "player/pl_swim1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_swim1.wav",
+      "bytes": 6794,
+      "sha256": "98f57971cabc11a1a6a70a79d332a619fff0c7d75d00b21d5ff6cb07b1193e2f"
+    },
+    {
+      "file": "player/pl_swim2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_swim2.wav",
+      "bytes": 15992,
+      "sha256": "7d3325782cf7186d3c749d484d0ad7baf370216b9d69aa8fc0b5b2bf1c98ffff"
+    },
+    {
+      "file": "player/pl_swim3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_swim3.wav",
+      "bytes": 8758,
+      "sha256": "0c227dad2e53d92711e74801a30792112744a0b72f56ecd2de3c08f75f468403"
+    },
+    {
+      "file": "player/pl_swim4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_swim4.wav",
+      "bytes": 10044,
+      "sha256": "4fb6bc44a0940a320aa881f9b9311348ee7258d28611ece3f15cf51815ca2e3a"
+    },
+    {
+      "file": "player/pl_tile1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_tile1.wav",
+      "bytes": 2636,
+      "sha256": "759ea170ce2d62f1fbe30c234e9f2b95f3992f03e870ecf20407103b0a2d2cd2"
+    },
+    {
+      "file": "player/pl_tile2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_tile2.wav",
+      "bytes": 2626,
+      "sha256": "7e6c3ebbadf820c49398767f4059000d3028f035e07e3115b839fb3745b66f01"
+    },
+    {
+      "file": "player/pl_tile3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_tile3.wav",
+      "bytes": 2990,
+      "sha256": "e963052ac1e8b2d24740e1c11d48588acf2b48fde1af72494024de538dd401d2"
+    },
+    {
+      "file": "player/pl_tile4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_tile4.wav",
+      "bytes": 2840,
+      "sha256": "6620397e2ee3a8c096a68b41f58906fb1cdd4a0dd12fefa7047cc6382b2e582f"
+    },
+    {
+      "file": "player/pl_tile5.wav",
+      "source_path": "hl/cstrike/sound/player/pl_tile5.wav",
+      "bytes": 3554,
+      "sha256": "0073d81840934bf3762a63d252770207f36b4361b58756e37e724b233320e0eb"
+    },
+    {
+      "file": "player/pl_wade1.wav",
+      "source_path": "hl/cstrike/sound/player/pl_wade1.wav",
+      "bytes": 26620,
+      "sha256": "1481e1d501245cf3ae26d7e4b2993c7c683ebf48867daafadfdbd693bc09c199"
+    },
+    {
+      "file": "player/pl_wade2.wav",
+      "source_path": "hl/cstrike/sound/player/pl_wade2.wav",
+      "bytes": 19910,
+      "sha256": "24ec971ea6f30028e47c95303a4621dfa95b92773c47ac6ee867af48bd899493"
+    },
+    {
+      "file": "player/pl_wade3.wav",
+      "source_path": "hl/cstrike/sound/player/pl_wade3.wav",
+      "bytes": 26100,
+      "sha256": "00c4f1097322e6ac181146e489fbfb2eca683cfb96f8d5faefcd0c694f5a8265"
+    },
+    {
+      "file": "player/pl_wade4.wav",
+      "source_path": "hl/cstrike/sound/player/pl_wade4.wav",
+      "bytes": 25814,
+      "sha256": "9fa82584bd99b6de0550ed35be1d1c3620ef63995cc04841931a9f4c36f1b71d"
+    },
+    {
+      "file": "player/sprayer.wav",
+      "source_path": "hl/cstrike/sound/player/sprayer.wav",
+      "bytes": 10128,
+      "sha256": "335a965ea8ffd64aed630c2a3548ffd2b384ffe9205031a242308cf664b3f66c"
+    },
+    {
+      "file": "radio/blow.wav",
+      "source_path": "hl/cstrike/sound/radio/blow.wav",
+      "bytes": 42144,
+      "sha256": "4bd2cac08a309dc4e987d77bcd21abc6fdb835ba4ca9406cf1b09b1feb2445b3"
+    },
+    {
+      "file": "radio/bombdef.wav",
+      "source_path": "hl/cstrike/sound/radio/bombdef.wav",
+      "bytes": 39288,
+      "sha256": "b86e5bcf3f715fbb245f39bbe5d2a279cee6e94a773e16a7e6860456e069ab25"
+    },
+    {
+      "file": "radio/bombpl.wav",
+      "source_path": "hl/cstrike/sound/radio/bombpl.wav",
+      "bytes": 33400,
+      "sha256": "38fc654133a334b8690265490f16b3035bf320c5ef3a75bf5761a896e61a6e34"
+    },
+    {
+      "file": "radio/circleback.wav",
+      "source_path": "hl/cstrike/sound/radio/circleback.wav",
+      "bytes": 25586,
+      "sha256": "28495817adbfdb194f484b4b87ea5d6f097e104c712ca4bb61c06986b085e1a6"
+    },
+    {
+      "file": "radio/clear.wav",
+      "source_path": "hl/cstrike/sound/radio/clear.wav",
+      "bytes": 23932,
+      "sha256": "c39f7bfd8c52e4c05cb511a1f38b478835bd84546fa19f2c96d36c0d49b2ca87"
+    },
+    {
+      "file": "radio/com_followcom.wav",
+      "source_path": "hl/cstrike/sound/radio/com_followcom.wav",
+      "bytes": 44572,
+      "sha256": "c55814e42c59324d598de1d365073ae320c2945869f5b7537674fceee5064b63"
+    },
+    {
+      "file": "radio/com_getinpos.wav",
+      "source_path": "hl/cstrike/sound/radio/com_getinpos.wav",
+      "bytes": 49108,
+      "sha256": "91577d46ef8e30cdc03caefa3d6ea999cbc1fc6752010c9d8a151ed6e01c12d2"
+    },
+    {
+      "file": "radio/com_go.wav",
+      "source_path": "hl/cstrike/sound/radio/com_go.wav",
+      "bytes": 29436,
+      "sha256": "3cddb1f5d8a61b14c25bbb135e01d023b25df245193d14a88bbd6c17a39f4447"
+    },
+    {
+      "file": "radio/com_reportin.wav",
+      "source_path": "hl/cstrike/sound/radio/com_reportin.wav",
+      "bytes": 33670,
+      "sha256": "c7df925563c58c07f1ac319e24ce435c9d20707064be12e85cbfcddd15069967"
+    },
+    {
+      "file": "radio/ct_affirm.wav",
+      "source_path": "hl/cstrike/sound/radio/ct_affirm.wav",
+      "bytes": 20714,
+      "sha256": "dd8df5be670ef41cc1d6832c28af284294b37f4931710ebc70ad1c5b90a63c89"
+    },
+    {
+      "file": "radio/ct_backup.wav",
+      "source_path": "hl/cstrike/sound/radio/ct_backup.wav",
+      "bytes": 29270,
+      "sha256": "074168870b89128729b71eece8faa02f01fc7def67f90ccba5e214e9b628e35a"
+    },
+    {
+      "file": "radio/ct_coverme.wav",
+      "source_path": "hl/cstrike/sound/radio/ct_coverme.wav",
+      "bytes": 20226,
+      "sha256": "9d572d091ba74645865a43548911bbd24468a32e6b21d27e0e21ce596ff98da0"
+    },
+    {
+      "file": "radio/ct_enemys.wav",
+      "source_path": "hl/cstrike/sound/radio/ct_enemys.wav",
+      "bytes": 27462,
+      "sha256": "e67956fd3b4eb16eb0e890d6edc78a92a86c1bfa6b3a036af1031e6fe18fc363"
+    },
+    {
+      "file": "radio/ct_fireinhole.wav",
+      "source_path": "hl/cstrike/sound/radio/ct_fireinhole.wav",
+      "bytes": 31674,
+      "sha256": "a2672154c93403e0bc16f64eb4e30173ce7d3ace841bb1821da29b68a02bdfa4"
+    },
+    {
+      "file": "radio/ct_imhit.wav",
+      "source_path": "hl/cstrike/sound/radio/ct_imhit.wav",
+      "bytes": 13830,
+      "sha256": "4d1a9a24475cf7ca9a3d41c52ad3a3d4cb7ccf5669765444aa3cc2e79dbf4050"
+    },
+    {
+      "file": "radio/ct_inpos.wav",
+      "source_path": "hl/cstrike/sound/radio/ct_inpos.wav",
+      "bytes": 23256,
+      "sha256": "4a932b80e009eb9d1f34319006c78e6eb84632ddff78a0c7dd9987db9ebccef0"
+    },
+    {
+      "file": "radio/ct_point.wav",
+      "source_path": "hl/cstrike/sound/radio/ct_point.wav",
+      "bytes": 29222,
+      "sha256": "c119f0244b8139002118944388ccfecf9abc1865bab8bab8a189a7cc0f44a0b2"
+    },
+    {
+      "file": "radio/ct_reportingin.wav",
+      "source_path": "hl/cstrike/sound/radio/ct_reportingin.wav",
+      "bytes": 24434,
+      "sha256": "333058dd0247fecc4aa5a164be21043622b545482cbc0e5826ab36ffbf39b6b8"
+    },
+    {
+      "file": "radio/ctwin.wav",
+      "source_path": "hl/cstrike/sound/radio/ctwin.wav",
+      "bytes": 41458,
+      "sha256": "58461d222d8c20abda4721e10ab95cd272678dade19b5558506e55cbb2a5e209"
+    },
+    {
+      "file": "radio/elim.wav",
+      "source_path": "hl/cstrike/sound/radio/elim.wav",
+      "bytes": 55548,
+      "sha256": "bf1e449da781e84644478108c8c170617b861699c4698c5ac657243782c5292e"
+    },
+    {
+      "file": "radio/enemydown.wav",
+      "source_path": "hl/cstrike/sound/radio/enemydown.wav",
+      "bytes": 27082,
+      "sha256": "b67764832723ad8fcfa5ebbe15141f550e66f814d3e1e9194ce46605b4f0c9ea"
+    },
+    {
+      "file": "radio/fallback.wav",
+      "source_path": "hl/cstrike/sound/radio/fallback.wav",
+      "bytes": 31914,
+      "sha256": "0007234376ea98d7d5d10ea67158677ae42f5557e3d3e397e3db8bd6836396b0"
+    },
+    {
+      "file": "radio/fireassis.wav",
+      "source_path": "hl/cstrike/sound/radio/fireassis.wav",
+      "bytes": 56132,
+      "sha256": "2d51c3c7d3b3cf43d55cbbcd7ec2443226a567411e29a41e62e5e909e22fdffb"
+    },
+    {
+      "file": "radio/flankthem.wav",
+      "source_path": "hl/cstrike/sound/radio/flankthem.wav",
+      "bytes": 17252,
+      "sha256": "ca25cf92dec34bd2a0e57596512f85e21cd26eca6453298a44816125b7c250cc"
+    },
+    {
+      "file": "radio/followme.wav",
+      "source_path": "hl/cstrike/sound/radio/followme.wav",
+      "bytes": 24752,
+      "sha256": "520bf6f2008b77611df13d808e7fbc80da5df2794cfb1306bf95f05648e6b496"
+    },
+    {
+      "file": "radio/getout.wav",
+      "source_path": "hl/cstrike/sound/radio/getout.wav",
+      "bytes": 42774,
+      "sha256": "fcb785a1bb681d9b6e7261ab74539384155a21d833e2c97049449acf9a8c9423"
+    },
+    {
+      "file": "radio/go.wav",
+      "source_path": "hl/cstrike/sound/radio/go.wav",
+      "bytes": 30308,
+      "sha256": "3b86b0ed5accda7633d7f9a7ea8aee09670b6e2e804314d22d0b8c20ee40a2cd"
+    },
+    {
+      "file": "radio/hitassist.wav",
+      "source_path": "hl/cstrike/sound/radio/hitassist.wav",
+      "bytes": 45188,
+      "sha256": "339a7f2a8532d4922955f11eaa245abab4c4df8ee6615c518ac68586c29a1f75"
+    },
+    {
+      "file": "radio/hosdown.wav",
+      "source_path": "hl/cstrike/sound/radio/hosdown.wav",
+      "bytes": 40940,
+      "sha256": "25f91cb4667454e4b221cdff0db444990b843ebb8e4afac68f492a5f13370819"
+    },
+    {
+      "file": "radio/letsgo.wav",
+      "source_path": "hl/cstrike/sound/radio/letsgo.wav",
+      "bytes": 30308,
+      "sha256": "52305ce77447b4d5e653d2d5a43a1950541c72413224bc658744f9c38ce7cff5"
+    },
+    {
+      "file": "radio/locknload.wav",
+      "source_path": "hl/cstrike/sound/radio/locknload.wav",
+      "bytes": 27064,
+      "sha256": "5bf9e47d8049cbb01f07ef4103f1412b7657dd743d6f21213cf258a08024c480"
+    },
+    {
+      "file": "radio/matedown.wav",
+      "source_path": "hl/cstrike/sound/radio/matedown.wav",
+      "bytes": 34136,
+      "sha256": "063cba36a57249f5b97debfccd2c84ae545f2ec69b3ae344533e55c33c80ffc5"
+    },
+    {
+      "file": "radio/meetme.wav",
+      "source_path": "hl/cstrike/sound/radio/meetme.wav",
+      "bytes": 36534,
+      "sha256": "ba31865dd15e9a6f510899aee2612b87edcf9b77b1caf169a300075277223269"
+    },
+    {
+      "file": "radio/moveout.wav",
+      "source_path": "hl/cstrike/sound/radio/moveout.wav",
+      "bytes": 34044,
+      "sha256": "a9f507150578920fa14b587774d7cf776d500873b2fdde8cb17309878f581795"
+    },
+    {
+      "file": "radio/negative.wav",
+      "source_path": "hl/cstrike/sound/radio/negative.wav",
+      "bytes": 21496,
+      "sha256": "a408f5fd3b7e7864ba9beb20271861eeb8e46eea0859e8adfcf108b67218e8d1"
+    },
+    {
+      "file": "radio/position.wav",
+      "source_path": "hl/cstrike/sound/radio/position.wav",
+      "bytes": 30832,
+      "sha256": "99038919fa8a7d89677ddd89beb3558ad6fec54f50a35917c7ec6b7f856cf2f7"
+    },
+    {
+      "file": "radio/regroup.wav",
+      "source_path": "hl/cstrike/sound/radio/regroup.wav",
+      "bytes": 34190,
+      "sha256": "f1f2fff32a7394d0e97d260c7894ea8f2dfa5e270e73f1c0ecf45a64e54d9a2e"
+    },
+    {
+      "file": "radio/rescued.wav",
+      "source_path": "hl/cstrike/sound/radio/rescued.wav",
+      "bytes": 45578,
+      "sha256": "5fa19b0286705dfb7fe687f9b372ad93b00b9e5ac279f351b1465198f3a0f979"
+    },
+    {
+      "file": "radio/roger.wav",
+      "source_path": "hl/cstrike/sound/radio/roger.wav",
+      "bytes": 19640,
+      "sha256": "5f1638bc1d1eafd15052146dc640b043866cf3baadea9950900278562f9990f8"
+    },
+    {
+      "file": "radio/rounddraw.wav",
+      "source_path": "hl/cstrike/sound/radio/rounddraw.wav",
+      "bytes": 26386,
+      "sha256": "08e298e7aaf0e839e377efd7556b722635022808f7f0c79de0824be5e7c31b53"
+    },
+    {
+      "file": "radio/sticktog.wav",
+      "source_path": "hl/cstrike/sound/radio/sticktog.wav",
+      "bytes": 34952,
+      "sha256": "b898853ff80e683647d5dc70c3419c262dc1be2e3dbde947b7b9bb80962724a6"
+    },
+    {
+      "file": "radio/stormfront.wav",
+      "source_path": "hl/cstrike/sound/radio/stormfront.wav",
+      "bytes": 25248,
+      "sha256": "63ca8d79fb1f6101d2ca04aee81fa9080b85384aa2237a3ae7645059058ec1c1"
+    },
+    {
+      "file": "radio/takepoint.wav",
+      "source_path": "hl/cstrike/sound/radio/takepoint.wav",
+      "bytes": 27492,
+      "sha256": "db2a44a3cccd59c9aad6d2d2973088c7f59c12479832418f8091e2afb1840e34"
+    },
+    {
+      "file": "radio/terwin.wav",
+      "source_path": "hl/cstrike/sound/radio/terwin.wav",
+      "bytes": 36394,
+      "sha256": "fe9ecb6e0b26bf28d5da0afe305d78a0e451264f3c300e9fc263be85ab77342f"
+    },
+    {
+      "file": "items/equip_nvg.wav",
+      "source_path": "hl/cstrike/sound/items/equip_nvg.wav",
+      "bytes": 11070,
+      "sha256": "ee25642d00d071694c0ef8a89e75eb524ec90a79df8908df76911435571b6884"
+    },
+    {
+      "file": "items/kevlar.wav",
+      "source_path": "hl/cstrike/sound/items/kevlar.wav",
+      "bytes": 11164,
+      "sha256": "6fe1c8aa2235946ad984dcf8f3d871649c477ef7db01701f02ef57c9a11c2bb9"
+    },
+    {
+      "file": "items/nvg_off.wav",
+      "source_path": "hl/cstrike/sound/items/nvg_off.wav",
+      "bytes": 5848,
+      "sha256": "d0c23d677bbf16bf3b9a988d4d189f328c2b5f087600fc7928d515be0a843d57"
+    },
+    {
+      "file": "items/nvg_on.wav",
+      "source_path": "hl/cstrike/sound/items/nvg_on.wav",
+      "bytes": 38836,
+      "sha256": "9b437e9f2251c53e840584db826e2bbf0c1cca7c6f248f0cbf32da54f3a2e143"
+    },
+    {
+      "file": "items/tr_kevlar.wav",
+      "source_path": "hl/cstrike/sound/items/tr_kevlar.wav",
+      "bytes": 18282,
+      "sha256": "a376e65e032df4570e827f384687a65ab7b4aea818a806b91eed82019e1a956a"
+    }
   ]
 }
