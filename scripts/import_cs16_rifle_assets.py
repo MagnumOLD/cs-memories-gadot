@@ -86,7 +86,8 @@ def convert_goldsrc_sprite_to_tga(data: bytes, label: str) -> bytes:
     """Convert a single-frame paletted GoldSrc SPR v2 image to RGBA TGA."""
     if len(data) < 42 or data[:4] != b"IDSP":
         raise ValueError(f"{label}: invalid GoldSrc sprite header")
-    version, texture_format = struct.unpack_from("<ii", data, 4)
+    version = struct.unpack_from("<i", data, 4)[0]
+    texture_format = struct.unpack_from("<i", data, 12)[0]
     width, height, frame_count = struct.unpack_from("<iii", data, 20)
     if version != 2 or frame_count != 1 or width <= 0 or height <= 0:
         raise ValueError(f"{label}: unsupported sprite version/frame layout")
