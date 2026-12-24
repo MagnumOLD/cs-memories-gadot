@@ -299,6 +299,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Audit all playable CS16 weapon movement speeds
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_movement.gd 2>&1 | tee weapon-movement-audit.log
+          grep -q 'CS16 weapon movement audit passed' weapon-movement-audit.log
+
       - name: Audit CS movement constants and crouch transitions
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
