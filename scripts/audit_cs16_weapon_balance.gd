@@ -311,20 +311,23 @@ func _run_audit() -> void:
 		_fail("Each weapon instance must retain its own last-fire timestamp across holster/deploy.")
 		return
 
-	controller.set_starting_weapon("ak47")
-	controller.magazine["ak47"] = 10
-	controller.reserve["ak47"] = 20
-	controller._rifle_shots_fired["ak47"] = 4
-	controller._m_b_delay_fire = true
-	controller.accuracy = 1.25
-	controller.last_fire_time = controller._now() - 0.2
-	controller._last_fire_times["ak47"] = controller.last_fire_time
-	if not controller.try_reload():
-		_fail("AK-47 reload recovery test could not start a reload.")
-		return
-	if int(controller._rifle_shots_fired["ak47"]) != 0 or controller._m_b_delay_fire or not _close(controller.accuracy, 1.25) or controller.last_fire_time < 0.0:
-		_fail("AK-47 reload must reset the source shot counter and delay flag without inventing an accuracy or last-fire reset.")
-		return
+	for reload_weapon in ["ak47", "m4a1", "galil", "famas", "aug", "sg552"]:
+		controller.set_starting_weapon(reload_weapon)
+		controller.magazine[reload_weapon] = 10
+		controller.reserve[reload_weapon] = 20
+		controller._rifle_shots_fired[reload_weapon] = 4
+		controller._m_b_delay_fire = true
+		controller.accuracy = 1.25
+		var reload_last_fire := controller._now() - 0.2
+		controller.last_fire_time = reload_last_fire
+		controller._last_fire_times[reload_weapon] = reload_last_fire
+		if not controller.try_reload():
+			_fail("%s reload source-state test could not start a reload." % reload_weapon)
+			return
+		var expected_reload_accuracy := 0.0 if reload_weapon in ["famas", "aug"] else 0.2
+		if int(controller._rifle_shots_fired[reload_weapon]) != 0 or controller._m_b_delay_fire or not _close(controller.accuracy, expected_reload_accuracy) or not _close(controller.last_fire_time, reload_last_fire):
+			_fail("%s reload must reset its source shot counter, delay flag and exact m_flAccuracy while preserving m_flLastFire." % reload_weapon)
+			return
 
 	controller.set_starting_weapon("usp")
 	controller.magazine["usp"] = 6
