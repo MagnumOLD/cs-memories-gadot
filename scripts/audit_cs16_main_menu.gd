@@ -51,10 +51,10 @@ func _run_audit() -> void:
 		return
 	menu._set_key_binding(&"cs_move_forward", original_key)
 
-	var start_requested := false
-	menu.start_requested.connect(func() -> void: start_requested = true)
+	var start_request_count := [0]
+	menu.start_requested.connect(func() -> void: start_request_count[0] += 1)
 	menu._on_start_pressed()
-	if not start_requested or menu.is_menu_visible():
+	if start_request_count[0] != 1 or menu.is_menu_visible():
 		_fail("Start Game did not close the menu and emit its start request.")
 		return
 	menu.mark_game_started()
