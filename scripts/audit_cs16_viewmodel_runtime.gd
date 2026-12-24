@@ -34,8 +34,8 @@ func _run_audit() -> void:
 	if viewmodel == null or not bool(viewmodel.get("animation_ready")):
 		_fail("Original CS16 viewmodel did not initialize under the first-person camera.")
 		return
-	if absf(rad_to_deg(viewmodel.rotation.y)) > 0.001:
-		_fail("Viewmodel must preserve the imported GoldSrc MDL root orientation without a second camera-space yaw.")
+	if absf(rad_to_deg(viewmodel.rotation.y) - 60.0) > 0.001 or absf(rad_to_deg(viewmodel.rotation.z) - 20.0) > 0.001:
+		_fail("Viewmodel camera pose must use the calibrated 60-degree yaw and 20-degree roll.")
 		return
 	var imported_model := viewmodel.get("model_instance") as Node3D
 	if imported_model == null or absf(rad_to_deg(imported_model.rotation.y) - 90.0) > 0.001:
