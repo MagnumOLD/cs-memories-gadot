@@ -2,7 +2,7 @@ extends CanvasLayer
 class_name CS16MainMenu
 ## Main menu, pause overlay and persistent settings using native Godot Controls.
 
-signal start_requested
+signal start_requested(rules: Dictionary)
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
 const DEFAULT_KEYS := {
@@ -26,11 +26,22 @@ var _config := ConfigFile.new()
 var _awaiting_action: StringName = &""
 var _settings_return_to_pause := false
 var _main_panel: PanelContainer
+var _mode_panel: PanelContainer
+var _custom_panel: PanelContainer
 var _pause_panel: PanelContainer
 var _settings_panel: PanelContainer
 var _settings_body: VBoxContainer
 var _rebind_buttons: Dictionary = {}
 var _prompt_label: Label
+var custom_rules := {
+	"starting_money": 16000,
+	"max_money": 16000,
+	"round_time": 115,
+	"buy_time": 15,
+	"round_win_reward": 3250,
+	"rounds_to_win": 16,
+	"max_rounds": 30,
+}
 
 
 func _ready() -> void:
@@ -47,7 +58,7 @@ func get_mouse_sensitivity() -> float:
 
 
 func is_menu_visible() -> bool:
-	return not game_started and ((_main_panel != null and _main_panel.visible) or (_settings_panel != null and _settings_panel.visible))
+	return not game_started and ((_main_panel != null and _main_panel.visible) or (_mode_panel != null and _mode_panel.visible) or (_custom_panel != null and _custom_panel.visible) or (_settings_panel != null and _settings_panel.visible))
 
 
 func is_game_paused() -> bool:
@@ -58,6 +69,8 @@ func mark_game_started() -> void:
 	game_started = true
 	paused = false
 	_main_panel.visible = false
+	_mode_panel.visible = false
+	_custom_panel.visible = false
 	_pause_panel.visible = false
 	_settings_panel.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -98,6 +111,12 @@ func _input(event: InputEvent) -> void:
 	if key_code == KEY_ESCAPE:
 		if _settings_panel != null and _settings_panel.visible:
 			_close_settings()
+			get_viewport().set_input_as_handled()
+		elif _custom_panel != null and _custom_panel.visible:
+			_back_to_modes()
+			get_viewport().set_input_as_handled()
+		elif _mode_panel != null and _mode_panel.visible:
+			_back_to_main()
 			get_viewport().set_input_as_handled()
 		elif game_started and paused:
 			toggle_pause()
@@ -148,6 +167,7 @@ func _build_ui() -> void:
 	footer.add_theme_font_size_override("font_size", 10)
 	footer.add_theme_color_override("font_color", Color(0.52, 0.56, 0.60))
 	main_box.add_child(footer)
+	_build_mode_panels(center)
 
 	_pause_panel = _make_panel(Vector2(400.0, 270.0))
 	_pause_panel.name = "PausePanel"
@@ -193,6 +213,101 @@ func _build_ui() -> void:
 	_build_settings_content()
 	_settings_panel.visible = false
 	start_button.grab_focus()
+
+
+func _build_mode_panels(center: Control) -> void:
+	_mode_panel = _make_panel(Vector2(440.0, 360.0))
+	_mode_panel.name = "ModePanel"
+	center.add_child(_mode_panel)
+	var mode_box := VBoxContainer.new()
+	mode_box.add_theme_constant_override("separation", 12)
+	_mode_panel.add_child(mode_box)
+	var mode_title := Label.new()
+	mode_title.text = "ВЫБОР РЕЖИМА"
+	mode_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mode_title.add_theme_font_size_override("font_size", 24)
+	mode_box.add_child(mode_title)
+	mode_box.add_child(_make_button("КЛАССИЧЕСКИЙ МАТЧ", _start_classic_match, true))
+	mode_box.add_child(_make_button("НАСТРАИВАЕМЫЙ МАТЧ", _open_custom_rules))
+	var deathmatch_button := _make_button("DEATHMATCH — НЕТ СОПЕРНИКОВ", _noop)
+	deathmatch_button.disabled = true
+	deathmatch_button.tooltip_text = "Для Deathmatch сначала нужны боты или мультиплеер; эти задачи пока отложены."
+	mode_box.add_child(deathmatch_button)
+	mode_box.add_child(_make_button("НАЗАД", _back_to_main))
+	_mode_panel.visible = false
+
+	_custom_panel = _make_panel(Vector2(650.0, 560.0))
+	_custom_panel.name = "CustomPanel"
+	center.add_child(_custom_panel)
+	var custom_root := VBoxContainer.new()
+	custom_root.name = "CustomRoot"
+	custom_root.add_theme_constant_override("separation", 10)
+	_custom_panel.add_child(custom_root)
+	var custom_title := Label.new()
+	custom_title.text = "НАСТРАИВАЕМЫЙ МАТЧ"
+	custom_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	custom_title.add_theme_font_size_override("font_size", 23)
+	custom_root.add_child(custom_title)
+	var custom_scroll := ScrollContainer.new()
+	custom_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	custom_root.add_child(custom_scroll)
+	var custom_body := VBoxContainer.new()
+	custom_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_body.add_theme_constant_override("separation", 10)
+	custom_scroll.add_child(custom_body)
+	_add_custom_rule_slider(custom_body, "Стартовые деньги", "starting_money", 800, 16000, 100)
+	_add_custom_rule_slider(custom_body, "Лимит денег", "max_money", 16000, 65000, 1000)
+	_add_custom_rule_slider(custom_body, "Длительность раунда (сек.)", "round_time", 30, 180, 5)
+	_add_custom_rule_slider(custom_body, "Время закупки (сек.)", "buy_time", 5, 60, 1)
+	_add_custom_rule_slider(custom_body, "Награда за победу", "round_win_reward", 1000, 5000, 100)
+	_add_custom_rule_slider(custom_body, "Раундов для победы", "rounds_to_win", 1, 16, 1)
+	_add_custom_rule_slider(custom_body, "Максимум раундов", "max_rounds", 1, 30, 1)
+	var custom_footer := HBoxContainer.new()
+	custom_footer.name = "CustomFooter"
+	custom_root.add_child(custom_footer)
+	var custom_start := _make_button("НАЧАТЬ МАТЧ", _start_custom_match, true)
+	custom_start.name = "StartCustom"
+	custom_start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_footer.add_child(custom_start)
+	var custom_back := _make_button("НАЗАД", _back_to_modes)
+	custom_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_footer.add_child(custom_back)
+	_custom_panel.visible = false
+
+
+func _add_custom_rule_slider(parent: VBoxContainer, label_text: String, rule_key: String,
+		minimum: int, maximum: int, step: int) -> void:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var label := Label.new()
+	label.text = label_text
+	label.custom_minimum_size = Vector2(190.0, 0.0)
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = step
+	slider.value = int(custom_rules[rule_key])
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value_changed.connect(_set_custom_rule.bind(rule_key))
+	row.add_child(slider)
+	var value_label := Label.new()
+	value_label.custom_minimum_size = Vector2(58.0, 0.0)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.text = str(int(custom_rules[rule_key]))
+	row.add_child(value_label)
+	slider.value_changed.connect(func(value: float) -> void:
+		value_label.text = str(int(round(value)))
+	)
+
+
+func _set_custom_rule(value: float, rule_key: String) -> void:
+	custom_rules[rule_key] = int(round(value))
+	_save_settings()
+
+
+func _noop() -> void:
+	pass
 
 
 func _build_settings_content() -> void:
@@ -262,7 +377,7 @@ func _add_slider_row(label_text: String, current: float, minimum: float, maximum
 	var value_label := Label.new()
 	value_label.custom_minimum_size = Vector2(58.0, 0.0)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value_label.text = "%.2f" % current
+	value_label.text = str(int(round(current))) if step >= 1.0 else "%.2f" % current
 	row.add_child(value_label)
 	slider.value_changed.connect(func(value: float) -> void:
 		value_label.text = "%.2f" % value
@@ -309,12 +424,49 @@ func _make_button(label_text: String, callback: Callable, primary: bool = false)
 
 func _on_start_pressed() -> void:
 	_main_panel.visible = false
-	start_requested.emit()
+	_mode_panel.visible = true
+	_custom_panel.visible = false
+	var first_mode_button := _mode_panel.get_child(0).get_child(1) as Button
+	first_mode_button.grab_focus()
+
+
+func _start_classic_match() -> void:
+	_mode_panel.visible = false
+	start_requested.emit({"mode": "classic"})
+
+
+func _open_custom_rules() -> void:
+	_mode_panel.visible = false
+	_custom_panel.visible = true
+	var start_button := _custom_panel.get_node("CustomRoot/CustomFooter/StartCustom") as Button
+	if start_button != null:
+		start_button.grab_focus()
+
+
+func _start_custom_match() -> void:
+	_custom_panel.visible = false
+	_save_settings()
+	var rules := custom_rules.duplicate(true)
+	rules["mode"] = "custom"
+	start_requested.emit(rules)
+
+
+func _back_to_main() -> void:
+	_mode_panel.visible = false
+	_custom_panel.visible = false
+	_main_panel.visible = true
+
+
+func _back_to_modes() -> void:
+	_custom_panel.visible = false
+	_mode_panel.visible = true
 
 
 func _open_settings_from_main() -> void:
 	_settings_return_to_pause = false
 	_main_panel.visible = false
+	_mode_panel.visible = false
+	_custom_panel.visible = false
 	_pause_panel.visible = false
 	_settings_panel.visible = true
 	_build_settings_content()
@@ -424,6 +576,8 @@ func _load_settings() -> void:
 	master_volume = clampf(float(_config.get_value("audio", "master_volume", 0.8)), 0.0, 1.0)
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
 	vsync_enabled = bool(_config.get_value("graphics", "vsync", true))
+	for rule_key in custom_rules:
+		custom_rules[rule_key] = int(_config.get_value("match", rule_key, custom_rules[rule_key]))
 	for action in DEFAULT_KEYS:
 		var action_name := StringName(action)
 		if not InputMap.has_action(action_name):
@@ -440,6 +594,8 @@ func _save_settings() -> void:
 	_config.set_value("audio", "master_volume", master_volume)
 	_config.set_value("graphics", "fullscreen", fullscreen)
 	_config.set_value("graphics", "vsync", vsync_enabled)
+	for rule_key in custom_rules:
+		_config.set_value("match", rule_key, custom_rules[rule_key])
 	for action in DEFAULT_KEYS:
 		_config.set_value("controls", action, _get_key_binding(StringName(action)))
 	_config.save(SETTINGS_PATH)
