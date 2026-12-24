@@ -516,8 +516,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				weapon_controller.switch_weapon("sg550")
 				return
 
-	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT and bomb_controller != null:
-		bomb_controller.release_plant_input()
+	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if weapon_controller != null:
+			weapon_controller.release_primary_attack()
+		if bomb_controller != null:
+			bomb_controller.release_plant_input()
 
 	if event is InputEventMouseButton and event.pressed and not debug_camera_active and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 		if event.button_index == MOUSE_BUTTON_LEFT:
