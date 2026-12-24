@@ -149,11 +149,12 @@ func _build_ui() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_backdrop.add_child(center)
 
-	_main_panel = _make_panel(Vector2(440.0, 360.0))
+	_main_panel = _make_panel(Vector2(440.0, 400.0))
 	_main_panel.name = "MainPanel"
 	center.add_child(_main_panel)
 	var main_box := VBoxContainer.new()
-	main_box.add_theme_constant_override("separation", 14)
+	main_box.name = "MainMenuContent"
+	main_box.add_theme_constant_override("separation", 10)
 	main_box.add_theme_constant_override("margin_top", 22)
 	_main_panel.add_child(main_box)
 
@@ -174,7 +175,9 @@ func _build_ui() -> void:
 	var start_button := _make_button("НАЧАТЬ ИГРУ", _on_start_pressed, true)
 	main_box.add_child(start_button)
 	main_box.add_child(_make_button("НАСТРОЙКИ", _open_settings_from_main))
-	main_box.add_child(_make_button("ВЫХОД", _exit_game))
+	var exit_button := _make_button("ВЫХОД ИЗ ИГРЫ", _exit_game)
+	exit_button.name = "ExitButton"
+	main_box.add_child(exit_button)
 	var footer := Label.new()
 	footer.text = "GODOT 4.8  •  CLASSIC CS 1.6 EXPERIENCE"
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -196,7 +199,9 @@ func _build_ui() -> void:
 	pause_box.add_child(pause_title)
 	pause_box.add_child(_make_button("ПРОДОЛЖИТЬ", toggle_pause, true))
 	pause_box.add_child(_make_button("НАСТРОЙКИ", _open_settings_from_pause))
-	pause_box.add_child(_make_button("ВЫХОД", _exit_game))
+	var pause_exit_button := _make_button("ВЫХОД ИЗ ИГРЫ", _exit_game)
+	pause_exit_button.name = "PauseExitButton"
+	pause_box.add_child(pause_exit_button)
 	_pause_panel.visible = false
 
 	_settings_panel = _make_panel(Vector2(650.0, 560.0))

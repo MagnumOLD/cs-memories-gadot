@@ -111,6 +111,7 @@ func _create_match_and_buy_ui() -> void:
 	add_child(buy_menu)
 	buy_menu.configure(match_state, buy_system, weapon_controller,
 		player.get_node("CS16Damageable") as CS16Damageable, player, grenade_controller, bomb_controller, round_controller)
+	buy_menu.hide_menu()
 	buy_menu.team_selected.connect(_on_team_selected)
 	radio_controller = RADIO_CONTROLLER_SCRIPT.new()
 	radio_controller.name = "CS16RadioController"
@@ -159,12 +160,19 @@ func _on_team_selected(team_value: int) -> void:
 
 
 func _on_start_requested(rules: Dictionary) -> void:
+	if map_instance == null or not is_instance_valid(map_instance) or not map_instance.is_inside_tree():
+		push_error("Cannot start the classic match: the authored de_dust2 map is not loaded.")
+		return
 	if match_state == null or not match_state.configure_rules(rules):
 		push_error("Could not apply the selected CS16 match rules before team selection.")
 		return
+	map_instance.visible = true
 	if main_menu != null:
 		main_menu.begin_match_setup()
 	if buy_menu != null:
+		# Keep team selection above the menu CanvasLayer so the transition is
+		# deterministic in exported builds as well as in the editor.
+		buy_menu.layer = 21
 		buy_menu.show_team_selection()
 	else:
 		push_error("Could not open CT/T team selection after choosing a match mode.")
