@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/cs16_weapon_controller.gd" id="4_weapon_controller"]
 [ext_resource type="Script" path="res://scripts/cs16_damageable.gd" id="5_damageable"]
 [ext_resource type="Script" path="res://scripts/cs16_player_audio.gd" id="6_player_audio"]
+[ext_resource type="Script" path="res://scripts/cs16_player_camera.gd" id="7_player_camera"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_player"]
 size = Vector3(0.8, 1.8, 0.8)
@@ -20,10 +21,8 @@ position = Vector3(0, 0.9, 0)
 shape = SubResource("BoxShape_player")
 
 [node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 1.325, 0)
 current = false
-fov = 90.0
-keep_aspect = 0
+script = ExtResource("7_player_camera")
 
 [node name="CharacterVisual" type="Node3D" parent="."]
 script = ExtResource("2_player_visual")
