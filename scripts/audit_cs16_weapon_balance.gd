@@ -116,7 +116,7 @@ func _run_audit() -> void:
 		controller.last_fire_time = controller._now() - float(CS16WeaponController.WEAPONS[weapon_name].accuracy_reset_delay) - 0.1
 		controller._process(0.016)
 		if int(controller._rifle_shots_fired[weapon_name]) != 0 or not _close(controller.accuracy, float(CS16WeaponController.WEAPONS[weapon_name].accuracy_start)) or controller.last_fire_time >= 0.0:
-			_fail(weapon_name + " did not recover its original accuracy after the GoldSrc idle-reset delay.")
+			_fail("%s idle-reset mismatch: shots=%s accuracy=%s expected=%s last_fire=%s now=%s delay=%s." % [weapon_name, controller._rifle_shots_fired[weapon_name], controller.accuracy, CS16WeaponController.WEAPONS[weapon_name].accuracy_start, controller.last_fire_time, controller._now(), CS16WeaponController.WEAPONS[weapon_name].accuracy_reset_delay])
 			return
 
 	controller.set_starting_weapon("glock18")
