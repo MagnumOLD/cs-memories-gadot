@@ -29,14 +29,14 @@ const RADIO_MENUS := {
 		"title": "Ответы и информация",
 		"commands": [
 			{"label": "Так точно", "file": "roger.wav", "ct_file": "ct_affirm.wav"},
-			{"label": "Обнаружен противник", "file": "takepoint.wav", "ct_file": "ct_enemys.wav"},
+			{"label": "Противник уничтожен", "file": "enemydown.wav"},
 			{"label": "Нужна поддержка", "file": "fireassis.wav", "ct_file": "ct_backup.wav"},
 			{"label": "Сектор чист", "file": "clear.wav"},
 			{"label": "Я на позиции", "file": "position.wav", "ct_file": "ct_inpos.wav"},
 			{"label": "Докладываю", "file": "com_reportin.wav", "ct_file": "ct_reportingin.wav"},
 			{"label": "Уходи оттуда", "file": "getout.wav"},
 			{"label": "Никак нет", "file": "negative.wav"},
-			{"label": "Противник уничтожен", "file": "enemydown.wav"}
+			{"label": "Граната!", "file": "blow.wav", "ct_file": "ct_fireinhole.wav"}
 		]
 	}
 }
