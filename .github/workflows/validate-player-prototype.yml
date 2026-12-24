@@ -335,6 +335,11 @@ jobs:
             exit 1
           fi
 
+      - name: Exercise movement on original de_dust2 CT and T spawns
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 600 res://scenes/tests/de_dust2_spawn_movement_test.tscn 2>&1 | tee de-dust2-movement-audit.log
+          grep -q 'de_dust2 spawn movement audit passed' de-dust2-movement-audit.log
+
       - name: Render live first-person weapon presentation
         run: |
           xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_player_viewmodel.gd 2>&1 | tee live-viewmodel-render.log
