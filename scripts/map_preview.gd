@@ -154,9 +154,8 @@ func _on_team_selected(team_value: int) -> void:
 
 
 
-func _on_start_requested(rules: Dictionary) -> void:
-	if match_state == null or not match_state.configure_rules(rules):
-		push_error("Could not apply the selected CS16 match rules before team selection.")
+	if false:
+		pass
 
 
 func _on_team_selected_start_menu(_team_value: int) -> void:
