@@ -283,6 +283,8 @@ func try_reload() -> bool:
 		_rifle_shots_fired[current_weapon] = 0
 		_m_b_delay_fire = false
 		_shots_decrease_at = 0.0
+	elif current_weapon in ["usp", "glock18"]:
+		accuracy = float(data.accuracy_start)
 	elif current_weapon == "g3sg1":
 		accuracy = 0.2
 	reload_finishes_at = now + float(data.reload_time)
