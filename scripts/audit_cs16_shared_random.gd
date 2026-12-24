@@ -6,11 +6,10 @@ var failures := 0
 
 
 func _initialize() -> void:
-	call_deferred("_run_audit")
+	_run_audit()
 
 
 func _run_audit() -> void:
-	await process_frame
 	_check(SharedRandom.shared_random_float(0, 0, 1), 0.86152648925781250, "unit")
 	_check(SharedRandom.shared_random_float(1, -0.5, 0.5), -0.46449279785156250, "seed 1")
 	_check(SharedRandom.shared_random_float(42, -0.5, 0.5), 0.39802551269531250, "seed 42")
