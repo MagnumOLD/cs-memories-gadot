@@ -28,6 +28,8 @@ const REQUIRED_FILES := [
 	"m4a1_boltpull.wav",
 	"m4a1_silencer_on.wav",
 	"m4a1_silencer_off.wav",
+	"m4a1_deploy.wav",
+	"awp_deploy.wav",
 	"galil-1.wav",
 	"galil_clipout.wav",
 	"galil_clipin.wav",
