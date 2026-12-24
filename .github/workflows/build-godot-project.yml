@@ -146,7 +146,7 @@ jobs:
 
       - name: Render actual CT first-person spawn view
         run: |
-          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_player_spawn_diagnostic.gd --resolution 1280x720 --windowed 2>&1 | tee player-spawn-visual.log
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --rendering-method gl_compatibility --rendering-driver opengl3 --path . --script res://scripts/render_cs16_player_spawn_diagnostic.gd --resolution 1280x720 --windowed 2>&1 | tee player-spawn-visual.log
           grep -q 'VISUAL_CAPTURE_CT_SPAWN_BASE64_BEGIN' player-spawn-visual.log
           grep -q 'CS16 CT first-person spawn capture completed' player-spawn-visual.log
 
