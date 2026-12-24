@@ -11,6 +11,11 @@ func _initialize() -> void:
 	_check(SharedRandom.shared_random_float(42, -0.5, 0.5), 0.39802551269531250, "seed 42")
 	_check(SharedRandom.shared_random_float(12345, -0.5, 0.5), 0.11859130859375000, "seed 12345")
 	_check(SharedRandom.shared_random_float(0, 3.25, 3.25), 3.25, "zero-width interval")
+	var test_seed := 1337
+	var spread_x := SharedRandom.shared_random_float(test_seed, -0.5, 0.5) + SharedRandom.shared_random_float(test_seed + 1, -0.5, 0.5)
+	var spread_y := SharedRandom.shared_random_float(test_seed + 2, -0.5, 0.5) + SharedRandom.shared_random_float(test_seed + 3, -0.5, 0.5)
+	_check(spread_x, 0.38565063476562500, "FireBullets3 horizontal seed offsets 0 and 1")
+	_check(spread_y, 0.73825073242187500, "FireBullets3 vertical seed offsets 2 and 3")
 	var first := SharedRandom.shared_random_float(9876, -0.5, 0.5)
 	var second := SharedRandom.shared_random_float(9876, -0.5, 0.5)
 	_check(first, second, "same seed is repeatable")
