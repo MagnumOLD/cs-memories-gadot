@@ -1,6 +1,6 @@
 extends Control
 class_name CS16ScopeOverlay
-## Reconstructed classic CS16 optic overlay; original sprite files are not present in this project.
+## Original GoldSrc sniper reticle with a reconstructed circular mask and AUG/SG552 reticles.
 
 var _enabled := false
 var _weapon_name := ""
