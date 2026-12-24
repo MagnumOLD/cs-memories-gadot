@@ -64,6 +64,17 @@ func _run_audit() -> void:
 	if controller.owned_weapons != ["usp", "m4a1"]:
 		_fail("Buy menu did not preserve the pistol while adding one primary weapon.")
 		return
+	if menu.get_item_purchase_sound_path("kevlar", CS16MatchState.Team.COUNTER_TERRORISTS) != "res://sound/items/kevlar.wav":
+		_fail("CT armor purchase did not resolve to the original CT Kevlar voice.")
+		return
+	if menu.get_item_purchase_sound_path("vesthelm", CS16MatchState.Team.TERRORISTS) != "res://sound/items/tr_kevlar.wav":
+		_fail("T armor purchase did not resolve to the original T Kevlar voice.")
+		return
+	menu.call("_purchase", "kevlar")
+	var item_audio := menu.get("_item_audio") as AudioStreamPlayer
+	if player.get_node("CS16Damageable").armor != 100.0 or item_audio == null or item_audio.stream == null or item_audio.stream.resource_path != "res://sound/items/kevlar.wav":
+		_fail("Kevlar purchase did not apply armor and load the original equipment purchase sound.")
+		return
 	menu.hide_menu()
 	preview.queue_free()
 	await process_frame
