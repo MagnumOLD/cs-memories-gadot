@@ -351,10 +351,16 @@ func _audit_penetration_for_weapon(
 func _reset_rifle(controller: CS16WeaponController, weapon: String) -> void:
 	controller.magazine[weapon] = 30
 	controller.reserve[weapon] = 90
-	controller.accuracy = 0.2
+	controller.accuracy = float(controller.get_weapon_stats(weapon).accuracy_start)
 	controller.last_fire_time = -1.0
+	controller._last_fire_times[weapon] = -1.0
 	controller.set("next_fire_time", 0.0)
 	controller.set("action_lock_until", 0.0)
+	controller.set("_m_b_delay_fire", false)
+	controller.set("_shots_decrease_at", 0.0)
+	controller.set("_scope_enabled", weapon in ["awp", "scout", "g3sg1", "sg550"])
+	controller.set("_is_burst_followup", false)
+	controller.burst_shots_remaining = 0
 	controller.set("_recoil_pitch", 0.0)
 	controller.set("_recoil_yaw_degrees", 0.0)
 	controller._rifle_shots_fired[weapon] = 0
