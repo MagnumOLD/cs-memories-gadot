@@ -202,6 +202,7 @@ func _ready() -> void:
 	_weapon_audio = AudioStreamPlayer.new()
 	_weapon_audio.name = "WeaponAudio"
 	_weapon_audio.volume_db = -2.0
+	_weapon_audio.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
 	add_child(_weapon_audio)
 	_effects = CS16WeaponEffects.new()
 	_effects.name = "WeaponEffects"

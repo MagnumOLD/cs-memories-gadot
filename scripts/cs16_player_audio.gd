@@ -46,6 +46,7 @@ func _ready() -> void:
 	_audio.volume_db = -6.0
 	_audio.unit_size = 1.0
 	_audio.max_distance = 35.0
+	_audio.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
 	add_child(_audio)
 
 	var world := _player.get_parent()

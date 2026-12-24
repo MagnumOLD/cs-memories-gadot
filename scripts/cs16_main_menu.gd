@@ -17,6 +17,7 @@ const DEFAULT_KEYS := {
 
 var mouse_sensitivity := 0.0025
 var master_volume := 0.8
+var sfx_volume := 1.0
 var fullscreen := false
 var vsync_enabled := true
 var game_started := false
@@ -48,6 +49,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 20
 	_load_settings()
+	_ensure_sfx_bus()
 	_apply_display_settings()
 	_apply_audio_settings()
 	_build_ui()
@@ -330,6 +332,7 @@ func _build_settings_content() -> void:
 
 	_add_section_title("ЗВУК")
 	_add_slider_row("Общая громкость", master_volume, 0.0, 1.0, 0.01, _on_master_volume_changed)
+	_add_slider_row("Игровые эффекты", sfx_volume, 0.0, 1.0, 0.01, _on_sfx_volume_changed)
 
 	_add_section_title("МЫШЬ")
 	_add_slider_row("Чувствительность", mouse_sensitivity, 0.0005, 0.006, 0.0001, _on_mouse_sensitivity_changed)
@@ -552,6 +555,12 @@ func _on_master_volume_changed(value: float) -> void:
 	_save_settings()
 
 
+func _on_sfx_volume_changed(value: float) -> void:
+	sfx_volume = clampf(value, 0.0, 1.0)
+	_apply_audio_settings()
+	_save_settings()
+
+
 func _on_mouse_sensitivity_changed(value: float) -> void:
 	mouse_sensitivity = value
 	_save_settings()
@@ -564,16 +573,29 @@ func _apply_display_settings() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
 
 
+func _ensure_sfx_bus() -> int:
+	var bus := AudioServer.get_bus_index("SFX")
+	if bus < 0:
+		AudioServer.add_bus(AudioServer.bus_count)
+		bus = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bus, "SFX")
+		AudioServer.set_bus_send(bus, "Master")
+	return bus
+
+
 func _apply_audio_settings() -> void:
-	var bus := AudioServer.get_bus_index("Master")
-	if bus >= 0:
-		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(master_volume, 0.0001)))
+	var master_bus := AudioServer.get_bus_index("Master")
+	if master_bus >= 0:
+		AudioServer.set_bus_volume_db(master_bus, linear_to_db(maxf(master_volume, 0.0001)))
+	var sfx_bus := _ensure_sfx_bus()
+	AudioServer.set_bus_volume_db(sfx_bus, linear_to_db(maxf(sfx_volume, 0.0001)))
 
 
 func _load_settings() -> void:
 	_config.load(SETTINGS_PATH)
 	mouse_sensitivity = clampf(float(_config.get_value("mouse", "sensitivity", 0.0025)), 0.0005, 0.006)
 	master_volume = clampf(float(_config.get_value("audio", "master_volume", 0.8)), 0.0, 1.0)
+	sfx_volume = clampf(float(_config.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
 	vsync_enabled = bool(_config.get_value("graphics", "vsync", true))
 	for rule_key in custom_rules:
@@ -592,6 +614,7 @@ func _load_settings() -> void:
 func _save_settings() -> void:
 	_config.set_value("mouse", "sensitivity", mouse_sensitivity)
 	_config.set_value("audio", "master_volume", master_volume)
+	_config.set_value("audio", "sfx_volume", sfx_volume)
 	_config.set_value("graphics", "fullscreen", fullscreen)
 	_config.set_value("graphics", "vsync", vsync_enabled)
 	for rule_key in custom_rules:

@@ -65,6 +65,7 @@ func _ready() -> void:
 
 	_create_world_environment()
 	_create_input_actions()
+	_configure_audio_buses()
 	_create_player()
 	_create_preview_camera()
 	_setup_buy_zones(map_instance)
@@ -80,6 +81,14 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw/plant, RMB secondary, R reload, V cycles grenades, C selects C4, E defuses/picks up, G drops, F1 free-fly.")
 
+
+func _configure_audio_buses() -> void:
+	if AudioServer.get_bus_index("SFX") >= 0:
+		return
+	AudioServer.add_bus(AudioServer.bus_count)
+	var sfx_bus := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(sfx_bus, "SFX")
+	AudioServer.set_bus_send(sfx_bus, "Master")
 
 
 func _create_match_and_buy_ui() -> void:

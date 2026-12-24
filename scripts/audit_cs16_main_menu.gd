@@ -27,6 +27,15 @@ func _run_audit() -> void:
 	if not menu._settings_panel.visible:
 		_fail("Settings screen did not open from the main menu.")
 		return
+	menu._on_sfx_volume_changed(0.42)
+	var sfx_bus := AudioServer.get_bus_index("SFX")
+	if sfx_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(sfx_bus)) - 0.42) > 0.001:
+		_fail("Separate SFX volume did not reach the native Godot audio bus.")
+		return
+	var audio_settings := ConfigFile.new()
+	if audio_settings.load(menu.SETTINGS_PATH) != OK or absf(float(audio_settings.get_value("audio", "sfx_volume", -1.0)) - 0.42) > 0.001:
+		_fail("Separate SFX volume was not persisted.")
+		return
 	menu._on_mouse_sensitivity_changed(0.0031)
 	if absf(menu.get_mouse_sensitivity() - 0.0031) > 0.00001:
 		_fail("Mouse sensitivity setting did not update.")
@@ -105,6 +114,7 @@ func _run_audit() -> void:
 	# Restore the project defaults after this isolated user:// settings audit.
 	menu._on_mouse_sensitivity_changed(0.0025)
 	menu._on_master_volume_changed(0.8)
+	menu._on_sfx_volume_changed(1.0)
 	menu._on_fullscreen_toggled(false)
 	menu._on_vsync_toggled(true)
 	menu.custom_rules = {
