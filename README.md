@@ -16,6 +16,7 @@
 - [План разработки](docs/DEVELOPMENT_PLAN.md)
 - [Аудит ресурсов и предварительный эталон масштаба](docs/RESOURCE_AUDIT.md)
 - [Правила разработки](docs/DEVELOPMENT_RULES.md)
+- [Чек-лист проверки на ПК](docs/PC_TEST_CHECKLIST.md)
 
 ## Принцип
 
