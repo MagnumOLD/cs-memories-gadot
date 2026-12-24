@@ -9,7 +9,7 @@
 Основной источник для клиентской камеры — [ValveSoftware/halflife: cl_dll/view.cpp](https://github.com/ValveSoftware/halflife/blob/master/cl_dll/view.cpp). Это исходник базового клиента GoldSrc/Half-Life, а не полный исходник Counter-Strike 1.6. Поэтому общую последовательность вычислений можно переносить непосредственно, а CS-специфические значения и отличия необходимо сверять отдельно.
 
 Для CS-специфических значений используются:
-- [ReGameDLL_CS](https://github.com/rehlds/ReGameDLL_CS) — reverse-engineered реализация GameDLL, совместимая с CS 1.6. Это не оригинальный исходник Valve.
+- [ReGameDLL_CS pm_shared.h](https://github.com/rehlds/ReGameDLL_CS/blob/master/regamedll/pm_shared/pm_shared.h) — CS-specific значения `PM_VEC_VIEW`, `PM_VEC_DUCK_VIEW` и hull mins. Это reverse-engineered реализация, не оригинальный исходник Valve.
 - исходные MDL и BSP из пользовательского `hl.zip`.
 
 ## 2. Подтверждённый алгоритм GoldSrc
@@ -64,7 +64,7 @@
 - Камера следует `PmoveCharacter3D.eye_height`.
 - Новый `CS16PlayerCamera` добавляет bob и сохраняет последнее значение в воздухе.
 
-**Открытый вопрос:** stand/crouch eye-height 53/30 пока не объявлены окончательно подтверждёнными значениями именно CS 1.6. Они оставлены без изменения до отдельной сверки CS-specific `view_ofs`, hull origin и crouch transition. Не заменять их на HL-only значения без доказательства.
+CS-specific значения сверены с `regamedll/pm_shared/pm_shared.h`: `PM_VEC_VIEW = 17`, `PM_VEC_DUCK_VIEW = 12`, `PM_VEC_HULL_MIN = -36`, `PM_VEC_DUCK_HULL_MIN = -18`. Поскольку Godot-проект хранит origin игрока у ног, высота глаз равна `-hull_min + view_ofs`: стоя 36 + 17 = 53 units, приседая 18 + 12 = 30 units. Текущие значения 53/30 правильные и менять их не нужно.
 
 ## 4. MDL и визуальные наблюдения
 
@@ -102,7 +102,7 @@ Valve qrad `utils/qrad/lightmap.c` задаёт направление луча 
 
 ## 8. Что осталось проверить
 
-1. Сверить CS 1.6 stand/crouch `view_ofs`, hull origin и transition с CS-specific источником.
+1. Проверить плавность CS 1.6 crouch transition и сохранение view height при прыжке/приземлении.
 2. Проверить знаки и оси импортированного MDL transform по исходным bone/sequence данным и контрольному кадру оригинальной игры.
 3. Реализовать оставшиеся viewmodel bob-angle, punch/shake и stair smoothing только после проверки знаков и CS-специфических параметров.
 4. Получить автоматические кадры Godot после изменений и сравнить с достоверным кадром CS 1.6.
