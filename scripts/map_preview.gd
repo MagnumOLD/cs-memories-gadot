@@ -342,11 +342,15 @@ func _on_bomb_zone_exited(body: Node3D, site: String) -> void:
 
 
 static func goldsrc_sun_ray_direction(yaw_degrees: float, pitch_degrees: float) -> Vector3:
-	# Match Valve qrad/lightmap.c: x=cos(yaw), y=sin(yaw), z=sin(pitch).
-	# The result is a ray direction toward the map, then converted from BSP axes.
+	# GoldSrc light_environment angles use the standard yaw/pitch direction vector.
+	# Convert its ray direction from BSP axes to Godot axes.
 	var yaw := deg_to_rad(yaw_degrees)
 	var pitch := deg_to_rad(pitch_degrees)
-	var goldsrc_direction := Vector3(cos(yaw), sin(yaw), sin(pitch))
+	var goldsrc_direction := Vector3(
+		cos(pitch) * cos(yaw),
+		cos(pitch) * sin(yaw),
+		sin(pitch)
+	)
 	return Vector3(-goldsrc_direction.x, goldsrc_direction.z, goldsrc_direction.y).normalized()
 
 
@@ -379,10 +383,8 @@ func _configure_sun_light() -> void:
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 
 	# GoldSrc de_dust2 light_environment: angle 43, pitch -60,
-	# _light 255 255 128 70. Valve's qrad lightmap.c constructs the ray
-	# direction as (cos(yaw), sin(yaw), sin(pitch)); pitch is NOT multiplied
-	# into the horizontal components. Preserve that source formula exactly.
-	# BSP axes map to Godot as (-X, Z, Y). DirectionalLight3D emits along -Z.
+	# _light 255 255 128 70. Convert the entity's yaw/pitch direction to Godot
+	# axes (-X, Z, Y). DirectionalLight3D emits along -Z.
 	var sun_ray_direction := goldsrc_sun_ray_direction(43.0, -60.0)
 	sun.global_basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
 
