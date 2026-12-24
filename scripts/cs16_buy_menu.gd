@@ -215,7 +215,7 @@ func _select_team(team_value: int) -> void:
 	team_panel.visible = false
 	team_selected.emit(team_value)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	status_label.text = "Раунд начался. Закупка доступна 15 секунд в своей зоне."
+	status_label.text = "Раунд начался. Время закупки: %d сек. в своей зоне." % int(match_state.buy_time_seconds)
 
 
 func _select_category(category: String) -> void:
