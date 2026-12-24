@@ -11,7 +11,7 @@ func _run() -> void:
 		_fail("Original CS16 sniper scope sprite did not convert/load at its source dimensions.")
 		return
 	var sniper_image := sniper_scope.get_image()
-	if sniper_image == null or sniper_image.get_pixel(Vector2i(128, 128)).a <= 0.0 or sniper_image.get_pixel(Vector2i(0, 0)).a > 0.0:
+	if sniper_image == null or sniper_image.get_pixel(128, 128).a <= 0.0 or sniper_image.get_pixel(0, 0).a > 0.0:
 		_fail("Original sniper scope sprite lost its transparent background or center reticle during conversion.")
 		return
 	for path in [
