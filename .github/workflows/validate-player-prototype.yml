@@ -273,6 +273,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_audio.gd 2>&1 | tee weapon-audio-audit.log
           grep -q 'CS16 weapon audio audit passed' weapon-audio-audit.log
 
+      - name: Audit original CS16 player movement audio
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_player_audio.gd 2>&1 | tee player-audio-audit.log
+          grep -q 'CS16 player audio audit passed' player-audio-audit.log
+
       - name: Audit imported CS16 weapon model scenes
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_import.gd 2>&1 | tee viewmodel-import-audit.log
