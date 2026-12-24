@@ -172,8 +172,10 @@ var _default_camera_fov := 90.0
 var _weapon_audio: AudioStreamPlayer
 var _effects: CS16WeaponEffects
 var _scope_overlay: CS16ScopeOverlay
-var _reload_sound_midpoint_at := -1.0
-var _reload_sound_midpoint_played := false
+var _reload_event_schedules: Dictionary = {}
+var _reload_event_schedule: Array = []
+var _reload_event_index := 0
+var _reload_event_started_at := -1.0
 
 var _player: CharacterBody3D
 var _camera: Camera3D
@@ -196,6 +198,7 @@ func _ready() -> void:
 		push_error("CS16WeaponController requires the existing CS16ViewModel.")
 		return
 	_rng.randomize()
+	_load_reload_event_manifest()
 	_weapon_audio = AudioStreamPlayer.new()
 	_weapon_audio.name = "WeaponAudio"
 	_weapon_audio.volume_db = -2.0
@@ -227,12 +230,9 @@ func _process(delta: float) -> void:
 	if _m_b_delay_fire and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		release_primary_attack()
 	_decrease_rifle_shots(now)
-	if reload_finishes_at >= 0.0:
-		if not _reload_sound_midpoint_played and now >= _reload_sound_midpoint_at:
-			_reload_sound_midpoint_played = true
-			_play_reload_insert_sound()
-		if now >= reload_finishes_at:
-			_finish_reload()
+	_process_reload_audio_events(now)
+	if reload_finishes_at >= 0.0 and now >= reload_finishes_at:
+		_finish_reload()
 	if burst_shots_remaining > 0 and now >= burst_next_shot_at and now >= action_lock_until:
 		_fire_one(now, true)
 		burst_shots_remaining -= 1
@@ -249,6 +249,7 @@ func try_fire() -> bool:
 		return false
 	if now < next_fire_time:
 		return false
+	_cancel_reload_audio_events()
 	if int(magazine[current_weapon]) <= 0:
 		_viewmodel.play_fire(true)
 		_play_sound("dryfire_pistol.wav" if current_weapon in ["usp", "glock18"] else "dryfire_rifle.wav")
@@ -277,8 +278,13 @@ func try_reload() -> bool:
 	var missing := int(data.magazine_size) - int(magazine[current_weapon])
 	if missing <= 0 or int(reserve[current_weapon]) <= 0:
 		return false
-	if not _viewmodel.play_reload():
+	_cancel_reload_audio_events()
+	var reload_animation_name := _viewmodel.get_reload_animation_name()
+	if current_weapon == "glock18":
+		reload_animation_name = "reload" if _rng.randi_range(0, 1) == 0 else "reload2"
+	if not _viewmodel.play_reload(reload_animation_name):
 		return false
+	_schedule_reload_audio_events(current_weapon, reload_animation_name, now)
 	_cancel_scope_for_reload()
 	burst_shots_remaining = 0
 	if current_weapon in AUTO_ACCURACY_WEAPONS:
@@ -291,10 +297,7 @@ func try_reload() -> bool:
 	elif current_weapon == "g3sg1":
 		accuracy = 0.2
 	reload_finishes_at = now + float(data.reload_time)
-	_reload_sound_midpoint_at = now + float(data.reload_time) * 0.55
-	_reload_sound_midpoint_played = false
 	action_lock_until = reload_finishes_at
-	_play_reload_start_sound()
 	return true
 
 
@@ -304,6 +307,7 @@ func switch_weapon(value: String) -> bool:
 	var now := _now()
 	if reload_finishes_at >= 0.0 or now < action_lock_until:
 		return false
+	_cancel_reload_audio_events()
 	burst_shots_remaining = 0
 	var old_weapon := current_weapon
 	if old_weapon in AUTO_ACCURACY_WEAPONS:
@@ -347,6 +351,7 @@ func set_starting_weapon(weapon_name: String) -> bool:
 		return false
 	var stats: Dictionary = WEAPONS[weapon_name]
 	var previous_weapon := current_weapon
+	_cancel_reload_audio_events()
 	# A new round must restore the source model as well as gameplay flags. Reloading
 	# the same viewmodel also clears an attached USP/M4A1 silencer left by the last round.
 	if not _viewmodel.set_weapon(weapon_name, true):
@@ -374,8 +379,6 @@ func set_starting_weapon(weapon_name: String) -> bool:
 	_burst_spread = 0.0
 	_recoil_pitch = 0.0
 	_recoil_yaw_degrees = 0.0
-	_reload_sound_midpoint_at = -1.0
-	_reload_sound_midpoint_played = false
 	for rifle in _rifle_shots_fired:
 		_rifle_shots_fired[rifle] = 0
 		_rifle_recoil_direction[rifle] = 1
@@ -975,14 +978,11 @@ func _get_hitgroup(collider: Object) -> int:
 
 func _finish_reload() -> void:
 	var data: Dictionary = WEAPONS[current_weapon]
-	_play_reload_finish_sound()
 	var needed := int(data.magazine_size) - int(magazine[current_weapon])
 	var transferred := mini(needed, int(reserve[current_weapon]))
 	magazine[current_weapon] = int(magazine[current_weapon]) + transferred
 	reserve[current_weapon] = int(reserve[current_weapon]) - transferred
 	reload_finishes_at = -1.0
-	_reload_sound_midpoint_at = -1.0
-	_reload_sound_midpoint_played = false
 	action_lock_until = 0.0
 	_emit_ammo()
 
@@ -1030,38 +1030,47 @@ func _play_fire_sound() -> void:
 			_play_sound("sg550-1.wav")
 
 
-func _play_reload_start_sound() -> void:
-	_play_sound("clipout1.wav" if current_weapon == "glock18" else current_weapon + "_clipout.wav")
+func _load_reload_event_manifest() -> void:
+	var file := FileAccess.open("res://data/cs16_weapon_reload_events.json", FileAccess.READ)
+	if file == null:
+		push_error("Missing original CS 1.6 reload event manifest.")
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if parsed is Dictionary:
+		_reload_event_schedules = parsed.get("weapons", {})
+	else:
+		push_error("Could not parse original CS 1.6 reload event manifest.")
 
 
-func _play_reload_insert_sound() -> void:
-	_play_sound("clipin1.wav" if current_weapon == "glock18" else current_weapon + "_clipin.wav")
+func _schedule_reload_audio_events(weapon_name: String, animation_name: String, started_at: float) -> void:
+	_cancel_reload_audio_events()
+	var weapon_data: Dictionary = _reload_event_schedules.get(weapon_name, {})
+	var sequences: Dictionary = weapon_data.get("sequences", {})
+	var sequence: Dictionary = sequences.get(animation_name, {})
+	var events: Array = sequence.get("events", [])
+	if events.is_empty():
+		push_warning("No original reload audio events for %s/%s." % [weapon_name, animation_name])
+		return
+	_reload_event_schedule = events.duplicate(true)
+	_reload_event_index = 0
+	_reload_event_started_at = started_at
 
 
-func _play_reload_finish_sound() -> void:
-	match current_weapon:
-		"usp":
-			_play_sound("usp_sliderelease.wav")
-		"glock18":
-			_play_sound("sliderelease1.wav")
-		"ak47":
-			_play_sound("ak47_boltpull.wav")
-		"m4a1":
-			_play_sound("m4a1_boltpull.wav")
-		"galil":
-			_play_sound("galil_boltpull.wav")
-		"famas":
-			_play_sound("famas_boltslap.wav")
-		"aug":
-			_play_sound("aug_boltslap.wav")
-		"sg552":
-			_play_sound("sg552_boltpull.wav")
-		"scout":
-			_play_sound("scout_bolt.wav")
-		"g3sg1":
-			_play_sound("g3sg1_slide.wav")
-		"sg550":
-			_play_sound("sg550_boltpull.wav")
+func _process_reload_audio_events(now: float) -> void:
+	while _reload_event_index < _reload_event_schedule.size():
+		var event: Dictionary = _reload_event_schedule[_reload_event_index]
+		if now < _reload_event_started_at + float(event.get("time", 0.0)):
+			break
+		_play_sound(String(event.get("sound", "")))
+		_reload_event_index += 1
+	if _reload_event_index >= _reload_event_schedule.size():
+		_cancel_reload_audio_events()
+
+
+func _cancel_reload_audio_events() -> void:
+	_reload_event_schedule.clear()
+	_reload_event_index = 0
+	_reload_event_started_at = -1.0
 
 
 func _play_sound(filename: String) -> void:
