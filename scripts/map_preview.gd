@@ -88,6 +88,15 @@ func configure_menu(menu: CS16MainMenu) -> void:
 	main_menu = menu
 	if buy_menu != null and not buy_menu.team_selected.is_connected(_on_team_selected_start_menu):
 		buy_menu.team_selected.connect(_on_team_selected_start_menu)
+	if main_menu != null:
+		if not main_menu.fps_visibility_changed.is_connected(_on_fps_visibility_changed):
+			main_menu.fps_visibility_changed.connect(_on_fps_visibility_changed)
+		_on_fps_visibility_changed(main_menu.show_fps)
+
+
+func _on_fps_visibility_changed(enabled: bool) -> void:
+	if buy_menu != null:
+		buy_menu.set_fps_visible(enabled)
 
 
 func _configure_audio_buses() -> void:
