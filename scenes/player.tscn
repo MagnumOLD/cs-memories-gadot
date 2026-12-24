@@ -23,6 +23,7 @@ shape = SubResource("BoxShape_player")
 position = Vector3(0, 1.325, 0)
 current = false
 fov = 90.0
+keep_aspect = 0
 
 [node name="CharacterVisual" type="Node3D" parent="."]
 script = ExtResource("2_player_visual")
