@@ -142,6 +142,7 @@ var reserve := {"usp": 24, "glock18": 40, "ak47": 90, "m4a1": 90, "galil": 90, "
 var burst_mode := false
 var silenced := false
 var accuracy := 0.92
+var _last_shot_spread := 0.0
 var last_fire_time := -1.0
 var next_fire_time := 0.0
 var action_lock_until := 0.0
@@ -637,20 +638,32 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	if int(magazine[current_weapon]) <= 0:
 		return
 	var is_rifle := _rifle_shots_fired.has(current_weapon)
+	var accuracy_after_spread := -1.0
 	if not is_burst_round:
 		if not is_rifle and last_fire_time >= 0.0:
-			accuracy -= (float(data.accuracy_recovery_interval) - (now - last_fire_time)) * float(data.accuracy_recovery_rate)
+			var recovered_accuracy := accuracy - (float(data.accuracy_recovery_interval) - (now - last_fire_time)) * float(data.accuracy_recovery_rate)
+			if current_weapon in ["usp", "glock18"]:
+				# GoldSrc calculates pistol spread in PrimaryAttack before USPFire/GLOCK18Fire update accuracy.
+				accuracy_after_spread = clampf(recovered_accuracy, float(data.accuracy_min), float(data.accuracy_start))
+			else:
+				accuracy = recovered_accuracy
 		elif current_weapon == "g3sg1":
+			# G3SG1 multiplies the supplied spread by its newly recovered accuracy inside G3SG1Fire.
 			accuracy = minf((now - last_fire_time) * 0.3 + 0.55, 0.98) if last_fire_time >= 0.0 else 0.98
 		elif current_weapon == "sg550" and last_fire_time >= 0.0:
-			accuracy = minf((now - last_fire_time) * 0.35 + 0.65, 0.98)
-		if is_rifle:
-			accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_max))
-		else:
-			accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_start))
+			# SG550 receives a spread already scaled by the previous accuracy; it updates accuracy afterward.
+			accuracy_after_spread = clampf(minf((now - last_fire_time) * 0.35 + 0.65, 0.98), float(data.accuracy_min), float(data.accuracy_max))
+		if accuracy_after_spread < 0.0:
+			if is_rifle:
+				accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_max))
+			else:
+				accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_start))
 		last_fire_time = now
 
 	var spread := _calculate_spread()
+	_last_shot_spread = spread
+	if accuracy_after_spread >= 0.0:
+		accuracy = accuracy_after_spread
 	var direction := _spread_direction(spread)
 	var exclude_rids: Array[RID] = [_player.get_rid()]
 	var shooter_visual := _player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
@@ -723,6 +736,10 @@ func _calculate_spread() -> float:
 			awp_spread = 0.25
 		elif horizontal_speed > 10.0:
 			awp_spread = 0.1
+		elif crouched:
+			awp_spread = 0.0
+		else:
+			awp_spread = 0.001
 		return awp_spread + (0.0 if _scope_enabled else 0.08)
 	if current_weapon == "scout":
 		var scout_spread := 0.007
@@ -743,14 +760,14 @@ func _calculate_spread() -> float:
 			g3_spread = 0.035
 		return (1.0 - accuracy) * g3_spread + (0.0 if _scope_enabled else 0.025)
 	if current_weapon == "sg550":
-		var sg550_spread := 0.05
+		var unscoped_bonus := 0.0 if _scope_enabled else 0.025
 		if airborne:
-			sg550_spread = 0.45
-		elif horizontal_speed > 0.0:
-			sg550_spread = 0.15
-		elif crouched:
-			sg550_spread = 0.04
-		return (1.0 - accuracy) * sg550_spread + (0.0 if _scope_enabled else 0.025)
+			return (1.0 - accuracy) * 0.45 + unscoped_bonus
+		if horizontal_speed > 0.0:
+			return 0.15 + unscoped_bonus
+		if crouched:
+			return (1.0 - accuracy) * 0.04 + unscoped_bonus
+		return (1.0 - accuracy) * 0.05 + unscoped_bonus
 	if current_weapon in ["galil", "famas", "aug", "sg552"]:
 		var weapon_spread := 0.0375
 		var air_spread := 0.3
@@ -788,7 +805,7 @@ func _calculate_spread() -> float:
 	if current_weapon == "usp":
 		if airborne:
 			return (1.3 if silenced else 1.2) * (1.0 - accuracy)
-		if horizontal_speed > 0.01:
+		if horizontal_speed > 0.0:
 			return (0.25 if silenced else 0.225) * (1.0 - accuracy)
 		if crouched:
 			return (0.125 if silenced else 0.08) * (1.0 - accuracy)
@@ -796,7 +813,7 @@ func _calculate_spread() -> float:
 
 	if airborne:
 		return (1.2 if burst_mode else 1.0) * (1.0 - accuracy)
-	if horizontal_speed > 0.01:
+	if horizontal_speed > 0.0:
 		return (0.185 if burst_mode else 0.165) * (1.0 - accuracy)
 	if crouched:
 		return (0.095 if burst_mode else 0.075) * (1.0 - accuracy)
