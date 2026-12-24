@@ -49,6 +49,40 @@ func _initialize() -> void:
 	if state.add_money(100) != 0 or state.money != MATCH_STATE.MAX_MONEY:
 		_fail("Money cap allows excess money.")
 		return
+	var custom := MATCH_STATE.new()
+	var custom_rules := {
+		"starting_money": 3200,
+		"max_money": 18000,
+		"round_time": 90.0,
+		"buy_time": 20.0,
+		"round_win_reward": 2500,
+		"rounds_to_win": 2,
+		"max_rounds": 3,
+	}
+	if not custom.configure_rules(custom_rules):
+		_fail("Custom match rules could not be configured before team selection.")
+		return
+	if custom.money != 3200 or custom.max_money != 18000 or custom.round_time_seconds != 90.0 or custom.buy_time_seconds != 20.0:
+		_fail("Custom economy or timer values were not applied.")
+		return
+	if not custom.select_team(MATCH_STATE.Team.COUNTER_TERRORISTS) or not custom.start_round():
+		_fail("Custom match could not start its first round.")
+		return
+	custom.round_started_at_msec = Time.get_ticks_msec() - 90000
+	if custom.get_round_time_remaining() > 0.0 or custom.get_buy_time_remaining() > 0.0:
+		_fail("Custom round and buy timers do not use configured durations.")
+		return
+	custom.finish_round(MATCH_STATE.Team.COUNTER_TERRORISTS)
+	if custom.match_finished or not custom.start_round():
+		_fail("Custom match ended before its configured win threshold.")
+		return
+	custom.finish_round(MATCH_STATE.Team.COUNTER_TERRORISTS)
+	if not custom.match_finished or custom.start_round():
+		_fail("Custom match did not finish at its configured rounds-to-win threshold.")
+		return
+	if custom.money != 8200:
+		_fail("Custom round rewards did not use the configured economy.")
+		return
 	print("CS16 match economy audit passed: CT/T selection, $16000 default start, buy eligibility, spending, win reward, loss progression and $16000 cap. No VIP team.")
 	quit(0)
 
