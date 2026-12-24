@@ -45,8 +45,18 @@ func _run_audit() -> void:
 	if menu._get_key_binding(&"cs_move_forward") != KEY_I:
 		_fail("Control rebinding did not apply the new physical key.")
 		return
+	var persisted_settings := ConfigFile.new()
+	if persisted_settings.load(menu.SETTINGS_PATH) != OK or int(persisted_settings.get_value("controls", "cs_move_forward", -1)) != KEY_I:
+		_fail("Rebound key was not persisted to the settings file.")
+		return
 	menu._set_key_binding(&"cs_move_forward", original_key)
 
+	var start_requested := false
+	menu.start_requested.connect(func() -> void: start_requested = true)
+	menu._on_start_pressed()
+	if not start_requested or menu.is_menu_visible():
+		_fail("Start Game did not close the menu and emit its start request.")
+		return
 	menu.mark_game_started()
 	if menu.is_menu_visible():
 		_fail("Main menu remained visible after starting the game.")
@@ -63,9 +73,12 @@ func _run_audit() -> void:
 	if not menu._pause_panel.visible or not paused:
 		_fail("Returning from pause settings did not preserve paused state.")
 		return
-	menu.toggle_pause()
+	var escape_event := InputEventKey.new()
+	escape_event.pressed = true
+	escape_event.physical_keycode = KEY_ESCAPE
+	menu._input(escape_event)
 	if menu.is_game_paused() or paused:
-		_fail("Resume did not restore the running scene tree.")
+		_fail("Escape did not resume the paused scene tree.")
 		return
 
 	# Restore the project defaults after this isolated user:// settings audit.
