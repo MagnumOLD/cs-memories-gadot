@@ -326,6 +326,50 @@ func _run_audit() -> void:
 		_fail("AK-47 reload must reset the source shot counter and delay flag without inventing an accuracy or last-fire reset.")
 		return
 
+	controller.set_starting_weapon("usp")
+	controller.magazine["usp"] = 6
+	controller.reserve["usp"] = 12
+	controller.accuracy = 0.7
+	var usp_reload_last_fire := controller._now() - 0.2
+	controller.last_fire_time = usp_reload_last_fire
+	controller._last_fire_times["usp"] = usp_reload_last_fire
+	if not controller.try_reload() or not _close(controller.accuracy, 0.92) or not _close(controller.last_fire_time, usp_reload_last_fire):
+		_fail("USP reload must restore base accuracy while preserving its last-fire timestamp.")
+		return
+
+	controller.set_starting_weapon("glock18")
+	controller.magazine["glock18"] = 10
+	controller.reserve["glock18"] = 20
+	controller.accuracy = 0.7
+	var glock_reload_last_fire := controller._now() - 0.2
+	controller.last_fire_time = glock_reload_last_fire
+	controller._last_fire_times["glock18"] = glock_reload_last_fire
+	if not controller.try_reload() or not _close(controller.accuracy, 0.9) or not _close(controller.last_fire_time, glock_reload_last_fire):
+		_fail("Glock-18 reload must restore base accuracy while preserving its last-fire timestamp.")
+		return
+
+	controller.set_starting_weapon("g3sg1")
+	controller.magazine["g3sg1"] = 10
+	controller.reserve["g3sg1"] = 20
+	controller.accuracy = 0.8
+	var g3_reload_last_fire := controller._now() - 0.2
+	controller.last_fire_time = g3_reload_last_fire
+	controller._last_fire_times["g3sg1"] = g3_reload_last_fire
+	if not controller.try_reload() or not _close(controller.accuracy, 0.2) or not _close(controller.last_fire_time, g3_reload_last_fire):
+		_fail("G3SG1 reload must restore 0.2 accuracy while preserving its last-fire timestamp.")
+		return
+
+	controller.set_starting_weapon("sg550")
+	controller.magazine["sg550"] = 10
+	controller.reserve["sg550"] = 20
+	controller.accuracy = 0.7
+	var sg550_reload_last_fire := controller._now() - 0.2
+	controller.last_fire_time = sg550_reload_last_fire
+	controller._last_fire_times["sg550"] = sg550_reload_last_fire
+	if not controller.try_reload() or not _close(controller.accuracy, 0.7) or not _close(controller.last_fire_time, sg550_reload_last_fire):
+		_fail("SG550 reload must preserve its current accuracy and last-fire timestamp.")
+		return
+
 	controller.set_starting_weapon("glock18")
 	controller.burst_mode = true
 	var glock_started := controller._now()
