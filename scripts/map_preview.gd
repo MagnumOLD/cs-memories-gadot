@@ -158,6 +158,18 @@ func _on_team_selected(team_value: int) -> void:
 		pass
 
 
+func _on_start_requested(rules: Dictionary) -> void:
+	if match_state == null or not match_state.configure_rules(rules):
+		push_error("Could not apply the selected CS16 match rules before team selection.")
+		return
+	if main_menu != null:
+		main_menu.begin_match_setup()
+	if buy_menu != null:
+		buy_menu.show_team_selection()
+	else:
+		push_error("Could not open CT/T team selection after choosing a match mode.")
+
+
 func _on_team_selected_start_menu(_team_value: int) -> void:
 	if main_menu != null:
 		main_menu.mark_game_started()
