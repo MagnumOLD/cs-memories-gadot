@@ -311,7 +311,7 @@ jobs:
 
       - name: Audit GoldSrc shared random float
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_shared_random.gd 2>&1 | tee shared-random-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 2 --script res://scripts/audit_cs16_shared_random.gd 2>&1 | tee shared-random-audit.log
           grep -q 'GoldSrc shared random audit passed' shared-random-audit.log
 
       - name: Exercise movement on synthetic floor, step, and edge geometry
