@@ -488,7 +488,7 @@ func _run_audit() -> void:
 
 	player.queue_free()
 	await process_frame
-	print("CS16 weapon balance audit passed: all 12 weapons match pinned GoldSrc values; recoil, shot decay, per-weapon timing, source reload accuracy/scope behavior, MDL reload event timing, G3SG1/SG550/pistol accuracy order and Glock/FAMAS burst spread are verified.") all 12 weapons match pinned GoldSrc values; AK-47 recoil/spread and shot decay, vector punch decay, G3SG1/SG550/pistol accuracy order, AWP, fixed Glock and stored FAMAS burst spread are verified.")
+	print("CS16 weapon balance audit passed: 12 GoldSrc weapons, recoil/shot decay, per-weapon timing, source reload accuracy/scope behavior, MDL reload event timing and burst spread are verified.")
 	quit(0)
 
 
