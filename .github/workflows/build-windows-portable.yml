@@ -117,9 +117,8 @@ jobs:
           $exePath = (Resolve-Path "build/CS-Memories.exe").Path
           $exportedOutput = & $exePath --headless --quit-after 3 2>&1
           $exportedExitCode = $LASTEXITCODE
-          $exportedOutput | Tee-Object -FilePath build/exported-game-smoke-test.log
           if ($exportedExitCode -ne 0) { throw "Exported Windows game failed its headless runtime test." }
-          $exportedLog = Get-Content build/exported-game-smoke-test.log -Raw
+          $exportedLog = $exportedOutput | Out-String
           if ($exportedLog -notmatch "de_dust2 visible map meshes: [1-9][0-9]*") {
             throw "Exported Windows game did not load visible de_dust2 mesh geometry from its embedded PCK."
           }
