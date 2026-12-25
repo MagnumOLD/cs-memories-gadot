@@ -97,7 +97,7 @@ func _run_audit() -> void:
 		return
 	file.store_string(JSON.stringify(report, "\t") + "\n")
 	file.close()
-	print("CS16 weapon import audit passed: 10 original rifle sets, original knife and USP/Glock view, player and world scenes.")
+	print("CS16 weapon import audit passed: 10 original rifle sets, original Glock18/USP pistols and original knife; all model scenes use the audited external texture binder without embedded importer textures.")
 	quit(0)
 
 
@@ -152,6 +152,7 @@ func _audit_weapon(weapon_name: String, specs: Dictionary, _expected_names: Dict
 			return "%s %s texture binding count mismatch: binder applied %d surfaces, audit found %d textured surfaces." % [weapon_name, role, bound_surface_count, textured_surface_count]
 		weapon_report[role] = {
 			"path": spec.path,
+			"embedded_albedo_texture_count": embedded_texture_count,
 			"bone_count": skeleton.get_bone_count(),
 			"animation_count": animation_names.size(),
 			"animation_names": animation_names,
