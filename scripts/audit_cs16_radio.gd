@@ -70,6 +70,21 @@ func _run() -> void:
 		return
 	radio.close_menu()
 
+	var sent_messages: Array[String] = []
+	radio.command_sent.connect(func(message: String, _audio_path: String) -> void:
+		sent_messages.append(message)
+	)
+	radio.open_menu(2)
+	radio.handle_menu_key(KEY_1)
+	if sent_messages.size() != 1 or sent_messages[0] != "Player: Вперёд! Вперёд!":
+		_fail("Radio command did not publish the expected local chat message.")
+		return
+	var message_panel := radio.find_child("RadioMessagePanel", true, false) as PanelContainer
+	var message_label := radio.find_child("RadioMessage", true, false) as Label
+	if message_panel == null or message_label == null or not message_panel.visible or message_label.text != sent_messages[0]:
+		_fail("Radio command message was not shown in the HUD overlay.")
+		return
+
 	radio.queue_free()
 	player.queue_free()
 	state.queue_free()
