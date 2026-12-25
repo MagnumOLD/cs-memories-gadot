@@ -4,6 +4,18 @@ class_name CS16BuyMenu
 
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
 const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
+const CATEGORY_KEYS: Array[String] = ["pistols", "shotguns", "smgs", "rifles", "machine_guns", "primary_ammo", "secondary_ammo", "equipment"]
+const CATEGORY_LABELS := {
+	"pistols": "Пистолеты",
+	"shotguns": "Дробовики",
+	"smgs": "ПП",
+	"rifles": "Винтовки",
+	"machine_guns": "Пулемёты",
+	"primary_ammo": "Основные патроны",
+	"secondary_ammo": "Патроны пист.",
+	"equipment": "Снаряжение",
+}
+
 const MODEL_DISPLAY_NAMES := {
 	"urban": "SEAL Team 6",
 	"gsg9": "GSG-9",
@@ -30,6 +42,10 @@ var title_label: Label
 var money_label: Label
 var status_label: Label
 var category_row: GridContainer
+var item_scroll: ScrollContainer
+var category_back_button: Button
+var footer_label: Label
+var category_selection_active := false
 var item_list: VBoxContainer
 var team_panel: PanelContainer
 var model_panel: PanelContainer
@@ -117,7 +133,14 @@ func handle_selection_key(keycode: int) -> bool:
 				return true
 	if buy_panel != null and buy_panel.visible:
 		if keycode == KEY_ESCAPE or keycode == KEY_0:
-			hide_menu()
+			if category_selection_active:
+				hide_menu()
+			else:
+				_show_category_selection()
+			return true
+		if category_selection_active:
+			if keycode >= KEY_1 and keycode <= KEY_8:
+				_select_category(CATEGORY_KEYS[keycode - KEY_1])
 			return true
 		if keycode >= KEY_1 and keycode <= KEY_9:
 			var item_index := keycode - KEY_1
@@ -144,6 +167,7 @@ func show_buy_menu() -> void:
 	buy_panel.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh_items()
+	_show_category_selection()
 
 
 func hide_menu() -> void:
@@ -312,36 +336,39 @@ func _build_ui() -> void:
 	status_label = Label.new()
 	buy_box.add_child(status_label)
 	category_row = GridContainer.new()
+	category_row.name = "BuyCategoryGrid"
 	category_row.columns = 4
 	category_row.add_theme_constant_override("h_separation", 6)
 	category_row.add_theme_constant_override("v_separation", 4)
 	buy_box.add_child(category_row)
-	for category in [
-		["pistols", "Пистолеты"],
-		["shotguns", "Дробовики"],
-		["smgs", "ПП"],
-		["rifles", "Винтовки"],
-		["machine_guns", "Пулемёты"],
-		["primary_ammo", "Основные патроны"],
-		["secondary_ammo", "Патроны пист."],
-		["equipment", "Снаряжение"]
-	]:
+	for category_index in range(CATEGORY_KEYS.size()):
+		var category_key := CATEGORY_KEYS[category_index]
 		var button := Button.new()
-		button.text = str(category[1])
+		button.text = "%d. %s" % [category_index + 1, str(CATEGORY_LABELS[category_key])]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_select_category.bind(str(category[0])))
+		button.pressed.connect(_select_category.bind(category_key))
 		category_row.add_child(button)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	buy_box.add_child(scroll)
+	item_scroll = ScrollContainer.new()
+	item_scroll.name = "BuyItemScroll"
+	item_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	buy_box.add_child(item_scroll)
 	item_list = VBoxContainer.new()
 	item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(item_list)
-	var footer := Label.new()
-	footer.text = "1–9 — купить предмет    Esc / 0 — закрыть"
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	buy_box.add_child(footer)
+	item_scroll.add_child(item_list)
+	var footer_row := HBoxContainer.new()
+	buy_box.add_child(footer_row)
+	footer_label = Label.new()
+	footer_label.text = "1–8 — категория    Esc — закрыть"
+	footer_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer_row.add_child(footer_label)
+	category_back_button = Button.new()
+	category_back_button.name = "BuyCategoryBackButton"
+	category_back_button.text = "Назад"
+	category_back_button.pressed.connect(_show_category_selection)
+	category_back_button.visible = false
+	footer_row.add_child(category_back_button)
 	buy_panel.visible = false
 	_update_fps_label()
 
@@ -683,8 +710,26 @@ func _select_spectator() -> void:
 
 
 func _select_category(category: String) -> void:
+	if not CATEGORY_KEYS.has(category):
+		return
 	selected_category = category
+	category_selection_active = false
+	category_row.visible = false
+	item_scroll.visible = true
+	category_back_button.visible = true
+	footer_label.text = "1–9 — купить предмет    Esc / 0 — категории"
+	title_label.text = "BUY MENU — " + String(CATEGORY_LABELS.get(category, category))
 	_refresh_items()
+
+
+func _show_category_selection() -> void:
+	category_selection_active = true
+	selected_category = ""
+	category_row.visible = true
+	item_scroll.visible = false
+	category_back_button.visible = false
+	title_label.text = "BUY MENU"
+	footer_label.text = "1–8 — категория    Esc — закрыть"
 
 
 func _refresh_items() -> void:
