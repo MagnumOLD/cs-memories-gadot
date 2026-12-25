@@ -184,7 +184,15 @@ func _run_audit() -> void:
 	# Use a controlled balance to verify the exact $3100 purchase deduction.
 	state.money = 800
 	state.add_money(4000)
-	menu.call("_select_category", "rifles")
+	if not (menu.get("category_row") as GridContainer).visible or (menu.get("item_scroll") as ScrollContainer).visible or (menu.get("category_row") as GridContainer).get_child_count() != 8:
+		_fail("Buy menu must open on the eight-category selection screen.")
+		return
+	if not menu.handle_selection_key(KEY_4) or menu.get("selected_category") != "rifles":
+		_fail("Numeric category shortcut 4 did not open the rifle submenu.")
+		return
+	if (menu.get("category_row") as GridContainer).visible or not (menu.get("item_scroll") as ScrollContainer).visible:
+		_fail("Selecting a buy category did not switch to its item list.")
+		return
 	if menu.item_list.get_child_count() == 0:
 		_fail("The rifle category did not populate purchase buttons.")
 		return
@@ -264,7 +272,12 @@ func _run_audit() -> void:
 	if round_controller == null or not hud_text.contains(round_controller.get_hud_text()):
 		_fail("CS16 HUD is missing the active round timer.")
 		return
-	menu.hide_menu()
+	if not menu.handle_selection_key(KEY_ESCAPE) or not (menu.get("category_row") as GridContainer).visible:
+		_fail("Escape from an item submenu did not return to category selection.")
+		return
+	if not menu.handle_selection_key(KEY_ESCAPE) or menu.visible_menu:
+		_fail("Escape from category selection did not close the buy menu.")
+		return
 	var radar := menu.get("radar") as CS16Radar
 	if radar == null or radar.map_root == null or radar.map_bounds.size.x <= 0.0 or radar.map_bounds.size.z <= 0.0:
 		_fail("The HUD radar did not capture the de_dust2 map bounds.")
