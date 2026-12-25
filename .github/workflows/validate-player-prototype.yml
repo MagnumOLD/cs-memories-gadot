@@ -315,6 +315,11 @@ jobs:
           grep -q 'CS16 weapon import audit passed' viewmodel-import-audit.log
           python -m json.tool cs16-viewmodel-import-audit.json > /dev/null
 
+      - name: Audit original CS16 knife slash and stab gameplay
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_knife.gd 2>&1 | tee knife-audit.log
+          grep -q 'CS16 knife gameplay audit passed' knife-audit.log
+
       - name: Upload CS16 weapon source and scene audits
         uses: actions/upload-artifact@v4
         with:
