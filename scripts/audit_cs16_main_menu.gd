@@ -83,9 +83,10 @@ func _run_audit() -> void:
 		start_count[0] += 1
 		rules[0] = value.duplicate(true)
 	)
+	menu._on_player_name_changed("CSPlayer")
 	menu._start_classic_match()
-	if start_count[0] != 1 or rules[0].get("map") != "de_dust2" or rules[0].get("mode") != "custom":
-		_fail("Create Server did not emit a de_dust2 custom match request.")
+	if start_count[0] != 1 or rules[0].get("map") != "de_dust2" or rules[0].get("mode") != "custom" or rules[0].get("player_name") != "CSPlayer":
+		_fail("Create Server did not emit the selected map, custom rules and player name.")
 		return
 	for rule_key in menu.custom_rules:
 		if rules[0].get(rule_key) != menu.custom_rules[rule_key]:

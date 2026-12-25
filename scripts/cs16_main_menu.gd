@@ -18,6 +18,7 @@ const DEFAULT_KEYS := {
 	"cs_walk": KEY_SHIFT,
 }
 
+var player_name := "Player"
 var mouse_sensitivity := 0.0025
 var zoom_sensitivity_ratio := 1.2
 var master_volume := 0.8
@@ -420,8 +421,21 @@ func _build_settings_content() -> void:
 
 	_settings_body = _settings_pages[0]
 	_add_section_title("MULTIPLAYER")
+	var player_name_row := HBoxContainer.new()
+	_settings_body.add_child(player_name_row)
+	var player_name_label := Label.new()
+	player_name_label.text = "Имя игрока"
+	player_name_label.custom_minimum_size = Vector2(150.0, 0.0)
+	player_name_row.add_child(player_name_label)
+	var player_name_input := LineEdit.new()
+	player_name_input.name = "PlayerNameInput"
+	player_name_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player_name_input.max_length = 24
+	player_name_input.text = player_name
+	player_name_input.text_changed.connect(_on_player_name_changed)
+	player_name_row.add_child(player_name_input)
 	var multiplayer_note := Label.new()
-	multiplayer_note.text = "Профиль игрока и сетевые параметры появятся после реализации многопользовательской игры. Текущий режим — локальный матч."
+	multiplayer_note.text = "Имя отображается в локальной таблице результатов. Сетевые параметры пока недоступны."
 	multiplayer_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_settings_body.add_child(multiplayer_note)
 
@@ -593,6 +607,7 @@ func _start_custom_match() -> void:
 	var rules := custom_rules.duplicate(true)
 	rules["mode"] = "custom"
 	rules["map"] = _map_selector.get_item_text(_map_selector.selected)
+	rules["player_name"] = player_name
 	start_requested.emit(rules)
 
 
@@ -718,6 +733,13 @@ func _on_sfx_volume_changed(value: float) -> void:
 	_save_settings()
 
 
+func _on_player_name_changed(value: String) -> void:
+	player_name = value.strip_edges()
+	if player_name.is_empty():
+		player_name = "Player"
+	_save_settings()
+
+
 func _on_mouse_sensitivity_changed(value: float) -> void:
 	mouse_sensitivity = value
 	_save_settings()
@@ -757,6 +779,9 @@ func _apply_audio_settings() -> void:
 
 func _load_settings() -> void:
 	_config.load(SETTINGS_PATH)
+	player_name = String(_config.get_value("multiplayer", "player_name", "Player")).strip_edges()
+	if player_name.is_empty():
+		player_name = "Player"
 	mouse_sensitivity = clampf(float(_config.get_value("mouse", "sensitivity", 0.0025)), 0.0005, 0.006)
 	zoom_sensitivity_ratio = clampf(float(_config.get_value("mouse", "zoom_sensitivity_ratio", 1.2)), 0.0, 2.0)
 	master_volume = clampf(float(_config.get_value("audio", "master_volume", 0.8)), 0.0, 1.0)
@@ -779,6 +804,7 @@ func _load_settings() -> void:
 
 
 func _save_settings() -> void:
+	_config.set_value("multiplayer", "player_name", player_name)
 	_config.set_value("mouse", "sensitivity", mouse_sensitivity)
 	_config.set_value("mouse", "zoom_sensitivity_ratio", zoom_sensitivity_ratio)
 	_config.set_value("audio", "master_volume", master_volume)

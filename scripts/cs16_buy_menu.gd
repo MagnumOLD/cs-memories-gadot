@@ -51,6 +51,7 @@ var hud_left_panel: PanelContainer
 var hud_right_panel: PanelContainer
 var hud_top_panel: PanelContainer
 var fps_label: Label
+var scoreboard: CS16Scoreboard
 var crosshair_root: Control
 var crosshair_segments: Array[ColorRect] = []
 var fps_visible := true
@@ -67,6 +68,8 @@ func configure(state: CS16MatchState, purchases: CS16BuySystem,
 	weapon_controller = controller
 	damageable = player_damageable
 	player = controlled_player
+	if damageable != null and not damageable.died.is_connected(_on_local_player_died):
+		damageable.died.connect(_on_local_player_died)
 	grenade_controller = grenade_items
 	bomb_controller = bomb_items
 	round_controller = round_items
@@ -152,6 +155,10 @@ func _build_ui() -> void:
 	hud_label.visible = false
 	full_rect.add_child(hud_label)
 	_build_classic_hud(full_rect)
+	scoreboard = CS16Scoreboard.new()
+	scoreboard.name = "ClassicScoreboard"
+	full_rect.add_child(scoreboard)
+	scoreboard.configure(match_state, damageable, round_controller)
 	fps_label = Label.new()
 	fps_label.name = "FPSCounter"
 	fps_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -393,8 +400,26 @@ func _make_hud_label(value: String, tint: Color, font_size: int) -> Label:
 	return label
 
 
+func set_scoreboard_visible(enabled: bool) -> void:
+	if scoreboard == null:
+		return
+	var can_show := enabled and gameplay_overlay_enabled and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and not visible_menu and not team_panel.visible and not model_panel.visible
+	scoreboard.set_held(can_show)
+	_update_crosshair()
+
+
+func _on_local_player_died(_source: Node) -> void:
+	if match_state == null:
+		return
+	match_state.player_deaths += 1
+	if scoreboard != null and scoreboard.visible:
+		scoreboard.refresh()
+
+
 func set_gameplay_overlay_visible(enabled: bool) -> void:
 	gameplay_overlay_enabled = enabled
+	if not enabled and scoreboard != null:
+		scoreboard.set_held(false)
 	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
 	if hud_left_panel != null:
 		hud_left_panel.visible = enabled and playable_team
@@ -487,7 +512,7 @@ func _update_crosshair() -> void:
 	if crosshair_root == null or crosshair_segments.size() != 4:
 		return
 	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
-	crosshair_root.visible = playable_team and gameplay_overlay_enabled and not visible_menu and not team_panel.visible and not model_panel.visible and (weapon_controller == null or not weapon_controller.is_scope_enabled())
+	crosshair_root.visible = playable_team and gameplay_overlay_enabled and not visible_menu and not team_panel.visible and not model_panel.visible and (scoreboard == null or not scoreboard.visible) and (weapon_controller == null or not weapon_controller.is_scope_enabled())
 	if not crosshair_root.visible:
 		return
 	var gap := 4.0

@@ -33,6 +33,11 @@ var rounds_to_win := 16
 var max_rounds := 30
 var match_finished := false
 var game_mode := "classic"
+var player_name := "Player"
+var player_kills := 0
+var player_deaths := 0
+var player_score := 0
+var player_ping := 0
 var round_number := 0
 var round_winner: Team = Team.NONE
 var team_wins := {Team.TERRORISTS: 0, Team.COUNTER_TERRORISTS: 0}
@@ -140,6 +145,13 @@ func configure_rules(settings: Dictionary) -> bool:
 	if requested_mode not in ["classic", "custom"]:
 		return false
 	game_mode = requested_mode
+	player_name = String(settings.get("player_name", "Player")).strip_edges()
+	if player_name.is_empty():
+		player_name = "Player"
+	player_kills = 0
+	player_deaths = 0
+	player_score = 0
+	player_ping = 0
 	starting_money = clampi(int(settings.get("starting_money", STARTING_MONEY)), 800, 16000)
 	max_money = maxi(starting_money, clampi(int(settings.get("max_money", MAX_MONEY)), 16000, 65000))
 	round_time_seconds = clampf(float(settings.get("round_time", ROUND_TIME_SECONDS)), 30.0, 180.0)

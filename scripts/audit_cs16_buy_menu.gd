@@ -190,6 +190,32 @@ func _run_audit() -> void:
 		_fail("CS16 HUD is missing the active round timer.")
 		return
 	menu.hide_menu()
+	var scoreboard := menu.get("scoreboard") as CS16Scoreboard
+	var tab_down := InputEventKey.new()
+	tab_down.keycode = KEY_TAB
+	tab_down.pressed = true
+	preview.call("_unhandled_input", tab_down)
+	if scoreboard == null or not scoreboard.visible:
+		_fail("Holding Tab did not display the classic scoreboard.")
+		return
+	var scoreboard_name := scoreboard.find_child("ScoreboardPlayerName", true, false) as Label
+	if scoreboard_name == null or scoreboard_name.text != "Player":
+		_fail("Scoreboard did not display the local player's configured name.")
+		return
+	var deaths_before := state.player_deaths
+	damageable.died.emit(player)
+	if state.player_deaths != deaths_before + 1:
+		_fail("Local player death was not recorded in scoreboard statistics.")
+		return
+	var scoreboard_deaths := scoreboard.find_child("ScoreboardDeaths", true, false) as Label
+	if scoreboard_deaths == null or scoreboard_deaths.text != str(state.player_deaths):
+		_fail("Scoreboard did not refresh the local death count.")
+		return
+	tab_down.pressed = false
+	preview.call("_unhandled_input", tab_down)
+	if scoreboard.visible:
+		_fail("Releasing Tab did not close the classic scoreboard.")
+		return
 	var team_menu_key := InputEventKey.new()
 	team_menu_key.keycode = KEY_M
 	team_menu_key.pressed = true

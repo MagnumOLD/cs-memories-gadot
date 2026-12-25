@@ -55,7 +55,7 @@ func get_price(item_id: String, weapon_controller: CS16WeaponController,
 	if not ITEMS.has(item_id):
 		return 0
 	var price := int(ITEMS[item_id].price)
-	if item_id == "ammo" and weapon_controller.current_weapon in ["usp", "glock18"]:
+	if item_id == "ammo" and weapon_controller.current_weapon in CS16WeaponController.PISTOL_WEAPONS:
 		price = 20
 	elif item_id == "vesthelm" and damageable.armor >= 100.0 and not damageable.has_helmet:
 		price = 350

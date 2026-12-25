@@ -591,6 +591,16 @@ func _ensure_key_action(action: StringName, keycode: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.keycode == KEY_TAB:
+		if event.pressed and not event.echo:
+			if radio_controller == null or not radio_controller.is_menu_open():
+				if buy_menu != null:
+					buy_menu.set_scoreboard_visible(true)
+		else:
+			if buy_menu != null:
+				buy_menu.set_scoreboard_visible(false)
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if radio_controller != null and radio_controller.is_menu_open():
 			radio_controller.handle_menu_key(event.keycode)
