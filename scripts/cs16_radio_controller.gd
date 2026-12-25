@@ -51,6 +51,11 @@ var _menu_label: Label
 var _menu_open := false
 var _selected_menu := 0
 var _voice_busy := false
+var _message_panel: PanelContainer
+var _message_label: Label
+var _message_timer: Timer
+
+signal command_sent(message: String, audio_path: String)
 
 
 func configure(player: CharacterBody3D, match_state: CS16MatchState) -> void:
@@ -122,6 +127,11 @@ func handle_menu_key(keycode: int) -> bool:
 		return true
 	var commands: Array = RADIO_MENUS[_selected_menu]["commands"]
 	if choice >= 1 and choice <= commands.size():
+		var command: Dictionary = commands[choice - 1]
+		var message := "%s: %s" % [_match_state.player_name, String(command.get("label", ""))]
+		var audio_path := get_command_audio_path(_selected_menu, choice, _match_state.team)
+		_show_command_message(message)
+		command_sent.emit(message, audio_path)
 		_play_command(_selected_menu, choice, _match_state.team)
 		close_menu()
 	return true
@@ -171,6 +181,40 @@ func _build_menu() -> void:
 	_menu_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_panel.add_child(_menu_label)
 	_panel.visible = false
+
+	_message_panel = PanelContainer.new()
+	_message_panel.name = "RadioMessagePanel"
+	_message_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_message_panel.offset_left = 18.0
+	_message_panel.offset_top = -166.0
+	_message_panel.offset_right = 390.0
+	_message_panel.offset_bottom = -118.0
+	layer.add_child(_message_panel)
+	_message_label = Label.new()
+	_message_label.name = "RadioMessage"
+	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_message_label.add_theme_font_size_override("font_size", 14)
+	_message_label.add_theme_color_override("font_color", Color(0.92, 0.88, 0.72))
+	_message_panel.add_child(_message_label)
+	_message_panel.visible = false
+
+	_message_timer = Timer.new()
+	_message_timer.name = "RadioMessageTimer"
+	_message_timer.one_shot = true
+	_message_timer.wait_time = 4.0
+	_message_timer.timeout.connect(func() -> void:
+		if _message_panel != null:
+			_message_panel.visible = false
+	)
+	add_child(_message_timer)
+
+
+func _show_command_message(message: String) -> void:
+	if _message_panel == null or _message_label == null or _message_timer == null:
+		return
+	_message_label.text = message
+	_message_panel.visible = true
+	_message_timer.start()
 
 
 func _refresh_menu() -> void:
