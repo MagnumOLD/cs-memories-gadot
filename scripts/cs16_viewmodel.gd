@@ -29,6 +29,7 @@ var animation_ready := false
 var silenced := false
 
 var model_instance: Node3D
+var _pose_root: Node3D
 var skeleton: Skeleton3D
 var animation_player: AnimationPlayer
 
@@ -55,6 +56,9 @@ func _ready() -> void:
 	position = Vector3(0.0, GOLDSRC_UNIT_SCALE, 0.0)
 	scale = Vector3(-1.0, 1.0, 1.0)
 	rotation = Vector3.ZERO
+	_pose_root = Node3D.new()
+	_pose_root.name = "PoseRoot"
+	add_child(_pose_root)
 	if not set_weapon(weapon_name):
 		push_error("Could not initialize CS 1.6 viewmodel: " + weapon_name)
 
@@ -66,6 +70,16 @@ func _process(_delta: float) -> void:
 	# The camera itself already carries the vertical bob.
 	var bob_units := _camera.get_bob_units()
 	position = Vector3(0.0, GOLDSRC_UNIT_SCALE, -bob_units * VIEWMODEL_FORWARD_BOB_SCALE * GOLDSRC_UNIT_SCALE)
+
+	# GoldSrc V_CalcGunAngle reverses view pitch for the weapon, then applies
+	# the original bob angles. PoseRoot is below the camera-space right-hand
+	# mirror so these angles remain camera-relative.
+	if _pose_root != null:
+		_pose_root.rotation = Vector3(
+			-2.0 * _camera.rotation.x + deg_to_rad(bob_units * 0.3),
+			deg_to_rad(-bob_units * 0.5),
+			deg_to_rad(bob_units)
+		)
 
 
 func set_weapon(value: String, reset_state: bool = false) -> bool:
@@ -101,7 +115,7 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 		return false
 
 	if model_instance != null:
-		remove_child(model_instance)
+		_pose_root.remove_child(model_instance)
 		model_instance.queue_free()
 
 	weapon_name = value
@@ -109,7 +123,7 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 	model_instance.name = value.capitalize() + "ViewModel"
 	_set_visual_layers(model_instance, VIEWMODEL_LAYER)
 	_disable_shadows(model_instance)
-	add_child(model_instance)
+	_pose_root.add_child(model_instance)
 
 	skeleton = next_skeleton
 	animation_player = next_animation_player
