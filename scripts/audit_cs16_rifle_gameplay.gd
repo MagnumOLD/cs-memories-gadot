@@ -255,6 +255,11 @@ func _run_audit() -> void:
 		return
 
 	# Hold primary fire across several process frames: AK-47 must consume more than one round.
+	controller.action_lock_until = 0.0
+	controller.next_fire_time = 0.0
+	if controller.current_weapon != "ak47" and not controller.switch_weapon("ak47"):
+		_fail("Could not re-equip AK-47 before held-fire audit.")
+		return
 	_reset_rifle(controller, "ak47")
 	damageable.health = 1000.0
 	_aim_at_area(attacker, head)
