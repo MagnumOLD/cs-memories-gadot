@@ -564,16 +564,42 @@ func purchase_weapon(weapon_name: String) -> bool:
 	return true
 
 
-func buy_ammo() -> int:
-	if not WEAPONS.has(current_weapon):
+func _get_ammo_weapon_for_slot(slot: String) -> String:
+	var slot_weapons: Array[String] = PRIMARY_WEAPONS if slot == "primary" else PISTOL_WEAPONS if slot == "secondary" else []
+	if slot_weapons.is_empty():
+		return ""
+	if current_weapon in slot_weapons:
+		return current_weapon
+	for weapon_name in owned_weapons:
+		if weapon_name in slot_weapons:
+			return weapon_name
+	return ""
+
+
+func can_buy_ammo_for_slot(slot: String) -> bool:
+	var weapon_name := _get_ammo_weapon_for_slot(slot)
+	if weapon_name.is_empty():
+		return false
+	var stats: Dictionary = WEAPONS[weapon_name]
+	return int(reserve[weapon_name]) < int(stats.max_reserve)
+
+
+func buy_ammo_for_slot(slot: String) -> int:
+	var weapon_name := _get_ammo_weapon_for_slot(slot)
+	if weapon_name.is_empty():
 		return 0
-	var stats: Dictionary = WEAPONS[current_weapon]
-	var previous := int(reserve[current_weapon])
-	reserve[current_weapon] = int(stats.max_reserve)
-	var added := int(reserve[current_weapon]) - previous
-	if added > 0:
+	var stats: Dictionary = WEAPONS[weapon_name]
+	var previous := int(reserve[weapon_name])
+	reserve[weapon_name] = int(stats.max_reserve)
+	var added := int(reserve[weapon_name]) - previous
+	if added > 0 and current_weapon == weapon_name:
 		_emit_ammo()
 	return added
+
+
+func buy_ammo() -> int:
+	var slot := "secondary" if current_weapon in PISTOL_WEAPONS else "primary"
+	return buy_ammo_for_slot(slot)
 
 
 func try_secondary() -> bool:
