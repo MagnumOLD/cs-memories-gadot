@@ -94,12 +94,19 @@ func configure_menu(menu: CS16MainMenu) -> void:
 	if main_menu != null:
 		if not main_menu.fps_visibility_changed.is_connected(_on_fps_visibility_changed):
 			main_menu.fps_visibility_changed.connect(_on_fps_visibility_changed)
+		if not main_menu.pause_state_changed.is_connected(_on_pause_state_changed):
+			main_menu.pause_state_changed.connect(_on_pause_state_changed)
 		_on_fps_visibility_changed(main_menu.show_fps)
+		_on_pause_state_changed(main_menu.is_game_paused())
 
 
 func _on_fps_visibility_changed(enabled: bool) -> void:
 	if buy_menu != null:
 		buy_menu.set_fps_visible(enabled)
+
+func _on_pause_state_changed(paused: bool) -> void:
+	if buy_menu != null:
+		buy_menu.set_gameplay_overlay_visible(not paused)
 
 
 func _configure_audio_buses() -> void:
@@ -716,6 +723,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			preview_camera.rotation = debug_rotation
 		else:
 			var mouse_sensitivity := main_menu.get_mouse_sensitivity() if main_menu != null else 0.0025
+			if weapon_controller != null and weapon_controller.is_scope_enabled() and main_menu != null:
+				mouse_sensitivity *= main_menu.get_zoom_sensitivity_ratio()
 			player.rotation.y -= event.relative.x * mouse_sensitivity
 			player.pitch = clampf(player.pitch - event.relative.y * mouse_sensitivity,
 					deg_to_rad(-89.0), deg_to_rad(89.0))
