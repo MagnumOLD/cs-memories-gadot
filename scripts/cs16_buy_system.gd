@@ -2,6 +2,15 @@ extends Node
 class_name CS16BuySystem
 ## Purchase rules for the implemented CS16 armory and equipment.
 
+const CATEGORY_ITEM_ORDER := {
+	"pistols": ["usp", "glock18", "p228", "deagle", "fiveseven", "elite"],
+	"shotguns": ["m3", "xm1014"],
+	"smgs": ["mac10", "tmp", "mp5", "ump45", "p90"],
+	"rifles": ["ak47", "m4a1", "sg552", "aug", "galil", "famas", "scout", "awp", "g3sg1", "sg550"],
+	"machine_guns": ["m249"],
+	"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "defuser", "ammo"],
+}
+
 const ITEMS := {
 	"p228": {"name": "P228", "price": 600, "category": "pistols", "teams": [1, 2], "kind": "weapon"},
 	"deagle": {"name": "Desert Eagle", "price": 650, "category": "pistols", "teams": [1, 2], "kind": "weapon"},
@@ -128,9 +137,10 @@ func reset_for_new_round() -> void:
 
 func get_items_for_category(category: String, team_value: int) -> Array[String]:
 	var result: Array[String] = []
-	for item_id in ITEMS:
-		var item: Dictionary = ITEMS[item_id]
-		if str(item.category) == category and team_value in item.teams:
+	var ordered_items: Array = CATEGORY_ITEM_ORDER.get(category, [])
+	for item_id in ordered_items:
+		var item: Dictionary = ITEMS.get(item_id, {})
+		if not item.is_empty() and str(item.category) == category and team_value in item.teams:
 			result.append(item_id)
 	return result
 
