@@ -1,4 +1,609 @@
 {
+  "glock18": {
+    "model": "v_glock18",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle1",
+        "imported_name": "idle1"
+      },
+      {
+        "index": 1,
+        "original_name": "idle2",
+        "imported_name": "idle2"
+      },
+      {
+        "index": 2,
+        "original_name": "idle3",
+        "imported_name": "idle3"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot",
+        "imported_name": "shoot"
+      },
+      {
+        "index": 4,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 5,
+        "original_name": "shoot3",
+        "imported_name": "shoot3"
+      },
+      {
+        "index": 6,
+        "original_name": "shoot_empty",
+        "imported_name": "shoot_empty"
+      },
+      {
+        "index": 7,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 8,
+        "original_name": "draw",
+        "imported_name": "draw"
+      },
+      {
+        "index": 9,
+        "original_name": "holster",
+        "imported_name": "holster"
+      },
+      {
+        "index": 10,
+        "original_name": "add_silencer",
+        "imported_name": "add_silencer"
+      },
+      {
+        "index": 11,
+        "original_name": "draw2",
+        "imported_name": "draw2"
+      },
+      {
+        "index": 12,
+        "original_name": "reload2",
+        "imported_name": "reload2"
+      }
+    ]
+  },
+  "usp": {
+    "model": "v_usp",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle",
+        "imported_name": "idle"
+      },
+      {
+        "index": 1,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
+      },
+      {
+        "index": 2,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot3",
+        "imported_name": "shoot3"
+      },
+      {
+        "index": 4,
+        "original_name": "shootlast",
+        "imported_name": "shootlast"
+      },
+      {
+        "index": 5,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 6,
+        "original_name": "draw",
+        "imported_name": "draw"
+      },
+      {
+        "index": 7,
+        "original_name": "add_silencer",
+        "imported_name": "add_silencer"
+      },
+      {
+        "index": 8,
+        "original_name": "idle_unsil",
+        "imported_name": "idle_unsil"
+      },
+      {
+        "index": 9,
+        "original_name": "shoot1_unsil",
+        "imported_name": "shoot1_unsil"
+      },
+      {
+        "index": 10,
+        "original_name": "shoot2_unsil",
+        "imported_name": "shoot2_unsil"
+      },
+      {
+        "index": 11,
+        "original_name": "shoot3_unsil",
+        "imported_name": "shoot3_unsil"
+      },
+      {
+        "index": 12,
+        "original_name": "shootlast_unsil",
+        "imported_name": "shootlast_unsil"
+      },
+      {
+        "index": 13,
+        "original_name": "reload_unsil",
+        "imported_name": "reload_unsil"
+      },
+      {
+        "index": 14,
+        "original_name": "draw_unsil",
+        "imported_name": "draw_unsil"
+      },
+      {
+        "index": 15,
+        "original_name": "detach_silencer",
+        "imported_name": "detach_silencer"
+      }
+    ]
+  },
+  "p228": {
+    "model": "v_p228",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle1",
+        "imported_name": "idle1"
+      },
+      {
+        "index": 1,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
+      },
+      {
+        "index": 2,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot3",
+        "imported_name": "shoot3"
+      },
+      {
+        "index": 4,
+        "original_name": "shoot_empty",
+        "imported_name": "shoot_empty"
+      },
+      {
+        "index": 5,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 6,
+        "original_name": "draw",
+        "imported_name": "draw"
+      }
+    ]
+  },
+  "deagle": {
+    "model": "v_deagle",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle1",
+        "imported_name": "idle1"
+      },
+      {
+        "index": 1,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
+      },
+      {
+        "index": 2,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot_empty",
+        "imported_name": "shoot_empty"
+      },
+      {
+        "index": 4,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 5,
+        "original_name": "draw",
+        "imported_name": "draw"
+      }
+    ]
+  },
+  "fiveseven": {
+    "model": "v_fiveseven",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle1",
+        "imported_name": "idle1"
+      },
+      {
+        "index": 1,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
+      },
+      {
+        "index": 2,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot_empty",
+        "imported_name": "shoot_empty"
+      },
+      {
+        "index": 4,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 5,
+        "original_name": "draw",
+        "imported_name": "draw"
+      }
+    ]
+  },
+  "elite": {
+    "model": "v_elite",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle",
+        "imported_name": "idle"
+      },
+      {
+        "index": 1,
+        "original_name": "idle_leftempty",
+        "imported_name": "idle_leftempty"
+      },
+      {
+        "index": 2,
+        "original_name": "shoot_left1",
+        "imported_name": "shoot_left1"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot_left2",
+        "imported_name": "shoot_left2"
+      },
+      {
+        "index": 4,
+        "original_name": "shoot_left3",
+        "imported_name": "shoot_left3"
+      },
+      {
+        "index": 5,
+        "original_name": "shoot_left4",
+        "imported_name": "shoot_left4"
+      },
+      {
+        "index": 6,
+        "original_name": "shoot_left5",
+        "imported_name": "shoot_left5"
+      },
+      {
+        "index": 7,
+        "original_name": "shoot_leftlast",
+        "imported_name": "shoot_leftlast"
+      },
+      {
+        "index": 8,
+        "original_name": "shoot_right1",
+        "imported_name": "shoot_right1"
+      },
+      {
+        "index": 9,
+        "original_name": "shoot_right2",
+        "imported_name": "shoot_right2"
+      },
+      {
+        "index": 10,
+        "original_name": "shoot_right3",
+        "imported_name": "shoot_right3"
+      },
+      {
+        "index": 11,
+        "original_name": "shoot_right4",
+        "imported_name": "shoot_right4"
+      },
+      {
+        "index": 12,
+        "original_name": "shoot_right5",
+        "imported_name": "shoot_right5"
+      },
+      {
+        "index": 13,
+        "original_name": "shoot_rightlast",
+        "imported_name": "shoot_rightlast"
+      },
+      {
+        "index": 14,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 15,
+        "original_name": "draw",
+        "imported_name": "draw"
+      }
+    ]
+  },
+  "m3": {
+    "model": "v_m3",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle",
+        "imported_name": "idle"
+      },
+      {
+        "index": 1,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
+      },
+      {
+        "index": 2,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 3,
+        "original_name": "insert",
+        "imported_name": "insert"
+      },
+      {
+        "index": 4,
+        "original_name": "after_reload",
+        "imported_name": "after_reload"
+      },
+      {
+        "index": 5,
+        "original_name": "start_reload",
+        "imported_name": "start_reload"
+      },
+      {
+        "index": 6,
+        "original_name": "draw",
+        "imported_name": "draw"
+      }
+    ]
+  },
+  "xm1014": {
+    "model": "v_xm1014",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle",
+        "imported_name": "idle"
+      },
+      {
+        "index": 1,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
+      },
+      {
+        "index": 2,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 3,
+        "original_name": "insert",
+        "imported_name": "insert"
+      },
+      {
+        "index": 4,
+        "original_name": "after_reload",
+        "imported_name": "after_reload"
+      },
+      {
+        "index": 5,
+        "original_name": "start_reload",
+        "imported_name": "start_reload"
+      },
+      {
+        "index": 6,
+        "original_name": "draw",
+        "imported_name": "draw"
+      }
+    ]
+  },
+  "mac10": {
+    "model": "v_mac10",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle1",
+        "imported_name": "idle1"
+      },
+      {
+        "index": 1,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 2,
+        "original_name": "draw",
+        "imported_name": "draw"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
+      },
+      {
+        "index": 4,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 5,
+        "original_name": "shoot3",
+        "imported_name": "shoot3"
+      }
+    ]
+  },
+  "tmp": {
+    "model": "v_tmp",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle1",
+        "imported_name": "idle1"
+      },
+      {
+        "index": 1,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 2,
+        "original_name": "draw",
+        "imported_name": "draw"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot",
+        "imported_name": "shoot_s003"
+      },
+      {
+        "index": 4,
+        "original_name": "shoot",
+        "imported_name": "shoot_s004"
+      },
+      {
+        "index": 5,
+        "original_name": "shoot",
+        "imported_name": "shoot_s005"
+      }
+    ]
+  },
+  "mp5": {
+    "model": "v_mp5",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle1",
+        "imported_name": "idle1"
+      },
+      {
+        "index": 1,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 2,
+        "original_name": "draw",
+        "imported_name": "draw"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
+      },
+      {
+        "index": 4,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 5,
+        "original_name": "shoot3",
+        "imported_name": "shoot3"
+      }
+    ]
+  },
+  "ump45": {
+    "model": "v_ump45",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle1",
+        "imported_name": "idle1"
+      },
+      {
+        "index": 1,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 2,
+        "original_name": "draw",
+        "imported_name": "draw"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
+      },
+      {
+        "index": 4,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 5,
+        "original_name": "shoot3",
+        "imported_name": "shoot3"
+      }
+    ]
+  },
+  "p90": {
+    "model": "v_p90",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle",
+        "imported_name": "idle"
+      },
+      {
+        "index": 1,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 2,
+        "original_name": "draw",
+        "imported_name": "draw"
+      },
+      {
+        "index": 3,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
+      },
+      {
+        "index": 4,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 5,
+        "original_name": "shoot3",
+        "imported_name": "shoot3"
+      }
+    ]
+  },
   "ak47": {
     "model": "v_ak47",
     "sequences": [
@@ -356,6 +961,36 @@
         "index": 1,
         "original_name": "shoot",
         "imported_name": "shoot"
+      },
+      {
+        "index": 2,
+        "original_name": "shoot2",
+        "imported_name": "shoot2"
+      },
+      {
+        "index": 3,
+        "original_name": "reload",
+        "imported_name": "reload"
+      },
+      {
+        "index": 4,
+        "original_name": "draw",
+        "imported_name": "draw"
+      }
+    ]
+  },
+  "m249": {
+    "model": "v_m249",
+    "sequences": [
+      {
+        "index": 0,
+        "original_name": "idle1",
+        "imported_name": "idle1"
+      },
+      {
+        "index": 1,
+        "original_name": "shoot1",
+        "imported_name": "shoot1"
       },
       {
         "index": 2,
