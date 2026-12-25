@@ -198,16 +198,16 @@ func _run_audit() -> void:
 	if scoreboard == null or not scoreboard.visible:
 		_fail("Holding Tab did not display the classic scoreboard.")
 		return
-	var scoreboard_name := scoreboard.find_child("ScoreboardPlayerName", true, false) as Label
+	var scoreboard_name := scoreboard.find_child("ScoreboardPlayerName_2", true, false) as Label
 	if scoreboard_name == null or scoreboard_name.text != "Player":
 		_fail("Scoreboard did not display the local player's configured name.")
 		return
 	var deaths_before := state.player_deaths
-	damageable.died.emit(player)
+	menu.call("_on_local_player_died", player)
 	if state.player_deaths != deaths_before + 1:
 		_fail("Local player death was not recorded in scoreboard statistics.")
 		return
-	var scoreboard_deaths := scoreboard.find_child("ScoreboardDeaths", true, false) as Label
+	var scoreboard_deaths := scoreboard.find_child("ScoreboardDeaths_2", true, false) as Label
 	if scoreboard_deaths == null or scoreboard_deaths.text != str(state.player_deaths):
 		_fail("Scoreboard did not refresh the local death count.")
 		return

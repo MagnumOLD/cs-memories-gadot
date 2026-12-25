@@ -111,7 +111,7 @@ func _add_team_section(parent: VBoxContainer, team: int, title: String) -> void:
 	var row: Array[Label] = []
 	for index in range(6):
 		var label := Label.new()
-		label.name = "ScoreboardPlayerName" if index == 0 else ("ScoreboardDeaths" if index == 2 else "ScoreboardColumn%d" % index)
+		label.name = "ScoreboardPlayerName_%d" % team if index == 0 else ("ScoreboardDeaths_%d" % team if index == 2 else "ScoreboardColumn%d_%d" % [index, team])
 		label.add_theme_font_size_override("font_size", 13)
 		label.custom_minimum_size.x = 48.0 if index > 0 else 210.0
 		grid.add_child(label)
