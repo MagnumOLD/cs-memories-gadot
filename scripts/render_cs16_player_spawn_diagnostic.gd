@@ -94,17 +94,17 @@ func _render_player_spawn() -> void:
 		var frame_image := root.get_texture().get_image()
 		_emit_capture("CT_SPAWN_YAW_" + str(int(yaw_offset)), frame_image)
 	for pitch_offset in [-20.0, 20.0]:
-		player.pitch = original_player_pitch + deg_to_rad(pitch_offset)
-		camera.rotation.x = player.pitch
+		player.set("pitch", original_player_pitch + deg_to_rad(pitch_offset))
+		camera.rotation.x = float(player.get("pitch"))
 		camera.make_current()
 		for _frame in range(8):
 			await process_frame
-		print("CS16 diagnostic pitch ", pitch_offset, " player pitch=", player.pitch, " camera=", camera.global_rotation, " current=", camera.current)
+		print("CS16 diagnostic pitch ", pitch_offset, " player pitch=", player.get("pitch"), " camera=", camera.global_rotation, " current=", camera.current)
 		var frame_image := root.get_texture().get_image()
 		var pitch_label := "PITCH_DOWN_20" if pitch_offset < 0.0 else "PITCH_UP_20"
 		_emit_capture("CT_SPAWN_" + pitch_label, frame_image)
 	player.rotation = original_player_rotation
-	player.pitch = original_player_pitch
+	player.set("pitch", original_player_pitch)
 	camera.rotation.x = original_player_pitch
 	camera.make_current()
 	for _frame in range(4):
