@@ -60,6 +60,16 @@ func _run() -> void:
 	if radio.is_menu_open():
 		_fail("Radio menu did not close with Escape.")
 		return
+	radio.open_menu(2)
+	if not radio.is_menu_open() or int(radio.get("_selected_menu")) != 2:
+		_fail("X radio group did not open its original submenu.")
+		return
+	radio.open_menu(3)
+	if not radio.is_menu_open() or int(radio.get("_selected_menu")) != 3:
+		_fail("C radio group did not open its original submenu.")
+		return
+	radio.close_menu()
+		return
 
 	radio.queue_free()
 	player.queue_free()

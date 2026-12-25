@@ -84,6 +84,14 @@ func toggle_menu() -> void:
 		_refresh_menu()
 
 
+func open_menu(menu_index: int) -> void:
+	if _player == null or _match_state == null or _match_state.team == CS16MatchState.Team.NONE or not RADIO_MENUS.has(menu_index):
+		return
+	_selected_menu = menu_index
+	_menu_open = true
+	_refresh_menu()
+
+
 func close_menu() -> void:
 	_menu_open = false
 	_selected_menu = 0

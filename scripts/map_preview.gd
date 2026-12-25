@@ -45,6 +45,7 @@ var round_controller
 var radio_controller: CS16RadioController
 var main_menu: CS16MainMenu
 var buy_zone_areas: Array[Area3D] = []
+var _filtered_mouse_motion := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -591,25 +592,40 @@ func _ensure_key_action(action: StringName, keycode: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.keycode == KEY_TAB:
-		if event.pressed and not event.echo:
-			if radio_controller == null or not radio_controller.is_menu_open():
-				if buy_menu != null:
-					buy_menu.set_scoreboard_visible(true)
-		else:
+	if event is InputEventKey and event.is_action_pressed("cs_scoreboard"):
+		if radio_controller == null or not radio_controller.is_menu_open():
 			if buy_menu != null:
-				buy_menu.set_scoreboard_visible(false)
+				buy_menu.set_scoreboard_visible(true)
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.is_action_released("cs_scoreboard"):
+		if buy_menu != null:
+			buy_menu.set_scoreboard_visible(false)
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if radio_controller != null and radio_controller.is_menu_open():
-			radio_controller.handle_menu_key(event.keycode)
+			if event.is_action_pressed("cs_radio_menu1"):
+				radio_controller.close_menu()
+			elif event.is_action_pressed("cs_radio_menu2"):
+				radio_controller.open_menu(2)
+			elif event.is_action_pressed("cs_radio_menu3"):
+				radio_controller.open_menu(3)
+			else:
+				radio_controller.handle_menu_key(event.keycode)
 			return
 		if buy_menu != null and buy_menu.handle_selection_key(event.keycode):
 			return
-		if event.keycode == KEY_Z and not debug_camera_active and _is_player_alive() and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu) and radio_controller != null:
-			radio_controller.toggle_menu()
-			return
+		if not debug_camera_active and _is_player_alive() and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu) and radio_controller != null:
+			if event.is_action_pressed("cs_radio_menu1"):
+				radio_controller.toggle_menu()
+				return
+			if event.is_action_pressed("cs_radio_menu2"):
+				radio_controller.open_menu(2)
+				return
+			if event.is_action_pressed("cs_radio_menu3"):
+				radio_controller.open_menu(3)
+				return
 		if event.keycode == KEY_ESCAPE:
 			if buy_menu != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
 				buy_menu.hide_menu()
@@ -622,13 +638,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 			return
-		if event.keycode == KEY_M and buy_menu != null and match_state != null:
+		if event.is_action_pressed("cs_team_menu") and buy_menu != null and match_state != null:
 			if match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 				if weapon_controller != null:
 					weapon_controller.set_primary_attack_held(false)
 				buy_menu.show_team_selection()
 				return
-		if event.keycode == KEY_B and not debug_camera_active and buy_menu != null:
+		if event.is_action_pressed("cs_buy_menu") and not debug_camera_active and buy_menu != null:
 			if weapon_controller != null:
 				weapon_controller.set_primary_attack_held(false)
 			buy_menu.toggle_buy_menu()
@@ -644,62 +660,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_debug_camera()
 			return
 		if not debug_camera_active and _is_player_alive() and weapon_controller != null and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu):
-			if event.keycode == KEY_E:
+			if event.is_action_pressed("cs_use"):
 				if bomb_controller != null and bomb_controller.try_interact():
 					return
 				if weapon_controller.try_pickup_nearby():
 					return
 				_try_pickup_world_items()
 				return
-			if event.keycode == KEY_G:
+			if event.is_action_pressed("cs_drop"):
 				weapon_controller.drop_current_weapon()
 				return
-			if event.keycode == KEY_V and grenade_controller != null:
+			if (event.is_action_pressed("cs_cycle_grenade") or event.is_action_pressed("cs_slot4")) and grenade_controller != null:
 				if not grenade_controller.cycle_grenade():
 					print("No grenades in inventory.")
 				return
-			if event.keycode == KEY_C and bomb_controller != null:
+			if event.is_action_pressed("cs_toggle_c4") and bomb_controller != null:
 				if not bomb_controller.toggle_selection():
 					print("C4 is not in your inventory.")
 				return
-			if event.keycode == KEY_R:
+			if event.is_action_pressed("cs_reload"):
 				weapon_controller.try_reload()
 				return
-			if event.keycode == KEY_1:
+			if event.is_action_pressed("cs_slot1"):
 				weapon_controller.switch_to_slot(1)
 				return
-			if event.keycode == KEY_2:
+			if event.is_action_pressed("cs_slot2"):
 				weapon_controller.switch_to_slot(2)
 				return
-			if event.keycode == KEY_3:
+			if event.is_action_pressed("cs_slot3"):
 				weapon_controller.switch_to_slot(3)
-				return
-			if event.keycode == KEY_4:
-				weapon_controller.switch_weapon("m4a1")
-				return
-			if event.keycode == KEY_5:
-				weapon_controller.switch_weapon("galil")
-				return
-			if event.keycode == KEY_6:
-				weapon_controller.switch_weapon("famas")
-				return
-			if event.keycode == KEY_7:
-				weapon_controller.switch_weapon("aug")
-				return
-			if event.keycode == KEY_8:
-				weapon_controller.switch_weapon("sg552")
-				return
-			if event.keycode == KEY_9:
-				weapon_controller.switch_weapon("awp")
-				return
-			if event.keycode == KEY_0:
-				weapon_controller.switch_weapon("scout")
-				return
-			if event.keycode == KEY_MINUS:
-				weapon_controller.switch_weapon("g3sg1")
-				return
-			if event.keycode == KEY_EQUAL:
-				weapon_controller.switch_weapon("sg550")
 				return
 
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not debug_camera_active and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null:
@@ -728,9 +717,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var mouse_delta := event.relative
+		if main_menu != null and main_menu.get_mouse_filter_enabled():
+			_filtered_mouse_motion = _filtered_mouse_motion.lerp(mouse_delta, 0.5)
+			mouse_delta = _filtered_mouse_motion
+		else:
+			_filtered_mouse_motion = mouse_delta
+		var invert_y := -1.0 if main_menu != null and main_menu.get_invert_mouse() else 1.0
 		if debug_camera_active:
-			preview_camera.rotate_y(-event.relative.x * 0.0025)
-			preview_camera.rotate_object_local(Vector3.RIGHT, -event.relative.y * 0.0025)
+			preview_camera.rotate_y(-mouse_delta.x * 0.0025)
+			preview_camera.rotate_object_local(Vector3.RIGHT, -mouse_delta.y * 0.0025 * invert_y)
 			var debug_rotation := preview_camera.rotation
 			debug_rotation.x = clampf(debug_rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
 			preview_camera.rotation = debug_rotation
@@ -738,8 +734,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var mouse_sensitivity := main_menu.get_mouse_sensitivity() if main_menu != null else 0.0025
 			if weapon_controller != null and weapon_controller.is_scope_enabled() and main_menu != null:
 				mouse_sensitivity *= main_menu.get_zoom_sensitivity_ratio()
-			player.rotation.y -= event.relative.x * mouse_sensitivity
-			player.pitch = clampf(player.pitch - event.relative.y * mouse_sensitivity,
+			player.rotation.y -= mouse_delta.x * mouse_sensitivity
+			player.pitch = clampf(player.pitch - mouse_delta.y * mouse_sensitivity * invert_y,
 					deg_to_rad(-89.0), deg_to_rad(89.0))
 			player_camera.rotation.x = player.pitch + (weapon_controller.get_recoil_pitch() if weapon_controller != null else 0.0)
 
