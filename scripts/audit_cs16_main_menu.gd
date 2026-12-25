@@ -179,9 +179,15 @@ func _run_audit() -> void:
 	if disconnect_count[0] != 1 or menu.game_started or not menu.is_menu_visible():
 		_fail("DISCONNECT did not request a return to the standalone main menu.")
 		return
+	var old_forward_key := int(menu.call("_get_key_binding", &"cs_move_forward"))
+	var old_jump_key := int(menu.call("_get_key_binding", &"cs_jump"))
+	menu.call("_set_key_binding", &"cs_jump", old_forward_key)
+	if int(menu.call("_get_key_binding", &"cs_jump")) != old_forward_key or int(menu.call("_get_key_binding", &"cs_move_forward")) != old_jump_key:
+		_fail("Rebinding a key already in use must swap the conflicting action to the previous key.")
+		return
 	menu.queue_free()
 	await process_frame
-	print("CS16 main menu audit passed: startup, Create Server, options, pause/resume and disconnect signal.")
+	print("CS16 main menu audit passed: startup, Create Server, options, pause/resume, keyboard binding swaps and disconnect signal.")
 	quit(0)
 
 
