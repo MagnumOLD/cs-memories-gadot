@@ -9,6 +9,19 @@ const AUTHORED_ROOF_NAMES: Array[StringName] = [
 ]
 
 
+static func needs_shadow_material_override(roof: CSGPolygon3D) -> bool:
+	if roof == null or roof.material_override != null:
+		return false
+	var mesh_data: Array = roof.get_meshes()
+	if mesh_data.size() != 2 or not (mesh_data[1] is Mesh):
+		return false
+	var generated_mesh := mesh_data[1] as Mesh
+	for surface_index in range(generated_mesh.get_surface_count()):
+		if generated_mesh.surface_get_material(surface_index) == null:
+			return true
+	return false
+
+
 static func apply_shadow_material_overrides(map_root: Node) -> int:
 	var roofs := map_root.get_node_or_null(^"Roofs")
 	if roofs == null:
@@ -19,10 +32,10 @@ static func apply_shadow_material_overrides(map_root: Node) -> int:
 	var applied := 0
 	for roof_name in AUTHORED_ROOF_NAMES:
 		var roof := roofs.get_node_or_null(NodePath(String(roof_name))) as CSGPolygon3D
-		if roof == null or roof.material != null or roof.material_override != null:
+		if not needs_shadow_material_override(roof):
 			continue
-		# Preserve the authored CSGPolygon3D.material (including null); this
-		# runtime-only override gives SHADOWS_ONLY geometry a valid caster material.
+		# Preserve the authored CSGPolygon3D.material; this runtime-only override
+		# fills only null generated mesh surfaces so SHADOWS_ONLY can cast safely.
 		roof.material_override = shadow_material
 		applied += 1
 	return applied
