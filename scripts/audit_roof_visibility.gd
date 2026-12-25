@@ -70,8 +70,8 @@ func _run_audit() -> void:
 		if not _source_state_unchanged(source, original_state[String(roof_name)]):
 			_fail("The authored geometry, transform or material changed for " + String(roof_name))
 			return
-		if source.material == null and source.material_override == null:
-			_fail("The authored roof has no runtime shadow-caster material: " + String(roof_name))
+		if ROOF_RUNTIME_SCRIPT.needs_shadow_material_override(source):
+			_fail("The authored roof still has null generated mesh surfaces without a runtime caster override: " + String(roof_name))
 			return
 		var mesh_data: Array = source.get_meshes()
 		if mesh_data.size() != 2 or not (mesh_data[1] is Mesh) or (mesh_data[1] as Mesh).get_surface_count() == 0:
