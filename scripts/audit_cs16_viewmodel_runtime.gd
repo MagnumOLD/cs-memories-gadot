@@ -82,7 +82,7 @@ func _run_audit() -> void:
 	camera.set("_bob_units", 2.0)
 	viewmodel._process(0.0)
 	var expected_pose := Vector3(
-		deg_to_rad(-40.0 + 0.6),
+		deg_to_rad(0.6),
 		deg_to_rad(-1.0),
 		deg_to_rad(2.0)
 	)
@@ -91,6 +91,11 @@ func _run_audit() -> void:
 		return
 	if not viewmodel.position.is_equal_approx(Vector3(0.0, 0.025, -0.02)):
 		_fail("Viewmodel forward bob offset must match GoldSrc V_CalcNormalRefdef.")
+		return
+	camera.rotation.x = deg_to_rad(-20.0)
+	viewmodel._process(0.0)
+	if not pose_root.rotation.is_equal_approx(expected_pose):
+		_fail("Viewmodel camera-relative bob pose must not double-invert camera pitch.")
 		return
 	camera.rotation.x = original_camera_pitch
 	camera.set("_bob_units", original_bob_units)
