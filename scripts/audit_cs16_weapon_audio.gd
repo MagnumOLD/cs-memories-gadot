@@ -82,6 +82,15 @@ const REQUIRED_FILES := [
 	"sg550_clipout.wav",
 	"sg550_clipin.wav",
 	"sg550_boltpull.wav",
+	"knife_deploy1.wav",
+	"knife_hit1.wav",
+	"knife_hit2.wav",
+	"knife_hit3.wav",
+	"knife_hit4.wav",
+	"knife_hitwall1.wav",
+	"knife_slash1.wav",
+	"knife_slash2.wav",
+	"knife_stab.wav",
 ]
 
 

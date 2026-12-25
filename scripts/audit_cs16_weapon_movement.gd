@@ -20,6 +20,7 @@ const EXPECTED_SPEEDS := {
 	"scout": 260.0,
 	"g3sg1": 210.0,
 	"sg550": 210.0,
+	"knife": 250.0,
 }
 const EXPECTED_SCOPED_SPEEDS := {
 	"aug": 240.0,
@@ -123,7 +124,7 @@ func _run_audit() -> void:
 				_fail(weapon + " base movement speed was not restored after leaving the scope.")
 				return
 
-	print("CS16 weapon movement audit passed: all 12 playable weapons, base speeds, scoped speeds, run/walk/diagonal/crouch command caps.")
+	print("CS16 weapon movement audit passed: all 12 firearms plus knife, base speeds, scoped speeds, run/walk/diagonal/crouch command caps.")
 	player.queue_free()
 	await process_frame
 	quit(0)

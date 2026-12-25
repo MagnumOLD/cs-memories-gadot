@@ -15,6 +15,7 @@ const EXPECTED_WEAPONS := {
 	"scout": {"magazine_size": 10, "max_reserve": 90, "damage": 75.0, "range_modifier": 0.98, "fire_interval": 1.25, "reload_time": 2.0, "max_speed": 260.0, "max_speed_scoped": 220.0, "penetration_count": 3, "bullet_type": "762mm", "recoil_degrees": 0.0},
 	"g3sg1": {"magazine_size": 20, "max_reserve": 90, "damage": 80.0, "range_modifier": 0.98, "fire_interval": 0.25, "reload_time": 3.5, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 3, "bullet_type": "762mm", "accuracy_start": 0.2, "accuracy_max": 0.98},
 	"sg550": {"magazine_size": 30, "max_reserve": 90, "damage": 70.0, "range_modifier": 0.98, "fire_interval": 0.25, "reload_time": 3.35, "max_speed": 210.0, "max_speed_scoped": 150.0, "penetration_count": 2, "bullet_type": "556mm"},
+	"knife": {"magazine_size": 0, "max_reserve": 0, "damage": 20.0, "stab_damage": 65.0, "range": 48.0, "stab_range": 32.0, "fire_interval": 0.4, "stab_interval": 1.1, "reload_time": 0.0, "max_speed": 250.0, "automatic": false, "melee": true},
 }
 
 
