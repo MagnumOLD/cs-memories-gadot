@@ -68,6 +68,36 @@ func _run_audit() -> void:
 	if camera == null or not camera.get_cull_mask_value(2) or not camera.get_cull_mask_value(3) or camera.get_cull_mask_value(4):
 		_fail("First-person camera layer configuration is incorrect.")
 		return
+
+	# Re-open the in-match team menu and verify a T model is applied to the live player.
+	buy_menu.show_team_selection()
+	if not team_panel.visible:
+		_fail("The in-match team menu did not reopen.")
+		return
+	buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.TERRORISTS)
+	buy_menu.call("_select_model", "arctic")
+	await process_frame
+	var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+	var weapon_controller := player.get_node_or_null("WeaponController") as CS16WeaponController
+	if match_state.team != MATCH_STATE_SCRIPT.Team.TERRORISTS or player_visual == null or player_visual.model_name != "arctic":
+		_fail("Selecting T/Arctic did not apply the requested original player model.")
+		return
+	if weapon_controller == null or weapon_controller.current_weapon != "glock18":
+		_fail("T selection did not equip the original Glock-18 starting weapon.")
+		return
+
+	# The spectator option must leave the player hidden and hand camera control to the observer camera.
+	buy_menu.show_team_selection()
+	buy_menu.call("_select_spectator")
+	await process_frame
+	var observer_camera := game.get("preview_camera") as Camera3D
+	if match_state.team != MATCH_STATE_SCRIPT.Team.SPECTATOR or player.visible or player.is_physics_processing():
+		_fail("Spectator selection did not hide and freeze the player.")
+		return
+	if observer_camera == null or not observer_camera.current:
+		_fail("Spectator selection did not activate the observer camera.")
+		return
+
 	menu.return_to_main_menu()
 	await process_frame
 	await process_frame
