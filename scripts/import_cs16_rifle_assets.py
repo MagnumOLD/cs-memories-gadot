@@ -57,21 +57,124 @@ def inspect_mdl(data: bytes, label: str) -> dict:
         if animation_offset <= 0 or animation_offset + blends * bone_count * 12 > len(data):
             raise ValueError(f"{label}: invalid animation data for {name}")
         sequences.append({"index": i, "name": name, "fps": round(fps, 4), "frames": frames, "blends": blends})
+    texture_count, texture_offset = struct.unpack_from("<ii", data, 180)
+    texture_data_offset = struct.unpack_from("<i", data, 188)[0]
+    skinref_count, skin_family_count, skin_offset = struct.unpack_from("<iii", data, 192)
+    if not 0 < texture_count <= 100 or texture_offset < HEADER_SIZE or texture_offset + texture_count * 80 > len(data):
+        raise ValueError(f"{label}: invalid texture table")
+    if not 0 < skinref_count <= 100 or not 0 < skin_family_count <= 100 or skin_offset < HEADER_SIZE:
+        raise ValueError(f"{label}: invalid skin reference table")
+    if skin_offset + skinref_count * skin_family_count * 2 > len(data):
+        raise ValueError(f"{label}: truncated skin reference table")
+
+    textures = []
+    for i in range(texture_count):
+        offset = texture_offset + i * 80
+        name = c_string(data, offset, 64)
+        flags, width, height, pixel_offset = struct.unpack_from("<4i", data, offset + 64)
+        pixel_end = pixel_offset + width * height
+        if not name or width <= 0 or height <= 0 or pixel_offset < texture_data_offset:
+            raise ValueError(f"{label}: invalid embedded texture record {i}")
+        if pixel_end + 768 > len(data):
+            raise ValueError(f"{label}: truncated embedded texture {name}")
+        textures.append({
+            "index": i,
+            "name": name,
+            "flags": flags,
+            "width": width,
+            "height": height,
+            "pixel_offset": pixel_offset,
+        })
+
+    skinrefs = list(struct.unpack_from("<" + "h" * (skinref_count * skin_family_count), data, skin_offset))
+    default_skin = skinrefs[:skinref_count]
     bodyparts = []
+    mesh_texture_map = {}
     for i in range(bodypart_count):
         offset = bodypart_offset + i * BODYPART_RECORD_SIZE
+        bodypart_name = c_string(data, offset, 64)
+        model_count, _base, model_offset = struct.unpack_from("<iii", data, offset + 64)
+        if model_count < 1 or model_offset < HEADER_SIZE or model_offset + model_count * 112 > len(data):
+            raise ValueError(f"{label}: invalid model table for bodypart {bodypart_name}")
+        models = []
+        for model_index in range(model_count):
+            current_model = model_offset + model_index * 112
+            model_name = c_string(data, current_model, 64)
+            mesh_count, mesh_offset = struct.unpack_from("<ii", data, current_model + 72)
+            if mesh_count < 1 or mesh_offset < HEADER_SIZE or mesh_offset + mesh_count * 20 > len(data):
+                raise ValueError(f"{label}: invalid mesh table for {bodypart_name}/{model_name}")
+            mesh_textures = []
+            for mesh_index in range(mesh_count):
+                mesh_record = mesh_offset + mesh_index * 20
+                _triangles, _triangle_offset, skinref, _normals, _normal_offset = struct.unpack_from("<5i", data, mesh_record)
+                if not 0 <= skinref < len(default_skin):
+                    raise ValueError(f"{label}: invalid skin reference in {bodypart_name}/{model_name}")
+                texture_index = default_skin[skinref]
+                if not 0 <= texture_index < len(textures):
+                    raise ValueError(f"{label}: invalid texture index in {bodypart_name}/{model_name}")
+                mesh_textures.append(textures[texture_index]["name"])
+            models.append({
+                "index": model_index,
+                "name": model_name,
+                "textures": mesh_textures,
+            })
         bodyparts.append({
-            "name": c_string(data, offset, 64),
-            "models": struct.unpack_from("<i", data, offset + 64)[0],
+            "name": bodypart_name,
+            "models": models,
         })
+        if models:
+            mesh_texture_map[bodypart_name] = models[0]["textures"]
+
     return {
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
         "bones": bone_count,
         "bone_names": bones,
         "sequences": sequences,
+        "textures": textures,
+        "mesh_texture_map": mesh_texture_map,
         "bodyparts": bodyparts,
     }
+
+
+def convert_goldsrc_mdl_texture_to_tga(data: bytes, texture: dict, label: str) -> bytes:
+    """Extract one embedded GoldSrc MDL paletted texture as a 32-bit RGBA TGA."""
+    width = int(texture["width"])
+    height = int(texture["height"])
+    pixel_offset = int(texture["pixel_offset"])
+    flags = int(texture["flags"])
+    pixel_end = pixel_offset + width * height
+    if width <= 0 or height <= 0 or pixel_end + 768 > len(data):
+        raise ValueError(f"{label}: invalid texture pixel/palette range for {texture['name']}")
+    pixels = data[pixel_offset:pixel_end]
+    palette = data[pixel_end:pixel_end + 768]
+    bgra = bytearray()
+    for index in pixels:
+        red, green, blue = palette[index * 3:index * 3 + 3]
+        alpha = 0 if (flags & 0x0040 and index == 255) else 255
+        bgra.extend((blue, green, red, alpha))
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 32, 0x28)
+    return header + bgra
+
+
+def import_mdl_textures(data: bytes, info: dict, root: Path, weapon: str, role_name: str, label: str) -> None:
+    texture_files = []
+    for texture in info.get("textures", []):
+        converted = convert_goldsrc_mdl_texture_to_tga(data, texture, label)
+        filename = f"{Path(texture['name']).stem.lower()}.tga"
+        destination = root / "models" / "weapons" / weapon / "textures" / role_name / filename
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(converted)
+        texture_files.append({
+            "name": texture["name"],
+            "file": destination.relative_to(root).as_posix(),
+            "width": texture["width"],
+            "height": texture["height"],
+            "flags": texture["flags"],
+            "bytes": len(converted),
+            "sha256": hashlib.sha256(converted).hexdigest(),
+        })
+    info["texture_files"] = texture_files
 
 
 def open_source_archive(path: Path) -> zipfile.ZipFile:
@@ -194,6 +297,7 @@ def main() -> int:
                 raise SystemExit(f"Missing original {role_name}: {source_path}")
             data = source.read(source_path)
             info = inspect_mdl(data, source_path)
+            import_mdl_textures(data, info, root, weapon, role_name, source_path)
             destination = root / "models" / "weapons" / weapon / filename
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(data)
@@ -213,6 +317,7 @@ def main() -> int:
             raise SystemExit(f"Missing original knife {role_name}: {source_path}")
         data = source.read(source_path)
         info = inspect_mdl(data, source_path)
+        import_mdl_textures(data, info, root, "knife", role_name, source_path)
         destination = root / "models" / "weapons" / "knife" / filename
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(data)
