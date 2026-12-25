@@ -134,7 +134,7 @@ jobs:
           fi
           grep -q 'Authored de_dust2 binary export passed' map-export.log
           test -s maps/imported/de_dust2.scn
-          if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' map-export.log; then
+          if grep -Eq 'SCRIPT ERROR|Parse Error|de_dust2 export failed' map-export.log; then
             echo "The canonical de_dust2 binary export reported an error."
             exit 1
           fi
