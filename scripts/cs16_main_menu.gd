@@ -16,11 +16,28 @@ const DEFAULT_KEYS := {
 	"cs_jump": KEY_SPACE,
 	"cs_crouch": KEY_CTRL,
 	"cs_walk": KEY_SHIFT,
+	"cs_reload": KEY_R,
+	"cs_use": KEY_E,
+	"cs_drop": KEY_G,
+	"cs_buy_menu": KEY_B,
+	"cs_team_menu": KEY_M,
+	"cs_scoreboard": KEY_TAB,
+	"cs_radio_menu1": KEY_Z,
+	"cs_radio_menu2": KEY_X,
+	"cs_radio_menu3": KEY_C,
+	"cs_cycle_grenade": KEY_V,
+	"cs_toggle_c4": KEY_5,
+	"cs_slot1": KEY_1,
+	"cs_slot2": KEY_2,
+	"cs_slot3": KEY_3,
+	"cs_slot4": KEY_4,
 }
 
 var player_name := "Player"
 var mouse_sensitivity := 0.0025
 var zoom_sensitivity_ratio := 1.2
+var invert_mouse := false
+var mouse_filter_enabled := false
 var master_volume := 0.8
 var sfx_volume := 1.0
 var fullscreen := false
@@ -73,6 +90,14 @@ func get_mouse_sensitivity() -> float:
 
 func get_zoom_sensitivity_ratio() -> float:
 	return zoom_sensitivity_ratio
+
+
+func get_invert_mouse() -> bool:
+	return invert_mouse
+
+
+func get_mouse_filter_enabled() -> bool:
+	return mouse_filter_enabled
 
 
 func is_menu_visible() -> bool:
@@ -482,6 +507,16 @@ func _build_settings_content() -> void:
 	_add_section_title("МЫШЬ")
 	_add_slider_row("Чувствительность", mouse_sensitivity, 0.0005, 0.006, 0.0001, _on_mouse_sensitivity_changed)
 	_add_slider_row("Чувствительность при увеличении", zoom_sensitivity_ratio, 0.0, 2.0, 0.01, _on_zoom_sensitivity_changed)
+	var invert_toggle := CheckButton.new()
+	invert_toggle.text = "Инвертировать вертикальную ось"
+	invert_toggle.button_pressed = invert_mouse
+	invert_toggle.toggled.connect(_on_invert_mouse_toggled)
+	_settings_body.add_child(invert_toggle)
+	var filter_toggle := CheckButton.new()
+	filter_toggle.text = "Mouse Filter (сглаживание)"
+	filter_toggle.button_pressed = mouse_filter_enabled
+	filter_toggle.toggled.connect(_on_mouse_filter_toggled)
+	_settings_body.add_child(filter_toggle)
 
 	_settings_body = _settings_pages[1]
 	_add_section_title("УПРАВЛЕНИЕ")
@@ -690,6 +725,21 @@ func _action_label(action: StringName) -> String:
 		"cs_jump": "Прыжок",
 		"cs_crouch": "Присесть",
 		"cs_walk": "Шаг",
+		"cs_reload": "Перезарядка",
+		"cs_use": "Использовать",
+		"cs_drop": "Выбросить оружие",
+		"cs_buy_menu": "Меню покупки",
+		"cs_team_menu": "Выбор команды",
+		"cs_scoreboard": "Таблица результатов",
+		"cs_radio_menu1": "Радиокоманды Z",
+		"cs_radio_menu2": "Радиокоманды X",
+		"cs_radio_menu3": "Радиокоманды C",
+		"cs_cycle_grenade": "Сменить гранату",
+		"cs_toggle_c4": "Выбрать C4",
+		"cs_slot1": "Слот оружия 1",
+		"cs_slot2": "Слот оружия 2",
+		"cs_slot3": "Слот оружия 3",
+		"cs_slot4": "Слот гранат",
 	}
 	return String(labels.get(String(action), String(action)))
 
@@ -750,6 +800,16 @@ func _on_zoom_sensitivity_changed(value: float) -> void:
 	_save_settings()
 
 
+func _on_invert_mouse_toggled(enabled: bool) -> void:
+	invert_mouse = enabled
+	_save_settings()
+
+
+func _on_mouse_filter_toggled(enabled: bool) -> void:
+	mouse_filter_enabled = enabled
+	_save_settings()
+
+
 func _apply_display_settings() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -784,6 +844,8 @@ func _load_settings() -> void:
 		player_name = "Player"
 	mouse_sensitivity = clampf(float(_config.get_value("mouse", "sensitivity", 0.0025)), 0.0005, 0.006)
 	zoom_sensitivity_ratio = clampf(float(_config.get_value("mouse", "zoom_sensitivity_ratio", 1.2)), 0.0, 2.0)
+	invert_mouse = bool(_config.get_value("mouse", "invert", false))
+	mouse_filter_enabled = bool(_config.get_value("mouse", "filter", false))
 	master_volume = clampf(float(_config.get_value("audio", "master_volume", 0.8)), 0.0, 1.0)
 	sfx_volume = clampf(float(_config.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
@@ -807,6 +869,8 @@ func _save_settings() -> void:
 	_config.set_value("multiplayer", "player_name", player_name)
 	_config.set_value("mouse", "sensitivity", mouse_sensitivity)
 	_config.set_value("mouse", "zoom_sensitivity_ratio", zoom_sensitivity_ratio)
+	_config.set_value("mouse", "invert", invert_mouse)
+	_config.set_value("mouse", "filter", mouse_filter_enabled)
 	_config.set_value("audio", "master_volume", master_volume)
 	_config.set_value("audio", "sfx_volume", sfx_volume)
 	_config.set_value("graphics", "fullscreen", fullscreen)
