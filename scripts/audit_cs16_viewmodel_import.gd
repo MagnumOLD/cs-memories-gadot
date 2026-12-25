@@ -209,24 +209,27 @@ func _collect_mesh_details_recursive(node: Node, root_inverse: Transform3D, deta
 		for surface_index in range(mesh_node.mesh.get_surface_count()):
 			var material := mesh_node.get_active_material(surface_index)
 			var texture_paths: Array[String] = []
+			var texture_details: Array[Dictionary] = []
 			if material is BaseMaterial3D:
 				var standard := material as BaseMaterial3D
 				if standard.albedo_texture != null:
-					texture_paths.append(standard.albedo_texture.resource_path)
+					_add_texture_detail(standard.albedo_texture, texture_paths, texture_details)
 			elif material is ShaderMaterial and (material as ShaderMaterial).shader != null:
 				var shader_material := material as ShaderMaterial
 				for uniform in shader_material.shader.get_shader_uniform_list():
 					var uniform_name := String(uniform.get("name", ""))
 					var uniform_value: Variant = shader_material.get_shader_parameter(uniform_name)
 					if uniform_value is Texture2D:
-						texture_paths.append((uniform_value as Texture2D).resource_path)
+						_add_texture_detail(uniform_value as Texture2D, texture_paths, texture_details)
 			surface_details.append({
 				"surface_index": surface_index,
+				"surface_name": mesh_node.mesh.surface_get_name(surface_index),
 				"material_class": material.get_class() if material != null else "null",
 				"material_name": material.resource_name if material != null else "",
 				"material_path": material.resource_path if material != null else "",
 				"has_texture": not texture_paths.is_empty(),
 				"texture_paths": texture_paths,
+				"texture_details": texture_details,
 			})
 		details.append({
 			"name": String(mesh_node.name),
@@ -237,6 +240,26 @@ func _collect_mesh_details_recursive(node: Node, root_inverse: Transform3D, deta
 		})
 	for child in node.get_children():
 		_collect_mesh_details_recursive(child, root_inverse, details)
+
+
+func _add_texture_detail(texture: Texture2D, texture_paths: Array[String], texture_details: Array[Dictionary]) -> void:
+	texture_paths.append(texture.resource_path)
+	var size := texture.get_size()
+	var detail := {
+		"path": texture.resource_path,
+		"size": [size.x, size.y],
+		"samples": [],
+	}
+	var image := texture.get_image()
+	if image != null and not image.is_empty():
+		for point in [
+			Vector2i(0, 0),
+			Vector2i(size.x / 2, size.y / 2),
+			Vector2i(maxi(0, size.x - 1), maxi(0, size.y - 1)),
+		]:
+			var color := image.get_pixel(point.x, point.y)
+			detail.samples.append([snappedf(color.r, 0.001), snappedf(color.g, 0.001), snappedf(color.b, 0.001), snappedf(color.a, 0.001)])
+	texture_details.append(detail)
 
 
 func _transform_to_dictionary(value: Transform3D) -> Dictionary:
