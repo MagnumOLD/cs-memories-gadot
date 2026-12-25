@@ -133,6 +133,9 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 		model_instance.queue_free()
 
 	weapon_name = value
+	# The original v_knife asset already uses the right-hand camera-space pose.
+	# Firearm viewmodels need GoldSrc's cl_righthand reflection; the knife does not.
+	_mirror_root.scale = Vector3.ONE if value == "knife" else Vector3(-1.0, 1.0, 1.0)
 	model_instance = next_instance
 	model_instance.name = value.capitalize() + "ViewModel"
 	_set_visual_layers(model_instance, VIEWMODEL_LAYER)
