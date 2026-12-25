@@ -17,14 +17,20 @@ const UNFINISHED_ROOF_NAMES: Array[StringName] = [
 func _ready() -> void:
 	var roofs_root := get_parent()
 	if roofs_root != null:
-		# Hide the three unfinished CSG nodes before the first render frame.
-		# Otherwise Godot renders their generated default polygons once with
-		# no authored material, producing a null-material renderer error.
+		# Hide unfinished CSG nodes before the first render frame. Their default
+		# polygons are not part of the authored roof geometry.
 		for roof_name in UNFINISHED_ROOF_NAMES:
 			var placeholder := roofs_root.get_node_or_null(NodePath(String(roof_name))) as CSGPolygon3D
 			if placeholder != null:
 				placeholder.visible = false
 				placeholder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# The authored scene also contains an empty importer MeshInstance3D
+		# placeholder with no mesh or material. It has no visual or collision
+		# content, so remove only that empty runtime node before rendering.
+		for child in roofs_root.get_children():
+			if child is MeshInstance3D and (child as MeshInstance3D).mesh == null:
+				roofs_root.remove_child(child)
+				child.free()
 	await get_tree().process_frame
 	_apply_roof_visibility()
 
