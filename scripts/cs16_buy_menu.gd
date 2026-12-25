@@ -4,6 +4,16 @@ class_name CS16BuyMenu
 
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
 const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
+const MODEL_DISPLAY_NAMES := {
+	"urban": "SEAL Team 6",
+	"gsg9": "GSG-9",
+	"sas": "SAS",
+	"gign": "GIGN",
+	"terror": "Phoenix Connexion",
+	"leet": "L337 Krew",
+	"arctic": "Arctic Avengers",
+	"guerilla": "Guerilla Warfare",
+}
 
 signal team_selected(team_value: int)
 
@@ -372,7 +382,8 @@ func _select_team(team_value: int) -> void:
 	for index in range(model_names.size()):
 		var model_name := model_names[index]
 		var model_button := Button.new()
-		model_button.text = "%d — %s" % [index + 1, model_name.capitalize()]
+		var display_name := String(MODEL_DISPLAY_NAMES.get(model_name, model_name.capitalize()))
+		model_button.text = "%d — %s" % [index + 1, display_name]
 		model_button.pressed.connect(_select_model.bind(model_name))
 		model_list.add_child(model_button)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

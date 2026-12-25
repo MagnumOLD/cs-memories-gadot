@@ -65,7 +65,7 @@ func _run_audit() -> void:
 	if not (menu.get("model_panel") as Control).visible or ct_model_list.get_child_count() != 4:
 		_fail("CT model selection must offer exactly four original models.")
 		return
-	var expected_ct_models := ["Urban", "Gsg9", "Sas", "Gign"]
+	var expected_ct_models := ["SEAL Team 6", "GSG-9", "SAS", "GIGN"]
 	for index in range(expected_ct_models.size()):
 		var actual_ct_label := (ct_model_list.get_child(index) as Button).text.to_lower()
 		if not actual_ct_label.ends_with(expected_ct_models[index].to_lower()):
@@ -220,7 +220,7 @@ func _run_audit() -> void:
 	if not (t_menu.get("model_panel") as Control).visible or t_model_list.get_child_count() != 4:
 		_fail("T model selection must offer exactly four original models.")
 		return
-	var expected_t_models := ["Terror", "Leet", "Arctic", "Guerilla"]
+	var expected_t_models := ["Phoenix Connexion", "L337 Krew", "Arctic Avengers", "Guerilla Warfare"]
 	for index in range(expected_t_models.size()):
 		var actual_t_label := (t_model_list.get_child(index) as Button).text.to_lower()
 		if not actual_t_label.ends_with(expected_t_models[index].to_lower()):
