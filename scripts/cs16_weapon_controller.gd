@@ -755,6 +755,10 @@ func get_recoil_pitch() -> float:
 	return _recoil_pitch
 
 
+func is_scope_enabled() -> bool:
+	return _scope_enabled
+
+
 func get_weapon_stats(value: String) -> Dictionary:
 	return WEAPONS.get(value, {}).duplicate(true)
 
