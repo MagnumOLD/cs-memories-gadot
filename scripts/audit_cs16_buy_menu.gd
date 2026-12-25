@@ -87,6 +87,14 @@ func _run_audit() -> void:
 	if not crosshair.visible:
 		_fail("Classic crosshair did not appear after spawning as CT.")
 		return
+	menu.call("show_buy_menu")
+	if crosshair.visible or (menu.get("hud_health_label") as Label).visible:
+		_fail("Crosshair and HUD must be hidden while the buy menu is open.")
+		return
+	menu.call("hide_menu")
+	if not crosshair.visible or not (menu.get("hud_health_label") as Label).visible:
+		_fail("Crosshair and HUD must return after closing the buy menu.")
+		return
 	await physics_frame
 	var buyzone := preview.get_node_or_null("de_dust2/func_buyzone_29/Volume") as Area3D
 	if buyzone == null or not buyzone.monitoring or (buyzone.collision_mask & player.collision_layer) == 0:
