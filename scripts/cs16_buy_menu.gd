@@ -115,6 +115,23 @@ func handle_selection_key(keycode: int) -> bool:
 			KEY_6:
 				_select_spectator()
 				return true
+	if buy_panel != null and buy_panel.visible:
+		if keycode == KEY_ESCAPE or keycode == KEY_0:
+			hide_menu()
+			return true
+		if keycode >= KEY_1 and keycode <= KEY_9:
+			var item_index := keycode - KEY_1
+			if item_index < item_list.get_child_count():
+				var item_row := item_list.get_child(item_index)
+				for control in item_row.get_children():
+					if control is Button and control.has_meta("cs16_buy_item_id"):
+						var purchase_button := control as Button
+						if purchase_button.disabled:
+							status_label.text = "Покупка недоступна: проверьте деньги, команду, зону и время."
+						else:
+							_purchase(String(purchase_button.get_meta("cs16_buy_item_id")))
+						return true
+			return true
 	return false
 
 
@@ -317,7 +334,7 @@ func _build_ui() -> void:
 	item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(item_list)
 	var footer := Label.new()
-	footer.text = "B — меню покупки    Esc — закрыть    Enter — купить выбранное"
+	footer.text = "1–9 — купить предмет    Esc / 0 — закрыть"
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	buy_box.add_child(footer)
 	buy_panel.visible = false
@@ -688,16 +705,18 @@ func _refresh_items() -> void:
 		unavailable.text = "В этой категории пока нет реализованных предметов."
 		item_list.add_child(unavailable)
 		return
-	for item_id in ids:
+	for item_index in range(ids.size()):
+		var item_id: String = ids[item_index]
 		var item := buy_system.get_item(item_id)
 		var row := HBoxContainer.new()
 		item_list.add_child(row)
 		var item_label := Label.new()
-		item_label.text = "%s     $%d" % [str(item.name), buy_system.get_price(item_id, weapon_controller, damageable)]
+		item_label.text = "%d. %s     $%d" % [item_index + 1, str(item.name), buy_system.get_price(item_id, weapon_controller, damageable)]
 		item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(item_label)
 		var buy_button := Button.new()
-		buy_button.text = "Купить"
+		buy_button.text = "%d — Купить" % (item_index + 1)
+		buy_button.set_meta("cs16_buy_item_id", item_id)
 		buy_button.disabled = not buy_system.can_purchase(item_id, match_state.team, match_state, weapon_controller, damageable, grenade_controller)
 		buy_button.pressed.connect(_purchase.bind(item_id))
 		row.add_child(buy_button)
