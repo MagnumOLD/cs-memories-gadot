@@ -47,6 +47,10 @@ func _run_audit() -> void:
 	if absf(menu.get_mouse_sensitivity() - 0.0031) > 0.00001:
 		_fail("Mouse sensitivity did not update.")
 		return
+	menu._on_zoom_sensitivity_changed(0.65)
+	if absf(menu.get_zoom_sensitivity_ratio() - 0.65) > 0.00001 or absf(float(menu.get("_config").get_value("mouse", "zoom_sensitivity_ratio", 1.0)) - 0.65) > 0.00001:
+		_fail("Zoom sensitivity ratio did not update and persist.")
+		return
 	menu._close_settings()
 	menu._on_start_pressed()
 	if not menu.get("_mode_panel").visible:
