@@ -384,6 +384,7 @@ func _add_custom_rule_slider(parent: VBoxContainer, label_text: String, rule_key
 	label.custom_minimum_size = Vector2(190.0, 0.0)
 	row.add_child(label)
 	var slider := HSlider.new()
+	slider.name = "RuleSlider_%s" % rule_key
 	slider.min_value = minimum
 	slider.max_value = maximum
 	slider.step = step

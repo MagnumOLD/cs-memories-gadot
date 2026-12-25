@@ -40,7 +40,7 @@ func _run_audit() -> void:
 		if new_game_tabs.get_child(tab_index).name != expected_new_game_tabs[tab_index]:
 			_fail("New Game tab order differs from the original CS16 Create Server layout.")
 			return
-	if new_game_tabs.get_child(1).find_child("HSlider", true, false) == null:
+	if new_game_tabs.get_child(1).find_child("RuleSlider_starting_money", true, false) == null:
 		_fail("Game tab is missing its functional match-rule sliders.")
 		return
 	menu._open_settings_from_main()
