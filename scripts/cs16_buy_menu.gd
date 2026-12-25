@@ -109,6 +109,9 @@ func handle_selection_key(keycode: int) -> bool:
 			KEY_2:
 				_select_team(MATCH_STATE_SCRIPT.Team.TERRORISTS)
 				return true
+			KEY_5:
+				_select_auto_team()
+				return true
 			KEY_6:
 				_select_spectator()
 				return true
@@ -231,6 +234,10 @@ func _build_ui() -> void:
 	t_button.text = "2 — Terrorists"
 	t_button.pressed.connect(_select_team.bind(MATCH_STATE_SCRIPT.Team.TERRORISTS))
 	team_box.add_child(t_button)
+	var auto_team_button := Button.new()
+	auto_team_button.text = "5 — Auto Select"
+	auto_team_button.pressed.connect(_select_auto_team)
+	team_box.add_child(auto_team_button)
 	var spectator_button := Button.new()
 	spectator_button.text = "6 — Spectate"
 	spectator_button.pressed.connect(_select_spectator)
@@ -610,6 +617,31 @@ func _select_model(model_name: String) -> void:
 	team_selected.emit(chosen_team)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	status_label.text = "Раунд начался. Время закупки: %d сек. в своей зоне." % int(match_state.buy_time_seconds)
+
+
+func _select_auto_team() -> void:
+	if match_state == null:
+		return
+	var terrorist_count := get_tree().get_nodes_in_group("cs16_team_t").size()
+	var counter_terrorist_count := get_tree().get_nodes_in_group("cs16_team_ct").size()
+	var selected_team := MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS
+	if terrorist_count < counter_terrorist_count:
+		selected_team = MATCH_STATE_SCRIPT.Team.TERRORISTS
+	elif counter_terrorist_count < terrorist_count:
+		selected_team = MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS
+	else:
+		selected_team = MATCH_STATE_SCRIPT.Team.TERRORISTS if randi_range(0, 1) == 0 else MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS
+	_select_team(selected_team)
+
+
+func hide_team_selection_without_choice() -> void:
+	pending_team = MATCH_STATE_SCRIPT.Team.NONE
+	team_panel.visible = false
+	model_panel.visible = false
+	buy_panel.visible = false
+	visible_menu = false
+	set_gameplay_overlay_visible(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _select_spectator() -> void:
