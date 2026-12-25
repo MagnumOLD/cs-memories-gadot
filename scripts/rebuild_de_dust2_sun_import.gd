@@ -53,6 +53,7 @@ func _rebuild() -> void:
 		return
 
 	var matched_meshes := 0
+	var skipped_sky_meshes := 0
 	var copied_surfaces := 0
 	var maximum_sun_share := 0.0
 	var sampled_textures: Dictionary = {}
@@ -65,7 +66,11 @@ func _rebuild() -> void:
 		var relative_path := imported_root.get_path_to(source_mesh)
 		var target_mesh := target_root.get_node_or_null(relative_path) as MeshInstance3D
 		if target_mesh == null or target_mesh.mesh == null:
-			_fail("Authored scene is missing imported map mesh at: " + str(relative_path))
+			# The authored scene intentionally removed original sky brush faces.
+			if source_mesh.name.to_lower() == "sky" or str(relative_path).to_lower().ends_with("/sky"):
+				skipped_sky_meshes += 1
+				continue
+			_fail("Authored scene is missing imported non-sky map mesh at: " + str(relative_path))
 			return
 		if target_mesh.mesh.get_surface_count() != source_mesh.mesh.get_surface_count():
 			_fail("Surface count differs at map mesh: " + str(relative_path))
@@ -101,8 +106,8 @@ func _rebuild() -> void:
 			target_material.set_shader_parameter("cs16_baked_sky_light", BAKED_SKY_RETENTION)
 			copied_surfaces += 1
 
-	if matched_meshes != source_meshes.size():
-		_fail("Not all imported map meshes were matched to the authored scene.")
+	if matched_meshes + skipped_sky_meshes != source_meshes.size():
+		_fail("Not all imported map meshes were either matched or identified as intentionally removed sky geometry.")
 		return
 	if copied_surfaces == 0 or maximum_sun_share <= 0.01:
 		_fail("No non-zero GoldSrc sun-share atlas was transferred to the authored map.")
@@ -119,7 +124,7 @@ func _rebuild() -> void:
 		return
 
 	print("de_dust2 sun-aware authored scene export passed: ", matched_meshes,
-			" map meshes, ", copied_surfaces, " surfaces, ", patched_shaders.size(),
+			" map meshes, ", skipped_sky_meshes, " removed sky meshes skipped, ", copied_surfaces, " surfaces, ", patched_shaders.size(),
 			" shader variants, max baked sun share=", maximum_sun_share,
 			"; authored roof geometry copied unchanged.")
 	quit(0)
