@@ -8,7 +8,9 @@ const CATEGORY_ITEM_ORDER := {
 	"smgs": ["mac10", "tmp", "mp5", "ump45", "p90"],
 	"rifles": ["ak47", "m4a1", "sg552", "aug", "galil", "famas", "scout", "awp", "g3sg1", "sg550"],
 	"machine_guns": ["m249"],
-	"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "defuser", "ammo"],
+	"primary_ammo": ["primary_ammo"],
+	"secondary_ammo": ["secondary_ammo"],
+	"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "defuser"],
 }
 
 const ITEMS := {
@@ -42,7 +44,8 @@ const ITEMS := {
 	"hegrenade": {"name": "HE Grenade", "price": 300, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
 	"flashbang": {"name": "Flashbang", "price": 200, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
 	"smokegrenade": {"name": "Smoke Grenade", "price": 300, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
-	"ammo": {"name": "Ammo", "price": 60, "category": "equipment", "teams": [1, 2], "kind": "ammo"}
+	"primary_ammo": {"name": "Primary Ammo", "price": 60, "category": "primary_ammo", "teams": [1, 2], "kind": "primary_ammo"},
+	"secondary_ammo": {"name": "Secondary Ammo", "price": 20, "category": "secondary_ammo", "teams": [1, 2], "kind": "secondary_ammo"}
 }
 
 var defuse_kit_owned := false
@@ -64,9 +67,7 @@ func get_price(item_id: String, weapon_controller: CS16WeaponController,
 	if not ITEMS.has(item_id):
 		return 0
 	var price := int(ITEMS[item_id].price)
-	if item_id == "ammo" and weapon_controller.current_weapon in CS16WeaponController.PISTOL_WEAPONS:
-		price = 20
-	elif item_id == "vesthelm" and damageable.armor >= 100.0 and not damageable.has_helmet:
+	if item_id == "vesthelm" and damageable.armor >= 100.0 and not damageable.has_helmet:
 		price = 350
 	return price
 
@@ -92,9 +93,11 @@ func can_purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 		"defuser":
 			if defuse_kit_owned:
 				return false
-		"ammo":
-			var stats := weapon_controller.get_weapon_stats(weapon_controller.current_weapon)
-			if weapon_controller.get_reserve() >= int(stats.get("max_reserve", 0)):
+		"primary_ammo":
+			if not weapon_controller.can_buy_ammo_for_slot("primary"):
+				return false
+		"secondary_ammo":
+			if not weapon_controller.can_buy_ammo_for_slot("secondary"):
 				return false
 		"grenade":
 			if grenade_controller == null or not grenade_controller.can_add_grenade(item_id):
@@ -122,8 +125,10 @@ func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 		"defuser":
 			defuse_kit_owned = true
 			succeeded = true
-		"ammo":
-			succeeded = weapon_controller.buy_ammo() > 0
+		"primary_ammo":
+			succeeded = weapon_controller.buy_ammo_for_slot("primary") > 0
+		"secondary_ammo":
+			succeeded = weapon_controller.buy_ammo_for_slot("secondary") > 0
 		"grenade":
 			succeeded = grenade_controller.add_grenade(item_id)
 	if not succeeded:
