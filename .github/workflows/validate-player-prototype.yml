@@ -76,6 +76,22 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Render de_dust2 surface and roof visual diagnostics
+        run: |
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_de_dust2_visual_diagnostics.gd 2>&1 | tee de-dust2-visual-render.log
+          grep -q 'Visual diagnostic captures completed.' de-dust2-visual-render.log
+          for image in b_site.png sky_from_b.png roof_underside.png; do
+            test -s "de_dust2-visual-captures/$image"
+          done
+
+      - name: Upload de_dust2 visual diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-visual-diagnostics
+          path: de_dust2-visual-captures/*.png
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Audit original CS16 Glock-18 and USP MDL resources
         run: |
           python scripts/audit_cs16_weapon_mdls.py models/weapons --report cs16-weapon-source-audit.json
