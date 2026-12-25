@@ -19,9 +19,11 @@ static func apply_shadow_material_overrides(map_root: Node) -> int:
 		var roof := child as CSGPolygon3D
 		if not needs_shadow_material_override(roof):
 			continue
-		# Keep the authored material property untouched. The runtime override
-		# supplies an opaque caster material for SHADOWS_ONLY roofs and hidden
-		# unfinished placeholders, without changing their source geometry.
+		# CSGPolygon3D needs a concrete surface material while generating its
+		# runtime mesh. An override alone leaves the generated CSG surface with
+		# a null material on the OpenGL compatibility renderer.
+		# Both assignments are runtime-only: the authored .tscn stays intact.
+		roof.material = shadow_material
 		roof.material_override = shadow_material
 		applied += 1
 	return applied
