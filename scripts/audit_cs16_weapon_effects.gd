@@ -35,6 +35,9 @@ func _run() -> void:
 	if flash_material == null or flash_material.blend_mode != BaseMaterial3D.BLEND_MODE_ADD:
 		_fail("GoldSrc additive muzzle flash material was not preserved.")
 		return
+	if not flash_material.emission_enabled or flash_material.emission_texture != muzzle_flash.texture:
+		_fail("Muzzle flash emission must use the original sprite texture as its alpha/shape mask.")
+		return
 	var world := player.get_parent()
 	if world.get_node_or_null("CS16ShellCasing") == null:
 		_fail("Fired weapon did not eject a shell casing.")
