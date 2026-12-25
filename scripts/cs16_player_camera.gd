@@ -7,6 +7,8 @@ const GOLDSRC_UNIT_SCALE := 0.025
 const CL_BOB_CYCLE := 0.8
 const CL_BOB_UP := 0.5
 const CL_BOB_AMOUNT := 0.01
+const CL_ROLL_ANGLE := 0.65
+const CL_ROLL_SPEED := 300.0
 
 var _player: PmoveCharacter3D
 var _bob_time := 0.0
@@ -46,6 +48,13 @@ func _process(delta: float) -> void:
 		)
 
 	position = Vector3(0.0, _player.eye_height + _bob_units * GOLDSRC_UNIT_SCALE, 0.0)
+
+	# GoldSrc V_CalcViewRoll: strafe velocity projected onto the player's right
+	# vector, capped by cl_rollangle/cl_rollspeed. GoldSrc roll maps to -Godot Z.
+	var side_speed_units := _player.velocity.dot(_player.global_basis.x) / GOLDSRC_UNIT_SCALE
+	var roll_sign := -1.0 if side_speed_units < 0.0 else 1.0
+	var roll_degrees := minf(absf(side_speed_units), CL_ROLL_SPEED) * CL_ROLL_ANGLE / CL_ROLL_SPEED
+	rotation.z = -deg_to_rad(roll_sign * roll_degrees)
 
 
 func get_bob_units() -> float:
