@@ -79,7 +79,31 @@ func _render() -> void:
 			await process_frame
 		_save_capture("glock18-" + str(variant[0]))
 
-	print("Live CS16 first-person viewmodel captures completed.")
+	# Capture every remaining purchased weapon through the same live player/viewmodel path.
+	viewmodel.rotation = Vector3.ZERO
+	for weapon_name in ["ak47", "m4a1", "famas", "galil", "aug", "sg552", "awp", "scout", "g3sg1", "sg550", "knife"]:
+		if not bool(viewmodel.call("set_weapon", weapon_name)):
+			_fail("Could not load live first-person viewmodel for " + weapon_name)
+			return
+		for _frame in range(12):
+			await process_frame
+		_save_capture(weapon_name + "-idle")
+		if weapon_name == "ak47" or weapon_name == "m4a1":
+			viewmodel.call("play_fire", false)
+			for _frame in range(5):
+				await process_frame
+			_save_capture(weapon_name + "-fire")
+			viewmodel.call("play_reload")
+			for _frame in range(12):
+				await process_frame
+			_save_capture(weapon_name + "-reload")
+		elif weapon_name == "knife":
+			viewmodel.call("play_knife_attack", false, false)
+			for _frame in range(8):
+				await process_frame
+			_save_capture("knife-slash")
+
+	print("Live CS16 first-person viewmodel captures completed for all purchased firearms and knife.")
 	quit(0)
 
 
