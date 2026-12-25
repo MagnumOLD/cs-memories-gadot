@@ -9,6 +9,8 @@ const MODEL_NAMES := ["arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terr
 const MODEL_VISUAL_LAYER := 8
 const HITBOX_COLLISION_LAYER := 4
 const GOLDSRC_UNIT_SCALE := 0.025
+const MODEL_TEXTURE_BINDER = preload("res://scripts/cs16_model_texture_binder.gd")
+
 const THIRD_PERSON_WEAPON_SCENES := {
 	"glock18": "res://models/weapons/glock18/playermodel.scn",
 	"usp": "res://models/weapons/usp/playermodel.scn",
@@ -150,6 +152,11 @@ func set_third_person_weapon(value: String) -> bool:
 	var next_instance := packed.instantiate() as Node3D
 	if next_instance == null:
 		push_error("Original third-person weapon root is not Node3D: " + scene_path)
+		return false
+	var textured_surface_count := MODEL_TEXTURE_BINDER.apply(next_instance, value, "playermodel")
+	if textured_surface_count <= 0:
+		next_instance.free()
+		push_error("Original third-person weapon has no bound GoldSrc textures: " + value)
 		return false
 	var next_skeleton := _find_skeleton(next_instance)
 	if next_skeleton == null:
