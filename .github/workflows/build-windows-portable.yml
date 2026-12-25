@@ -127,6 +127,10 @@ jobs:
             throw "Exported Windows game did not reach the playable match startup marker after the smoke-start request."
           }
           if ($exportedLog -match "SCRIPT ERROR|Parse Error|ERROR:") {
+            Write-Host "----- Exported game stdout -----"
+            Get-Content $stdoutLog
+            Write-Host "----- Exported game stderr -----"
+            Get-Content $stderrLog
             throw "Exported Windows game reported a runtime error."
           }
           Write-Host "Exported Windows PCK runtime test passed: menu startup, smoke-start match and visible de_dust2 map geometry."
