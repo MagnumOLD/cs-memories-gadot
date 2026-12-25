@@ -17,15 +17,14 @@ const UNFINISHED_ROOF_NAMES: Array[StringName] = [
 func _ready() -> void:
 	var roofs_root := get_parent()
 	if roofs_root != null:
-		for child in roofs_root.get_children():
-			if child is CSGPolygon3D:
-				var roof := child as CSGPolygon3D
-				if roof.material != null and roof.material_override == null:
-					# Keep the authored material, but expose it explicitly to the
-					# generated CSG mesh before its first render frame.
-					roof.material_override = roof.material
-				elif roof.material == null:
-					push_error("Roof material is missing: " + roof.name)
+		# Hide the three unfinished CSG nodes before the first render frame.
+		# Otherwise Godot renders their generated default polygons once with
+		# no authored material, producing a null-material renderer error.
+		for roof_name in UNFINISHED_ROOF_NAMES:
+			var placeholder := roofs_root.get_node_or_null(NodePath(String(roof_name))) as CSGPolygon3D
+			if placeholder != null:
+				placeholder.visible = false
+				placeholder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	await get_tree().process_frame
 	_apply_roof_visibility()
 
