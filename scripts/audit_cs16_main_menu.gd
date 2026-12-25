@@ -20,16 +20,28 @@ func _run_audit() -> void:
 		_fail("Main menu is missing NEW GAME.")
 		return
 	var options_tabs := menu.find_child("OptionsTabs", true, false) as TabContainer
-	if options_tabs == null or options_tabs.get_tab_count() != 4:
-		_fail("Options must expose separate Video, Audio, Mouse and Keyboard tabs.")
+	if options_tabs == null or options_tabs.get_tab_count() != 6:
+		_fail("Options must expose the six original CS16 settings tabs.")
 		return
-	var expected_tabs := ["Video", "Audio", "Mouse", "Keyboard"]
+	var expected_tabs := ["Multiplayer", "Keyboard", "Mouse", "Audio", "Video", "Voice"]
 	for tab_index in range(expected_tabs.size()):
 		if options_tabs.get_child(tab_index).name != expected_tabs[tab_index]:
 			_fail("Options tab order differs from the expected CS16 settings layout.")
 			return
 	if menu.get("_mode_panel") == null:
 		_fail("Create Server panel was not built.")
+		return
+	var new_game_tabs := menu.find_child("NewGameTabs", true, false) as TabContainer
+	if new_game_tabs == null or new_game_tabs.get_tab_count() != 3:
+		_fail("New Game must expose Server, Game and CPU Player Options tabs.")
+		return
+	var expected_new_game_tabs := ["Server", "Game", "CPU Player Options"]
+	for tab_index in range(expected_new_game_tabs.size()):
+		if new_game_tabs.get_child(tab_index).name != expected_new_game_tabs[tab_index]:
+			_fail("New Game tab order differs from the original CS16 Create Server layout.")
+			return
+	if new_game_tabs.get_child(1).find_child("HSlider", true, false) == null:
+		_fail("Game tab is missing its functional match-rule sliders.")
 		return
 	menu._open_settings_from_main()
 	if not menu.get("_settings_panel").visible:
@@ -72,8 +84,12 @@ func _run_audit() -> void:
 		rules[0] = value.duplicate(true)
 	)
 	menu._start_classic_match()
-	if start_count[0] != 1 or rules[0].get("map") != "de_dust2" or rules[0].get("mode") != "classic":
-		_fail("Create Server did not emit a de_dust2 classic match request.")
+	if start_count[0] != 1 or rules[0].get("map") != "de_dust2" or rules[0].get("mode") != "custom":
+		_fail("Create Server did not emit a de_dust2 custom match request.")
+		return
+	for rule_key in menu.custom_rules:
+		if rules[0].get(rule_key) != menu.custom_rules[rule_key]:
+			_fail("Create Server did not pass the configured " + rule_key + " setting into the match.")
 		return
 	menu.begin_match_setup()
 	menu.mark_game_started()

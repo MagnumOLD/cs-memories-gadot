@@ -37,6 +37,7 @@ var _backdrop: ColorRect
 var _main_panel: PanelContainer
 var _mode_panel: PanelContainer
 var _map_selector: OptionButton
+var _new_game_tabs: TabContainer
 var _custom_panel: PanelContainer
 var _pause_panel: PanelContainer
 var _settings_panel: PanelContainer
@@ -270,7 +271,7 @@ func _build_ui() -> void:
 	settings_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	settings_root.add_child(settings_tabs)
 	_settings_pages.clear()
-	for tab_name in ["Video", "Audio", "Mouse", "Keyboard"]:
+	for tab_name in ["Multiplayer", "Keyboard", "Mouse", "Audio", "Video", "Voice"]:
 		var page_scroll := ScrollContainer.new()
 		page_scroll.name = tab_name
 		page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -291,19 +292,33 @@ func _build_ui() -> void:
 
 
 func _build_mode_panels(center: Control) -> void:
-	_mode_panel = _make_panel(Vector2(500.0, 330.0))
+	_mode_panel = _make_panel(Vector2(640.0, 520.0))
 	_mode_panel.name = "CreateServerPanel"
 	center.add_child(_mode_panel)
-	var server_box := VBoxContainer.new()
-	server_box.add_theme_constant_override("separation", 14)
-	_mode_panel.add_child(server_box)
+	var root_box := VBoxContainer.new()
+	root_box.add_theme_constant_override("separation", 12)
+	_mode_panel.add_child(root_box)
 	var server_title := Label.new()
 	server_title.text = "CREATE SERVER"
 	server_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	server_title.add_theme_font_size_override("font_size", 25)
-	server_box.add_child(server_title)
+	root_box.add_child(server_title)
+
+	_new_game_tabs = TabContainer.new()
+	_new_game_tabs.name = "NewGameTabs"
+	_new_game_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_box.add_child(_new_game_tabs)
+
+	var server_scroll := ScrollContainer.new()
+	server_scroll.name = "Server"
+	server_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_new_game_tabs.add_child(server_scroll)
+	var server_page := VBoxContainer.new()
+	server_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	server_page.add_theme_constant_override("separation", 12)
+	server_scroll.add_child(server_page)
 	var map_row := HBoxContainer.new()
-	server_box.add_child(map_row)
+	server_page.add_child(map_row)
 	var map_label := Label.new()
 	map_label.text = "Map"
 	map_label.custom_minimum_size = Vector2(100.0, 0.0)
@@ -313,23 +328,52 @@ func _build_mode_panels(center: Control) -> void:
 	_map_selector.add_item("de_dust2")
 	_map_selector.select(0)
 	map_row.add_child(_map_selector)
-	var mode_hint := Label.new()
-	mode_hint.text = "Classic local match · 16,000 starting money"
-	mode_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mode_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	server_box.add_child(mode_hint)
-	server_box.add_spacer(false)
-	var start_server_button := _make_button("START", _start_classic_match, true)
+	var local_note := Label.new()
+	local_note.text = "Локальный матч на de_dust2. Сетевой сервер, пароль и дополнительные игроки пока не поддерживаются."
+	local_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	server_page.add_child(local_note)
+
+	var game_scroll := ScrollContainer.new()
+	game_scroll.name = "Game"
+	game_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_new_game_tabs.add_child(game_scroll)
+	var game_page := VBoxContainer.new()
+	game_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	game_page.add_theme_constant_override("separation", 12)
+	game_scroll.add_child(game_page)
+	_add_custom_rule_slider(game_page, "Стартовые деньги", "starting_money", 800, 16000, 800)
+	_add_custom_rule_slider(game_page, "Максимум денег", "max_money", 16000, 65000, 1000)
+	_add_custom_rule_slider(game_page, "Время раунда (сек.)", "round_time", 30, 180, 15)
+	_add_custom_rule_slider(game_page, "Время покупки (сек.)", "buy_time", 5, 60, 5)
+	_add_custom_rule_slider(game_page, "Награда за победу", "round_win_reward", 1000, 5000, 250)
+	_add_custom_rule_slider(game_page, "Побед для матча", "rounds_to_win", 1, 16, 1)
+	_add_custom_rule_slider(game_page, "Максимум раундов", "max_rounds", 1, 30, 1)
+
+	var cpu_scroll := ScrollContainer.new()
+	cpu_scroll.name = "CPU Player Options"
+	cpu_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_new_game_tabs.add_child(cpu_scroll)
+	var cpu_page := VBoxContainer.new()
+	cpu_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cpu_scroll.add_child(cpu_page)
+	var cpu_note := Label.new()
+	cpu_note.text = "Боты пока не реализованы. Эта вкладка не создаёт фиктивных игроков и не меняет состав матча."
+	cpu_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cpu_page.add_child(cpu_note)
+
+	var footer := HBoxContainer.new()
+	root_box.add_child(footer)
+	var start_server_button := _make_button("START", _start_custom_match, true)
 	start_server_button.name = "StartServerButton"
-	server_box.add_child(start_server_button)
-	server_box.add_child(_make_button("CANCEL", _back_to_main))
+	start_server_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(start_server_button)
+	footer.add_child(_make_button("CANCEL", _back_to_main))
 	_mode_panel.visible = false
 
 	_custom_panel = _make_panel(Vector2(650.0, 560.0))
 	_custom_panel.name = "CustomPanel"
 	_custom_panel.visible = false
 	center.add_child(_custom_panel)
-
 
 func _add_custom_rule_slider(parent: VBoxContainer, label_text: String, rule_key: String,
 		minimum: int, maximum: int, step: int) -> void:
@@ -374,6 +418,13 @@ func _build_settings_content() -> void:
 	_rebind_buttons.clear()
 
 	_settings_body = _settings_pages[0]
+	_add_section_title("MULTIPLAYER")
+	var multiplayer_note := Label.new()
+	multiplayer_note.text = "Профиль игрока и сетевые параметры появятся после реализации многопользовательской игры. Текущий режим — локальный матч."
+	multiplayer_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_settings_body.add_child(multiplayer_note)
+
+	_settings_body = _settings_pages[4]
 	_add_section_title("ГРАФИКА")
 	var fullscreen_toggle := CheckButton.new()
 	fullscreen_toggle.text = "Полноэкранный режим"
@@ -407,7 +458,7 @@ func _build_settings_content() -> void:
 	fps_toggle.toggled.connect(_on_fps_toggled)
 	_settings_body.add_child(fps_toggle)
 
-	_settings_body = _settings_pages[1]
+	_settings_body = _settings_pages[3]
 	_add_section_title("ЗВУК")
 	_add_slider_row("Общая громкость", master_volume, 0.0, 1.0, 0.01, _on_master_volume_changed)
 	_add_slider_row("Игровые эффекты", sfx_volume, 0.0, 1.0, 0.01, _on_sfx_volume_changed)
@@ -417,7 +468,7 @@ func _build_settings_content() -> void:
 	_add_slider_row("Чувствительность", mouse_sensitivity, 0.0005, 0.006, 0.0001, _on_mouse_sensitivity_changed)
 	_add_slider_row("Чувствительность при увеличении", zoom_sensitivity_ratio, 0.0, 2.0, 0.01, _on_zoom_sensitivity_changed)
 
-	_settings_body = _settings_pages[3]
+	_settings_body = _settings_pages[1]
 	_add_section_title("УПРАВЛЕНИЕ")
 	for action in DEFAULT_KEYS:
 		var row := HBoxContainer.new()
@@ -433,6 +484,12 @@ func _build_settings_content() -> void:
 		row.add_child(rebind)
 		_rebind_buttons[StringName(action)] = rebind
 
+	_settings_body = _settings_pages[5]
+	_add_section_title("ГОЛОСОВАЯ СВЯЗЬ")
+	var voice_note := Label.new()
+	voice_note.text = "Голосовая связь и настройка микрофона пока не реализованы. Элементы управления не показываются, чтобы не создавать неработающие настройки."
+	voice_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_settings_body.add_child(voice_note)
 
 func _add_section_title(value: String) -> void:
 	var label := Label.new()
@@ -516,25 +573,25 @@ func _on_start_pressed() -> void:
 
 
 func _start_classic_match() -> void:
-	if _map_selector == null or _map_selector.get_item_text(_map_selector.selected) != "de_dust2":
-		return
-	_mode_panel.visible = false
-	start_requested.emit({"mode": "classic", "map": "de_dust2"})
+	_start_custom_match()
 
 
 func _open_custom_rules() -> void:
-	_mode_panel.visible = false
-	_custom_panel.visible = true
-	var start_button := _custom_panel.get_node("CustomRoot/CustomFooter/StartCustom") as Button
-	if start_button != null:
-		start_button.grab_focus()
+	_mode_panel.visible = true
+	_custom_panel.visible = false
+	if _new_game_tabs != null:
+		_new_game_tabs.current_tab = 1
 
 
 func _start_custom_match() -> void:
+	if _map_selector == null or _map_selector.get_item_text(_map_selector.selected) != "de_dust2":
+		return
+	_mode_panel.visible = false
 	_custom_panel.visible = false
 	_save_settings()
 	var rules := custom_rules.duplicate(true)
 	rules["mode"] = "custom"
+	rules["map"] = _map_selector.get_item_text(_map_selector.selected)
 	start_requested.emit(rules)
 
 
