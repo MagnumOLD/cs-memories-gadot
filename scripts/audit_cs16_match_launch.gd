@@ -69,8 +69,20 @@ func _run_audit() -> void:
 		_fail("First-person camera layer configuration is incorrect.")
 		return
 
-	# Re-open the in-match team menu and verify a T model is applied to the live player.
-	buy_menu.show_team_selection()
+	# Pause menu must reopen team selection and resume the tree before accepting a new team.
+	menu.toggle_pause()
+	if not menu.is_game_paused() or not get_tree().paused:
+		_fail("Pause menu did not enter the paused state before changing teams.")
+		return
+	var change_team_button := menu.find_child("ChangeTeamButton", true, false) as Button
+	if change_team_button == null:
+		_fail("Pause menu is missing CHANGE TEAM.")
+		return
+	change_team_button.pressed.emit()
+	if menu.is_game_paused() or get_tree().paused or not team_panel.visible:
+		_fail("CHANGE TEAM did not resume the game and reopen CT/T selection.")
+		return
+	# Select a T model from the pause-menu team selector.
 	if not team_panel.visible:
 		_fail("The in-match team menu did not reopen.")
 		return
