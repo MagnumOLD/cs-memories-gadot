@@ -1,6 +1,7 @@
 extends SceneTree
 
 const SCENE_PATH: String = "res://maps/imported/de_dust2.scn"
+const ROOF_RUNTIME_SCRIPT = preload("res://scripts/cs16_roof_runtime.gd")
 const ROOFS_PATH: NodePath = ^"Roofs"
 const AUTHORED_ROOF_NAMES: Array[StringName] = [
 	&"CSGPolygon3D", &"CSGPolygon3D2", &"CSGPolygon3D3", &"CSGPolygon3D4",
@@ -42,6 +43,7 @@ func _run_audit() -> void:
 			"material": roof.material
 		}
 
+	var runtime_material_count := ROOF_RUNTIME_SCRIPT.apply_shadow_material_overrides(scene)
 	root.add_child(scene)
 	await process_frame
 	await process_frame
@@ -68,6 +70,9 @@ func _run_audit() -> void:
 		if not _source_state_unchanged(source, original_state[String(roof_name)]):
 			_fail("The authored geometry, transform or material changed for " + String(roof_name))
 			return
+		if source.material == null and source.material_override == null:
+			_fail("The authored roof has no runtime shadow-caster material: " + String(roof_name))
+			return
 		var mesh_data: Array = source.get_meshes()
 		if mesh_data.size() != 2 or not (mesh_data[1] is Mesh) or (mesh_data[1] as Mesh).get_surface_count() == 0:
 			_fail("The original CSG mesh is unavailable for shadow casting: " + String(roof_name))
@@ -85,7 +90,7 @@ func _run_audit() -> void:
 			_fail("The unfinished placeholder geometry, transform or material changed for " + String(roof_name))
 			return
 
-	print("Roof visibility audit passed: %d authored roofs use native SHADOWS_ONLY; %d unfinished default-polygon placeholders are hidden; all source geometry, transforms and materials are preserved." % [AUTHORED_ROOF_NAMES.size(), UNFINISHED_ROOF_NAMES.size()])
+	print("Roof visibility audit passed: %d authored roofs use native SHADOWS_ONLY; %d runtime caster material overrides assigned without changing source materials; %d unfinished default-polygon placeholders are hidden." % [AUTHORED_ROOF_NAMES.size(), runtime_material_count, UNFINISHED_ROOF_NAMES.size()])
 	quit(0)
 
 func _source_state_unchanged(roof: CSGPolygon3D, original: Dictionary) -> bool:
