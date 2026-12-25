@@ -28,6 +28,7 @@ func _run() -> void:
 			"scene_path": map_path,
 			"mesh_instance_count": 0,
 			"surface_count": 0,
+			"missing_material_surfaces": [],
 			"sandccrete_candidates": [],
 			"materials": {},
 			"uv_samples": [],
@@ -64,23 +65,34 @@ func _collect_materials(node: Node, report: Dictionary) -> void:
 		for surface_index in range(mesh.get_surface_count()):
 			report["surface_count"] = int(report["surface_count"]) + 1
 			var arrays: Array = mesh.surface_get_arrays(surface_index)
-			if arrays.size() > Mesh.ARRAY_TEX_UV and arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
-				var uv_values: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-				if not uv_values.is_empty() and report["uv_samples"].size() < 500:
-					var uv_min := Vector2(INF, INF)
-					var uv_max := Vector2(-INF, -INF)
-					for uv in uv_values:
-						uv_min = uv_min.min(uv)
-						uv_max = uv_max.max(uv)
-					report["uv_samples"].append({
-						"node": str(mesh_node.get_path()),
-						"surface": surface_index,
-						"uv_min": [uv_min.x, uv_min.y],
-						"uv_max": [uv_max.x, uv_max.y],
-						"vertex_count": uv_values.size(),
-					})
+			var uv_values: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays.size() > Mesh.ARRAY_TEX_UV and arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array else PackedVector2Array()
+			var uv2_values: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2] if arrays.size() > Mesh.ARRAY_TEX_UV2 and arrays[Mesh.ARRAY_TEX_UV2] is PackedVector2Array else PackedVector2Array()
+			if not uv_values.is_empty() and report["uv_samples"].size() < 500:
+				var uv_min := Vector2(INF, INF)
+				var uv_max := Vector2(-INF, -INF)
+				for uv in uv_values:
+					uv_min = uv_min.min(uv)
+					uv_max = uv_max.max(uv)
+				var uv2_min := Vector2(INF, INF)
+				var uv2_max := Vector2(-INF, -INF)
+				for uv2 in uv2_values:
+					uv2_min = uv2_min.min(uv2)
+					uv2_max = uv2_max.max(uv2)
+				report["uv_samples"].append({
+					"node": str(mesh_node.get_path()),
+					"surface": surface_index,
+					"surface_name": mesh.surface_get_name(surface_index),
+					"uv_min": [uv_min.x, uv_min.y],
+					"uv_max": [uv_max.x, uv_max.y],
+					"uv2_min": [uv2_min.x, uv2_min.y] if not uv2_values.is_empty() else [],
+					"uv2_max": [uv2_max.x, uv2_max.y] if not uv2_values.is_empty() else [],
+					"vertex_count": uv_values.size(),
+				})
 			var material: Material = mesh_node.get_active_material(surface_index)
 			if material == null:
+				var missing: Array = report["missing_material_surfaces"]
+				missing.append({"node": str(mesh_node.get_path()), "surface": surface_index, "surface_name": mesh.surface_get_name(surface_index)})
+				report["missing_material_surfaces"] = missing
 				continue
 
 			var texture_name := ""
