@@ -90,7 +90,7 @@ func _run_audit() -> void:
 	for rule_key in menu.custom_rules:
 		if rules[0].get(rule_key) != menu.custom_rules[rule_key]:
 			_fail("Create Server did not pass the configured " + rule_key + " setting into the match.")
-		return
+			return
 	menu.begin_match_setup()
 	menu.mark_game_started()
 	menu.toggle_pause()
