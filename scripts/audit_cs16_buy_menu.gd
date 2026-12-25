@@ -30,6 +30,18 @@ func _run_audit() -> void:
 	var state := preview.get("match_state") as CS16MatchState
 	var purchases := preview.get("buy_system") as CS16BuySystem
 	var menu := preview.get("buy_menu") as CS16BuyMenu
+	if purchases.get_items_for_category("pistols", CS16MatchState.Team.COUNTER_TERRORISTS) != ["usp", "p228", "deagle", "fiveseven"]:
+		_fail("CT pistol order does not match the classic CS 1.6 buy menu.")
+		return
+	if purchases.get_items_for_category("pistols", CS16MatchState.Team.TERRORISTS) != ["glock18", "p228", "deagle", "elite"]:
+		_fail("T pistol order does not match the classic CS 1.6 buy menu.")
+		return
+	if purchases.get_items_for_category("rifles", CS16MatchState.Team.COUNTER_TERRORISTS) != ["m4a1", "aug", "famas", "scout", "awp", "sg550"]:
+		_fail("CT rifle order does not match the classic CS 1.6 buy menu.")
+		return
+	if purchases.get_items_for_category("rifles", CS16MatchState.Team.TERRORISTS) != ["ak47", "sg552", "galil", "scout", "awp", "g3sg1"]:
+		_fail("T rifle order does not match the classic CS 1.6 buy menu.")
+		return
 	var round_controller := preview.get("round_controller") as CS16RoundController
 	var player := preview.get("player") as CharacterBody3D
 	var controller := player.get_node("WeaponController") as CS16WeaponController
