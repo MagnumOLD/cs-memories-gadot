@@ -9,7 +9,7 @@ signal target_damaged(target: Node, amount: float)
 signal hit_registered(target: Node, hitgroup: int, health_damage: float, hit_position: Vector3)
 
 const UNIT_SCALE := 0.025
-const AUTO_ACCURACY_WEAPONS := ["ak47", "m4a1", "galil", "famas", "aug", "sg552"]
+const AUTO_ACCURACY_WEAPONS := ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "mac10", "tmp", "mp5", "ump45", "p90", "m249"]
 const SCOPED_WEAPONS := ["awp", "scout", "g3sg1", "sg550", "aug", "sg552"]
 
 const WEAPONS := {
@@ -182,8 +182,8 @@ var burst_shots_remaining := 0
 var burst_next_shot_at := 0.0
 var _recoil_pitch := 0.0
 var _recoil_yaw_degrees := 0.0
-var _rifle_shots_fired := {"ak47": 0, "m4a1": 0, "galil": 0, "famas": 0, "aug": 0, "sg552": 0, "awp": 0, "scout": 0, "g3sg1": 0, "sg550": 0}
-var _rifle_recoil_direction := {"ak47": 1, "m4a1": 1, "galil": 1, "famas": 1, "aug": 1, "sg552": 1, "awp": 1, "scout": 1, "g3sg1": 1, "sg550": 1}
+var _rifle_shots_fired := {"ak47": 0, "m4a1": 0, "galil": 0, "famas": 0, "aug": 0, "sg552": 0, "awp": 0, "scout": 0, "g3sg1": 0, "sg550": 0, "mac10": 0, "tmp": 0, "mp5": 0, "ump45": 0, "p90": 0, "m249": 0}
+var _rifle_recoil_direction := {"ak47": 1, "m4a1": 1, "galil": 1, "famas": 1, "aug": 1, "sg552": 1, "awp": 1, "scout": 1, "g3sg1": 1, "sg550": 1, "mac10": 1, "tmp": 1, "mp5": 1, "ump45": 1, "p90": 1, "m249": 1}
 var _scope_enabled := false
 var _scope_level := 0
 var _scope_resume_at := -1.0
@@ -282,7 +282,7 @@ func try_fire() -> bool:
 		return _try_knife_attack(false)
 	if int(magazine[current_weapon]) <= 0:
 		_viewmodel.play_fire(true)
-		_play_sound("dryfire_pistol.wav" if current_weapon in ["usp", "glock18"] else "dryfire_rifle.wav")
+		_play_sound("dryfire_pistol.wav" if current_weapon in PISTOL_WEAPONS else "dryfire_rifle.wav")
 		next_fire_time = now + float(WEAPONS[current_weapon].empty_interval)
 		return true
 
@@ -381,7 +381,7 @@ func try_reload() -> bool:
 		_m_b_delay_fire = false
 		_shots_decrease_at = 0.0
 		accuracy = 0.0 if current_weapon in ["famas", "aug"] else 0.2
-	elif current_weapon in ["usp", "glock18"]:
+	elif current_weapon in PISTOL_WEAPONS:
 		accuracy = float(data.accuracy_start)
 	elif current_weapon == "g3sg1":
 		accuracy = 0.2
@@ -897,7 +897,7 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 		var shots := int(_rifle_shots_fired[current_weapon]) + 1
 		_rifle_shots_fired[current_weapon] = shots
 		accuracy = minf(
-			float(shots * shots * shots) / float(data.accuracy_divisor) + float(data.accuracy_base),
+			pow(float(shots), float(data.get("accuracy_power", 3))) / float(data.accuracy_divisor) + float(data.accuracy_base),
 			float(data.accuracy_max)
 		)
 	_viewmodel.play_fire(int(magazine[current_weapon]) == 0)
@@ -1048,7 +1048,7 @@ func _apply_recoil(degrees: float, is_burst_round: bool) -> void:
 		_apply_rifle_kickback()
 		return
 	# GoldSrc applies an unbounded 2-degree vertical punch to USP, AWP and Scout.
-	if current_weapon in ["usp", "awp", "scout"]:
+	if current_weapon in ["usp", "awp", "scout", "deagle", "m3", "xm1014"]:
 		_recoil_pitch += deg_to_rad(degrees)
 		_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 
@@ -1101,6 +1101,15 @@ func _apply_rifle_kickback() -> void:
 		_recoil_pitch += deg_to_rad(2.0)
 		_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 		return
+	elif current_weapon in ["mac10", "tmp", "mp5", "ump45", "p90", "m249"]:
+		if horizontal_speed > 0.0:
+			params = [0.8, 0.3, 0.2, 0.04, 4.0, 2.0, 7.0]
+		elif not on_floor:
+			params = [1.0, 0.45, 0.25, 0.08, 5.0, 3.0, 5.0]
+		elif crouched:
+			params = [0.4, 0.2, 0.15, 0.025, 2.5, 1.5, 8.0]
+		else:
+			params = [0.5, 0.25, 0.18, 0.03, 3.0, 2.0, 8.0]
 	elif current_weapon in ["g3sg1", "sg550"]:
 		# ReGameDLL fixes direction to positive and samples independent vertical/lateral kicks.
 		var kick_up := _rng.randf_range(0.75, 1.75) - rad_to_deg(_recoil_pitch) * 0.25
@@ -1191,6 +1200,10 @@ func _play_deploy_sound() -> void:
 	match current_weapon:
 		"knife":
 			_play_sound("knife_deploy1.wav")
+		"deagle":
+			_play_sound("de_deploy.wav")
+		"elite":
+			_play_sound("elite_deploy.wav")
 		"m4a1":
 			_play_sound("m4a1_deploy.wav")
 		"awp":
@@ -1206,6 +1219,30 @@ func _play_fire_sound() -> void:
 				_play_sound("usp_unsil-1.wav")
 		"glock18":
 			_play_sound("glock18-%d.wav" % _rng.randi_range(1, 2))
+		"p228":
+			_play_sound("p228-1.wav")
+		"deagle":
+			_play_sound("deagle-%d.wav" % _rng.randi_range(1, 2))
+		"fiveseven":
+			_play_sound("fiveseven-1.wav")
+		"elite":
+			_play_sound("elite_fire.wav")
+		"m3":
+			_play_sound("m3-1.wav")
+		"xm1014":
+			_play_sound("xm1014-1.wav")
+		"mac10":
+			_play_sound("mac10-1.wav")
+		"tmp":
+			_play_sound("tmp-%d.wav" % _rng.randi_range(1, 2))
+		"mp5":
+			_play_sound("mp5-1.wav")
+		"ump45":
+			_play_sound("ump45-1.wav")
+		"p90":
+			_play_sound("p90-1.wav")
+		"m249":
+			_play_sound("m249-%d.wav" % _rng.randi_range(1, 2))
 		"ak47":
 			_play_sound("ak47-%d.wav" % _rng.randi_range(1, 2))
 		"m4a1":
@@ -1250,7 +1287,7 @@ func _schedule_reload_audio_events(weapon_name: String, animation_name: String, 
 	var sequence: Dictionary = sequences.get(animation_name, {})
 	var events: Array = sequence.get("events", [])
 	if events.is_empty():
-		push_warning("No original reload audio events for %s/%s." % [weapon_name, animation_name])
+		_play_sound("generic_reload.wav")
 		return
 	_reload_event_schedule = events.duplicate(true)
 	_reload_event_index = 0
