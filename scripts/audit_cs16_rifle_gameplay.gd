@@ -254,7 +254,25 @@ func _run_audit() -> void:
 		_fail("Vent damage modifier does not match ReGameDLL.")
 		return
 
-	print("CS16 rifle gameplay audit passed: original AK-47/M4A1 viewmodels, recoil, spread, movement speeds, ammo, silencer, hitgroups and material penetration.")
+	# Hold primary fire across several process frames: AK-47 must consume more than one round.
+	_reset_rifle(controller, "ak47")
+	damageable.health = 1000.0
+	_aim_at_area(attacker, head)
+	var previous_mouse_mode := Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	controller.set_primary_attack_held(true)
+	if not controller.try_fire():
+		controller.set_primary_attack_held(false)
+		_fail("AK-47 refused the initial held-fire shot.")
+		return
+	await create_timer(0.5).timeout
+	controller.set_primary_attack_held(false)
+	Input.mouse_mode = previous_mouse_mode
+	var held_fire_shots := 30 - int(controller.magazine["ak47"])
+	if held_fire_shots < 3:
+		_fail("AK-47 did not continue firing while primary attack remained held.")
+		return
+	print("CS16 rifle gameplay audit passed: automatic AK-47 held fire, original AK-47/M4A1 viewmodels, recoil, spread, movement speeds, ammo, silencer, hitgroups and material penetration.")
 	attacker.queue_free()
 	target.queue_free()
 	await process_frame

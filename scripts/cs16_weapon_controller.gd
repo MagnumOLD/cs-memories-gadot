@@ -155,6 +155,7 @@ var accuracy := 0.92
 var _last_shot_spread := 0.0
 var _burst_spread := 0.0
 var _m_b_delay_fire := false
+var _primary_attack_held := false
 var _shots_decrease_at := 0.0
 var last_fire_time := -1.0
 var _last_fire_times := {
@@ -235,7 +236,7 @@ func _process(delta: float) -> void:
 	var now := _now()
 	if _scope_resume_at >= 0.0 and now >= _scope_resume_at:
 		_resume_scope_after_shot()
-	if _m_b_delay_fire and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if _m_b_delay_fire and not _primary_attack_held:
 		release_primary_attack()
 	_decrease_rifle_shots(now)
 	_process_reload_audio_events(now)
@@ -246,8 +247,8 @@ func _process(delta: float) -> void:
 		burst_shots_remaining -= 1
 		burst_next_shot_at = now + float(WEAPONS[current_weapon].get("burst_shot_interval", 0.1))
 
-	if bool(WEAPONS[current_weapon].get("automatic", false)) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and now >= next_fire_time:
+	if bool(WEAPONS[current_weapon].get("automatic", false)) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and _primary_attack_held:
+		if now >= next_fire_time:
 			try_fire()
 
 
@@ -1207,7 +1208,14 @@ func _cancel_scope_for_reload() -> void:
 	_update_scope_overlay()
 
 
+func set_primary_attack_held(held: bool) -> void:
+	_primary_attack_held = held
+	if not held:
+		release_primary_attack()
+
+
 func release_primary_attack() -> void:
+	_primary_attack_held = false
 	if not _m_b_delay_fire:
 		return
 	_m_b_delay_fire = false

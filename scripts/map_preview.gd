@@ -140,6 +140,8 @@ func _create_match_and_buy_ui() -> void:
 
 
 func _on_team_selected(team_value: int) -> void:
+	if weapon_controller != null:
+		weapon_controller.set_primary_attack_held(false)
 	if team_value == MATCH_STATE_SCRIPT.Team.SPECTATOR:
 		player.velocity = Vector3.ZERO
 		player.set_physics_process(false)
@@ -508,6 +510,8 @@ func _create_player() -> void:
 func _on_player_died(_source: Node) -> void:
 	if player == null:
 		return
+	if weapon_controller != null:
+		weapon_controller.set_primary_attack_held(false)
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(false)
 	if weapon_controller != null:
@@ -596,9 +600,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event.keycode == KEY_M and buy_menu != null and match_state != null:
 			if match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
+				if weapon_controller != null:
+					weapon_controller.set_primary_attack_held(false)
 				buy_menu.show_team_selection()
 				return
 		if event.keycode == KEY_B and not debug_camera_active and buy_menu != null:
+			if weapon_controller != null:
+				weapon_controller.set_primary_attack_held(false)
 			buy_menu.toggle_buy_menu()
 			return
 		if match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and buy_menu != null:
@@ -676,7 +684,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if weapon_controller != null:
-			weapon_controller.release_primary_attack()
+			weapon_controller.set_primary_attack_held(false)
 		if bomb_controller != null:
 			bomb_controller.release_plant_input()
 
@@ -688,6 +696,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif grenade_controller != null and grenade_controller.has_selected_grenade():
 				grenade_controller.throw_selected()
 			else:
+				weapon_controller.set_primary_attack_held(true)
 				weapon_controller.try_fire()
 			return
 		if event.button_index == MOUSE_BUTTON_RIGHT:
