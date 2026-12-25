@@ -762,11 +762,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_filtered_mouse_motion = mouse_delta
 		var invert_y := -1.0 if main_menu != null and main_menu.get_invert_mouse() else 1.0
 		if debug_camera_active:
-			preview_camera.rotate_y(-mouse_delta.x * 0.0025)
-			preview_camera.rotate_object_local(Vector3.RIGHT, -mouse_delta.y * 0.0025 * invert_y)
-			var debug_rotation := preview_camera.rotation
-			debug_rotation.x = clampf(debug_rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
-			preview_camera.rotation = debug_rotation
+			_rotate_debug_camera(mouse_delta, invert_y)
 		else:
 			var mouse_sensitivity := main_menu.get_mouse_sensitivity() if main_menu != null else 0.0025
 			if weapon_controller != null and weapon_controller.is_scope_enabled() and main_menu != null:
@@ -775,6 +771,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.pitch = clampf(player.pitch - mouse_delta.y * mouse_sensitivity * invert_y,
 					deg_to_rad(-89.0), deg_to_rad(89.0))
 			player_camera.rotation.x = player.pitch + (weapon_controller.get_recoil_pitch() if weapon_controller != null else 0.0)
+
+
+func _rotate_debug_camera(mouse_delta: Vector2, invert_y: float = 1.0) -> void:
+	if preview_camera == null:
+		return
+	preview_camera.rotate_y(-mouse_delta.x * 0.0025)
+	preview_camera.rotate_object_local(Vector3.RIGHT, -mouse_delta.y * 0.0025 * invert_y)
+	var debug_rotation := preview_camera.rotation
+	debug_rotation.x = clampf(debug_rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
+	preview_camera.rotation = debug_rotation
 
 
 func _toggle_debug_camera() -> void:
