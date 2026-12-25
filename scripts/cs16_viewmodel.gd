@@ -53,6 +53,7 @@ func _ready() -> void:
 	# GoldSrc places the viewmodel at the eye origin; do not add guessed offsets.
 	_camera.cull_mask = 1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER
 	position = Vector3(0.0, GOLDSRC_UNIT_SCALE, 0.0)
+	scale = Vector3(-1.0, 1.0, 1.0)
 	rotation = Vector3.ZERO
 	if not set_weapon(weapon_name):
 		push_error("Could not initialize CS 1.6 viewmodel: " + weapon_name)
