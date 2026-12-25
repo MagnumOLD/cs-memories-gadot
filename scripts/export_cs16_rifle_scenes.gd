@@ -28,6 +28,7 @@ func _export_scenes() -> void:
 				return
 			root.add_child(instance)
 			await process_frame
+			_strip_importer_embedded_textures(instance)
 			_set_owner_recursive(instance, instance)
 			var packed := PackedScene.new()
 			var pack_error := packed.pack(instance)
@@ -42,8 +43,33 @@ func _export_scenes() -> void:
 			instance.free()
 			await process_frame
 			print("CS16_RIFLE_SCENE_EXPORTED ", output_path)
-	print("CS16 weapon model scene export passed: 10 original rifle sets plus the original knife, view/play/world scenes.")
+	print("CS16 weapon model scene export passed: 10 original rifle sets plus the original knife, view/play/world scenes; importer texture payloads sanitized for runtime rebinding.")
 	quit(0)
+
+
+func _strip_importer_embedded_textures(node: Node) -> void:
+	# Runtime model textures are rebound from the extracted, audited GoldSrc TGA
+	# files by CS16ModelTextureBinder. The MDL importer can emit empty embedded
+	# PortableCompressedTexture2D resources for malformed/unused source skins;
+	# those resources produce "texture is null" errors when a PackedScene is loaded.
+	# Keep each imported material's non-texture properties, but remove its embedded
+	# albedo texture before the native scene is packed.
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh is ArrayMesh:
+			var clean_mesh := (mesh_instance.mesh as ArrayMesh).duplicate(true) as ArrayMesh
+			for surface_index in range(clean_mesh.get_surface_count()):
+				var source_material := clean_mesh.surface_get_material(surface_index)
+				var clean_material: StandardMaterial3D
+				if source_material is StandardMaterial3D:
+					clean_material = (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+				else:
+					clean_material = StandardMaterial3D.new()
+				clean_material.albedo_texture = null
+				clean_mesh.surface_set_material(surface_index, clean_material)
+			mesh_instance.mesh = clean_mesh
+	for child in node.get_children():
+		_strip_importer_embedded_textures(child)
 
 
 func _set_owner_recursive(node: Node, scene_root: Node) -> void:
