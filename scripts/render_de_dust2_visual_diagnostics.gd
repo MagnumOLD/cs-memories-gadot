@@ -54,10 +54,14 @@ func _emit_capture(label: String, image: Image) -> void:
 	if image == null or image.is_empty():
 		_fail("Viewport capture is empty: " + label)
 		return
-	var jpg := image.save_jpg_to_buffer(0.55)
-	print("VISUAL_CAPTURE_" + label + "_BASE64_BEGIN")
-	print(Marshalls.raw_to_base64(jpg))
-	print("VISUAL_CAPTURE_" + label + "_BASE64_END")
+	var directory := "res://de_dust2-visual-captures"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
+	var output_path := ProjectSettings.globalize_path(directory.path_join(label.to_lower() + ".png"))
+	var error := image.save_png(output_path)
+	if error != OK:
+		_fail("Could not save viewport capture: " + label)
+		return
+	print("de_dust2 visual capture saved: ", output_path)
 
 func _fail(message: String) -> void:
 	push_error("Visual diagnostic failed: " + message)
