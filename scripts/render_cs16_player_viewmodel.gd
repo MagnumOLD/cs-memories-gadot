@@ -22,6 +22,16 @@ func _render() -> void:
 	for _frame in range(35):
 		await process_frame
 
+	# The preview intentionally hides the player until the normal team/model flow completes.
+	var buy_menu := preview.get("buy_menu") as CS16BuyMenu
+	if buy_menu == null:
+		_fail("The live buy/team menu was not created in the preview scene.")
+		return
+	buy_menu.call("_select_team", CS16MatchState.Team.COUNTER_TERRORISTS)
+	buy_menu.call("_select_model", "urban")
+	for _frame in range(12):
+		await process_frame
+
 	var player := preview.find_child("Player", true, false) as CharacterBody3D
 	if player == null:
 		_fail("The live player was not created in the preview scene.")
