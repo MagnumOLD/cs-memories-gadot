@@ -800,6 +800,21 @@ func _begin_rebind(action: StringName) -> void:
 
 
 func _set_key_binding(action: StringName, key_code: int) -> void:
+	var previous_key := _get_key_binding(action)
+	var conflicting_action: StringName = &""
+	for action_name in DEFAULT_KEYS.keys():
+		var candidate := StringName(action_name)
+		if candidate == action:
+			continue
+		if _get_key_binding(candidate) == key_code:
+			conflicting_action = candidate
+			break
+	if not conflicting_action.is_empty():
+		_apply_key_binding(conflicting_action, previous_key)
+	_apply_key_binding(action, key_code)
+
+
+func _apply_key_binding(action: StringName, key_code: int) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action)
 	InputMap.action_erase_events(action)
