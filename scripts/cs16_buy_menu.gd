@@ -314,11 +314,11 @@ func _select_team(team_value: int) -> void:
 	for child in model_list.get_children():
 		model_list.remove_child(child)
 		child.queue_free()
-	var model_names: Array[String] = (
-		["urban", "gsg9", "sas", "gign"]
-		if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS
-		else ["terror", "leet", "arctic", "guerilla"]
-	)
+	var model_names := PackedStringArray()
+	if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS:
+		model_names = PackedStringArray(["urban", "gsg9", "sas", "gign"])
+	else:
+		model_names = PackedStringArray(["terror", "leet", "arctic", "guerilla"])
 	for index in range(model_names.size()):
 		var model_name := model_names[index]
 		var model_button := Button.new()
