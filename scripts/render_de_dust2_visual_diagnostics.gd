@@ -62,6 +62,10 @@ func _emit_capture(label: String, image: Image) -> void:
 		_fail("Could not save viewport capture: " + label)
 		return
 	print("de_dust2 visual capture saved: ", output_path)
+	var capture_token := label.to_upper()
+	print("VISUAL_CAPTURE_%s_BASE64_BEGIN" % capture_token)
+	print(Marshalls.raw_to_base64(image.save_png_to_buffer()))
+	print("VISUAL_CAPTURE_%s_BASE64_END" % capture_token)
 
 func _fail(message: String) -> void:
 	push_error("Visual diagnostic failed: " + message)
