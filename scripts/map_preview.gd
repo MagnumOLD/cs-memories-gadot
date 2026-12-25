@@ -591,25 +591,37 @@ func _ensure_key_action(action: StringName, keycode: int) -> void:
 	InputMap.action_add_event(action, event)
 
 
+func _is_action_pressed(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
+	if InputMap.has_action(action_name):
+		return event.is_action_pressed(action_name)
+	return event is InputEventKey and event.keycode == default_keycode and event.pressed
+
+
+func _is_action_released(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
+	if InputMap.has_action(action_name):
+		return event.is_action_released(action_name)
+	return event is InputEventKey and event.keycode == default_keycode and not event.pressed
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.is_action_pressed("cs_scoreboard"):
+	if event is InputEventKey and _is_action_pressed(event, "cs_scoreboard", KEY_TAB):
 		if radio_controller == null or not radio_controller.is_menu_open():
 			if buy_menu != null:
 				buy_menu.set_scoreboard_visible(true)
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.is_action_released("cs_scoreboard"):
+	if event is InputEventKey and _is_action_released(event, "cs_scoreboard", KEY_TAB):
 		if buy_menu != null:
 			buy_menu.set_scoreboard_visible(false)
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if radio_controller != null and radio_controller.is_menu_open():
-			if event.is_action_pressed("cs_radio_menu1"):
+			if _is_action_pressed(event, "cs_radio_menu1", KEY_Z):
 				radio_controller.close_menu()
-			elif event.is_action_pressed("cs_radio_menu2"):
+			elif _is_action_pressed(event, "cs_radio_menu2", KEY_X):
 				radio_controller.open_menu(2)
-			elif event.is_action_pressed("cs_radio_menu3"):
+			elif _is_action_pressed(event, "cs_radio_menu3", KEY_C):
 				radio_controller.open_menu(3)
 			else:
 				radio_controller.handle_menu_key(event.keycode)
@@ -617,13 +629,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if buy_menu != null and buy_menu.handle_selection_key(event.keycode):
 			return
 		if not debug_camera_active and _is_player_alive() and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu) and radio_controller != null:
-			if event.is_action_pressed("cs_radio_menu1"):
+			if _is_action_pressed(event, "cs_radio_menu1", KEY_Z):
 				radio_controller.toggle_menu()
 				return
-			if event.is_action_pressed("cs_radio_menu2"):
+			if _is_action_pressed(event, "cs_radio_menu2", KEY_X):
 				radio_controller.open_menu(2)
 				return
-			if event.is_action_pressed("cs_radio_menu3"):
+			if _is_action_pressed(event, "cs_radio_menu3", KEY_C):
 				radio_controller.open_menu(3)
 				return
 		if event.keycode == KEY_ESCAPE:
@@ -638,13 +650,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 			return
-		if event.is_action_pressed("cs_team_menu") and buy_menu != null and match_state != null:
+		if _is_action_pressed(event, "cs_team_menu", KEY_M) and buy_menu != null and match_state != null:
 			if match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 				if weapon_controller != null:
 					weapon_controller.set_primary_attack_held(false)
 				buy_menu.show_team_selection()
 				return
-		if event.is_action_pressed("cs_buy_menu") and not debug_camera_active and buy_menu != null:
+		if _is_action_pressed(event, "cs_buy_menu", KEY_B) and not debug_camera_active and buy_menu != null:
 			if weapon_controller != null:
 				weapon_controller.set_primary_attack_held(false)
 			buy_menu.toggle_buy_menu()
@@ -660,34 +672,34 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_debug_camera()
 			return
 		if not debug_camera_active and _is_player_alive() and weapon_controller != null and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu):
-			if event.is_action_pressed("cs_use"):
+			if _is_action_pressed(event, "cs_use", KEY_E):
 				if bomb_controller != null and bomb_controller.try_interact():
 					return
 				if weapon_controller.try_pickup_nearby():
 					return
 				_try_pickup_world_items()
 				return
-			if event.is_action_pressed("cs_drop"):
+			if _is_action_pressed(event, "cs_drop", KEY_G):
 				weapon_controller.drop_current_weapon()
 				return
-			if (event.is_action_pressed("cs_cycle_grenade") or event.is_action_pressed("cs_slot4")) and grenade_controller != null:
+			if (_is_action_pressed(event, "cs_cycle_grenade", KEY_V) or _is_action_pressed(event, "cs_slot4", KEY_4)) and grenade_controller != null:
 				if not grenade_controller.cycle_grenade():
 					print("No grenades in inventory.")
 				return
-			if event.is_action_pressed("cs_toggle_c4") and bomb_controller != null:
+			if _is_action_pressed(event, "cs_toggle_c4", KEY_5) and bomb_controller != null:
 				if not bomb_controller.toggle_selection():
 					print("C4 is not in your inventory.")
 				return
-			if event.is_action_pressed("cs_reload"):
+			if _is_action_pressed(event, "cs_reload", KEY_R):
 				weapon_controller.try_reload()
 				return
-			if event.is_action_pressed("cs_slot1"):
+			if _is_action_pressed(event, "cs_slot1", KEY_1):
 				weapon_controller.switch_to_slot(1)
 				return
-			if event.is_action_pressed("cs_slot2"):
+			if _is_action_pressed(event, "cs_slot2", KEY_2):
 				weapon_controller.switch_to_slot(2)
 				return
-			if event.is_action_pressed("cs_slot3"):
+			if _is_action_pressed(event, "cs_slot3", KEY_3):
 				weapon_controller.switch_to_slot(3)
 				return
 
