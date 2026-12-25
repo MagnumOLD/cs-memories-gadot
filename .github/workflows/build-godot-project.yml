@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "maps/imported/de_dust_2_roof_work.tscn"
+      - "maps/imported/de_dust_2_roof_sun_work.tscn"
       - "maps/imported/de_dust2_original_import.scn"
       - "maps/imported/csg_polygon_3d_7.gd"
       - "materials/roofs/**"
       - "scripts/**"
+      - "shaders/**"
       - "models/items/**"
       - "data/**"
       - "docs/**"
@@ -93,6 +95,10 @@ jobs:
               raise SystemExit("The playable preview does not load the canonical binary authored map")
           if not Path("maps/imported/de_dust2_original_import.scn").is_file():
               raise SystemExit("The original imported map reference was not preserved")
+          if Path("maps/imported/de_dust_2_roof_sun_work.tscn").is_file():
+              print("Sun-aware authored map derivative is present and will be used for binary export.")
+          else:
+              print("Sun-aware derivative is not generated yet; export script will use the preserved source scene.")
           if not Path("scripts/export_de_dust2_binary.gd").is_file():
               raise SystemExit("The authored-map binary export script is missing")
 
