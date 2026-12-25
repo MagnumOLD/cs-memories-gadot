@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: read
+  actions: write
   contents: write
 
 concurrency:
@@ -125,12 +125,25 @@ jobs:
             echo "The sun-share rebuild reported a script or resource error."
             exit 1
           fi
+          set +e
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd 2>&1 | tee map-export.log
+          export_status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$export_status" -ne 0 && "$export_status" -ne 139 ]]; then
+            exit "$export_status"
+          fi
+          grep -q 'Authored de_dust2 binary export passed' map-export.log
+          test -s maps/imported/de_dust2.scn
+          if grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' map-export.log; then
+            echo "The canonical de_dust2 binary export reported an error."
+            exit 1
+          fi
 
       - name: Commit sun-aware authored scene to main
         shell: bash
         run: |
           set -euo pipefail
-          git add maps/imported/de_dust_2_roof_sun_work.tscn
+          git add maps/imported/de_dust_2_roof_sun_work.tscn maps/imported/de_dust2.scn
           if git diff --cached --quiet; then
             echo "Sun-aware authored scene is already up to date."
             exit 0
@@ -144,3 +157,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "maps: bake de_dust2 sun-share data for dynamic shadows"
           git push origin HEAD:main
+
+      - name: Dispatch project validation and Windows portable build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run build-godot-project.yml --repo "$GITHUB_REPOSITORY" --ref main
+          gh workflow run validate-player-prototype.yml --repo "$GITHUB_REPOSITORY" --ref main
+          gh workflow run build-windows-portable.yml --repo "$GITHUB_REPOSITORY" --ref main
