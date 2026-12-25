@@ -47,6 +47,9 @@ var hud_weapon_label: Label
 var hud_ammo_label: Label
 var hud_round_label: Label
 var hud_objective_label: Label
+var hud_left_panel: PanelContainer
+var hud_right_panel: PanelContainer
+var hud_top_panel: PanelContainer
 var fps_label: Label
 var crosshair_root: Control
 var crosshair_segments: Array[ColorRect] = []
@@ -298,16 +301,16 @@ func _build_ui() -> void:
 
 
 func _build_classic_hud(parent: Control) -> void:
-	var left_panel := _make_hud_panel("ClassicHUDLeft")
-	left_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	left_panel.offset_left = 14.0
-	left_panel.offset_top = -76.0
-	left_panel.offset_right = 338.0
-	left_panel.offset_bottom = -14.0
-	parent.add_child(left_panel)
+	hud_left_panel = _make_hud_panel("ClassicHUDLeft")
+	hud_left_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	hud_left_panel.offset_left = 14.0
+	hud_left_panel.offset_top = -76.0
+	hud_left_panel.offset_right = 338.0
+	hud_left_panel.offset_bottom = -14.0
+	parent.add_child(hud_left_panel)
 	var left_box := VBoxContainer.new()
 	left_box.add_theme_constant_override("separation", 3)
-	left_panel.add_child(left_box)
+	hud_left_panel.add_child(left_box)
 	var vitals := HBoxContainer.new()
 	vitals.add_theme_constant_override("separation", 18)
 	left_box.add_child(vitals)
@@ -321,16 +324,16 @@ func _build_classic_hud(parent: Control) -> void:
 	hud_money_label.name = "HUDMoney"
 	left_box.add_child(hud_money_label)
 
-	var right_panel := _make_hud_panel("ClassicHUDRight")
-	right_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	right_panel.offset_left = -330.0
-	right_panel.offset_top = -76.0
-	right_panel.offset_right = -14.0
-	right_panel.offset_bottom = -14.0
-	parent.add_child(right_panel)
+	hud_right_panel = _make_hud_panel("ClassicHUDRight")
+	hud_right_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	hud_right_panel.offset_left = -330.0
+	hud_right_panel.offset_top = -76.0
+	hud_right_panel.offset_right = -14.0
+	hud_right_panel.offset_bottom = -14.0
+	parent.add_child(hud_right_panel)
 	var right_box := VBoxContainer.new()
 	right_box.add_theme_constant_override("separation", 3)
-	right_panel.add_child(right_box)
+	hud_right_panel.add_child(right_box)
 	hud_weapon_label = _make_hud_label("USP", Color(0.90, 0.86, 0.72), 15)
 	hud_weapon_label.name = "HUDWeapon"
 	hud_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -340,17 +343,17 @@ func _build_classic_hud(parent: Control) -> void:
 	hud_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right_box.add_child(hud_ammo_label)
 
-	var top_panel := _make_hud_panel("ClassicHUDRound")
-	top_panel.anchor_left = 0.5
-	top_panel.anchor_right = 0.5
-	top_panel.offset_left = -190.0
-	top_panel.offset_top = 12.0
-	top_panel.offset_right = 190.0
-	top_panel.offset_bottom = 68.0
-	parent.add_child(top_panel)
+	hud_top_panel = _make_hud_panel("ClassicHUDRound")
+	hud_top_panel.anchor_left = 0.5
+	hud_top_panel.anchor_right = 0.5
+	hud_top_panel.offset_left = -190.0
+	hud_top_panel.offset_top = 12.0
+	hud_top_panel.offset_right = 190.0
+	hud_top_panel.offset_bottom = 68.0
+	parent.add_child(hud_top_panel)
 	var top_box := VBoxContainer.new()
 	top_box.add_theme_constant_override("separation", 2)
-	top_panel.add_child(top_box)
+	hud_top_panel.add_child(top_box)
 	hud_round_label = _make_hud_label("ROUND 1  ·  115 SEC", Color(0.92, 0.88, 0.75), 15)
 	hud_round_label.name = "HUDRound"
 	hud_round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -392,9 +395,16 @@ func _make_hud_label(value: String, tint: Color, font_size: int) -> Label:
 
 func set_gameplay_overlay_visible(enabled: bool) -> void:
 	gameplay_overlay_enabled = enabled
+	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
+	if hud_left_panel != null:
+		hud_left_panel.visible = enabled and playable_team
+	if hud_right_panel != null:
+		hud_right_panel.visible = enabled and playable_team
+	if hud_top_panel != null:
+		hud_top_panel.visible = enabled and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE
 	for hud_control in [hud_health_label, hud_armor_label, hud_money_label, hud_weapon_label, hud_ammo_label, hud_round_label, hud_objective_label]:
 		if hud_control != null:
-			hud_control.visible = enabled and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
+			hud_control.visible = enabled and playable_team
 	_update_crosshair()
 
 
@@ -419,6 +429,9 @@ func _process(_delta: float) -> void:
 		return
 	if match_state.team in [MATCH_STATE_SCRIPT.Team.NONE, MATCH_STATE_SCRIPT.Team.SPECTATOR]:
 		hud_label.text = "SPECTATING" if match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR else ""
+		hud_left_panel.visible = false
+		hud_right_panel.visible = false
+		hud_top_panel.visible = gameplay_overlay_enabled and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR
 		for hud_control in [hud_health_label, hud_armor_label, hud_money_label, hud_weapon_label, hud_ammo_label, hud_round_label, hud_objective_label]:
 			hud_control.visible = gameplay_overlay_enabled and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR and hud_control == hud_round_label
 		if match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR:
@@ -438,6 +451,9 @@ func _process(_delta: float) -> void:
 			hud_label.text += "\\n" + bomb_controller.get_hud_text()
 		if round_controller != null:
 			hud_label.text += "\\n" + round_controller.get_hud_text()
+		hud_left_panel.visible = gameplay_overlay_enabled
+		hud_right_panel.visible = gameplay_overlay_enabled
+		hud_top_panel.visible = gameplay_overlay_enabled
 		for hud_control in [hud_health_label, hud_armor_label, hud_money_label, hud_weapon_label, hud_ammo_label, hud_round_label, hud_objective_label]:
 			hud_control.visible = gameplay_overlay_enabled
 		hud_health_label.text = "HEALTH  %03d" % health
