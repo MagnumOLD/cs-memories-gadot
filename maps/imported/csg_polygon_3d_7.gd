@@ -15,6 +15,14 @@ const UNFINISHED_ROOF_NAMES: Array[StringName] = [
 ]
 
 func _ready() -> void:
+	var roofs_root := get_parent()
+	if roofs_root != null:
+		for child in roofs_root.get_children():
+			if child is MeshInstance3D and (child as MeshInstance3D).mesh == null:
+				# The authored roof scene contains one empty importer placeholder.
+				# It has no geometry and no material; remove it before the first render frame.
+				roofs_root.remove_child(child)
+				child.free()
 	await get_tree().process_frame
 	_apply_roof_visibility()
 
