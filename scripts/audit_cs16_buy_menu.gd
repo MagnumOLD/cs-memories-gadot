@@ -77,7 +77,9 @@ func _run_audit() -> void:
 	preview.add_child(audit_t1)
 	preview.add_child(audit_t2)
 	preview.add_child(audit_ct)
-	menu.call("_select_auto_team")
+	if not bool(menu.call("handle_selection_key", KEY_5)):
+		_fail("The 5 key did not activate Auto Select from the team menu.")
+		return
 	if int(menu.get("pending_team")) != CS16MatchState.Team.COUNTER_TERRORISTS or not (menu.get("model_panel") as Control).visible:
 		_fail("Auto Select did not choose the smaller team and open its model selection.")
 		return
