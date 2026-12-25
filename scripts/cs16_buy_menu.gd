@@ -52,6 +52,7 @@ var hud_right_panel: PanelContainer
 var hud_top_panel: PanelContainer
 var fps_label: Label
 var scoreboard: CS16Scoreboard
+var radar: CS16Radar
 var crosshair_root: Control
 var crosshair_segments: Array[ColorRect] = []
 var fps_visible := true
@@ -155,10 +156,15 @@ func _build_ui() -> void:
 	hud_label.visible = false
 	full_rect.add_child(hud_label)
 	_build_classic_hud(full_rect)
+	radar = CS16Radar.new()
+	radar.name = "ClassicRadar"
+	full_rect.add_child(radar)
+	var map_root := get_tree().current_scene.find_child("de_dust2", true, false) as Node3D
+	radar.configure(map_root, player, bomb_controller)
 	scoreboard = CS16Scoreboard.new()
 	scoreboard.name = "ClassicScoreboard"
 	full_rect.add_child(scoreboard)
-	scoreboard.configure(match_state, damageable, round_controller)
+	scoreboard.configure(match_state, damageable, round_controller, bomb_controller)
 	fps_label = Label.new()
 	fps_label.name = "FPSCounter"
 	fps_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -405,6 +411,9 @@ func set_scoreboard_visible(enabled: bool) -> void:
 		return
 	var can_show := enabled and gameplay_overlay_enabled and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and not visible_menu and not team_panel.visible and not model_panel.visible
 	scoreboard.set_held(can_show)
+	if radar != null:
+		var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
+		radar.visible = gameplay_overlay_enabled and playable_team and not scoreboard.visible
 	_update_crosshair()
 
 
@@ -421,6 +430,8 @@ func set_gameplay_overlay_visible(enabled: bool) -> void:
 	if not enabled and scoreboard != null:
 		scoreboard.set_held(false)
 	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
+	if radar != null:
+		radar.visible = enabled and playable_team and (scoreboard == null or not scoreboard.visible)
 	if hud_left_panel != null:
 		hud_left_panel.visible = enabled and playable_team
 	if hud_right_panel != null:

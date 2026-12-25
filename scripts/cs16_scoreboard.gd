@@ -5,6 +5,7 @@ class_name CS16Scoreboard
 var match_state: CS16MatchState
 var damageable: CS16Damageable
 var round_controller: CS16RoundController
+var bomb_controller: CS16BombController
 var _refresh_elapsed := 0.0
 var _score_label: Label
 var _round_label: Label
@@ -19,10 +20,11 @@ func _ready() -> void:
 	_build_layout()
 
 
-func configure(state: CS16MatchState, player_damageable: CS16Damageable, rounds: CS16RoundController) -> void:
+func configure(state: CS16MatchState, player_damageable: CS16Damageable, rounds: CS16RoundController, bomb: CS16BombController = null) -> void:
 	match_state = state
 	damageable = player_damageable
 	round_controller = rounds
+	bomb_controller = bomb
 	_refresh()
 
 
@@ -137,8 +139,16 @@ func _refresh() -> void:
 			row[3].text = str(match_state.player_score)
 			row[4].text = str(match_state.player_ping)
 			row[5].text = "ALIVE" if damageable == null or damageable.health > 0.0 else "DEAD"
+			if bomb_controller != null and bomb_controller.has_bomb and match_state.team == CS16MatchState.Team.TERRORISTS:
+				row[5].text += " / C4"
 			row[0].modulate = Color(0.95, 0.95, 0.95)
 		else:
 			for cell in row:
 				cell.text = "—"
 				cell.modulate = Color(0.55, 0.58, 0.62)
+	_round_label.text = round_controller.get_hud_text() if round_controller != null else ""
+	if bomb_controller != null:
+		if bomb_controller.bomb_state == CS16BombController.BombState.PLANTED:
+			_round_label.text = "BOMB PLANTED  ·  SITE " + bomb_controller.current_bomb_site
+		elif bomb_controller.bomb_state == CS16BombController.BombState.DEFUSING:
+			_round_label.text = "BOMB BEING DEFUSED"

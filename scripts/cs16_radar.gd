@@ -1,0 +1,176 @@
+extends Control
+class_name CS16Radar
+## One-time top-down capture of de_dust2 with live player and planted-C4 markers.
+
+const MAP_VISUAL_LAYER := 2
+const RADAR_PIXELS := 180
+
+var map_root: Node3D
+var player: Node3D
+var bomb_controller: CS16BombController
+var map_bounds := AABB()
+var player_marker: Polygon2D
+var bomb_marker: Polygon2D
+var _subviewport: SubViewport
+var _camera: Camera3D
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	offset_left = 14.0
+	offset_top = 14.0
+	offset_right = 204.0
+	offset_bottom = 204.0
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_layout()
+
+
+func configure(world_root: Node3D, controlled_player: Node3D, bomb: CS16BombController) -> void:
+	map_root = world_root
+	player = controlled_player
+	bomb_controller = bomb
+	map_bounds = _compute_map_bounds(map_root)
+	_configure_camera()
+	update_marker()
+
+
+func update_marker() -> void:
+	if player_marker == null:
+		return
+	player_marker.visible = player != null and player.visible
+	if player_marker.visible:
+		player_marker.position = _world_to_radar(player.global_position)
+		player_marker.rotation = -player.rotation.y
+		player_marker.color = Color(1.0, 0.78, 0.28) if bomb_controller != null and bomb_controller.has_bomb else Color(0.7, 1.0, 0.55)
+	bomb_marker.visible = bomb_controller != null and bomb_controller.bomb_state == CS16BombController.BombState.PLANTED
+	if bomb_marker.visible:
+		bomb_marker.position = _world_to_radar(bomb_controller.planted_position)
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		update_marker()
+
+
+func _build_layout() -> void:
+	var panel := PanelContainer.new()
+	panel.name = "RadarPanel"
+	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.025, 0.035, 0.045, 0.94)
+	panel_style.border_color = Color(0.48, 0.52, 0.56, 0.85)
+	panel_style.set_border_width_all(1)
+	panel_style.set_content_margin_all(2.0)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	add_child(panel)
+
+	var content := Control.new()
+	content.custom_minimum_size = Vector2(RADAR_PIXELS, RADAR_PIXELS)
+	panel.add_child(content)
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.set_anchors_preset(Control.PRESET_FULL_RECT)
+	viewport_container.stretch = true
+	viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(viewport_container)
+
+	_subviewport = SubViewport.new()
+	_subviewport.size = Vector2i(RADAR_PIXELS, RADAR_PIXELS)
+	_subviewport.world_3d = get_viewport().world_3d
+	_subviewport.transparent_bg = false
+	_subviewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
+	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport_container.add_child(_subviewport)
+
+	_camera = Camera3D.new()
+	_camera.name = "RadarTopDownCamera"
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_camera.cull_mask = 1 << (MAP_VISUAL_LAYER - 1)
+	_camera.near = 0.1
+	var radar_environment := Environment.new()
+	radar_environment.background_mode = Environment.BG_COLOR
+	radar_environment.background_color = Color(0.07, 0.08, 0.09)
+	radar_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	radar_environment.ambient_light_color = Color(0.72, 0.72, 0.72)
+	radar_environment.ambient_light_energy = 1.0
+	_camera.environment = radar_environment
+	_subviewport.add_child(_camera)
+	_camera.current = true
+
+	player_marker = Polygon2D.new()
+	player_marker.name = "RadarPlayerMarker"
+	player_marker.polygon = PackedVector2Array([Vector2(0.0, -7.0), Vector2(-5.0, 5.0), Vector2(5.0, 5.0)])
+	player_marker.color = Color(0.7, 1.0, 0.55)
+	player_marker.z_index = 10
+	content.add_child(player_marker)
+
+	bomb_marker = Polygon2D.new()
+	bomb_marker.name = "RadarBombMarker"
+	bomb_marker.polygon = PackedVector2Array([
+		Vector2(0.0, -5.0), Vector2(3.5, -3.5), Vector2(5.0, 0.0),
+		Vector2(3.5, 3.5), Vector2(0.0, 5.0), Vector2(-3.5, 3.5),
+		Vector2(-5.0, 0.0), Vector2(-3.5, -3.5),
+	])
+	bomb_marker.color = Color(1.0, 0.28, 0.2)
+	bomb_marker.z_index = 11
+	bomb_marker.visible = false
+	content.add_child(bomb_marker)
+
+
+func _configure_camera() -> void:
+	if _camera == null:
+		return
+	var center := map_bounds.position + map_bounds.size * 0.5
+	var map_size := maxf(map_bounds.size.x, map_bounds.size.z)
+	if map_size < 1.0:
+		map_size = 1800.0
+	_camera.size = map_size * 1.08
+	_camera.position = Vector3(center.x, map_bounds.position.y + map_bounds.size.y + map_size, center.z)
+	_camera.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	_camera.far = map_size * 5.0
+	call_deferred("_freeze_capture")
+
+
+func _freeze_capture() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if _subviewport != null:
+		_subviewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
+func _compute_map_bounds(root: Node3D) -> AABB:
+	if root == null:
+		return AABB(Vector3(-900.0, -100.0, -900.0), Vector3(1800.0, 300.0, 1800.0))
+	var bounds := AABB()
+	var has_bounds := false
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current is VisualInstance3D:
+			var visual := current as VisualInstance3D
+			var local_aabb: AABB = visual.get_aabb()
+			if local_aabb.size.length_squared() > 0.0001:
+				var min_corner := local_aabb.position
+				var max_corner := local_aabb.position + local_aabb.size
+				for x in [min_corner.x, max_corner.x]:
+					for y in [min_corner.y, max_corner.y]:
+						for z in [min_corner.z, max_corner.z]:
+							var world_point: Vector3 = visual.global_transform * Vector3(x, y, z)
+							if not has_bounds:
+								bounds = AABB(world_point, Vector3.ZERO)
+								has_bounds = true
+							else:
+								bounds = bounds.expand(world_point)
+		for child in current.get_children():
+			pending.append(child)
+	if not has_bounds or bounds.size.x < 1.0 or bounds.size.z < 1.0:
+		return AABB(Vector3(-900.0, -100.0, -900.0), Vector3(1800.0, 300.0, 1800.0))
+	return bounds
+
+
+func _world_to_radar(world_position: Vector3) -> Vector2:
+	var width := maxf(map_bounds.size.x, 1.0)
+	var depth := maxf(map_bounds.size.z, 1.0)
+	var x := clampf((world_position.x - map_bounds.position.x) / width, 0.0, 1.0)
+	var y := clampf((map_bounds.position.z + depth - world_position.z) / depth, 0.0, 1.0)
+	return Vector2(x * RADAR_PIXELS, y * RADAR_PIXELS)
