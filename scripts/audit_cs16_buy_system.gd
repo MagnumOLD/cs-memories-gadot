@@ -104,7 +104,7 @@ func _run_audit() -> void:
 		return
 	controller.set_starting_weapon("usp")
 	controller.reserve["usp"] = 0
-	if purchases.get_price("secondary_ammo", controller, damageable) != 20 or not purchases.purchase("secondary_ammo", state.team, state, controller, damageable) or controller.reserve["usp"] != 24:
+	if purchases.get_price("secondary_ammo", controller, damageable) != 20 or not purchases.purchase("secondary_ammo", state.team, state, controller, damageable) or controller.reserve["usp"] != 100:
 		_fail("Secondary ammunition purchase failed, did not refill the owned pistol or used an incorrect price.")
 		return
 	purchases.set_buy_zone(MATCH_STATE.Team.TERRORISTS, true)
