@@ -1,6 +1,8 @@
 extends SceneTree
 ## Verifies native Godot scenes generated from original CS 1.6 weapon MDLs.
 
+const MODEL_TEXTURE_BINDER = preload("res://scripts/cs16_model_texture_binder.gd")
+
 const PISTOLS := {
 	"glock18": {
 		"viewmodel": {"path": "res://models/weapons/glock18/viewmodel.scn", "bones": 41, "animations": 13},
@@ -111,6 +113,9 @@ func _audit_weapon(weapon_name: String, specs: Dictionary, _expected_names: Dict
 			return "Imported model root is not Node3D: " + String(spec.path)
 		get_root().add_child(instance)
 		await process_frame
+		var bound_surface_count := MODEL_TEXTURE_BINDER.apply(instance, weapon_name, role)
+		if bound_surface_count <= 0:
+			return "%s %s has no bound original GoldSrc textures" % [weapon_name, role]
 
 		var skeleton := _find_skeleton(instance)
 		var animation_player := _find_animation_player(instance)
