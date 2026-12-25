@@ -113,6 +113,9 @@ func _audit_weapon(weapon_name: String, specs: Dictionary, _expected_names: Dict
 			return "Imported model root is not Node3D: " + String(spec.path)
 		get_root().add_child(instance)
 		await process_frame
+		var embedded_texture_count := _count_embedded_albedo_textures(instance)
+		if embedded_texture_count > 0:
+			return "%s %s still carries %d importer-embedded albedo textures; runtime scenes must rely on the audited external texture binder." % [weapon_name, role, embedded_texture_count]
 		var bound_surface_count := MODEL_TEXTURE_BINDER.apply(instance, weapon_name, role)
 		if bound_surface_count <= 0:
 			return "%s %s has no bound original GoldSrc textures" % [weapon_name, role]
@@ -162,6 +165,20 @@ func _audit_weapon(weapon_name: String, specs: Dictionary, _expected_names: Dict
 		await process_frame
 	report.weapons[weapon_name] = weapon_report
 	return ""
+
+
+func _count_embedded_albedo_textures(node: Node) -> int:
+	var count := 0
+	if node is MeshInstance3D:
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.mesh != null:
+			for surface_index in range(mesh_node.mesh.get_surface_count()):
+				var material := mesh_node.get_active_material(surface_index)
+				if material is BaseMaterial3D and (material as BaseMaterial3D).albedo_texture != null:
+					count += 1
+	for child in node.get_children():
+		count += _count_embedded_albedo_textures(child)
+	return count
 
 
 func _load_json(path: String) -> Dictionary:
