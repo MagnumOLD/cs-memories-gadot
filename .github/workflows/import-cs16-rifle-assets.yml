@@ -97,7 +97,7 @@ jobs:
             exit 1
           fi
           grep -q 'Finalizing Asset Import' rifle-mdl-import.log
-          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 glock18 usp knife; do
+          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 m249 knife; do
             find .godot/imported -type f -name "v_${weapon}.mdl-*.scn" -print -quit | grep -q .
             find .godot/imported -type f -name "p_${weapon}.mdl-*.scn" -print -quit | grep -q .
             find .godot/imported -type f -name "w_${weapon}.mdl-*.scn" -print -quit | grep -q .
@@ -136,7 +136,7 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/import_cs16_rifle_assets.py incoming/hl.zip --root /tmp/cs16-rifle-source-check
-          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 knife; do
+          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 m249 knife; do
             for role in v p w; do
               cmp "models/weapons/$weapon/${role}_$weapon.mdl" "/tmp/cs16-rifle-source-check/models/weapons/$weapon/${role}_$weapon.mdl"
             done

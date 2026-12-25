@@ -12,8 +12,12 @@ import struct
 import zipfile
 from pathlib import Path
 
-PISTOLS = ("glock18", "usp")
+PISTOLS = ("glock18", "usp", "p228", "deagle", "fiveseven", "elite")
+SHOTGUNS = ("m3", "xm1014")
+SMGS = ("mac10", "tmp", "mp5", "ump45", "p90")
 RIFLES = ("ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550")
+MACHINE_GUNS = ("m249",)
+FIREARMS = (*PISTOLS, *SHOTGUNS, *SMGS, *RIFLES, *MACHINE_GUNS)
 ROLES = {"v": "viewmodel", "p": "playermodel", "w": "worldmodel"}
 KNIFE_ROLES = {"v": "viewmodel", "p": "playermodel", "w": "worldmodel"}
 EFFECT_SPRITES = tuple(f"muzzleflash{i}.spr" for i in range(1, 5)) + tuple(f"wall_puff{i}.spr" for i in range(1, 5))
@@ -289,7 +293,7 @@ def main() -> int:
         "additional_sounds": [],
     }
 
-    for weapon in (*PISTOLS, *RIFLES):
+    for weapon in FIREARMS:
         models = {}
         for role, role_name in ROLES.items():
             filename = f"{role}_{weapon}.mdl"
@@ -452,7 +456,7 @@ def main() -> int:
 
     report_path = root / "data" / "cs16_rifle_source_audit.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Imported {len(RIFLES)} original rifle sets plus the original knife, {len(report['sounds'])} weapon WAV files, {len(report['effect_sprites'])} effect sprites and {len(report['decal_textures'])} bullet decals.")
+    print(f"Imported {len(FIREARMS)} original firearm sets plus the original knife, {len(report['sounds'])} weapon WAV files, {len(report['effect_sprites'])} effect sprites and {len(report['decal_textures'])} bullet decals.")
     print(f"Source audit: {report_path.relative_to(root)}")
     return 0
 
