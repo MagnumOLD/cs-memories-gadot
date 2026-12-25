@@ -160,7 +160,7 @@ image = SubResource("Image_e0rx4")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_steyw"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_byrpf")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -200,7 +200,7 @@ image = SubResource("Image_dcjb7")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6b0p6"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_hf3lj")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -240,7 +240,7 @@ image = SubResource("Image_mj5gw")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cfwgt"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_nw7ye")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -280,7 +280,7 @@ image = SubResource("Image_iwpcl")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_05vn1"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_tpqtj")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -362,7 +362,7 @@ image = SubResource("Image_qtu7y")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_m2k6o"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_2vlcc")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -416,7 +416,7 @@ image = SubResource("Image_wd216")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6hjfe"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_5ko6b")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -470,7 +470,7 @@ image = SubResource("Image_l72ny")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mpjjb"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ndjh0")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -538,7 +538,7 @@ image = SubResource("Image_yy41e")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_f7g5p"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_xrevj")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -592,7 +592,7 @@ image = SubResource("Image_wulfo")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mu21t"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_h4r2l")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -660,7 +660,7 @@ image = SubResource("Image_jcfrq")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bccd1"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ugahw")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -700,7 +700,7 @@ image = SubResource("Image_h8wnm")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_m8dr1"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_kv10e")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -740,7 +740,7 @@ image = SubResource("Image_237lu")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_csijr"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_46me6")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -836,7 +836,7 @@ image = SubResource("Image_k0qow")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_qitmi"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_oe8ei")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -932,7 +932,7 @@ image = SubResource("Image_k1ijg")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_j504h"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_bbfed")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1014,7 +1014,7 @@ image = SubResource("Image_e7td5")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_swf2u"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_h7tyo")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1054,7 +1054,7 @@ image = SubResource("Image_iw8wu")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_u0ter"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_47mb1")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1136,7 +1136,7 @@ image = SubResource("Image_32b1x")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4alia"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qr2ws")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1246,7 +1246,7 @@ image = SubResource("Image_pxpb5")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_elec1"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_5ef2q")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1342,7 +1342,7 @@ image = SubResource("Image_61fl4")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_x0j83"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_1s5b1")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1382,7 +1382,7 @@ image = SubResource("Image_6nx5u")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_0yqr0"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qs8ov")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1534,7 +1534,7 @@ image = SubResource("Image_lm7dc")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_y0a31"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_8eees")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1574,7 +1574,7 @@ image = SubResource("Image_gyw8d")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_i54gx"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_4lva5")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1642,7 +1642,7 @@ image = SubResource("Image_bi8qg")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g2ysm"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_8lsbp")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1794,7 +1794,7 @@ image = SubResource("Image_coi21")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4uqlx"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_aov2b")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -1890,7 +1890,7 @@ image = SubResource("Image_jgark")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_urjqx"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ad8r6")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -2070,7 +2070,7 @@ image = SubResource("Image_2ca5y")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_h10ds"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_pecno")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -2656,7 +2656,7 @@ image = SubResource("Image_dyind")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_y2uoj"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ieehn")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -3172,7 +3172,7 @@ image = SubResource("Image_ykeb8")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_uey8q"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_7igf0")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -3394,7 +3394,7 @@ image = SubResource("Image_q6f6a")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mjc6d"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_el2uf")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -3868,7 +3868,7 @@ image = SubResource("Image_r3o0j")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_m0x14"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_tqbpf")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5028,7 +5028,7 @@ image = SubResource("Image_quegu")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1t1q7"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_u3o5r")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_svkb3")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5151,7 +5151,7 @@ image = SubResource("Image_h4cc1")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_eirv4"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_2t8rg")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_olrss")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5179,7 +5179,7 @@ _surfaces = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xlneb"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qs8ov")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_olrss")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5234,7 +5234,7 @@ image = SubResource("Image_jde7u")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_r0n5m"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_2t8rg")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_ucf03")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5262,7 +5262,7 @@ _surfaces = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_26xry"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qs8ov")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_ucf03")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5317,7 +5317,7 @@ image = SubResource("Image_xvpan")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_na5tj"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_2t8rg")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_gyeg6")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5345,7 +5345,7 @@ _surfaces = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_p3ql8"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qs8ov")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_gyeg6")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5412,7 +5412,7 @@ image = SubResource("Image_q8ni2")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_i7lne"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_6kmjy")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5467,7 +5467,7 @@ image = SubResource("Image_rhtj3")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_yal6u"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_2psg7")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5534,7 +5534,7 @@ image = SubResource("Image_wjbe2")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_yl2g5"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_wc4e5")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_6votx")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5589,7 +5589,7 @@ image = SubResource("Image_5hsr8")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_swpws"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_ry336")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5644,7 +5644,7 @@ image = SubResource("Image_jjg60")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hur2s"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_yi2rj")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5699,7 +5699,7 @@ image = SubResource("Image_iwrhi")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_m8gff"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_jpi3i")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5754,7 +5754,7 @@ image = SubResource("Image_gcea2")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_h5ov3"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_wc4e5")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_6ytw4")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5809,7 +5809,7 @@ image = SubResource("Image_wlb1u")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_iw4d0"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_73nno")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5864,7 +5864,7 @@ image = SubResource("Image_f71il")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_uqa73"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_j1d6c")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5919,7 +5919,7 @@ image = SubResource("Image_17xas")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_tbnt0"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_0t88i")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -5974,7 +5974,7 @@ image = SubResource("Image_lyobl")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_74aqu"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_wc4e5")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_34f7r")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6029,7 +6029,7 @@ image = SubResource("Image_j8wm4")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_em4il"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_m7ncv")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6087,7 +6087,7 @@ image = SubResource("Image_67hcp")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ktufd"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_n5j55")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6142,7 +6142,7 @@ image = SubResource("Image_3jdng")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ikq8j"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_4ky5b")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6197,7 +6197,7 @@ image = SubResource("Image_6732a")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xyv0b"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_wc4e5")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_8vtsn")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6252,7 +6252,7 @@ image = SubResource("Image_klwqg")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ixtyt"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_vn2g6")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6307,7 +6307,7 @@ image = SubResource("Image_p1ojy")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7p3qm"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_75bq2")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6362,7 +6362,7 @@ image = SubResource("Image_1ujoe")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_q4t3c"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_ffbet")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6417,7 +6417,7 @@ image = SubResource("Image_r0o0i")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_iqx0o"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_wc4e5")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_oeycb")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6472,7 +6472,7 @@ image = SubResource("Image_y31c3")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_jeb7h"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_tcbjd")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6527,7 +6527,7 @@ image = SubResource("Image_2uadt")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_p785g"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_cb6gk")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6582,7 +6582,7 @@ image = SubResource("Image_nxv2s")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sng0k"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_hwoaa")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6637,7 +6637,7 @@ image = SubResource("Image_1wn4l")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_x16ji"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_wc4e5")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_gyr7b")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6692,7 +6692,7 @@ image = SubResource("Image_smb0d")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_by5jw"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_ioa8i")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_hbwk0")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6753,7 +6753,7 @@ image = SubResource("Image_0la0u")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_v0hcf"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_2t8rg")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_u5gil")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6781,7 +6781,7 @@ _surfaces = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hq17j"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qs8ov")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_u5gil")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6836,7 +6836,7 @@ image = SubResource("Image_olex5")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_khdrq"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_byrpf")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_cc67b")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6891,7 +6891,7 @@ image = SubResource("Image_sirkl")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_w6f6p"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_byrpf")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_1a3sq")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -6946,7 +6946,7 @@ image = SubResource("Image_luioj")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_u02ui"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_byrpf")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_3wbdq")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7001,7 +7001,7 @@ image = SubResource("Image_0k0ke")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2twer"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_byrpf")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_8g7cn")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7056,7 +7056,7 @@ image = SubResource("Image_jcwmh")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_qqgc1"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_hf3lj")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_xb7al")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7084,7 +7084,7 @@ _surfaces = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_21qjj"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_h4r2l")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_xb7al")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7139,7 +7139,7 @@ image = SubResource("Image_35do4")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gbp0o"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_2t8rg")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_o0nmk")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7167,7 +7167,7 @@ _surfaces = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ym0w3"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qs8ov")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_o0nmk")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7222,7 +7222,7 @@ image = SubResource("Image_ah1c1")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_w3wa7"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_2t8rg")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_8bdlt")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7250,7 +7250,7 @@ _surfaces = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7427u"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qs8ov")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_8bdlt")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7305,7 +7305,7 @@ image = SubResource("Image_xq3gn")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lmpk0"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_2t8rg")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_sx4m7")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7333,7 +7333,7 @@ _surfaces = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mscec"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qs8ov")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_sx4m7")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7388,7 +7388,7 @@ image = SubResource("Image_5wstu")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5gn1q"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_2t8rg")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_g4buv")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7416,7 +7416,7 @@ _surfaces = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_62cg0"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qs8ov")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_g4buv")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7471,7 +7471,7 @@ image = SubResource("Image_38il1")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_qvn87"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_2t8rg")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_rgxs6")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
@@ -7499,7 +7499,7 @@ _surfaces = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_jpayb"]
 render_priority = 0
 shader = SubResource("Shader_fqunq")
-shader_parameter/cs16_baked_sky_light = Vector3(0.5, 0.5, 0.5)
+shader_parameter/cs16_baked_sky_light = Vector3(0.5355, 0.5355, 0.5355)
 shader_parameter/albedo_texture = SubResource("ImageTexture_qs8ov")
 shader_parameter/lm_layer0 = SubResource("ImageTexture_rgxs6")
 shader_parameter/lm_layer1 = SubResource("ImageTexture_jesrf")
