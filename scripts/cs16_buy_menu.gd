@@ -166,7 +166,7 @@ func show_buy_menu() -> void:
 	team_panel.visible = false
 	buy_panel.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_refresh_items()
+	_update_buy_status()
 	_show_category_selection()
 
 
@@ -732,12 +732,9 @@ func _show_category_selection() -> void:
 	footer_label.text = "1–8 — категория    Esc — закрыть"
 
 
-func _refresh_items() -> void:
-	if item_list == null:
+func _update_buy_status() -> void:
+	if match_state == null or buy_system == null:
 		return
-	for child in item_list.get_children():
-		item_list.remove_child(child)
-		child.queue_free()
 	money_label.text = "$%d" % match_state.money
 	var time_left := match_state.get_buy_time_remaining()
 	if not buy_system.in_buy_zone:
@@ -749,6 +746,14 @@ func _refresh_items() -> void:
 	else:
 		status_label.text = "Время закупки: %.1f сек." % time_left
 
+
+func _refresh_items() -> void:
+	if item_list == null:
+		return
+	for child in item_list.get_children():
+		item_list.remove_child(child)
+		child.queue_free()
+	_update_buy_status()
 	var ids := buy_system.get_items_for_category(selected_category, match_state.team)
 	if ids.is_empty():
 		var unavailable := Label.new()
