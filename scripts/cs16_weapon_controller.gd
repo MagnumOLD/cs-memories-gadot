@@ -38,7 +38,7 @@ const WEAPONS := {
 		"accuracy_base": 0.35, "accuracy_max": 1.25,
 		"penetration_count": 2, "bullet_type": "762mm",
 		"penetration_power": 39, "penetration_distance": 5000.0,
-		"recoil_degrees": 0.0, "max_speed": 221.0,
+		"recoil_degrees": 0.0, "max_speed": 221.0, "automatic": true,
 	},
 	"m4a1": {
 		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
@@ -345,6 +345,33 @@ func switch_weapon(value: String) -> bool:
 	weapon_changed.emit(current_weapon)
 	_emit_ammo()
 	return true
+
+
+func switch_to_slot(slot: int) -> bool:
+	var candidates: Array[String] = []
+	if slot == 1:
+		for owned in owned_weapons:
+			if owned in PRIMARY_WEAPONS:
+				candidates.append(owned)
+	elif slot == 2:
+		for owned in owned_weapons:
+			if owned in PISTOL_WEAPONS:
+				candidates.append(owned)
+	else:
+		return false
+	if candidates.is_empty():
+		return false
+	return switch_weapon(candidates.back())
+
+
+func cycle_owned_weapon(direction: int) -> bool:
+	if owned_weapons.size() < 2 or direction == 0:
+		return false
+	var current_index := owned_weapons.find(current_weapon)
+	if current_index < 0:
+		return false
+	var next_index := posmod(current_index + signi(direction), owned_weapons.size())
+	return switch_weapon(owned_weapons[next_index])
 
 
 func set_starting_weapon(weapon_name: String) -> bool:

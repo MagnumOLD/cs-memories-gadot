@@ -22,7 +22,11 @@ var status_label: Label
 var category_row: HBoxContainer
 var item_list: VBoxContainer
 var team_panel: PanelContainer
+var model_panel: PanelContainer
+var model_list: VBoxContainer
 var buy_panel: PanelContainer
+var pending_team: int = MATCH_STATE_SCRIPT.Team.NONE
+var selected_model := ""
 var selected_category := "pistols"
 var visible_menu := false
 var hud_label: Label
@@ -48,16 +52,40 @@ func configure(state: CS16MatchState, purchases: CS16BuySystem,
 
 
 func show_team_selection() -> void:
+	pending_team = MATCH_STATE_SCRIPT.Team.NONE
 	visible_menu = false
 	buy_panel.visible = false
 	team_panel.visible = true
+	model_panel.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var first_team_button := team_panel.get_child(0).get_child(2) as Button
 	first_team_button.grab_focus()
 
 
+func handle_selection_key(keycode: int) -> bool:
+	if model_panel != null and model_panel.visible:
+		if keycode >= KEY_1 and keycode <= KEY_4:
+			var model_index := keycode - KEY_1
+			if model_index < model_list.get_child_count():
+				(model_list.get_child(model_index) as Button).pressed.emit()
+			return true
+		return false
+	if team_panel != null and team_panel.visible:
+		match keycode:
+			KEY_1:
+				_select_team(MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
+				return true
+			KEY_2:
+				_select_team(MATCH_STATE_SCRIPT.Team.TERRORISTS)
+				return true
+			KEY_6:
+				_select_spectator()
+				return true
+	return false
+
+
 func show_buy_menu() -> void:
-	if match_state == null or match_state.team == MATCH_STATE_SCRIPT.Team.NONE:
+	if match_state == null or match_state.team not in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
 		return
 	visible_menu = true
 	team_panel.visible = false
@@ -72,6 +100,8 @@ func hide_menu() -> void:
 		buy_panel.visible = false
 	if team_panel != null:
 		team_panel.visible = false
+	if model_panel != null:
+		model_panel.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -117,9 +147,9 @@ func _build_ui() -> void:
 	add_child(fps_timer)
 
 	team_panel = PanelContainer.new()
-	team_panel.custom_minimum_size = Vector2(360, 190)
+	team_panel.custom_minimum_size = Vector2(380, 250)
 	team_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	team_panel.position = Vector2(-180, -95)
+	team_panel.position = Vector2(-190, -125)
 	full_rect.add_child(team_panel)
 	var team_box := VBoxContainer.new()
 	team_box.add_theme_constant_override("separation", 12)
@@ -140,6 +170,36 @@ func _build_ui() -> void:
 	t_button.text = "2 — Terrorists"
 	t_button.pressed.connect(_select_team.bind(MATCH_STATE_SCRIPT.Team.TERRORISTS))
 	team_box.add_child(t_button)
+	var spectator_button := Button.new()
+	spectator_button.text = "6 — Spectate"
+	spectator_button.pressed.connect(_select_spectator)
+	team_box.add_child(spectator_button)
+
+	model_panel = PanelContainer.new()
+	model_panel.name = "ModelSelectionPanel"
+	model_panel.custom_minimum_size = Vector2(380, 300)
+	model_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	model_panel.position = Vector2(-190, -150)
+	full_rect.add_child(model_panel)
+	var model_box := VBoxContainer.new()
+	model_box.add_theme_constant_override("separation", 10)
+	model_panel.add_child(model_box)
+	var model_title := Label.new()
+	model_title.name = "ModelSelectionTitle"
+	model_title.text = "CHOOSE PLAYER MODEL"
+	model_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	model_box.add_child(model_title)
+	var model_hint := Label.new()
+	model_hint.text = "Выберите одну из оригинальных моделей"
+	model_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	model_box.add_child(model_hint)
+	model_list = VBoxContainer.new()
+	model_box.add_child(model_list)
+	var model_cancel := Button.new()
+	model_cancel.text = "Назад"
+	model_cancel.pressed.connect(show_team_selection)
+	model_box.add_child(model_cancel)
+	model_panel.visible = false
 
 	buy_panel = PanelContainer.new()
 	buy_panel.custom_minimum_size = Vector2(560, 500)
@@ -214,8 +274,8 @@ func _update_fps_label() -> void:
 func _process(_delta: float) -> void:
 	if match_state == null or hud_label == null:
 		return
-	if match_state.team == MATCH_STATE_SCRIPT.Team.NONE:
-		hud_label.text = ""
+	if match_state.team in [MATCH_STATE_SCRIPT.Team.NONE, MATCH_STATE_SCRIPT.Team.SPECTATOR]:
+		hud_label.text = "SPECTATING" if match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR else ""
 	else:
 		var team_name := "CT" if match_state.team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "T"
 		var health := int(round(damageable.health)) if damageable != null else 0
@@ -244,16 +304,64 @@ func _process(_delta: float) -> void:
 			status_label.text = "Время закупки: %.1f сек." % time_left
 
 func _select_team(team_value: int) -> void:
-	if not match_state.select_team(team_value):
+	if team_value not in [MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS, MATCH_STATE_SCRIPT.Team.TERRORISTS]:
+		return
+	pending_team = team_value
+	team_panel.visible = false
+	buy_panel.visible = false
+	visible_menu = false
+	model_panel.visible = true
+	for child in model_list.get_children():
+		model_list.remove_child(child)
+		child.queue_free()
+	var model_names: Array[String] = (
+		["urban", "gsg9", "sas", "gign"]
+		if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS
+		else ["terror", "leet", "arctic", "guerilla"]
+	)
+	for index in range(model_names.size()):
+		var model_name := model_names[index]
+		var model_button := Button.new()
+		model_button.text = "%d — %s" % [index + 1, model_name.capitalize()]
+		model_button.pressed.connect(_select_model.bind(model_name))
+		model_list.add_child(model_button)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if model_list.get_child_count() > 0:
+		(model_list.get_child(0) as Button).grab_focus()
+
+
+func _select_model(model_name: String) -> void:
+	if pending_team not in [MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS, MATCH_STATE_SCRIPT.Team.TERRORISTS]:
+		return
+	if not match_state.select_team(pending_team):
+		return
+	var starting_weapon := "usp" if pending_team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
+	if weapon_controller == null or not weapon_controller.set_starting_weapon(starting_weapon):
+		push_error("Could not initialize the selected team's starting weapon.")
 		return
 	if not match_state.start_round():
 		return
-	var starting_weapon := "usp" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
-	weapon_controller.set_starting_weapon(starting_weapon)
-	team_panel.visible = false
-	team_selected.emit(team_value)
+	selected_model = model_name
+	var chosen_team := pending_team
+	pending_team = MATCH_STATE_SCRIPT.Team.NONE
+	model_panel.visible = false
+	team_selected.emit(chosen_team)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	status_label.text = "Раунд начался. Время закупки: %d сек. в своей зоне." % int(match_state.buy_time_seconds)
+
+
+func _select_spectator() -> void:
+	if not match_state.select_spectator():
+		return
+	pending_team = MATCH_STATE_SCRIPT.Team.NONE
+	selected_model = ""
+	team_panel.visible = false
+	model_panel.visible = false
+	buy_panel.visible = false
+	visible_menu = false
+	team_selected.emit(MATCH_STATE_SCRIPT.Team.SPECTATOR)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	status_label.text = "Режим наблюдателя"
 
 
 func _select_category(category: String) -> void:

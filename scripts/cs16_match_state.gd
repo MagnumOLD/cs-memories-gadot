@@ -1,6 +1,6 @@
 extends Node
 class_name CS16MatchState
-## Single-player match rules foundation. Only the classic CT and T teams exist.
+## Single-player match rules foundation. Classic CT/T teams plus spectator state.
 
 signal team_changed(team: int)
 signal money_changed(amount: int)
@@ -11,6 +11,7 @@ enum Team {
 	NONE,
 	TERRORISTS,
 	COUNTER_TERRORISTS,
+	SPECTATOR,
 }
 
 const STARTING_MONEY := 16000
@@ -41,11 +42,21 @@ var round_started_at_msec := 0
 
 
 func select_team(value: Team) -> bool:
-	if value not in [Team.TERRORISTS, Team.COUNTER_TERRORISTS]:
+	if value not in [Team.TERRORISTS, Team.COUNTER_TERRORISTS] or match_finished:
 		return false
-	if round_active or match_finished:
-		return false
+	# GoldSrc allows reopening the team menu mid-match. Leaving a live team
+	# abandons this local round; the selected team starts a fresh one.
+	round_active = false
 	team = value
+	team_changed.emit(team)
+	return true
+
+
+func select_spectator() -> bool:
+	if match_finished:
+		return false
+	round_active = false
+	team = Team.SPECTATOR
 	team_changed.emit(team)
 	return true
 
@@ -61,7 +72,7 @@ func get_score_text() -> String:
 
 
 func can_buy() -> bool:
-	return team != Team.NONE and round_active and get_buy_time_remaining() > 0.0
+	return team in [Team.TERRORISTS, Team.COUNTER_TERRORISTS] and round_active and get_buy_time_remaining() > 0.0
 
 
 func get_buy_time_remaining() -> float:
@@ -94,7 +105,7 @@ func add_money(amount: int) -> int:
 
 
 func start_round() -> bool:
-	if team == Team.NONE or round_active or match_finished:
+	if team not in [Team.TERRORISTS, Team.COUNTER_TERRORISTS] or round_active or match_finished:
 		return false
 	round_number += 1
 	round_winner = Team.NONE

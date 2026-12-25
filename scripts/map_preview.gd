@@ -140,7 +140,20 @@ func _create_match_and_buy_ui() -> void:
 
 
 func _on_team_selected(team_value: int) -> void:
-	player.set_physics_process(true)
+	if team_value == MATCH_STATE_SCRIPT.Team.SPECTATOR:
+		player.velocity = Vector3.ZERO
+		player.set_physics_process(false)
+		player.visible = false
+		if player_camera != null:
+			player_camera.current = false
+		_register_player_team(team_value)
+		debug_camera_active = true
+		if preview_camera != null:
+			preview_camera.make_current()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+	player.visible = true
+	debug_camera_active = false
 	var spawn_class := "info_player_start" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "info_player_deathmatch"
 	var spawn := _find_entity_by_class(map_instance, spawn_class)
 	if spawn == null:
@@ -162,11 +175,16 @@ func _on_team_selected(team_value: int) -> void:
 		push_error("Could not initialize the selected team's CS 1.6 starting weapon: " + starting_weapon)
 		return
 	var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
-	var starting_model := "urban" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "leet"
+	var starting_model := buy_menu.selected_model if buy_menu != null else ""
+	if starting_model.is_empty():
+		starting_model = "urban" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "leet"
 	if player_visual != null and not player_visual.set_model(starting_model):
 		push_error("Could not initialize the selected team's classic player model: " + starting_model)
 		return
+	player.set_physics_process(true)
 	_register_player_team(team_value)
+	if player_camera != null:
+		player_camera.make_current()
 	call_deferred("_sync_player_buy_zone_membership")
 	if bomb_controller != null:
 		if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS:
@@ -474,6 +492,7 @@ func _create_player() -> void:
 	if damageable != null and not damageable.died.is_connected(_on_player_died):
 		damageable.died.connect(_on_player_died)
 	player.set_physics_process(false)
+	player.visible = false
 	weapon_controller = player.get_node("WeaponController") as CS16WeaponController
 	if weapon_controller != null:
 		weapon_controller.set_surface_query(surface_query)
@@ -482,8 +501,8 @@ func _create_player() -> void:
 	player.contacts.unit = CS16_CONFIG.UNIT_SCALE
 	player.game_speed_scale = 250.0 / 320.0
 	player_camera = player.get_node("Camera3D") as Camera3D
-	# CS16PlayerCamera owns the GoldSrc horizontal FOV, eye height and view bob.
-	player_camera.make_current()
+	# Keep the player camera inactive until team and player model selection finish.
+	player_camera.current = false
 
 
 func _on_player_died(_source: Node) -> void:
@@ -531,6 +550,7 @@ func _create_preview_camera() -> void:
 	preview_camera.fov = 90.0
 	preview_camera.cull_mask = 1 | MAP_VISUAL_LAYER | PLAYER_MODEL_VISUAL_LAYER
 	add_child(preview_camera)
+	preview_camera.make_current()
 
 
 func _create_input_actions() -> void:
@@ -559,7 +579,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if radio_controller != null and radio_controller.is_menu_open():
 			radio_controller.handle_menu_key(event.keycode)
 			return
-		if event.keycode == KEY_Z and not debug_camera_active and _is_player_alive() and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu == null or not buy_menu.visible_menu) and radio_controller != null:
+		if buy_menu != null and buy_menu.handle_selection_key(event.keycode):
+			return
+		if event.keycode == KEY_Z and not debug_camera_active and _is_player_alive() and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu) and radio_controller != null:
 			radio_controller.toggle_menu()
 			return
 		if event.keycode == KEY_ESCAPE:
@@ -572,6 +594,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 			return
+		if event.keycode == KEY_M and buy_menu != null and match_state != null:
+			if match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
+				buy_menu.show_team_selection()
+				return
 		if event.keycode == KEY_B and not debug_camera_active and buy_menu != null:
 			buy_menu.toggle_buy_menu()
 			return
@@ -585,7 +611,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_F1:
 			_toggle_debug_camera()
 			return
-		if not debug_camera_active and _is_player_alive() and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu == null or not buy_menu.visible_menu):
+		if not debug_camera_active and _is_player_alive() and weapon_controller != null and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu):
 			if event.keycode == KEY_E:
 				if bomb_controller != null and bomb_controller.try_interact():
 					return
@@ -608,13 +634,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				weapon_controller.try_reload()
 				return
 			if event.keycode == KEY_1:
-				weapon_controller.switch_weapon("usp")
+				weapon_controller.switch_to_slot(1)
 				return
 			if event.keycode == KEY_2:
-				weapon_controller.switch_weapon("glock18")
+				weapon_controller.switch_to_slot(2)
 				return
 			if event.keycode == KEY_3:
-				weapon_controller.switch_weapon("ak47")
+				weapon_controller.switch_to_slot(3)
 				return
 			if event.keycode == KEY_4:
 				weapon_controller.switch_weapon("m4a1")
@@ -644,13 +670,17 @@ func _unhandled_input(event: InputEvent) -> void:
 				weapon_controller.switch_weapon("sg550")
 				return
 
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not debug_camera_active and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null:
+		weapon_controller.cycle_owned_weapon(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+		return
+
 	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if weapon_controller != null:
 			weapon_controller.release_primary_attack()
 		if bomb_controller != null:
 			bomb_controller.release_plant_input()
 
-	if event is InputEventMouseButton and event.pressed and not debug_camera_active and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
+	if event is InputEventMouseButton and event.pressed and not debug_camera_active and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if bomb_controller != null and bomb_controller.has_selected_bomb():
 				if not bomb_controller.begin_plant():
@@ -680,6 +710,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _toggle_debug_camera() -> void:
+	if match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR:
+		return
 	debug_camera_active = not debug_camera_active
 	if debug_camera_active:
 		preview_camera.global_transform = player_camera.global_transform
