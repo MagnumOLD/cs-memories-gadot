@@ -100,6 +100,8 @@ func configure_menu(menu: CS16MainMenu) -> void:
 			main_menu.fps_visibility_changed.connect(_on_fps_visibility_changed)
 		if not main_menu.pause_state_changed.is_connected(_on_pause_state_changed):
 			main_menu.pause_state_changed.connect(_on_pause_state_changed)
+		if not main_menu.change_team_requested.is_connected(_on_change_team_requested):
+			main_menu.change_team_requested.connect(_on_change_team_requested)
 		_on_fps_visibility_changed(main_menu.show_fps)
 		_on_pause_state_changed(main_menu.is_game_paused())
 		if not main_menu.crosshair_settings_changed.is_connected(_on_crosshair_settings_changed):
@@ -123,6 +125,11 @@ func _on_crosshair_settings_changed(color: Color, size_scale: float, translucent
 func _on_pause_state_changed(paused: bool) -> void:
 	if buy_menu != null:
 		buy_menu.set_gameplay_overlay_visible(not paused)
+
+
+func _on_change_team_requested() -> void:
+	if buy_menu != null and match_state != null and not match_state.match_finished:
+		buy_menu.show_team_selection()
 
 
 func _configure_audio_buses() -> void:
