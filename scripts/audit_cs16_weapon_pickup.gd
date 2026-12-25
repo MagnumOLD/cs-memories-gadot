@@ -91,13 +91,6 @@ func _run_audit() -> void:
 	if not controller.switch_weapon("usp"):
 		_fail("Could not equip the USP before testing its drop.")
 		return
-	# The purchase draw animation intentionally locks switching for 450 ms.
-	controller.set("action_lock_until", 0.0)
-	controller.set("next_fire_time", 0.0)
-	if not controller.switch_weapon("usp"):
-		_fail("Could not equip the USP before testing its drop.")
-		return
-
 	controller.magazine["usp"] = 7
 	controller.reserve["usp"] = 13
 	_clear_action_lock(controller)
