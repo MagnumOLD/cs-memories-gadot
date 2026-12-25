@@ -121,13 +121,13 @@ func show_buy_menu() -> void:
 
 func hide_menu() -> void:
 	visible_menu = false
-	set_gameplay_overlay_visible(true)
 	if buy_panel != null:
 		buy_panel.visible = false
 	if team_panel != null:
 		team_panel.visible = false
 	if model_panel != null:
 		model_panel.visible = false
+	set_gameplay_overlay_visible(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
