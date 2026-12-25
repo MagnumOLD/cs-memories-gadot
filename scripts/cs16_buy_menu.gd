@@ -39,11 +39,19 @@ var pending_team: int = MATCH_STATE_SCRIPT.Team.NONE
 var selected_model := ""
 var selected_category := "pistols"
 var visible_menu := false
-var hud_label: Label
+var hud_label: Label # Kept as a machine-readable state string for gameplay audits.
+var hud_health_label: Label
+var hud_armor_label: Label
+var hud_money_label: Label
+var hud_weapon_label: Label
+var hud_ammo_label: Label
+var hud_round_label: Label
+var hud_objective_label: Label
 var fps_label: Label
 var crosshair_root: Control
 var crosshair_segments: Array[ColorRect] = []
 var fps_visible := true
+var gameplay_overlay_enabled := true
 var _refresh_elapsed := 0.0
 var _item_audio: AudioStreamPlayer
 
@@ -64,6 +72,7 @@ func configure(state: CS16MatchState, purchases: CS16BuySystem,
 
 
 func show_team_selection() -> void:
+	set_gameplay_overlay_visible(false)
 	pending_team = MATCH_STATE_SCRIPT.Team.NONE
 	visible_menu = false
 	buy_panel.visible = false
@@ -99,6 +108,7 @@ func handle_selection_key(keycode: int) -> bool:
 func show_buy_menu() -> void:
 	if match_state == null or match_state.team not in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
 		return
+	set_gameplay_overlay_visible(false)
 	visible_menu = true
 	team_panel.visible = false
 	buy_panel.visible = true
@@ -108,6 +118,7 @@ func show_buy_menu() -> void:
 
 func hide_menu() -> void:
 	visible_menu = false
+	set_gameplay_overlay_visible(true)
 	if buy_panel != null:
 		buy_panel.visible = false
 	if team_panel != null:
@@ -134,9 +145,10 @@ func _build_ui() -> void:
 	_item_audio.volume_db = -3.0
 	add_child(_item_audio)
 	hud_label = Label.new()
-	hud_label.position = Vector2(18, 18)
-	hud_label.add_theme_font_size_override("font_size", 18)
+	hud_label.name = "HUDStateText"
+	hud_label.visible = false
 	full_rect.add_child(hud_label)
+	_build_classic_hud(full_rect)
 	fps_label = Label.new()
 	fps_label.name = "FPSCounter"
 	fps_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -285,6 +297,107 @@ func _build_ui() -> void:
 	_update_fps_label()
 
 
+func _build_classic_hud(parent: Control) -> void:
+	var left_panel := _make_hud_panel("ClassicHUDLeft")
+	left_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	left_panel.offset_left = 14.0
+	left_panel.offset_top = -76.0
+	left_panel.offset_right = 338.0
+	left_panel.offset_bottom = -14.0
+	parent.add_child(left_panel)
+	var left_box := VBoxContainer.new()
+	left_box.add_theme_constant_override("separation", 3)
+	left_panel.add_child(left_box)
+	var vitals := HBoxContainer.new()
+	vitals.add_theme_constant_override("separation", 18)
+	left_box.add_child(vitals)
+	hud_health_label = _make_hud_label("HEALTH  100", Color(0.82, 0.88, 0.72), 16)
+	hud_health_label.name = "HUDHealth"
+	vitals.add_child(hud_health_label)
+	hud_armor_label = _make_hud_label("ARMOR  0", Color(0.72, 0.82, 0.92), 16)
+	hud_armor_label.name = "HUDArmor"
+	vitals.add_child(hud_armor_label)
+	hud_money_label = _make_hud_label("$16000", Color(0.92, 0.78, 0.48), 15)
+	hud_money_label.name = "HUDMoney"
+	left_box.add_child(hud_money_label)
+
+	var right_panel := _make_hud_panel("ClassicHUDRight")
+	right_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	right_panel.offset_left = -330.0
+	right_panel.offset_top = -76.0
+	right_panel.offset_right = -14.0
+	right_panel.offset_bottom = -14.0
+	parent.add_child(right_panel)
+	var right_box := VBoxContainer.new()
+	right_box.add_theme_constant_override("separation", 3)
+	right_panel.add_child(right_box)
+	hud_weapon_label = _make_hud_label("USP", Color(0.90, 0.86, 0.72), 15)
+	hud_weapon_label.name = "HUDWeapon"
+	hud_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	right_box.add_child(hud_weapon_label)
+	hud_ammo_label = _make_hud_label("12 / 24", Color(0.96, 0.84, 0.55), 20)
+	hud_ammo_label.name = "HUDAmmo"
+	hud_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	right_box.add_child(hud_ammo_label)
+
+	var top_panel := _make_hud_panel("ClassicHUDRound")
+	top_panel.anchor_left = 0.5
+	top_panel.anchor_right = 0.5
+	top_panel.offset_left = -190.0
+	top_panel.offset_top = 12.0
+	top_panel.offset_right = 190.0
+	top_panel.offset_bottom = 68.0
+	parent.add_child(top_panel)
+	var top_box := VBoxContainer.new()
+	top_box.add_theme_constant_override("separation", 2)
+	top_panel.add_child(top_box)
+	hud_round_label = _make_hud_label("ROUND 1  ·  115 SEC", Color(0.92, 0.88, 0.75), 15)
+	hud_round_label.name = "HUDRound"
+	hud_round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	top_box.add_child(hud_round_label)
+	hud_objective_label = _make_hud_label("", Color(0.98, 0.78, 0.38), 13)
+	hud_objective_label.name = "HUDObjective"
+	hud_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	top_box.add_child(hud_objective_label)
+
+
+func _make_hud_panel(panel_name: String) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = panel_name
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.035, 0.045, 0.82)
+	style.border_color = Color(0.48, 0.40, 0.27, 0.72)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(2)
+	style.content_margin_left = 10.0
+	style.content_margin_right = 10.0
+	style.content_margin_top = 5.0
+	style.content_margin_bottom = 5.0
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
+
+
+func _make_hud_label(value: String, tint: Color, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", tint)
+	label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func set_gameplay_overlay_visible(enabled: bool) -> void:
+	gameplay_overlay_enabled = enabled
+	for hud_control in [hud_health_label, hud_armor_label, hud_money_label, hud_weapon_label, hud_ammo_label, hud_round_label, hud_objective_label]:
+		if hud_control != null:
+			hud_control.visible = enabled and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
+	_update_crosshair()
+
+
 func set_fps_visible(enabled: bool) -> void:
 	fps_visible = enabled
 	if fps_label != null:
@@ -306,6 +419,10 @@ func _process(_delta: float) -> void:
 		return
 	if match_state.team in [MATCH_STATE_SCRIPT.Team.NONE, MATCH_STATE_SCRIPT.Team.SPECTATOR]:
 		hud_label.text = "SPECTATING" if match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR else ""
+		for hud_control in [hud_health_label, hud_armor_label, hud_money_label, hud_weapon_label, hud_ammo_label, hud_round_label, hud_objective_label]:
+			hud_control.visible = gameplay_overlay_enabled and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR and hud_control == hud_round_label
+		if match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR:
+			hud_round_label.text = "SPECTATING"
 	else:
 		var team_name := "CT" if match_state.team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "T"
 		var health := int(round(damageable.health)) if damageable != null else 0
@@ -313,14 +430,29 @@ func _process(_delta: float) -> void:
 		var weapon_name := weapon_controller.current_weapon.to_upper() if weapon_controller != null else "--"
 		var magazine := weapon_controller.get_magazine() if weapon_controller != null else 0
 		var reserve := weapon_controller.get_reserve() if weapon_controller != null else 0
-		hud_label.text = "%s   HP %d   AP %d   $%d\n%s   %d/%d" % [team_name, health, armor, match_state.money, weapon_name, magazine, reserve]
+		hud_label.text = "%s   HP %d   AP %d   $%d\\n%s   %d/%d" % [team_name, health, armor, match_state.money, weapon_name, magazine, reserve]
 		if grenade_controller != null and grenade_controller.has_selected_grenade():
 			var selected: String = grenade_controller.selected_grenade
-			hud_label.text += "\n%s x%d" % [selected.to_upper(), grenade_controller.get_grenade_count(selected)]
+			hud_label.text += "\\n%s x%d" % [selected.to_upper(), grenade_controller.get_grenade_count(selected)]
 		if bomb_controller != null and not bomb_controller.get_hud_text().is_empty():
-			hud_label.text += "\n" + bomb_controller.get_hud_text()
+			hud_label.text += "\\n" + bomb_controller.get_hud_text()
 		if round_controller != null:
-			hud_label.text += "\n" + round_controller.get_hud_text()
+			hud_label.text += "\\n" + round_controller.get_hud_text()
+		for hud_control in [hud_health_label, hud_armor_label, hud_money_label, hud_weapon_label, hud_ammo_label, hud_round_label, hud_objective_label]:
+			hud_control.visible = gameplay_overlay_enabled
+		hud_health_label.text = "HEALTH  %03d" % health
+		hud_armor_label.text = "ARMOR  %03d" % armor
+		hud_money_label.text = "$%d" % match_state.money
+		hud_weapon_label.text = weapon_name
+		hud_ammo_label.text = "%d / %d" % [magazine, reserve]
+		hud_round_label.text = "%s  ·  %s" % [team_name, round_controller.get_hud_text() if round_controller != null else "ROUND"]
+		var objective_text := bomb_controller.get_hud_text() if bomb_controller != null else ""
+		if grenade_controller != null and grenade_controller.has_selected_grenade():
+			var selected_grenade: String = grenade_controller.selected_grenade
+			var grenade_text := selected_grenade.to_upper() + " ×" + str(grenade_controller.get_grenade_count(selected_grenade))
+			objective_text = grenade_text if objective_text.is_empty() else objective_text + "  ·  " + grenade_text
+		hud_objective_label.text = objective_text
+		hud_objective_label.visible = gameplay_overlay_enabled and not objective_text.is_empty()
 	if visible_menu:
 		money_label.text = "$%d" % match_state.money
 		var time_left := match_state.get_buy_time_remaining()
@@ -339,7 +471,7 @@ func _update_crosshair() -> void:
 	if crosshair_root == null or crosshair_segments.size() != 4:
 		return
 	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
-	crosshair_root.visible = playable_team and not team_panel.visible and not model_panel.visible
+	crosshair_root.visible = playable_team and gameplay_overlay_enabled and not visible_menu and not team_panel.visible and not model_panel.visible
 	if not crosshair_root.visible:
 		return
 	var gap := 4.0
@@ -406,6 +538,7 @@ func _select_model(model_name: String) -> void:
 	var chosen_team := pending_team
 	pending_team = MATCH_STATE_SCRIPT.Team.NONE
 	model_panel.visible = false
+	set_gameplay_overlay_visible(true)
 	team_selected.emit(chosen_team)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	status_label.text = "Раунд начался. Время закупки: %d сек. в своей зоне." % int(match_state.buy_time_seconds)
@@ -420,6 +553,7 @@ func _select_spectator() -> void:
 	model_panel.visible = false
 	buy_panel.visible = false
 	visible_menu = false
+	set_gameplay_overlay_visible(true)
 	team_selected.emit(MATCH_STATE_SCRIPT.Team.SPECTATOR)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	status_label.text = "Режим наблюдателя"
