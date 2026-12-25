@@ -2,8 +2,9 @@ extends Node3D
 ## First-person de_dust2 prototype with an optional free-fly inspection camera.
 
 const MAP_PATH := "res://maps/imported/de_dust2.scn"
-const CS16_BAKED_SKY_LIGHT := Vector3(0.5, 0.5, 0.5)
-const CS16_DYNAMIC_SUN_ENERGY := 0.5
+const CS16_BAKED_SKY_LIGHT := Vector3(0.5355, 0.5355, 0.5355)
+# Fitted from de_dust2's original BSP lightmaps by GoldSrc sun_fraction.
+const CS16_DYNAMIC_SUN_ENERGY := 0.2692
 # Static dependency ensures the canonical BSP scene is included in exported PCK files.
 const MAP_SCENE: PackedScene = preload("res://maps/imported/de_dust2.scn")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
@@ -412,7 +413,7 @@ func _configure_sun_light() -> void:
 	var sun_ray_direction := goldsrc_sun_ray_direction(43.0, -60.0)
 	sun.global_basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
 	var configured_surfaces := _configure_goldsrc_sun_materials(map_instance)
-	print("CS16 dynamic sun separation: ", configured_surfaces, " world surfaces retain 50% baked sky fill; 50% is supplied by the shadowed directional sun.")
+	print("CS16 dynamic sun separation: ", configured_surfaces, " world surfaces retain the fitted ambient-sky share (53.55%); fitted direct sun energy 0.2692 is supplied dynamically with shadows.")
 	if configured_surfaces == 0:
 		push_error("Sun-aware de_dust2 scene is missing its baked-sky hook or sun-share textures.")
 
