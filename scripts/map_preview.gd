@@ -658,7 +658,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				radio_controller.open_menu(3)
 				return
 		if event.keycode == KEY_ESCAPE:
-			if buy_menu != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
+			if buy_menu != null and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
+				buy_menu.hide_team_selection_without_choice()
+			elif buy_menu != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
 				buy_menu.hide_menu()
 			elif buy_menu != null and buy_menu.visible_menu:
 				buy_menu.hide_menu()
@@ -673,6 +675,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 				if weapon_controller != null:
 					weapon_controller.set_primary_attack_held(false)
+				buy_menu.show_team_selection()
+				return
+			elif match_state.team == MATCH_STATE_SCRIPT.Team.NONE:
 				buy_menu.show_team_selection()
 				return
 		if _is_action_pressed(event, "cs_buy_menu", KEY_B) and not debug_camera_active and buy_menu != null:
