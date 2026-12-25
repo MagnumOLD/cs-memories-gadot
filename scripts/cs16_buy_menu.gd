@@ -31,6 +31,8 @@ var selected_category := "pistols"
 var visible_menu := false
 var hud_label: Label
 var fps_label: Label
+var crosshair_root: Control
+var crosshair_segments: Array[ColorRect] = []
 var fps_visible := true
 var _refresh_elapsed := 0.0
 var _item_audio: AudioStreamPlayer
@@ -137,6 +139,24 @@ func _build_ui() -> void:
 	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fps_label.text = "FPS: --"
 	full_rect.add_child(fps_label)
+
+	crosshair_root = Control.new()
+	crosshair_root.name = "CS16Crosshair"
+	crosshair_root.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	crosshair_root.offset_left = -16.0
+	crosshair_root.offset_top = -16.0
+	crosshair_root.offset_right = 16.0
+	crosshair_root.offset_bottom = 16.0
+	crosshair_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	crosshair_root.visible = false
+	full_rect.add_child(crosshair_root)
+	for _index in range(4):
+		var segment := ColorRect.new()
+		segment.color = Color(0.0, 1.0, 0.0, 0.88)
+		segment.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		crosshair_root.add_child(segment)
+		crosshair_segments.append(segment)
+
 	var fps_timer := Timer.new()
 	fps_timer.name = "FPSUpdateTimer"
 	fps_timer.wait_time = 0.25
@@ -302,6 +322,36 @@ func _process(_delta: float) -> void:
 			status_label.text = "Время закупки закончилось."
 		else:
 			status_label.text = "Время закупки: %.1f сек." % time_left
+	_update_crosshair()
+
+
+func _update_crosshair() -> void:
+	if crosshair_root == null or crosshair_segments.size() != 4:
+		return
+	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
+	crosshair_root.visible = playable_team and not team_panel.visible and not model_panel.visible
+	if not crosshair_root.visible:
+		return
+	var gap := 4.0
+	if weapon_controller != null:
+		gap += (1.0 - clampf(float(weapon_controller.accuracy), 0.0, 1.0)) * 12.0
+	if player != null:
+		var speed := Vector2(player.velocity.x, player.velocity.z).length()
+		gap += speed * 1.5
+		var movement_state: Variant = player.get("state")
+		if movement_state != null and bool(movement_state.is_crouched):
+			gap = maxf(2.5, gap - 2.0)
+	gap = clampf(gap, 3.0, 24.0)
+	var center := Vector2(16.0, 16.0)
+	var length := 5.0
+	crosshair_segments[0].position = Vector2(center.x - 1.0, center.y - gap - length)
+	crosshair_segments[0].size = Vector2(2.0, length)
+	crosshair_segments[1].position = Vector2(center.x - 1.0, center.y + gap)
+	crosshair_segments[1].size = Vector2(2.0, length)
+	crosshair_segments[2].position = Vector2(center.x - gap - length, center.y - 1.0)
+	crosshair_segments[2].size = Vector2(length, 2.0)
+	crosshair_segments[3].position = Vector2(center.x + gap, center.y - 1.0)
+	crosshair_segments[3].size = Vector2(length, 2.0)
 
 func _select_team(team_value: int) -> void:
 	if team_value not in [MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS, MATCH_STATE_SCRIPT.Team.TERRORISTS]:
