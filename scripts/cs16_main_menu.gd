@@ -671,11 +671,19 @@ func _add_slider_row(label_text: String, current: float, minimum: float, maximum
 	var value_label := Label.new()
 	value_label.custom_minimum_size = Vector2(58.0, 0.0)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value_label.text = str(int(round(current))) if step >= 1.0 else "%.2f" % current
+	value_label.text = _format_slider_value(current, step)
 	row.add_child(value_label)
 	slider.value_changed.connect(func(value: float) -> void:
-		value_label.text = "%.2f" % value
+		value_label.text = _format_slider_value(value, step)
 	)
+
+
+func _format_slider_value(value: float, step: float) -> String:
+	if step >= 1.0:
+		return str(int(round(value)))
+	if step < 0.001:
+		return "%.4f" % value
+	return "%.2f" % value
 
 
 func _make_panel(minimum_size: Vector2) -> PanelContainer:
