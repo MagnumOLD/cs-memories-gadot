@@ -219,40 +219,57 @@ func _build_ui() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_backdrop.add_child(center)
 
-	_main_panel = _make_panel(Vector2(440.0, 400.0))
+	_main_panel = _make_panel(Vector2(330.0, 300.0))
 	_main_panel.name = "MainPanel"
-	center.add_child(_main_panel)
+	_main_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_main_panel.offset_left = 28.0
+	_main_panel.offset_top = -322.0
+	_main_panel.offset_right = 358.0
+	_main_panel.offset_bottom = -22.0
+	_main_panel.custom_minimum_size = Vector2(330.0, 300.0)
+	var menu_panel_style := StyleBoxFlat.new()
+	menu_panel_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	menu_panel_style.set_border_width_all(0)
+	menu_panel_style.set_content_margin_all(0.0)
+	_main_panel.add_theme_stylebox_override("panel", menu_panel_style)
+	_backdrop.add_child(_main_panel)
+
 	var main_box := VBoxContainer.new()
 	main_box.name = "MainMenuContent"
-	main_box.add_theme_constant_override("separation", 10)
-	main_box.add_theme_constant_override("margin_top", 22)
+	main_box.add_theme_constant_override("separation", 5)
 	_main_panel.add_child(main_box)
 
-	var title := Label.new()
-	title.text = "COUNTER-STRIKE"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 32)
-	title.add_theme_color_override("font_color", Color(0.92, 0.78, 0.48))
-	main_box.add_child(title)
-	var subtitle := Label.new()
-	subtitle.text = "MEMORIES"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 21)
-	subtitle.add_theme_color_override("font_color", Color(0.82, 0.84, 0.86))
-	main_box.add_child(subtitle)
-	var separator := HSeparator.new()
-	main_box.add_child(separator)
 	var start_button := _make_button("NEW GAME", _on_start_pressed, true)
 	start_button.name = "StartButton"
+	_style_main_menu_button(start_button)
 	main_box.add_child(start_button)
-	main_box.add_child(_make_button("OPTIONS", _open_settings_from_main))
+	var options_button := _make_button("OPTIONS", _open_settings_from_main)
+	options_button.name = "OptionsButton"
+	_style_main_menu_button(options_button)
+	main_box.add_child(options_button)
 	var exit_button := _make_button("QUIT", _exit_game)
 	exit_button.name = "ExitButton"
+	_style_main_menu_button(exit_button)
 	main_box.add_child(exit_button)
+
+	var logo_title := Label.new()
+	logo_title.name = "MainMenuLogo"
+	logo_title.text = "COUNTER-STRIKE"
+	logo_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	logo_title.add_theme_font_size_override("font_size", 25)
+	logo_title.add_theme_color_override("font_color", Color(0.92, 0.78, 0.48))
+	logo_title.add_theme_constant_override("outline_size", 2)
+	main_box.add_child(logo_title)
+	var subtitle := Label.new()
+	subtitle.text = "MEMORIES"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	subtitle.add_theme_font_size_override("font_size", 12)
+	subtitle.add_theme_color_override("font_color", Color(0.82, 0.84, 0.86))
+	main_box.add_child(subtitle)
 	var footer := Label.new()
 	footer.text = "GODOT 4.8  •  CLASSIC CS 1.6 EXPERIENCE"
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_theme_font_size_override("font_size", 10)
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	footer.add_theme_font_size_override("font_size", 9)
 	footer.add_theme_color_override("font_color", Color(0.52, 0.56, 0.60))
 	main_box.add_child(footer)
 	_build_mode_panels(center)
@@ -315,6 +332,22 @@ func _build_ui() -> void:
 	_build_settings_content()
 	_settings_panel.visible = false
 	start_button.grab_focus()
+
+
+func _style_main_menu_button(button: Button) -> void:
+	button.custom_minimum_size = Vector2(300.0, 34.0)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", 17)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.025, 0.04, 0.06, 0.12)
+	normal.set_border_width_all(0)
+	normal.content_margin_left = 12.0
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.22, 0.29, 0.34, 0.58)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", hover)
+	button.add_theme_stylebox_override("focus", hover)
 
 
 func _build_mode_panels(center: Control) -> void:
