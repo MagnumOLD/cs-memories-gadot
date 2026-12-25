@@ -6,8 +6,17 @@ signal start_requested(rules: Dictionary)
 signal disconnect_requested
 signal fps_visibility_changed(enabled: bool)
 signal pause_state_changed(paused: bool)
+signal crosshair_settings_changed(color: Color, size_scale: float, translucent: bool)
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
+const CROSSHAIR_COLOR_NAMES := ["Green", "Red", "Blue", "Yellow", "Cyan", "White"]
+const CROSSHAIR_COLOR_VALUES := [
+	Color(0.0, 1.0, 0.0), Color(1.0, 0.18, 0.12), Color(0.2, 0.55, 1.0),
+	Color(1.0, 0.85, 0.12), Color(0.1, 0.95, 0.95), Color(1.0, 1.0, 1.0),
+]
+const CROSSHAIR_SIZE_NAMES := ["Small", "Medium", "Large"]
+const CROSSHAIR_SIZE_VALUES := [0.75, 1.0, 1.25]
+
 const DEFAULT_KEYS := {
 	"cs_move_forward": KEY_W,
 	"cs_move_back": KEY_S,
@@ -33,6 +42,11 @@ const DEFAULT_KEYS := {
 	"cs_slot4": KEY_4,
 }
 
+var crosshair_color_index := 0
+var crosshair_size_index := 1
+var crosshair_translucent := true
+var crosshair_color := CROSSHAIR_COLOR_VALUES[0]
+var crosshair_size_scale := 1.0
 var player_name := "Player"
 var mouse_sensitivity := 0.0025
 var zoom_sensitivity_ratio := 1.2
@@ -497,6 +511,44 @@ func _build_settings_content() -> void:
 	multiplayer_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_settings_body.add_child(multiplayer_note)
 
+	_add_section_title("ПРИЦЕЛ")
+	var crosshair_color_row := HBoxContainer.new()
+	_settings_body.add_child(crosshair_color_row)
+	var crosshair_color_label := Label.new()
+	crosshair_color_label.text = "Цвет прицела"
+	crosshair_color_label.custom_minimum_size = Vector2(150.0, 0.0)
+	crosshair_color_row.add_child(crosshair_color_label)
+	var crosshair_color_selector := OptionButton.new()
+	crosshair_color_selector.name = "CrosshairColorSelector"
+	crosshair_color_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for color_name in CROSSHAIR_COLOR_NAMES:
+		crosshair_color_selector.add_item(color_name)
+	crosshair_color_selector.select(crosshair_color_index)
+	crosshair_color_selector.item_selected.connect(_on_crosshair_color_selected)
+	crosshair_color_row.add_child(crosshair_color_selector)
+
+	var crosshair_size_row := HBoxContainer.new()
+	_settings_body.add_child(crosshair_size_row)
+	var crosshair_size_label := Label.new()
+	crosshair_size_label.text = "Размер прицела"
+	crosshair_size_label.custom_minimum_size = Vector2(150.0, 0.0)
+	crosshair_size_row.add_child(crosshair_size_label)
+	var crosshair_size_selector := OptionButton.new()
+	crosshair_size_selector.name = "CrosshairSizeSelector"
+	crosshair_size_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for size_name in CROSSHAIR_SIZE_NAMES:
+		crosshair_size_selector.add_item(size_name)
+	crosshair_size_selector.select(crosshair_size_index)
+	crosshair_size_selector.item_selected.connect(_on_crosshair_size_selected)
+	crosshair_size_row.add_child(crosshair_size_selector)
+
+	var crosshair_translucent_toggle := CheckButton.new()
+	crosshair_translucent_toggle.name = "CrosshairTranslucentToggle"
+	crosshair_translucent_toggle.text = "Полупрозрачный прицел"
+	crosshair_translucent_toggle.button_pressed = crosshair_translucent
+	crosshair_translucent_toggle.toggled.connect(_on_crosshair_translucent_toggled)
+	_settings_body.add_child(crosshair_translucent_toggle)
+
 	_settings_body = _settings_pages[4]
 	_add_section_title("ГРАФИКА")
 	var fullscreen_toggle := CheckButton.new()
@@ -777,6 +829,38 @@ func _action_label(action: StringName) -> String:
 	return String(labels.get(String(action), String(action)))
 
 
+func get_crosshair_settings() -> Dictionary:
+	return {
+		"color": crosshair_color,
+		"size_scale": crosshair_size_scale,
+		"translucent": crosshair_translucent,
+	}
+
+
+func _on_crosshair_color_selected(index: int) -> void:
+	if index < 0 or index >= CROSSHAIR_COLOR_VALUES.size():
+		return
+	crosshair_color_index = index
+	crosshair_color = CROSSHAIR_COLOR_VALUES[index]
+	_save_settings()
+	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent)
+
+
+func _on_crosshair_size_selected(index: int) -> void:
+	if index < 0 or index >= CROSSHAIR_SIZE_VALUES.size():
+		return
+	crosshair_size_index = index
+	crosshair_size_scale = CROSSHAIR_SIZE_VALUES[index]
+	_save_settings()
+	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent)
+
+
+func _on_crosshair_translucent_toggled(enabled: bool) -> void:
+	crosshair_translucent = enabled
+	_save_settings()
+	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent)
+
+
 func _on_resolution_selected(index: int) -> void:
 	var sizes := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 	if index < 0 or index >= sizes.size():
@@ -875,6 +959,11 @@ func _load_settings() -> void:
 	player_name = String(_config.get_value("multiplayer", "player_name", "Player")).strip_edges()
 	if player_name.is_empty():
 		player_name = "Player"
+	crosshair_color_index = clampi(int(_config.get_value("multiplayer", "crosshair_color_index", 0)), 0, CROSSHAIR_COLOR_VALUES.size() - 1)
+	crosshair_size_index = clampi(int(_config.get_value("multiplayer", "crosshair_size_index", 1)), 0, CROSSHAIR_SIZE_VALUES.size() - 1)
+	crosshair_translucent = bool(_config.get_value("multiplayer", "crosshair_translucent", true))
+	crosshair_color = CROSSHAIR_COLOR_VALUES[crosshair_color_index]
+	crosshair_size_scale = CROSSHAIR_SIZE_VALUES[crosshair_size_index]
 	mouse_sensitivity = clampf(float(_config.get_value("mouse", "sensitivity", 0.0025)), 0.0005, 0.006)
 	zoom_sensitivity_ratio = clampf(float(_config.get_value("mouse", "zoom_sensitivity_ratio", 1.2)), 0.0, 2.0)
 	invert_mouse = bool(_config.get_value("mouse", "invert", false))
@@ -900,6 +989,9 @@ func _load_settings() -> void:
 
 func _save_settings() -> void:
 	_config.set_value("multiplayer", "player_name", player_name)
+	_config.set_value("multiplayer", "crosshair_color_index", crosshair_color_index)
+	_config.set_value("multiplayer", "crosshair_size_index", crosshair_size_index)
+	_config.set_value("multiplayer", "crosshair_translucent", crosshair_translucent)
 	_config.set_value("mouse", "sensitivity", mouse_sensitivity)
 	_config.set_value("mouse", "zoom_sensitivity_ratio", zoom_sensitivity_ratio)
 	_config.set_value("mouse", "invert", invert_mouse)
