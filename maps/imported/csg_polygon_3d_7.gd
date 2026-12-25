@@ -18,14 +18,14 @@ func _ready() -> void:
 	var roofs_root := get_parent()
 	if roofs_root != null:
 		for child in roofs_root.get_children():
-			if child is MeshInstance3D and (child as MeshInstance3D).mesh == null:
-				# The authored roof scene contains one empty importer placeholder.
-				# It has no geometry; give it a harmless material so the renderer never
-				# queries shader parameters from a null material during scene startup.
-				var placeholder := child as MeshInstance3D
-				placeholder.visible = false
-				placeholder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				placeholder.material_override = StandardMaterial3D.new()
+			if child is CSGPolygon3D:
+				var roof := child as CSGPolygon3D
+				if roof.material != null and roof.material_override == null:
+					# Keep the authored material, but expose it explicitly to the
+					# generated CSG mesh before its first render frame.
+					roof.material_override = roof.material
+				elif roof.material == null:
+					push_error("Roof material is missing: " + roof.name)
 	await get_tree().process_frame
 	_apply_roof_visibility()
 
