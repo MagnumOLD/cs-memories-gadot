@@ -43,9 +43,9 @@ func _run_audit() -> void:
 			"material": roof.material
 		}
 
+	var runtime_material_count := ROOF_RUNTIME_SCRIPT.apply_shadow_material_overrides(scene)
 	root.add_child(scene)
 	await process_frame
-	var runtime_material_count := ROOF_RUNTIME_SCRIPT.apply_shadow_material_overrides(scene)
 	await process_frame
 
 	var roof_nodes: Array[CSGPolygon3D] = []
