@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://dbwpdqh4glaoo"
+path="res://.godot/imported/w_fiveseven.mdl-ecd92a8c5155485da83ab403cada37d6.scn"
+
+[deps]
+
+source_file="res://models/weapons/fiveseven/w_fiveseven.mdl"
+dest_files=["res://.godot/imported/w_fiveseven.mdl-ecd92a8c5155485da83ab403cada37d6.scn"]
+
+[params]
+
+scale_factor=0.025

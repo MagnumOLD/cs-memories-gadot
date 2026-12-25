@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://dyyievl87bkgw"
+path="res://.godot/imported/w_mac10.mdl-7724b98fe2bb1e3942c1a0339eda2fb4.scn"
+
+[deps]
+
+source_file="res://models/weapons/mac10/w_mac10.mdl"
+dest_files=["res://.godot/imported/w_mac10.mdl-7724b98fe2bb1e3942c1a0339eda2fb4.scn"]
+
+[params]
+
+scale_factor=0.025

@@ -936,6 +936,4709 @@
         ]
       }
     },
+    "p228": {
+      "viewmodel": {
+        "bytes": 234624,
+        "sha256": "57f29c3069dee35be509c18e901f94449944a64b72830cf02215012738fba87b",
+        "bones": 43,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone50",
+          "Bone52",
+          "Bone48",
+          "Bone25",
+          "Bone54"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 16.0,
+            "frames": 11,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot1",
+            "fps": 34.0,
+            "frames": 26,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot2",
+            "fps": 34.0,
+            "frames": 26,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot3",
+            "fps": 34.0,
+            "frames": 26,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot_empty",
+            "fps": 34.0,
+            "frames": 26,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "reload",
+            "fps": 35.0,
+            "frames": 96,
+            "blends": 1
+          },
+          {
+            "index": 6,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 57984
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 91520
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 157824
+          },
+          {
+            "index": 3,
+            "name": "p228_handle.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 174976
+          },
+          {
+            "index": 4,
+            "name": "p228_slide.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 208512
+          },
+          {
+            "index": 5,
+            "name": "p228_mag.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 128,
+            "pixel_offset": 225664
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "p228_handle.bmp",
+            "p228_slide.bmp",
+            "p228_mag.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "f_p228_template",
+                "textures": [
+                  "p228_handle.bmp",
+                  "p228_slide.bmp",
+                  "p228_mag.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/p228/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/p228/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/p228/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "p228_handle.bmp",
+            "file": "models/weapons/p228/textures/viewmodel/p228_handle.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "016e93f3244e83f001bc636b1941ea84732e2a790b2f19dbfb384cf0b74a361e"
+          },
+          {
+            "name": "p228_slide.bmp",
+            "file": "models/weapons/p228/textures/viewmodel/p228_slide.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "4f70895facb1ada8e3d36c6d06d2bae6137aaa09298ac3cc6e588dece509544c"
+          },
+          {
+            "name": "p228_mag.bmp",
+            "file": "models/weapons/p228/textures/viewmodel/p228_mag.tga",
+            "width": 64,
+            "height": 128,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "8b195e075af85fa7921cf7ed65c2448f484681382021ec9f36f6ba2961cfc4c4"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 21660,
+        "sha256": "6cd3f69f868e6a21d7ae129168938cd65469951f34f07a32becfa48ff24f7679",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "w_p228"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_p228.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 4508
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_p228.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_p228",
+                "textures": [
+                  "w_p228.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_p228.bmp",
+            "file": "models/weapons/p228/textures/playermodel/w_p228.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "e23ba737c3e472d7c826b2e589d25a98746fccf944c77bfde25ef950d4a7177e"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 20084,
+        "sha256": "a28da8ccd0578ee55fda5dc931348d7c6a9cecc1801b368e7aaedbcb66f38e7b",
+        "bones": 1,
+        "bone_names": [
+          "w_p228"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_p228.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 2932
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_p228.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "w_p228",
+                "textures": [
+                  "w_p228.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_p228.bmp",
+            "file": "models/weapons/p228/textures/worldmodel/w_p228.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "e23ba737c3e472d7c826b2e589d25a98746fccf944c77bfde25ef950d4a7177e"
+          }
+        ]
+      }
+    },
+    "deagle": {
+      "viewmodel": {
+        "bytes": 238528,
+        "sha256": "5817158952d306c0fbee4d3ef12026078922d1cd4120363e102369a6fdeecec1",
+        "bones": 43,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone52",
+          "Bone48",
+          "Bone25",
+          "Bone50",
+          "Bone54"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 16.0,
+            "frames": 2,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot1",
+            "fps": 40.0,
+            "frames": 24,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot2",
+            "fps": 40.0,
+            "frames": 24,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot_empty",
+            "fps": 40.0,
+            "frames": 24,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "reload",
+            "fps": 30.0,
+            "frames": 66,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 53696
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 87232
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 153536
+          },
+          {
+            "index": 3,
+            "name": "DE_handle.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 170688
+          },
+          {
+            "index": 4,
+            "name": "DE_slide1.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 204224
+          },
+          {
+            "index": 5,
+            "name": "DE_slide2_eagle.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 221376
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "weapon": [
+            "DE_handle.bmp",
+            "DE_slide1.bmp",
+            "DE_slide2_eagle.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "weapon",
+            "models": [
+              {
+                "index": 0,
+                "name": "ref_deonly",
+                "textures": [
+                  "DE_handle.bmp",
+                  "DE_slide1.bmp",
+                  "DE_slide2_eagle.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/deagle/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/deagle/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/deagle/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "DE_handle.bmp",
+            "file": "models/weapons/deagle/textures/viewmodel/de_handle.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "9f7980ebd3ef1219f5b76ad2bdddded7aa5f69664e0d8e63a372b1b9137bc279"
+          },
+          {
+            "name": "DE_slide1.bmp",
+            "file": "models/weapons/deagle/textures/viewmodel/de_slide1.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "7290893d57906d05676251ec05259478aa3299f6841323573e2a5e2000d60f1a"
+          },
+          {
+            "name": "DE_slide2_eagle.bmp",
+            "file": "models/weapons/deagle/textures/viewmodel/de_slide2_eagle.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "60c5aaa92562f349d8578205f2c9591cfb6b4247ff91ce2ed941bccebcaa5574"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 22180,
+        "sha256": "9895a2e3b8197bf6e058a36ffa757d66d41f54fec4a95db8c1a223bb99bc6090",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "deserteagl"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "deserteagle_skin.BMP",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 5028
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "deserteagle_skin.BMP"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_deagle",
+                "textures": [
+                  "deserteagle_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "deserteagle_skin.BMP",
+            "file": "models/weapons/deagle/textures/playermodel/deserteagle_skin.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "6b868af4896db09f91cb926b69848277cf74df0f070ab9e69b5bc0edc814ae79"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 20572,
+        "sha256": "b3bc78c88503d19162bb880d7ad4c2a789947cbef4faa9b7a48f1da01b43fa41",
+        "bones": 1,
+        "bone_names": [
+          "deserteagl"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "deserteagle_skin.BMP",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 3420
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "deserteagle_skin.BMP"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "w_deagle",
+                "textures": [
+                  "deserteagle_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "deserteagle_skin.BMP",
+            "file": "models/weapons/deagle/textures/worldmodel/deserteagle_skin.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "6b868af4896db09f91cb926b69848277cf74df0f070ab9e69b5bc0edc814ae79"
+          }
+        ]
+      }
+    },
+    "fiveseven": {
+      "viewmodel": {
+        "bytes": 247348,
+        "sha256": "66611a04dd0c779d703aa3e5a752358959550d72f394bbcef656150a24e63276",
+        "bones": 42,
+        "bone_names": [
+          "Bone01",
+          "Bone02",
+          "Bone03",
+          "Bone04",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone08",
+          "Bone09",
+          "Bone11",
+          "Bone12",
+          "Bone13",
+          "Bone15",
+          "Bone16",
+          "Bone17",
+          "Bone19",
+          "Bone20",
+          "Bone21",
+          "Bone24",
+          "Bone25",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone47",
+          "Bone48",
+          "Bone55",
+          "Bone51",
+          "Bone49",
+          "Bone53"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 16.0,
+            "frames": 3,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot1",
+            "fps": 36.0,
+            "frames": 24,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot2",
+            "fps": 36.0,
+            "frames": 24,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot_empty",
+            "fps": 36.0,
+            "frames": 24,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "reload",
+            "fps": 30.0,
+            "frames": 97,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 63284
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 96820
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 163124
+          },
+          {
+            "index": 3,
+            "name": "fs1.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 180276
+          },
+          {
+            "index": 4,
+            "name": "fs2.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 213812
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "weapon": [
+            "fs1.bmp",
+            "fs2.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "new_rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "new_lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "weapon",
+            "models": [
+              {
+                "index": 0,
+                "name": "f_fiveseven_template",
+                "textures": [
+                  "fs1.bmp",
+                  "fs2.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/fiveseven/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/fiveseven/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/fiveseven/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "fs1.bmp",
+            "file": "models/weapons/fiveseven/textures/viewmodel/fs1.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "70d1494f0b9cc2dd89b45eaca9be00758acaca4a67246c973083db80f0e225c4"
+          },
+          {
+            "name": "fs2.bmp",
+            "file": "models/weapons/fiveseven/textures/viewmodel/fs2.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "45ef65d4a20f0e962210f1dd8fcead55a8666071d954b6ebbcd5846f8eae59d6"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 21600,
+        "sha256": "c75a0057f6d8822503abeb5c5e491f6fa4236ae196fdcf946987c5f22965af0f",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "FiveSeven"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "57_profile.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 4448
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "57_profile.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_fiveseven",
+                "textures": [
+                  "57_profile.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "57_profile.bmp",
+            "file": "models/weapons/fiveseven/textures/playermodel/57_profile.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "900dfe4963abfe67d44978065edaaad2d768745f37312a0bc927d218f972f85f"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 19992,
+        "sha256": "71d1baef7d66cc805523cf2a5616c04e8fab568248726de3e42fabe249be54d6",
+        "bones": 1,
+        "bone_names": [
+          "FiveSeven"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "57_profile.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 2840
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "57_profile.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "w_fiveseven",
+                "textures": [
+                  "57_profile.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "57_profile.bmp",
+            "file": "models/weapons/fiveseven/textures/worldmodel/57_profile.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "900dfe4963abfe67d44978065edaaad2d768745f37312a0bc927d218f972f85f"
+          }
+        ]
+      }
+    },
+    "elite": {
+      "viewmodel": {
+        "bytes": 282524,
+        "sha256": "b3ea70b76c6a227e2b2f064d03130d3c999c7aeb367508bd87b35737d61b8e09",
+        "bones": 48,
+        "bone_names": [
+          "Bone01",
+          "Bone02",
+          "Bone03",
+          "Bone04",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone08",
+          "Bone09",
+          "Bone11",
+          "Bone12",
+          "Bone13",
+          "Bone15",
+          "Bone16",
+          "Bone17",
+          "Bone19",
+          "Bone20",
+          "Bone21",
+          "Bone24",
+          "Bone25",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone48",
+          "Bone49",
+          "Bone56",
+          "Bone50",
+          "Bone54",
+          "Bone52",
+          "Bone47",
+          "Bone58",
+          "Bone65",
+          "Bone59",
+          "Bone61",
+          "Bone63"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 16.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "idle_leftempty",
+            "fps": 16.0,
+            "frames": 11,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot_left1",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot_left2",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot_left3",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot_left4",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 6,
+            "name": "shoot_left5",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 7,
+            "name": "shoot_leftlast",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 8,
+            "name": "shoot_right1",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 9,
+            "name": "shoot_right2",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 10,
+            "name": "shoot_right3",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 11,
+            "name": "shoot_right4",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 12,
+            "name": "shoot_right5",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 13,
+            "name": "shoot_rightlast",
+            "fps": 40.0,
+            "frames": 41,
+            "blends": 1
+          },
+          {
+            "index": 14,
+            "name": "reload",
+            "fps": 30.0,
+            "frames": 138,
+            "blends": 1
+          },
+          {
+            "index": 15,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 33,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 101020
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 134556
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 200860
+          },
+          {
+            "index": 3,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 218012
+          },
+          {
+            "index": 4,
+            "name": "slide.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 251548
+          },
+          {
+            "index": 5,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 32,
+            "pixel_offset": 268700
+          },
+          {
+            "index": 6,
+            "name": "magazine.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 128,
+            "pixel_offset": 273564
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "weaponR": [
+            "handle.bmp",
+            "slide.bmp",
+            "barrel.bmp",
+            "magazine.bmp"
+          ],
+          "weaponl": [
+            "handle.bmp",
+            "slide.bmp",
+            "barrel.bmp",
+            "magazine.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "new_rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "new_lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "weaponR",
+            "models": [
+              {
+                "index": 0,
+                "name": "eliter",
+                "textures": [
+                  "handle.bmp",
+                  "slide.bmp",
+                  "barrel.bmp",
+                  "magazine.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "weaponl",
+            "models": [
+              {
+                "index": 0,
+                "name": "elitel",
+                "textures": [
+                  "handle.bmp",
+                  "slide.bmp",
+                  "barrel.bmp",
+                  "magazine.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/elite/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/elite/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/elite/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/elite/textures/viewmodel/handle.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "5515cce3edbd2293e6b51f1d77f2d6fd55191d8fc68db0cf6e825ef2ce00ac41"
+          },
+          {
+            "name": "slide.bmp",
+            "file": "models/weapons/elite/textures/viewmodel/slide.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "85a514b0f3c5bb695b702ca7ab7820db1d08ab138ff27855073f7038afa1f1bf"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/elite/textures/viewmodel/barrel.tga",
+            "width": 128,
+            "height": 32,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "a7fab150d465692e815e6afcab4cdf7cc3fa44a53ae12de1ded09d138d6862cd"
+          },
+          {
+            "name": "magazine.bmp",
+            "file": "models/weapons/elite/textures/viewmodel/magazine.tga",
+            "width": 64,
+            "height": 128,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "3c355aa24c6c00e0e5f735537360ac012502ea0e7c03a936881c6e67319b3165"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 26088,
+        "sha256": "dfb621c82fe160fdff5df1a1194807f22b6567ce416005c7842f1d60d8580668",
+        "bones": 19,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 L Clavicle",
+          "Bip01 L UpperArm",
+          "Bip01 L Forearm",
+          "Bip01 L Hand",
+          "lflash",
+          "Line02",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "rflash",
+          "Line01"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_elite.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 8936
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_elite.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_elite",
+                "textures": [
+                  "w_elite.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_elite.bmp",
+            "file": "models/weapons/elite/textures/playermodel/w_elite.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "f1c03a18da555143abaacb65b5e8c4b984a3ec2a13715a99d4bd39230ba3b8a7"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 23584,
+        "sha256": "faf9edc6e7695fa84fe55f572602240549b18a935d942db6c100c3e5df0cca96",
+        "bones": 1,
+        "bone_names": [
+          "Line02"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_elite.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 6432
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_elite.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "w_elites",
+                "textures": [
+                  "w_elite.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_elite.bmp",
+            "file": "models/weapons/elite/textures/worldmodel/w_elite.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "f1c03a18da555143abaacb65b5e8c4b984a3ec2a13715a99d4bd39230ba3b8a7"
+          }
+        ]
+      }
+    },
+    "m3": {
+      "viewmodel": {
+        "bytes": 260208,
+        "sha256": "85855d19382afd3820f74a39ec46c9b7d5e90f2969b965a0c4d6636c5a880824",
+        "bones": 43,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone25",
+          "Bone52",
+          "Bone50",
+          "Bone48",
+          "Bone54"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 12.0,
+            "frames": 11,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot1",
+            "fps": 32.0,
+            "frames": 38,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot2",
+            "fps": 37.0,
+            "frames": 38,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "insert",
+            "fps": 65.0,
+            "frames": 28,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "after_reload",
+            "fps": 38.0,
+            "frames": 34,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "start_reload",
+            "fps": 30.0,
+            "frames": 16,
+            "blends": 1
+          },
+          {
+            "index": 6,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 54128
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 87664
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 153968
+          },
+          {
+            "index": 3,
+            "name": "sights.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 64,
+            "pixel_offset": 171120
+          },
+          {
+            "index": 4,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 175984
+          },
+          {
+            "index": 5,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 209520
+          },
+          {
+            "index": 6,
+            "name": "forearm.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 226672
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "weapon": [
+            "sights.bmp",
+            "handle.bmp",
+            "barrel.bmp",
+            "forearm.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "weapon",
+            "models": [
+              {
+                "index": 0,
+                "name": "f_m3_template",
+                "textures": [
+                  "sights.bmp",
+                  "handle.bmp",
+                  "barrel.bmp",
+                  "forearm.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/m3/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/m3/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/m3/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "sights.bmp",
+            "file": "models/weapons/m3/textures/viewmodel/sights.tga",
+            "width": 64,
+            "height": 64,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "f243b62b2e155a924f9a085c43022d15a83c7148eae0d31ac49b0ed8bbdfc5ad"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/m3/textures/viewmodel/handle.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "3274106dd223cd621397a948d5aec237eb3becf682c4cdf600a91c1501e900d8"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/m3/textures/viewmodel/barrel.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "334fc57ca2f68f1cdcbdd38af14a5219f4367b60e2fa0eec83124adf7cd969d0"
+          },
+          {
+            "name": "forearm.bmp",
+            "file": "models/weapons/m3/textures/viewmodel/forearm.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "a15f1171835fd54322904ac4ca508ccf983c711eac69cb88147f4d59424394c0"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 23008,
+        "sha256": "eaa05596427ff6ea35b367d10d8247cf7a6c6b8323c636024124019bae4d26d1",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "skin01"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_m3super90.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 5856
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_m3super90.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_m3super90",
+                "textures": [
+                  "w_m3super90.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_m3super90.bmp",
+            "file": "models/weapons/m3/textures/playermodel/w_m3super90.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "9f46e4675a2e39984e39786fb64fc6e5eb93efdd37945b86205328d892758138"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 21456,
+        "sha256": "65bc2dd8ba9d5debe7a353730204acf0299a8d113a56310b60ad64b5e2e309e7",
+        "bones": 1,
+        "bone_names": [
+          "skin01"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_m3super90.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 4304
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_m3super90.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "w_m3",
+                "textures": [
+                  "w_m3super90.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_m3super90.bmp",
+            "file": "models/weapons/m3/textures/worldmodel/w_m3super90.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "9f46e4675a2e39984e39786fb64fc6e5eb93efdd37945b86205328d892758138"
+          }
+        ]
+      }
+    },
+    "xm1014": {
+      "viewmodel": {
+        "bytes": 248212,
+        "sha256": "512fff0de8530bb26847660e429715b2946d55ae719183626252a4950c9cb609",
+        "bones": 42,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone52",
+          "Bone25",
+          "Bone50",
+          "Bone48"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 12.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot1",
+            "fps": 40.0,
+            "frames": 21,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot2",
+            "fps": 40.0,
+            "frames": 21,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "insert",
+            "fps": 90.0,
+            "frames": 36,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "after_reload",
+            "fps": 30.0,
+            "frames": 13,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "start_reload",
+            "fps": 30.0,
+            "frames": 21,
+            "blends": 1
+          },
+          {
+            "index": 6,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 54932
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 88468
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 154772
+          },
+          {
+            "index": 3,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 171924
+          },
+          {
+            "index": 4,
+            "name": "body.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 189076
+          },
+          {
+            "index": 5,
+            "name": "forearm.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 222612
+          },
+          {
+            "index": 6,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 231572
+          },
+          {
+            "index": 7,
+            "name": "rear_sight.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 32,
+            "pixel_offset": 240532
+          },
+          {
+            "index": 8,
+            "name": "shell.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 32,
+            "pixel_offset": 245396
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "barrel.bmp",
+            "body.bmp",
+            "forearm.bmp",
+            "buttstock.bmp",
+            "rear_sight.bmp",
+            "shell.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "f_xm1014_template",
+                "textures": [
+                  "barrel.bmp",
+                  "body.bmp",
+                  "forearm.bmp",
+                  "buttstock.bmp",
+                  "rear_sight.bmp",
+                  "shell.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/xm1014/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/xm1014/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/xm1014/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/xm1014/textures/viewmodel/barrel.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "c7ce1a1a545b7afdf5c4c4d84350e49b191b6de6406567192b8a0211bb28b4bd"
+          },
+          {
+            "name": "body.bmp",
+            "file": "models/weapons/xm1014/textures/viewmodel/body.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f0e1ac000e5275bc6558055d5fa7ed4c6c7dec59ee9f92e34762be44822133aa"
+          },
+          {
+            "name": "forearm.bmp",
+            "file": "models/weapons/xm1014/textures/viewmodel/forearm.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "9541f610dcded1120143143af80a84f7844450dd0c9119d01aff07a09d7c9ea4"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/xm1014/textures/viewmodel/buttstock.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "231083caa3726a55d20ab35ad368b1843d6f3c1d662913a11747f3c5a42a333a"
+          },
+          {
+            "name": "rear_sight.bmp",
+            "file": "models/weapons/xm1014/textures/viewmodel/rear_sight.tga",
+            "width": 128,
+            "height": 32,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "4159a72544c8cc0cc90380c11330668eec3fce4de5ee9a3d785faeda5ddea670"
+          },
+          {
+            "name": "shell.bmp",
+            "file": "models/weapons/xm1014/textures/viewmodel/shell.tga",
+            "width": 64,
+            "height": 32,
+            "flags": 0,
+            "bytes": 8210,
+            "sha256": "0973ba68a44515f9177ce03698a2a0786d7300f21374de5521f18e9a79aa4d47"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 23832,
+        "sha256": "f5736ee54c6f20bfc88c20e9f3e12b983f024afb98baf02f3d6c8524ca952e07",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "xm1014"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "xm1014.bmp",
+            "flags": 0,
+            "width": 248,
+            "height": 68,
+            "pixel_offset": 6200
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "xm1014.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_xm1014",
+                "textures": [
+                  "xm1014.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "xm1014.bmp",
+            "file": "models/weapons/xm1014/textures/playermodel/xm1014.tga",
+            "width": 248,
+            "height": 68,
+            "flags": 0,
+            "bytes": 67474,
+            "sha256": "a488aac331c105f452cdca884795d5cdedd303836b8aba0e306a32ad47f43a53"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 22224,
+        "sha256": "4b7a18446b752b921126370d16f38577f118c644fcb252851446cb53361ac6f7",
+        "bones": 1,
+        "bone_names": [
+          "xm1014"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "xm1014.bmp",
+            "flags": 0,
+            "width": 248,
+            "height": 68,
+            "pixel_offset": 4592
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "xm1014.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "world_xm1014",
+                "textures": [
+                  "xm1014.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "xm1014.bmp",
+            "file": "models/weapons/xm1014/textures/worldmodel/xm1014.tga",
+            "width": 248,
+            "height": 68,
+            "flags": 0,
+            "bytes": 67474,
+            "sha256": "a488aac331c105f452cdca884795d5cdedd303836b8aba0e306a32ad47f43a53"
+          }
+        ]
+      }
+    },
+    "mac10": {
+      "viewmodel": {
+        "bytes": 242784,
+        "sha256": "a65101e776983eccd64788118fa121e93649e0908a5db1aeaa5ccad3402517b1",
+        "bones": 46,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone03",
+          "Bone02",
+          "Bone56",
+          "Bone54",
+          "Bone48",
+          "Bone25",
+          "Bone50",
+          "Bone51",
+          "Bone52",
+          "Bone53"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 12.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "reload",
+            "fps": 35.0,
+            "frames": 111,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "draw",
+            "fps": 33.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot1",
+            "fps": 27.0,
+            "frames": 26,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot2",
+            "fps": 27.0,
+            "frames": 26,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot3",
+            "fps": 27.0,
+            "frames": 26,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 57952
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 91488
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 157792
+          },
+          {
+            "index": 3,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 174944
+          },
+          {
+            "index": 4,
+            "name": "body.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 192096
+          },
+          {
+            "index": 5,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 225632
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "handle.bmp",
+            "body.bmp",
+            "buttstock.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "f_mac10_template",
+                "textures": [
+                  "handle.bmp",
+                  "body.bmp",
+                  "buttstock.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/mac10/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/mac10/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/mac10/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/mac10/textures/viewmodel/handle.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "b1c64ce93b4d08b00da0c0d2be2040cb33462aab56b13abc68913df430331e4b"
+          },
+          {
+            "name": "body.bmp",
+            "file": "models/weapons/mac10/textures/viewmodel/body.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "044e42dba7810e360856967ae2f4ee47008b10103407408b34ff6466f14d7111"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/mac10/textures/viewmodel/buttstock.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "98bc65f443e8ca51eb5a932ef4105b4f66471c5326fea7423e56a61702ef3298"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 44532,
+        "sha256": "fc732df86cbb414ebfbe32c069e1626ccfb6f996ccf1dc241777fec2989fdaae",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "MAC-10"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_mac10.bmp",
+            "flags": 0,
+            "width": 192,
+            "height": 199,
+            "pixel_offset": 5556
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_mac10.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_mac10",
+                "textures": [
+                  "w_mac10.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_mac10.bmp",
+            "file": "models/weapons/mac10/textures/playermodel/w_mac10.tga",
+            "width": 192,
+            "height": 199,
+            "flags": 0,
+            "bytes": 152850,
+            "sha256": "7356d745188f6d47602cbf3179ecb4e80058a58de6d5774ad0699e12d3cacd49"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 42956,
+        "sha256": "def41d92f100a1981d1f949e2cb1031887c3d45203df13a47387cfae318ca025",
+        "bones": 1,
+        "bone_names": [
+          "MAC-10"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_mac10.bmp",
+            "flags": 0,
+            "width": 192,
+            "height": 199,
+            "pixel_offset": 3980
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_mac10.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "world_mac10",
+                "textures": [
+                  "w_mac10.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_mac10.bmp",
+            "file": "models/weapons/mac10/textures/worldmodel/w_mac10.tga",
+            "width": 192,
+            "height": 199,
+            "flags": 0,
+            "bytes": 152850,
+            "sha256": "7356d745188f6d47602cbf3179ecb4e80058a58de6d5774ad0699e12d3cacd49"
+          }
+        ]
+      }
+    },
+    "tmp": {
+      "viewmodel": {
+        "bytes": 235904,
+        "sha256": "e654bd1c4dc504a9be348fea6a318f5cb67ad40cab2ffd41395e17300e0aee6a",
+        "bones": 41,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "BONE_SteyrTMP",
+          "Bone03",
+          "BONE_Magazine",
+          "BONE_Trigger",
+          "BONE_Ejector"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 12.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "reload",
+            "fps": 25.0,
+            "frames": 54,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "draw",
+            "fps": 18.0,
+            "frames": 17,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot",
+            "fps": 15.0,
+            "frames": 13,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot",
+            "fps": 15.0,
+            "frames": 13,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot",
+            "fps": 15.0,
+            "frames": 13,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 46464
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 80000
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 146304
+          },
+          {
+            "index": 3,
+            "name": "body.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 163456
+          },
+          {
+            "index": 4,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 128,
+            "pixel_offset": 180608
+          },
+          {
+            "index": 5,
+            "name": "misc.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 64,
+            "pixel_offset": 189568
+          },
+          {
+            "index": 6,
+            "name": "top.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 32,
+            "pixel_offset": 194432
+          },
+          {
+            "index": 7,
+            "name": "ejector.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 203392
+          },
+          {
+            "index": 8,
+            "name": "silencer.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 32,
+            "pixel_offset": 212352
+          },
+          {
+            "index": 9,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 32,
+            "pixel_offset": 217216
+          },
+          {
+            "index": 10,
+            "name": "magazine.bmp",
+            "flags": 0,
+            "width": 32,
+            "height": 128,
+            "pixel_offset": 222080
+          },
+          {
+            "index": 11,
+            "name": "forearm.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 128,
+            "pixel_offset": 226944
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "body.bmp",
+            "handle.bmp",
+            "misc.bmp",
+            "top.bmp",
+            "ejector.bmp",
+            "silencer.bmp",
+            "barrel.bmp",
+            "magazine.bmp",
+            "forearm.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "f_tmp_template",
+                "textures": [
+                  "body.bmp",
+                  "handle.bmp",
+                  "misc.bmp",
+                  "top.bmp",
+                  "ejector.bmp",
+                  "silencer.bmp",
+                  "barrel.bmp",
+                  "magazine.bmp",
+                  "forearm.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/tmp/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "body.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/body.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "973dda5464759c0da18e280a7addc6613c35c9b55df21d0397fc250276bf03b6"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/handle.tga",
+            "width": 64,
+            "height": 128,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "0066f7db78202d0410d16259af35d4e8f6fb7783c33c88b3ba286f2e3472dd65"
+          },
+          {
+            "name": "misc.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/misc.tga",
+            "width": 64,
+            "height": 64,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "b0c616072d5e855b6d0ac5ed2cdb4548a975793971984593cf34654322d263ad"
+          },
+          {
+            "name": "top.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/top.tga",
+            "width": 256,
+            "height": 32,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "2809103406b3ae051bcca070d4b43e6f9ad03eb2c105b7c731d5e0373d112761"
+          },
+          {
+            "name": "ejector.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/ejector.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "5f14add08464ee589a6738bbaf28b00ff37b902d6b144e40205c34057a325672"
+          },
+          {
+            "name": "silencer.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/silencer.tga",
+            "width": 128,
+            "height": 32,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "f879f6465ee2d22cfbfedd72daf8205af4e55604e1abc7086eb9aef0ca6288f4"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/barrel.tga",
+            "width": 128,
+            "height": 32,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "0130f81c4e7a3024197372ef3a48c5d7c78c13a8ded37c8b77ad78ed504730f5"
+          },
+          {
+            "name": "magazine.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/magazine.tga",
+            "width": 32,
+            "height": 128,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "74367db3bb3d89f5adc1820674ea5993f9d92a10ef841acca2e025aed99c1246"
+          },
+          {
+            "name": "forearm.bmp",
+            "file": "models/weapons/tmp/textures/viewmodel/forearm.tga",
+            "width": 64,
+            "height": 128,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "892ec31d42cf22a3403e27710179319bfe72b7e888f904060ddd385235edabf5"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 22388,
+        "sha256": "f7329da8f3d89c32fddf7d790ac1750c702a3df20306e62f036ca751989ff526",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "w_tmp"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_tmp.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 5236
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_tmp.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_tmp",
+                "textures": [
+                  "w_tmp.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_tmp.bmp",
+            "file": "models/weapons/tmp/textures/playermodel/w_tmp.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "aeddc7d4b0bef4a0679e76d9f329960fdd8c05ea8d7b45b9402c2cefe8f9385d"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 20780,
+        "sha256": "90f0e623c57375f1757bf90e8820c72650c6a377486026872c4b909683f368ab",
+        "bones": 1,
+        "bone_names": [
+          "w_tmp"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_tmp.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 3628
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_tmp.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "w_tmp",
+                "textures": [
+                  "w_tmp.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_tmp.bmp",
+            "file": "models/weapons/tmp/textures/worldmodel/w_tmp.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "aeddc7d4b0bef4a0679e76d9f329960fdd8c05ea8d7b45b9402c2cefe8f9385d"
+          }
+        ]
+      }
+    },
+    "mp5": {
+      "viewmodel": {
+        "bytes": 277576,
+        "sha256": "33ebb8669a4dfbcba6de9903ed2998c652f7b3f96003380a8900dfd52fdf5316",
+        "bones": 43,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone03",
+          "Bone56",
+          "Bone54",
+          "Bone25",
+          "Bone48",
+          "Bone50",
+          "Bone52"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 12.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "reload",
+            "fps": 38.0,
+            "frames": 101,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "draw",
+            "fps": 35.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot1",
+            "fps": 30.0,
+            "frames": 21,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot2",
+            "fps": 30.0,
+            "frames": 21,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot3",
+            "fps": 30.0,
+            "frames": 21,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 56904
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 90440
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 156744
+          },
+          {
+            "index": 3,
+            "name": "lowerrec.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 173896
+          },
+          {
+            "index": 4,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 182856
+          },
+          {
+            "index": 5,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 200008
+          },
+          {
+            "index": 6,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 233544
+          },
+          {
+            "index": 7,
+            "name": "clip.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 128,
+            "pixel_offset": 250696
+          },
+          {
+            "index": 8,
+            "name": "forearm.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 259656
+          },
+          {
+            "index": 9,
+            "name": "rearsight.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 268616
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "lowerrec.bmp",
+            "buttstock.bmp",
+            "handle.bmp",
+            "barrel.bmp",
+            "clip.bmp",
+            "forearm.bmp",
+            "rearsight.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "f_mp5_template",
+                "textures": [
+                  "lowerrec.bmp",
+                  "buttstock.bmp",
+                  "handle.bmp",
+                  "barrel.bmp",
+                  "clip.bmp",
+                  "forearm.bmp",
+                  "rearsight.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/mp5/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/mp5/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/mp5/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "lowerrec.bmp",
+            "file": "models/weapons/mp5/textures/viewmodel/lowerrec.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "9bc6c9714be4d0c970ab4f37ee28d4699254fcdbfab29b0a5f8f64fb306f63d1"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/mp5/textures/viewmodel/buttstock.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "aadf941c5cb5078b967762403bbc1124a3083fab27028a0bc86eeebcfbbf2f54"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/mp5/textures/viewmodel/handle.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "87c7788b6c7a2c1f8d2d70955492ed7d9e703664f2d70a5db34cde7494ab06a4"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/mp5/textures/viewmodel/barrel.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "a0c67b737b466132b15fc0b61fd645fc45489349ff770a83ea5fe407de19d1b2"
+          },
+          {
+            "name": "clip.bmp",
+            "file": "models/weapons/mp5/textures/viewmodel/clip.tga",
+            "width": 64,
+            "height": 128,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "d04a6ad1b68ca4b6e190906f4c5aad3b3b19aaa58b0c0c1be818465f4b285e81"
+          },
+          {
+            "name": "forearm.bmp",
+            "file": "models/weapons/mp5/textures/viewmodel/forearm.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "626f9f7c068fc28543b0c01af648391b2fcedf6d22c68bb8d6ec1128272ef88a"
+          },
+          {
+            "name": "rearsight.bmp",
+            "file": "models/weapons/mp5/textures/viewmodel/rearsight.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "32f7e2bd01fd9dce83de9307a814f85d1b94436491118fcbe48013961a2b43e4"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 28180,
+        "sha256": "7f897e2dabb28374e512247371ee49e2f3a197974b2fc70fa975eba275f4222a",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "Mflash",
+          "Line06"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_mp5.bmp",
+            "flags": 0,
+            "width": 200,
+            "height": 103,
+            "pixel_offset": 6812
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_mp5.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_mp5",
+                "textures": [
+                  "w_mp5.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_mp5.bmp",
+            "file": "models/weapons/mp5/textures/playermodel/w_mp5.tga",
+            "width": 200,
+            "height": 103,
+            "flags": 0,
+            "bytes": 82418,
+            "sha256": "c9154c5eb31303923d194a5dffdc2a9c4ba96811316d533333ab5d484af121c7"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 24884,
+        "sha256": "3c00b7e41c5790a36fe3843a9dcfff50d3384652ab788ab54284f2162862e9c9",
+        "bones": 1,
+        "bone_names": [
+          "Line06"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_mp5.bmp",
+            "flags": 0,
+            "width": 196,
+            "height": 99,
+            "pixel_offset": 4712
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_mp5.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "world_mp5",
+                "textures": [
+                  "w_mp5.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_mp5.bmp",
+            "file": "models/weapons/mp5/textures/worldmodel/w_mp5.tga",
+            "width": 196,
+            "height": 99,
+            "flags": 0,
+            "bytes": 77634,
+            "sha256": "763d9f2e75ae2f555154c1cd21b15de64d507506de8808001858c7c4bee22647"
+          }
+        ]
+      }
+    },
+    "ump45": {
+      "viewmodel": {
+        "bytes": 320172,
+        "sha256": "e20bd60f6068228c4aab1c2769ca81ae989b41d7228e3b5299e96560df5fec4c",
+        "bones": 43,
+        "bone_names": [
+          "Bone01",
+          "Bone02",
+          "Bone03",
+          "Bone04",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone08",
+          "Bone09",
+          "Bone11",
+          "Bone12",
+          "Bone13",
+          "Bone15",
+          "Bone16",
+          "Bone17",
+          "Bone19",
+          "Bone20",
+          "Bone21",
+          "Bone24",
+          "Bone25",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone47",
+          "Bone48",
+          "Bone55",
+          "Bone49",
+          "Bone53",
+          "Bone51",
+          "Bone57"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 12.0,
+            "frames": 3,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "reload",
+            "fps": 33.0,
+            "frames": 116,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot1",
+            "fps": 32.0,
+            "frames": 15,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot2",
+            "fps": 32.0,
+            "frames": 15,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot3",
+            "fps": 32.0,
+            "frames": 15,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 69804
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 103340
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 169644
+          },
+          {
+            "index": 3,
+            "name": "receiver.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 186796
+          },
+          {
+            "index": 4,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 220332
+          },
+          {
+            "index": 5,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 286636
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "receiver.bmp",
+            "handle.bmp",
+            "buttstock.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "new_rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "new_lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "f_ump45_template",
+                "textures": [
+                  "receiver.bmp",
+                  "handle.bmp",
+                  "buttstock.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/ump45/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/ump45/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/ump45/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "receiver.bmp",
+            "file": "models/weapons/ump45/textures/viewmodel/receiver.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "37c37f37cfeedda2d3810b99406bf4e452871d3f8571a539b3d55db0f4b2b375"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/ump45/textures/viewmodel/handle.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "97129dff1a2d6a3209efc5a012c9da90a77b8093092eb7a8427938521e22d284"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/ump45/textures/viewmodel/buttstock.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "e7de2782b08dbc71269edeb589a3f615d2572a14483ad5aa15fe4b01721dcd8c"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 39888,
+        "sha256": "f8e9091ab16ec43d3a6ef8eaf1e02270f01c03cd215fa0f15fbc92d59f9ff8a2",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "profile"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "ump_profile.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 6352
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "ump_profile.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_ump45",
+                "textures": [
+                  "ump_profile.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "ump_profile.bmp",
+            "file": "models/weapons/ump45/textures/playermodel/ump_profile.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "2a388f7d37f2a3165d6379b9a7043bd40268221fc4c954b045e5f94d184b3a72"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 38280,
+        "sha256": "7120ce6296f63eddf2adc114a4fa226a96e48574bc6df5f8cdcb0f8c4d15113d",
+        "bones": 1,
+        "bone_names": [
+          "profile"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "ump_profile.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 4744
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "ump_profile.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "w_ump45",
+                "textures": [
+                  "ump_profile.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "ump_profile.bmp",
+            "file": "models/weapons/ump45/textures/worldmodel/ump_profile.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "2a388f7d37f2a3165d6379b9a7043bd40268221fc4c954b045e5f94d184b3a72"
+          }
+        ]
+      }
+    },
+    "p90": {
+      "viewmodel": {
+        "bytes": 276704,
+        "sha256": "6920ecbd5c6d67bd6afdb0ba5ee73fead1429ef9db0adfa8c1b5a24b013e7661",
+        "bones": 41,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone02",
+          "Bone03",
+          "Bone50",
+          "Bone48",
+          "Bone25"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 9,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "reload",
+            "fps": 40.0,
+            "frames": 136,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "shoot1",
+            "fps": 30.0,
+            "frames": 13,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "shoot2",
+            "fps": 30.0,
+            "frames": 15,
+            "blends": 1
+          },
+          {
+            "index": 5,
+            "name": "shoot3",
+            "fps": 30.0,
+            "frames": 15,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 65760
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 99296
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 165600
+          },
+          {
+            "index": 3,
+            "name": "sights-1.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 182752
+          },
+          {
+            "index": 4,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 199904
+          },
+          {
+            "index": 5,
+            "name": "handles.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 233440
+          },
+          {
+            "index": 6,
+            "name": "magazine.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 250592
+          },
+          {
+            "index": 7,
+            "name": "handle-1.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 259552
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "sights-1.bmp",
+            "buttstock.bmp",
+            "handles.bmp",
+            "magazine.bmp",
+            "handle-1.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "f_p90_template",
+                "textures": [
+                  "sights-1.bmp",
+                  "buttstock.bmp",
+                  "handles.bmp",
+                  "magazine.bmp",
+                  "handle-1.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/p90/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/p90/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/p90/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "sights-1.bmp",
+            "file": "models/weapons/p90/textures/viewmodel/sights-1.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "4eb580a9a5f7003e15f0f1d76812bae57837ab27c606c7030ff7b3f7d6bc09a0"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/p90/textures/viewmodel/buttstock.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "3095c83bcc70f02e1cd5821d82c53ce7fad5f0e2387aeafb36a79d06ee3ad8c4"
+          },
+          {
+            "name": "handles.bmp",
+            "file": "models/weapons/p90/textures/viewmodel/handles.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "c0d0ab11f0f0c888c9e93edbb0929277e97e38064281b95767cf91c3914ea40d"
+          },
+          {
+            "name": "magazine.bmp",
+            "file": "models/weapons/p90/textures/viewmodel/magazine.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "267d90624ea0757ee0543c63c8e66c0ed170b37dfb2fe9d72e6ef0d9a9959774"
+          },
+          {
+            "name": "handle-1.bmp",
+            "file": "models/weapons/p90/textures/viewmodel/handle-1.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "def015625a097170f4b7734faa6b6d5790a231853d1de9fb28377d781e5f496f"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 38716,
+        "sha256": "60ccab9a3c2780f3b6a7033916abc9c8685e357bc2542120e0d22dcdea845655",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "w_p90"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_p90.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 5180
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_p90.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_p90",
+                "textures": [
+                  "w_p90.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_p90.bmp",
+            "file": "models/weapons/p90/textures/playermodel/w_p90.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "dfb9c0dce93690b7fb5969a34276e154eeb86e68d00e6f96bf6887008dd81427"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 37108,
+        "sha256": "677f4dd3622e757e610995c649bb27c952c50bf32195500e4d9f5db485ed6c51",
+        "bones": 1,
+        "bone_names": [
+          "w_p90"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_p90.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 3572
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_p90.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "w_p90",
+                "textures": [
+                  "w_p90.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_p90.bmp",
+            "file": "models/weapons/p90/textures/worldmodel/w_p90.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "dfb9c0dce93690b7fb5969a34276e154eeb86e68d00e6f96bf6887008dd81427"
+          }
+        ]
+      }
+    },
     "ak47": {
       "viewmodel": {
         "bytes": 295128,
@@ -5255,6 +9958,509 @@
             "flags": 0,
             "bytes": 131090,
             "sha256": "7bf325e85862d27dc64c41931947204975f3671c8c6f61c1e60bac78aa52563e"
+          }
+        ]
+      }
+    },
+    "m249": {
+      "viewmodel": {
+        "bytes": 257268,
+        "sha256": "4590dd20b4ca48357af1c179fcf690f3f4d761245d3efcd12492a0c04974c555",
+        "bones": 50,
+        "bone_names": [
+          "Bone04",
+          "Bone_Righthand",
+          "Bone26",
+          "Bone27",
+          "Bone28",
+          "Bone29",
+          "Bone31",
+          "Bone32",
+          "Bone33",
+          "Bone35",
+          "Bone36",
+          "Bone37",
+          "Bone39",
+          "Bone40",
+          "Bone41",
+          "Bone43",
+          "Bone44",
+          "Bone45",
+          "Bone01",
+          "Bone_Lefthand",
+          "Bone 04",
+          "Bone09",
+          "Bone10",
+          "Bone11",
+          "Bone13",
+          "Bone14",
+          "Bone15",
+          "Bone17",
+          "Bone18",
+          "Bone19",
+          "Bone21",
+          "Bone22",
+          "Bone23",
+          "Bone05",
+          "Bone06",
+          "Bone07",
+          "Bone52",
+          "Bone53",
+          "Bone54",
+          "Bone56",
+          "Bone57",
+          "Bone02",
+          "Bone03",
+          "Bone25",
+          "Bone47",
+          "Bone48",
+          "Bone49",
+          "Bone50",
+          "Bone51",
+          "Bone58"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle1",
+            "fps": 16.0,
+            "frames": 11,
+            "blends": 1
+          },
+          {
+            "index": 1,
+            "name": "shoot1",
+            "fps": 30.0,
+            "frames": 16,
+            "blends": 1
+          },
+          {
+            "index": 2,
+            "name": "shoot2",
+            "fps": 30.0,
+            "frames": 16,
+            "blends": 1
+          },
+          {
+            "index": 3,
+            "name": "reload",
+            "fps": 30.0,
+            "frames": 141,
+            "blends": 1
+          },
+          {
+            "index": 4,
+            "name": "draw",
+            "fps": 30.0,
+            "frames": 31,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 65780
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 99316
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 165620
+          },
+          {
+            "index": 3,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 182772
+          },
+          {
+            "index": 4,
+            "name": "cover.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 191732
+          },
+          {
+            "index": 5,
+            "name": "forearm.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 200692
+          },
+          {
+            "index": 6,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 32,
+            "pixel_offset": 209652
+          },
+          {
+            "index": 7,
+            "name": "sight.bmp",
+            "flags": 0,
+            "width": 32,
+            "height": 64,
+            "pixel_offset": 214516
+          },
+          {
+            "index": 8,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 32,
+            "pixel_offset": 217332
+          },
+          {
+            "index": 9,
+            "name": "body.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 226292
+          },
+          {
+            "index": 10,
+            "name": "ammobox.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 235252
+          },
+          {
+            "index": 11,
+            "name": "bullet.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 32,
+            "pixel_offset": 252404
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "weapon": [
+            "handle.bmp",
+            "cover.bmp",
+            "forearm.bmp",
+            "buttstock.bmp",
+            "sight.bmp",
+            "barrel.bmp",
+            "body.bmp",
+            "ammobox.bmp",
+            "bullet.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "rhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lhand",
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "weapon",
+            "models": [
+              {
+                "index": 0,
+                "name": "f_m249_template",
+                "textures": [
+                  "handle.bmp",
+                  "cover.bmp",
+                  "forearm.bmp",
+                  "buttstock.bmp",
+                  "sight.bmp",
+                  "barrel.bmp",
+                  "body.bmp",
+                  "ammobox.bmp",
+                  "bullet.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/m249/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/handle.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "5faea92db7872b934fd3b00f777cb951f87a88492c3c5fe353ce5442c22abb05"
+          },
+          {
+            "name": "cover.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/cover.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "3f7cbb70c61df037b36cd7d047ece9be4203c3e43e6b8ebd0875f5e71f9d2431"
+          },
+          {
+            "name": "forearm.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/forearm.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "30febf9ba31a45c2b88266129b69edc39f6fa7774a4f6bf63bde8cb10b906aeb"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/buttstock.tga",
+            "width": 128,
+            "height": 32,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "491eb99012622a6e572e44db32ada310f42ab3b0e769cf5856f23310b8cd0f0f"
+          },
+          {
+            "name": "sight.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/sight.tga",
+            "width": 32,
+            "height": 64,
+            "flags": 0,
+            "bytes": 8210,
+            "sha256": "4b812bfb5c641c161a537cacbceb1f735150ad2fd794c879802712117bafdb4f"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/barrel.tga",
+            "width": 256,
+            "height": 32,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "677c99b15205d15a82b86a898ec4f34634a1d21643fca69ac0e92a5319f654ca"
+          },
+          {
+            "name": "body.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/body.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "b04c859dba15088564f6362309fead19094d0f929574ccb266aeab4413cde61d"
+          },
+          {
+            "name": "ammobox.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/ammobox.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "6c55d5e65ab623152e42925a9d659df3044245aee53b805e9520bf9c60b14689"
+          },
+          {
+            "name": "bullet.bmp",
+            "file": "models/weapons/m249/textures/viewmodel/bullet.tga",
+            "width": 128,
+            "height": 32,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "3ff217ed480c1459f5639c62df1efe2da9e327084feffc2e9866550aecedd2ef"
+          }
+        ]
+      },
+      "playermodel": {
+        "bytes": 22912,
+        "sha256": "f2fc6910be048e23e653a72c5442884e9451b2546be104ef79ba3e49412dd6ff",
+        "bones": 13,
+        "bone_names": [
+          "Bip01",
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Spine3",
+          "Bip01 Neck",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "flash",
+          "Line01"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 2,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_m249.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 5760
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_m249.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_m249",
+                "textures": [
+                  "w_m249.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_m249.bmp",
+            "file": "models/weapons/m249/textures/playermodel/w_m249.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "78c950d7a0236618f1437bb6a60861762b0c4b48925dc5d7bbf2bd733e1a609e"
+          }
+        ]
+      },
+      "worldmodel": {
+        "bytes": 21272,
+        "sha256": "253bea2c0193bae68a4aa1a499514497acfe4ef2ff699a26272d387e086be994",
+        "bones": 1,
+        "bone_names": [
+          "Line01"
+        ],
+        "sequences": [
+          {
+            "index": 0,
+            "name": "idle",
+            "fps": 30.0,
+            "frames": 1,
+            "blends": 1
+          }
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_m249.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 4120
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_m249.bmp"
+          ]
+        },
+        "bodyparts": [
+          {
+            "name": "studio",
+            "models": [
+              {
+                "index": 0,
+                "name": "w_m249",
+                "textures": [
+                  "w_m249.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_m249.bmp",
+            "file": "models/weapons/m249/textures/worldmodel/w_m249.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "78c950d7a0236618f1437bb6a60861762b0c4b48925dc5d7bbf2bd733e1a609e"
           }
         ]
       }

@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://chp1aq1pc8ipu"
+path="res://.godot/imported/w_m249.mdl-0cc011cd01273ff9a75bacdcdca2a81a.scn"
+
+[deps]
+
+source_file="res://models/weapons/m249/w_m249.mdl"
+dest_files=["res://.godot/imported/w_m249.mdl-0cc011cd01273ff9a75bacdcdca2a81a.scn"]
+
+[params]
+
+scale_factor=0.025

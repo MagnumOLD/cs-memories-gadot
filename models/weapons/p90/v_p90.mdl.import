@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://p525tjl44iwv"
+path="res://.godot/imported/v_p90.mdl-77a48daae56df476fb2d3c1135e8f605.scn"
+
+[deps]
+
+source_file="res://models/weapons/p90/v_p90.mdl"
+dest_files=["res://.godot/imported/v_p90.mdl-77a48daae56df476fb2d3c1135e8f605.scn"]
+
+[params]
+
+scale_factor=0.025
