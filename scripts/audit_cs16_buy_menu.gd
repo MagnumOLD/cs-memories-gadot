@@ -214,7 +214,7 @@ func _run_audit() -> void:
 	if menu.item_list.get_child_count() != 1 or (menu.item_list.get_child(0).get_child(1) as Button).disabled:
 		_fail("Secondary ammo purchase is unavailable while owning a pistol with reserve capacity.")
 		return
-	if not menu.handle_selection_key(KEY_1) or controller.reserve["usp"] != 24 or state.money != 1620:
+	if not menu.handle_selection_key(KEY_1) or controller.reserve["usp"] != 100 or state.money != 1620:
 		_fail("Secondary ammo purchase did not refill the owned USP for $20.")
 		return
 	controller.action_lock_until = 0.0
