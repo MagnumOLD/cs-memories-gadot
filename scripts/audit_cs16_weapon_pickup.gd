@@ -68,12 +68,12 @@ func _run_audit() -> void:
 
 	# Verify the in-match number keys and mouse wheel operate on owned weapons only.
 	_clear_action_lock(controller)
-	if not controller.switch_to_slot(1) or controller.current_weapon != "ak47":
-		_fail("Weapon slot 1 did not select the owned AK-47 primary.")
-		return
-	_clear_action_lock(controller)
 	if not controller.switch_to_slot(2) or controller.current_weapon != "usp":
 		_fail("Weapon slot 2 did not select the owned USP pistol.")
+		return
+	_clear_action_lock(controller)
+	if not controller.switch_to_slot(1) or controller.current_weapon != "ak47":
+		_fail("Weapon slot 1 did not select the owned AK-47 primary.")
 		return
 	_clear_action_lock(controller)
 	if not controller.switch_to_slot(3) or controller.current_weapon != "knife":
