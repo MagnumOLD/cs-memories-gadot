@@ -201,6 +201,7 @@ var _player: CharacterBody3D
 var _camera: Camera3D
 var _viewmodel: CS16ViewModel
 var _rng := RandomNumberGenerator.new()
+var _shotgun_reload_stage := ""
 var _bullet_solver := CS16BulletPenetration.new()
 
 
@@ -266,6 +267,12 @@ func _process(delta: float) -> void:
 
 func try_fire() -> bool:
 	var now := _now()
+	if current_weapon in ["m3", "xm1014"] and reload_finishes_at >= 0.0:
+		if int(magazine[current_weapon]) <= 0:
+			return false
+		reload_finishes_at = -1.0
+		action_lock_until = 0.0
+		_shotgun_reload_stage = ""
 	if not _ready_for_action(now):
 		return false
 	if now < next_fire_time:
@@ -351,6 +358,16 @@ func try_reload() -> bool:
 	if missing <= 0 or int(reserve[current_weapon]) <= 0:
 		return false
 	_cancel_reload_audio_events()
+	if current_weapon in ["m3", "xm1014"]:
+		if not _viewmodel.play_reload("start_reload"):
+			return false
+		_cancel_scope_for_reload()
+		burst_shots_remaining = 0
+		_shotgun_reload_stage = "start"
+		_play_sound("generic_shot_reload.wav")
+		reload_finishes_at = now + 0.45
+		action_lock_until = reload_finishes_at
+		return true
 	var reload_animation_name := _viewmodel.get_reload_animation_name()
 	if current_weapon == "glock18":
 		reload_animation_name = "reload" if _rng.randi_range(0, 1) == 0 else "reload2"
@@ -378,7 +395,14 @@ func switch_weapon(value: String) -> bool:
 		return false
 	_primary_attack_held = false
 	var now := _now()
-	if reload_finishes_at >= 0.0 or now < action_lock_until:
+	if reload_finishes_at >= 0.0:
+		if current_weapon in ["m3", "xm1014"]:
+			reload_finishes_at = -1.0
+			action_lock_until = 0.0
+			_shotgun_reload_stage = ""
+		else:
+			return false
+	if now < action_lock_until:
 		return false
 	_cancel_reload_audio_events()
 	_primary_attack_held = false
@@ -785,8 +809,8 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	if not is_burst_round:
 		if not is_rifle and weapon_last_fire_time >= 0.0:
 			var recovered_accuracy := accuracy - (float(data.accuracy_recovery_interval) - (now - weapon_last_fire_time)) * float(data.accuracy_recovery_rate)
-			if current_weapon in ["usp", "glock18"]:
-				# GoldSrc calculates pistol spread in PrimaryAttack before USPFire/GLOCK18Fire update accuracy.
+			if current_weapon in PISTOL_WEAPONS:
+				# GoldSrc calculates pistol spread before each pistol updates accuracy.
 				accuracy_after_spread = clampf(recovered_accuracy, float(data.accuracy_min), float(data.accuracy_start))
 			else:
 				accuracy = recovered_accuracy
@@ -832,18 +856,30 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 		if current_weapon == "m4a1":
 			range_modifier = float(data.silenced_range_modifier)
 	_bullet_solver.surface_query = surface_query
-	var trace_result := _bullet_solver.fire(
-		_player.get_world_3d().direct_space_state,
-		_camera.global_position,
-		direction,
-		float(data.range),
-		int(data.get("penetration_count", 1)),
-		String(data.get("bullet_type", "9mm")),
-		base_damage,
-		range_modifier,
-		_player,
-		exclude_rids
-	)
+	var trace_result := {"hit": false, "damage": 0.0, "hits": [], "impacts": []}
+	var pellet_count := int(data.get("pellet_count", 1))
+	for pellet_index in range(pellet_count):
+		var pellet_direction := direction
+		if pellet_count > 1:
+			pellet_direction = _spread_direction(float(data.get("pellet_spread", spread)))
+		var pellet_result := _bullet_solver.fire(
+			_player.get_world_3d().direct_space_state,
+			_camera.global_position,
+			pellet_direction,
+			float(data.range),
+			int(data.get("penetration_count", 1)),
+			String(data.get("bullet_type", "9mm")),
+			base_damage,
+			range_modifier,
+			_player,
+			exclude_rids
+		)
+		trace_result["hit"] = bool(trace_result["hit"]) or bool(pellet_result.get("hit", false))
+		trace_result["damage"] = float(trace_result["damage"]) + float(pellet_result.get("damage", 0.0))
+		for pellet_hit in pellet_result.get("hits", []):
+			trace_result["hits"].append(pellet_hit)
+		for pellet_impact in pellet_result.get("impacts", []):
+			trace_result["impacts"].append(pellet_impact)
 	if _effects != null:
 		_effects.play_shot(_camera, _player, current_weapon, trace_result.impacts)
 	var dealt := float(trace_result.damage)
@@ -879,6 +915,28 @@ func _calculate_spread() -> float:
 	var airborne := not on_floor
 	var moving := horizontal_speed > 140.0
 
+	if current_weapon in ["m3", "xm1014"]:
+		return float(WEAPONS[current_weapon].pellet_spread)
+	if current_weapon in ["p228", "deagle", "fiveseven", "elite"]:
+		var pistol_air := 1.5 if current_weapon != "elite" else 1.3
+		var pistol_move := 0.255 if current_weapon != "elite" else 0.175
+		var pistol_crouch := 0.075 if current_weapon != "elite" else 0.08
+		var pistol_stand := 0.15 if current_weapon != "elite" else 0.1
+		if airborne:
+			return pistol_air * (1.0 - accuracy)
+		if horizontal_speed > 0.0:
+			return pistol_move * (1.0 - accuracy)
+		if crouched:
+			return pistol_crouch * (1.0 - accuracy)
+		return pistol_stand * (1.0 - accuracy)
+	if current_weapon in ["mac10", "tmp", "mp5", "ump45", "p90", "m249"]:
+		if airborne:
+			return 0.04 + 0.3 * accuracy
+		if moving:
+			return 0.03 + 0.07 * accuracy
+		if crouched:
+			return 0.01 * accuracy
+		return 0.02 * accuracy
 	if current_weapon == "awp":
 		var awp_spread := 0.0
 		if airborne:
@@ -1094,6 +1152,31 @@ func _get_hitgroup(collider: Object) -> int:
 
 func _finish_reload() -> void:
 	var data: Dictionary = WEAPONS[current_weapon]
+	if current_weapon in ["m3", "xm1014"]:
+		if _shotgun_reload_stage == "start":
+			_shotgun_reload_stage = "insert"
+			_viewmodel.play_reload("insert")
+			_play_sound("m3_insertshell.wav" if current_weapon == "m3" else "generic_shot_reload.wav")
+			reload_finishes_at = _now() + 0.55
+			action_lock_until = reload_finishes_at
+			return
+		if _shotgun_reload_stage == "insert":
+			magazine[current_weapon] = int(magazine[current_weapon]) + 1
+			reserve[current_weapon] = maxi(0, int(reserve[current_weapon]) - 1)
+			_emit_ammo()
+			if int(magazine[current_weapon]) < int(data.magazine_size) and int(reserve[current_weapon]) > 0:
+				_viewmodel.play_reload("insert")
+				_play_sound("m3_insertshell.wav" if current_weapon == "m3" else "generic_shot_reload.wav")
+				reload_finishes_at = _now() + 0.55
+				action_lock_until = reload_finishes_at
+			else:
+				_shotgun_reload_stage = ""
+				reload_finishes_at = -1.0
+				action_lock_until = 0.0
+				_viewmodel.play_reload("after_reload")
+			return
+		_shotgun_reload_stage = ""
+		return
 	var needed := int(data.magazine_size) - int(magazine[current_weapon])
 	var transferred := mini(needed, int(reserve[current_weapon]))
 	magazine[current_weapon] = int(magazine[current_weapon]) + transferred
