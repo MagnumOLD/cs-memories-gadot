@@ -94,18 +94,266 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 57304
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 90840
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 157144
+          },
+          {
+            "index": 3,
+            "name": "wood.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 174296
+          },
+          {
+            "index": 4,
+            "name": "lower_body.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 183256
+          },
+          {
+            "index": 5,
+            "name": "forearm.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 216792
+          },
+          {
+            "index": 6,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 225752
+          },
+          {
+            "index": 7,
+            "name": "upper_body.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 259288
+          },
+          {
+            "index": 8,
+            "name": "reticle.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 64,
+            "pixel_offset": 276440
+          },
+          {
+            "index": 9,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 64,
+            "pixel_offset": 281304
+          },
+          {
+            "index": 10,
+            "name": "magazine.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 128,
+            "pixel_offset": 286168
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "weapon": [
+            "wood.bmp",
+            "lower_body.bmp",
+            "forearm.bmp",
+            "barrel.bmp",
+            "upper_body.bmp",
+            "reticle.bmp",
+            "handle.bmp",
+            "magazine.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "rhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "lhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "weapon",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "f_ak47_template",
+                "textures": [
+                  "wood.bmp",
+                  "lower_body.bmp",
+                  "forearm.bmp",
+                  "barrel.bmp",
+                  "upper_body.bmp",
+                  "reticle.bmp",
+                  "handle.bmp",
+                  "magazine.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/ak47/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/ak47/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/ak47/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "wood.bmp",
+            "file": "models/weapons/ak47/textures/viewmodel/wood.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "5f5ab5315064a9682e97e7cffca21be00da051beec3a8d44f75ac47bf7120a23"
+          },
+          {
+            "name": "lower_body.bmp",
+            "file": "models/weapons/ak47/textures/viewmodel/lower_body.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "7c4e167dd6f8bbb48db3ad7adef062c07c238c1a69abea8407da9365c6190798"
+          },
+          {
+            "name": "forearm.bmp",
+            "file": "models/weapons/ak47/textures/viewmodel/forearm.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "c293541265e2a5054a171134954a4a90c8f7648a776ce0c72a2dd43ec31daa13"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/ak47/textures/viewmodel/barrel.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "29694df3afeacce3f98398bb8e3959acc90241b09cdad84b871619a0991294f6"
+          },
+          {
+            "name": "upper_body.bmp",
+            "file": "models/weapons/ak47/textures/viewmodel/upper_body.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "ba6098c54a16200f374e1e0e402d8535dbc442a957d8bae553c7800057294b75"
+          },
+          {
+            "name": "reticle.bmp",
+            "file": "models/weapons/ak47/textures/viewmodel/reticle.tga",
+            "width": 64,
+            "height": 64,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "1ce11538aa7ef4773b29c447b47c63993d2e1e9cfa10e049dd2ba77e46551ea2"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/ak47/textures/viewmodel/handle.tga",
+            "width": 64,
+            "height": 64,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "fce76445d4cb7c306ad1c2ed2e2ec4242f701bfddbe1478753df869baaef4ed9"
+          },
+          {
+            "name": "magazine.bmp",
+            "file": "models/weapons/ak47/textures/viewmodel/magazine.tga",
+            "width": 64,
+            "height": 128,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "949dfc08e801f03d832797770e5073e9529817951281135d84a08baf2fe60bf8"
           }
         ]
       },
@@ -137,10 +385,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "ak47_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 5668
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "ak47_skin.BMP"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_ak47",
+                "textures": [
+                  "ak47_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "ak47_skin.BMP",
+            "file": "models/weapons/ak47/textures/playermodel/ak47_skin.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "d19929bbb81704c6d4823297f34890dc159d6c7e78f150c17cfcdc3edf76b5af"
           }
         ]
       },
@@ -160,10 +442,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "ak47_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 4060
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "ak47_skin.BMP"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "w_ak47",
+                "textures": [
+                  "ak47_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "ak47_skin.BMP",
+            "file": "models/weapons/ak47/textures/worldmodel/ak47_skin.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "d19929bbb81704c6d4823297f34890dc159d6c7e78f150c17cfcdc3edf76b5af"
           }
         ]
       }
@@ -319,18 +635,228 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 95868
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 129404
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 195708
+          },
+          {
+            "index": 3,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 212860
+          },
+          {
+            "index": 4,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 246396
+          },
+          {
+            "index": 5,
+            "name": "receiver.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 279932
+          },
+          {
+            "index": 6,
+            "name": "magazine.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 346236
+          },
+          {
+            "index": 7,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 363388
+          },
+          {
+            "index": 8,
+            "name": "silencer.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 32,
+            "pixel_offset": 372348
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "handle.bmp",
+            "barrel.bmp",
+            "receiver.bmp",
+            "magazine.bmp",
+            "buttstock.bmp",
+            "silencer.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "rhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "lhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "f_m4a1_template",
+                "textures": [
+                  "handle.bmp",
+                  "barrel.bmp",
+                  "receiver.bmp",
+                  "magazine.bmp",
+                  "buttstock.bmp",
+                  "silencer.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/m4a1/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/m4a1/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/m4a1/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/m4a1/textures/viewmodel/handle.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "936b7264a32b3d73b63700c6f3d84ec2860310726cc26a9988f3851f2f600152"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/m4a1/textures/viewmodel/barrel.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "7275d20cc2a91ede12e114d590f6a2b83d9409a701fe00f7689ce893a6fc5224"
+          },
+          {
+            "name": "receiver.bmp",
+            "file": "models/weapons/m4a1/textures/viewmodel/receiver.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "bbe7c44b33c68db9194da009dd924f9efe7a29dc496d94a510fcff742033fa3c"
+          },
+          {
+            "name": "magazine.bmp",
+            "file": "models/weapons/m4a1/textures/viewmodel/magazine.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "1c098bdea16aefe3bb4c7a64a501c0d85eaa2a43cab3edd5a359cd0a5017adcd"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/m4a1/textures/viewmodel/buttstock.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "548823147ed8081f19f7a5e222e1f6d3a0ae42fafb2790c92f1cae353700b4e5"
+          },
+          {
+            "name": "silencer.bmp",
+            "file": "models/weapons/m4a1/textures/viewmodel/silencer.tga",
+            "width": 128,
+            "height": 32,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "254c85bd9321c14d8b53b07ffbe0529c76ed3574f8d28e686c48616a86f24b16"
           }
         ]
       },
@@ -362,10 +888,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "m4a1_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 6180
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "m4a1_skin.BMP"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "m4a1",
+                "textures": [
+                  "m4a1_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "m4a1_skin.BMP",
+            "file": "models/weapons/m4a1/textures/playermodel/m4a1_skin.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "42e7df4743bd2af9048415cab2b96c1ab35ea00f231c8c3c500354dc432ae782"
           }
         ]
       },
@@ -385,10 +945,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "m4a1_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 4628
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "m4a1_skin.BMP"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "w_m4a1",
+                "textures": [
+                  "m4a1_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "m4a1_skin.BMP",
+            "file": "models/weapons/m4a1/textures/worldmodel/m4a1_skin.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "42e7df4743bd2af9048415cab2b96c1ab35ea00f231c8c3c500354dc432ae782"
           }
         ]
       }
@@ -496,14 +1090,114 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "galil.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 60756
+          },
+          {
+            "index": 1,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 127060
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 160596
+          },
+          {
+            "index": 3,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 177748
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "galil.bmp"
+          ],
+          "hands": [
+            "view_glove.bmp",
+            "view_finger.bmp",
+            "view_skin.BMP"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "ref",
+                "textures": [
+                  "galil.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "hands",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "hnds",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_finger.bmp",
+                  "view_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "galil.bmp",
+            "file": "models/weapons/galil/textures/viewmodel/galil.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "a32047bd873843594aa6d896c4757076c31bbca0071b780b39af376a3ff4af84"
+          },
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/galil/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/galil/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/galil/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
           }
         ]
       },
@@ -534,10 +1228,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "p_galil.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 8000
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "p_galil.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "p_ref",
+                "textures": [
+                  "p_galil.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "p_galil.bmp",
+            "file": "models/weapons/galil/textures/playermodel/p_galil.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5b315c5198a0bbd8cbb3bcccead95bf6afe51574155be0a3d89194bf55a4fee5"
           }
         ]
       },
@@ -557,10 +1285,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "p_galil.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 6516
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "p_galil.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "w_galil",
+                "textures": [
+                  "p_galil.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "p_galil.bmp",
+            "file": "models/weapons/galil/textures/worldmodel/p_galil.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5b315c5198a0bbd8cbb3bcccead95bf6afe51574155be0a3d89194bf55a4fee5"
           }
         ]
       }
@@ -668,10 +1430,101 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "v_famas.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 53812
+          },
+          {
+            "index": 1,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 120116
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 153652
+          },
+          {
+            "index": 3,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 170804
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "v_famas.bmp",
+            "view_glove.bmp",
+            "view_finger.bmp",
+            "view_skin.BMP"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "famas",
+                "textures": [
+                  "v_famas.bmp",
+                  "view_glove.bmp",
+                  "view_finger.bmp",
+                  "view_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "v_famas.bmp",
+            "file": "models/weapons/famas/textures/viewmodel/v_famas.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "1aaea13325571d079cd249ba73c304f6a7dd5b3800eb573e1a602895bbd9cb0d"
+          },
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/famas/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/famas/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/famas/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
           }
         ]
       },
@@ -702,10 +1555,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "p_famas.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 7216
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "p_famas.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "famas",
+                "textures": [
+                  "p_famas.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "p_famas.bmp",
+            "file": "models/weapons/famas/textures/playermodel/p_famas.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "0da58803be78a61cf5b41f48161c251867e4f3185bef8f024ac41a4c26f70895"
           }
         ]
       },
@@ -725,10 +1612,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "p_famas.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 5764
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "p_famas.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "famas",
+                "textures": [
+                  "p_famas.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "p_famas.bmp",
+            "file": "models/weapons/famas/textures/worldmodel/p_famas.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "0da58803be78a61cf5b41f48161c251867e4f3185bef8f024ac41a4c26f70895"
           }
         ]
       }
@@ -826,18 +1747,171 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 58648
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 92184
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 158488
+          },
+          {
+            "index": 3,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 175640
+          },
+          {
+            "index": 4,
+            "name": "body.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 184600
+          },
+          {
+            "index": 5,
+            "name": "magazine.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 218136
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "weapon": [
+            "barrel.bmp",
+            "body.bmp",
+            "magazine.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "rhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "lhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "weapon",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "f_aug_template",
+                "textures": [
+                  "barrel.bmp",
+                  "body.bmp",
+                  "magazine.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/aug/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/aug/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/aug/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/aug/textures/viewmodel/barrel.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "64b8c612ab86edc5987e5bfb6662099804f67807eaa6997ee86a855a4990ed0a"
+          },
+          {
+            "name": "body.bmp",
+            "file": "models/weapons/aug/textures/viewmodel/body.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f99c3219b788f36a64e7f16bf5335b4228cef5df805fe5c65b2a2820b8b00ce2"
+          },
+          {
+            "name": "magazine.bmp",
+            "file": "models/weapons/aug/textures/viewmodel/magazine.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "a72b27a181475fd042e642e3b24d465db0475f1d51bf6b3dbfdf01881e5caa04"
           }
         ]
       },
@@ -869,10 +1943,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_aug.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 6256
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_aug.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_aug",
+                "textures": [
+                  "w_aug.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_aug.bmp",
+            "file": "models/weapons/aug/textures/playermodel/w_aug.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "7468d2127bf9c5af2a2415d0bc411acf6a2963edfbcb1325fbe8de9c9725d33f"
           }
         ]
       },
@@ -892,10 +2000,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_aug.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 4648
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_aug.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "w_aug",
+                "textures": [
+                  "w_aug.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_aug.bmp",
+            "file": "models/weapons/aug/textures/worldmodel/w_aug.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "7468d2127bf9c5af2a2415d0bc411acf6a2963edfbcb1325fbe8de9c9725d33f"
           }
         ]
       }
@@ -994,18 +2136,209 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 65144
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 98680
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 164984
+          },
+          {
+            "index": 3,
+            "name": "forearm.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 182136
+          },
+          {
+            "index": 4,
+            "name": "magazine_transp.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 128,
+            "pixel_offset": 199288
+          },
+          {
+            "index": 5,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 208248
+          },
+          {
+            "index": 6,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 274552
+          },
+          {
+            "index": 7,
+            "name": "acog.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 291704
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "forearm.bmp",
+            "magazine_transp.bmp",
+            "handle.bmp",
+            "buttstock.bmp",
+            "acog.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "rhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "lhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "f_sg552_template",
+                "textures": [
+                  "forearm.bmp",
+                  "magazine_transp.bmp",
+                  "handle.bmp",
+                  "buttstock.bmp",
+                  "acog.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/sg552/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/sg552/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/sg552/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "forearm.bmp",
+            "file": "models/weapons/sg552/textures/viewmodel/forearm.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "9928f63157f12e37539488af9e859520baf40b8ecb994c4c82f56d58d6ee3ce1"
+          },
+          {
+            "name": "magazine_transp.bmp",
+            "file": "models/weapons/sg552/textures/viewmodel/magazine_transp.tga",
+            "width": 64,
+            "height": 128,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "20125c2dd8d804a63fd900d6b0d05798c9d48bf303074a112d800b844756e740"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/sg552/textures/viewmodel/handle.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "8a5f5e04a0dc04decefcb870a104812e715c1c0ffe5d17214784d4ab77e380bd"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/sg552/textures/viewmodel/buttstock.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "bb90282968f1b0c051c02a1755c16c7d6ac7fd4ad17c6bdfa761217b7fa50531"
+          },
+          {
+            "name": "acog.bmp",
+            "file": "models/weapons/sg552/textures/viewmodel/acog.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "655ba1c096ea0eab3b17e5c379f50424cec7364df093f6d9c3d9318057f89612"
           }
         ]
       },
@@ -1037,10 +2370,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "sg552_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 6580
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "sg552_skin.BMP"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_sg552",
+                "textures": [
+                  "sg552_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "sg552_skin.BMP",
+            "file": "models/weapons/sg552/textures/playermodel/sg552_skin.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "299f7832f949072afa7c7d0e7064cbf027a8747571731062f2a0bce0050d8779"
           }
         ]
       },
@@ -1060,10 +2427,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "sg552_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 4972
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "sg552_skin.BMP"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "w_sg552",
+                "textures": [
+                  "sg552_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "sg552_skin.BMP",
+            "file": "models/weapons/sg552/textures/worldmodel/sg552_skin.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "299f7832f949072afa7c7d0e7064cbf027a8747571731062f2a0bce0050d8779"
           }
         ]
       }
@@ -1161,18 +2562,304 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 70352
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 103888
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 170192
+          },
+          {
+            "index": 3,
+            "name": "newparts2.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 187344
+          },
+          {
+            "index": 4,
+            "name": "scope.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 204496
+          },
+          {
+            "index": 5,
+            "name": "scope_clamps.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 64,
+            "pixel_offset": 221648
+          },
+          {
+            "index": 6,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 226512
+          },
+          {
+            "index": 7,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 16,
+            "pixel_offset": 260048
+          },
+          {
+            "index": 8,
+            "name": "ejector_port.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 32,
+            "pixel_offset": 264912
+          },
+          {
+            "index": 9,
+            "name": "base.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 269776
+          },
+          {
+            "index": 10,
+            "name": "magazine.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 286928
+          },
+          {
+            "index": 11,
+            "name": "bolt_handle.bmp",
+            "flags": 0,
+            "width": 32,
+            "height": 64,
+            "pixel_offset": 295888
+          },
+          {
+            "index": 12,
+            "name": "newparts.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 298704
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "weapon": [
+            "newparts2.bmp",
+            "scope.bmp",
+            "scope_clamps.bmp",
+            "buttstock.bmp",
+            "barrel.bmp",
+            "ejector_port.bmp",
+            "base.bmp",
+            "magazine.bmp",
+            "bolt_handle.bmp",
+            "newparts.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "rhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "lhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "weapon",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "f_awm_template",
+                "textures": [
+                  "newparts2.bmp",
+                  "scope.bmp",
+                  "scope_clamps.bmp",
+                  "buttstock.bmp",
+                  "barrel.bmp",
+                  "ejector_port.bmp",
+                  "base.bmp",
+                  "magazine.bmp",
+                  "bolt_handle.bmp",
+                  "newparts.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/awp/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "newparts2.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/newparts2.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "f0e3f10abd4a2c38cac363511e6c50fa76bba0c6cd5a985c8f39d5762caf9d1b"
+          },
+          {
+            "name": "scope.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/scope.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "16ea6a629544c77e9696237411ed48f69eb33b0f92ad6a40c3e71af33cd07dac"
+          },
+          {
+            "name": "scope_clamps.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/scope_clamps.tga",
+            "width": 64,
+            "height": 64,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "d12395f16d23b30eb1550481f4ce2321accb9bbfe721e99206e07794fa277001"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/buttstock.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "d1d36b9d1ca0406155dbc4d6787af46712bd1236eb58b3b522e7a46c589783ac"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/barrel.tga",
+            "width": 256,
+            "height": 16,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "459bd66d56066c033798506632f6b356327b3cc7256bdb5a6805ebb42e31438b"
+          },
+          {
+            "name": "ejector_port.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/ejector_port.tga",
+            "width": 128,
+            "height": 32,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "cb7e7fd176852708313c971cc415ee37148d66e3c86044300ba2f8932f2ee3ab"
+          },
+          {
+            "name": "base.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/base.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5c932c07e8cf94210463fc78485587f8d3668a528417271b20c1c8a509287d0b"
+          },
+          {
+            "name": "magazine.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/magazine.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "035be745405e161ac71c67f019d71a31393b9a26182f736746307ceabc595d19"
+          },
+          {
+            "name": "bolt_handle.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/bolt_handle.tga",
+            "width": 32,
+            "height": 64,
+            "flags": 0,
+            "bytes": 8210,
+            "sha256": "bb08376ae1b879cf3ff58c9f773e477baf1313eaf2b5ffb0d30e31f0468ace43"
+          },
+          {
+            "name": "newparts.bmp",
+            "file": "models/weapons/awp/textures/viewmodel/newparts.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "dc2af12778a8849a4f7374d10071b67c17fc980e5d47eda011537d5bad1b1ffe"
           }
         ]
       },
@@ -1204,10 +2891,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_awp.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 6164
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_awp.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_awp",
+                "textures": [
+                  "w_awp.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_awp.bmp",
+            "file": "models/weapons/awp/textures/playermodel/w_awp.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "3171acc2b5a2d8746e8dc2e14f30b3fd9905ef74dba69c2712fdfd1a8abe29fd"
           }
         ]
       },
@@ -1227,10 +2948,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_awp.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 4524
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_awp.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "w_awp",
+                "textures": [
+                  "w_awp.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_awp.bmp",
+            "file": "models/weapons/awp/textures/worldmodel/w_awp.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "3171acc2b5a2d8746e8dc2e14f30b3fd9905ef74dba69c2712fdfd1a8abe29fd"
           }
         ]
       }
@@ -1321,18 +3076,209 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 58168
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 91704
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 158008
+          },
+          {
+            "index": 3,
+            "name": "base.bmp",
+            "flags": 0,
+            "width": 512,
+            "height": 128,
+            "pixel_offset": 175160
+          },
+          {
+            "index": 4,
+            "name": "rail.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 241464
+          },
+          {
+            "index": 5,
+            "name": "magazine.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 258616
+          },
+          {
+            "index": 6,
+            "name": "scope.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 267576
+          },
+          {
+            "index": 7,
+            "name": "scope_clamps.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 64,
+            "pixel_offset": 284728
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "base.bmp",
+            "rail.bmp",
+            "magazine.bmp",
+            "scope.bmp",
+            "scope_clamps.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "rhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "lhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "f_scout_template",
+                "textures": [
+                  "base.bmp",
+                  "rail.bmp",
+                  "magazine.bmp",
+                  "scope.bmp",
+                  "scope_clamps.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/scout/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/scout/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/scout/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "base.bmp",
+            "file": "models/weapons/scout/textures/viewmodel/base.tga",
+            "width": 512,
+            "height": 128,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "83be8f55e6d5f3dc83b9b34eab00553646362cdb397d05cfedb40ec520ebac34"
+          },
+          {
+            "name": "rail.bmp",
+            "file": "models/weapons/scout/textures/viewmodel/rail.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "7ad377c96dbdbcd027e8b6018549ed868c1a0f1aae3f986a05de060e215f1331"
+          },
+          {
+            "name": "magazine.bmp",
+            "file": "models/weapons/scout/textures/viewmodel/magazine.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "4fe71f716febed6ce07e500197b048afb6bb5c5185bec2881ea76e5cf6400a5e"
+          },
+          {
+            "name": "scope.bmp",
+            "file": "models/weapons/scout/textures/viewmodel/scope.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "ee81fedcabe9b4f8352013e2c64382d51854fedcfffd5465948b31389013fdcb"
+          },
+          {
+            "name": "scope_clamps.bmp",
+            "file": "models/weapons/scout/textures/viewmodel/scope_clamps.tga",
+            "width": 128,
+            "height": 64,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "cc99883123b42b038eb62799cc93a0040cf0f19fb00ab27aba36f0d922642106"
           }
         ]
       },
@@ -1364,10 +3310,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_scout.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 4880
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_scout.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_scout",
+                "textures": [
+                  "w_scout.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_scout.bmp",
+            "file": "models/weapons/scout/textures/playermodel/w_scout.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "7074ff058e4530820598903034d86b35ca82cc94d71e2e84583a78eba229e820"
           }
         ]
       },
@@ -1387,10 +3367,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_scout.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 3328
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_scout.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "w_scout",
+                "textures": [
+                  "w_scout.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_scout.bmp",
+            "file": "models/weapons/scout/textures/worldmodel/w_scout.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "7074ff058e4530820598903034d86b35ca82cc94d71e2e84583a78eba229e820"
           }
         ]
       }
@@ -1482,18 +3496,266 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 57992
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 91528
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 157832
+          },
+          {
+            "index": 3,
+            "name": "body.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 32,
+            "pixel_offset": 174984
+          },
+          {
+            "index": 4,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 183944
+          },
+          {
+            "index": 5,
+            "name": "lowerbody.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 217480
+          },
+          {
+            "index": 6,
+            "name": "forearm.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 251016
+          },
+          {
+            "index": 7,
+            "name": "barrel.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 16,
+            "pixel_offset": 268168
+          },
+          {
+            "index": 8,
+            "name": "scope_hold.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 273032
+          },
+          {
+            "index": 9,
+            "name": "scope.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 290184
+          },
+          {
+            "index": 10,
+            "name": "scope_knob.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 64,
+            "pixel_offset": 307336
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "weapon": [
+            "body.bmp",
+            "buttstock.bmp",
+            "lowerbody.bmp",
+            "forearm.bmp",
+            "barrel.bmp",
+            "scope_hold.bmp",
+            "scope.bmp",
+            "scope_knob.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "rhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "lhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "weapon",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "f_g3sg1_template",
+                "textures": [
+                  "body.bmp",
+                  "buttstock.bmp",
+                  "lowerbody.bmp",
+                  "forearm.bmp",
+                  "barrel.bmp",
+                  "scope_hold.bmp",
+                  "scope.bmp",
+                  "scope_knob.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/g3sg1/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/g3sg1/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/g3sg1/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "body.bmp",
+            "file": "models/weapons/g3sg1/textures/viewmodel/body.tga",
+            "width": 256,
+            "height": 32,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "72bbe5a5ea5b908f098b4dd33e213441941352e327609e254ebdd893adcd2e7e"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/g3sg1/textures/viewmodel/buttstock.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "b0e1e543dde1358486f85b00e859cc2fe2ca54cf158ef11050c75387f09ca1f9"
+          },
+          {
+            "name": "lowerbody.bmp",
+            "file": "models/weapons/g3sg1/textures/viewmodel/lowerbody.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "666bea0ab3a4edd1670b2e1f43c8bae1bb5bdb2040d56068277a37296fec0bb8"
+          },
+          {
+            "name": "forearm.bmp",
+            "file": "models/weapons/g3sg1/textures/viewmodel/forearm.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5ff0462fba7298a1ce619eef670297953928e99311205a12689dcf7482f19e6d"
+          },
+          {
+            "name": "barrel.bmp",
+            "file": "models/weapons/g3sg1/textures/viewmodel/barrel.tga",
+            "width": 256,
+            "height": 16,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "2a99fefe61f68128eaed449d23d72551ba363c69ef99f93229f52b2ac2bdf39b"
+          },
+          {
+            "name": "scope_hold.bmp",
+            "file": "models/weapons/g3sg1/textures/viewmodel/scope_hold.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "d6b595142552552f8b5c82ddcad4c80c9367d04bdfea5c7ef3150f540741a4d9"
+          },
+          {
+            "name": "scope.bmp",
+            "file": "models/weapons/g3sg1/textures/viewmodel/scope.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "f34d26c47b1c2736b79865ae40925a3b4d53da9cff236eecacd993b02fe34303"
+          },
+          {
+            "name": "scope_knob.bmp",
+            "file": "models/weapons/g3sg1/textures/viewmodel/scope_knob.tga",
+            "width": 64,
+            "height": 64,
+            "flags": 0,
+            "bytes": 16402,
+            "sha256": "a492536d90889bc4911a748ddb9815554205f6e80f42d8197d3eccfbad469557"
           }
         ]
       },
@@ -1525,10 +3787,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_g3sg1.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 6608
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_g3sg1.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_g3sg1",
+                "textures": [
+                  "w_g3sg1.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_g3sg1.bmp",
+            "file": "models/weapons/g3sg1/textures/playermodel/w_g3sg1.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "3feae36db894a92570158d416d6e72ba71cf4d55acc1d822eee1d8702cc37f88"
           }
         ]
       },
@@ -1548,10 +3844,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "w_g3sg1.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 4968
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "w_g3sg1.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "w_g3sg1",
+                "textures": [
+                  "w_g3sg1.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "w_g3sg1.bmp",
+            "file": "models/weapons/g3sg1/textures/worldmodel/w_g3sg1.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "3feae36db894a92570158d416d6e72ba71cf4d55acc1d822eee1d8702cc37f88"
           }
         ]
       }
@@ -1642,18 +3972,228 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 71196
+          },
+          {
+            "index": 1,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 104732
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 171036
+          },
+          {
+            "index": 3,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 188188
+          },
+          {
+            "index": 4,
+            "name": "buttstock.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 205340
+          },
+          {
+            "index": 5,
+            "name": "magazine_transp.bmp",
+            "flags": 0,
+            "width": 64,
+            "height": 128,
+            "pixel_offset": 222492
+          },
+          {
+            "index": 6,
+            "name": "receiver.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 231452
+          },
+          {
+            "index": 7,
+            "name": "forearm.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 297756
+          },
+          {
+            "index": 8,
+            "name": "scope.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 64,
+            "pixel_offset": 331292
+          }
+        ],
+        "mesh_texture_map": {
+          "rhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "lhand": [
+            "view_glove.bmp",
+            "view_skin.BMP",
+            "view_finger.bmp"
+          ],
+          "studio": [
+            "handle.bmp",
+            "buttstock.bmp",
+            "magazine_transp.bmp",
+            "receiver.bmp",
+            "forearm.bmp",
+            "scope.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "rhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "new_rhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "lhand",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "new_lhand",
+                "textures": [
+                  "view_glove.bmp",
+                  "view_skin.BMP",
+                  "view_finger.bmp"
+                ]
+              }
+            ]
           },
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "f_sg550_template",
+                "textures": [
+                  "handle.bmp",
+                  "buttstock.bmp",
+                  "magazine_transp.bmp",
+                  "receiver.bmp",
+                  "forearm.bmp",
+                  "scope.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/sg550/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/sg550/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/sg550/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/sg550/textures/viewmodel/handle.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "3df5c5a8b72c3a9a384f22945dc7fb00fd15bc22ca8ee5b2cc12e9c7d1554663"
+          },
+          {
+            "name": "buttstock.bmp",
+            "file": "models/weapons/sg550/textures/viewmodel/buttstock.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fa61304623c4d1c0b00e6bdb35793a2dccedf5e26796b264a9202ec277a1b2a"
+          },
+          {
+            "name": "magazine_transp.bmp",
+            "file": "models/weapons/sg550/textures/viewmodel/magazine_transp.tga",
+            "width": 64,
+            "height": 128,
+            "flags": 0,
+            "bytes": 32786,
+            "sha256": "4725902b20a1cb6d611354f752042059777130ae3136e301e6ab4961a817f9d9"
+          },
+          {
+            "name": "receiver.bmp",
+            "file": "models/weapons/sg550/textures/viewmodel/receiver.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "4124048667f332599d8c2863695ac763803e3cf048d9db9eee9b5a02f5b35940"
+          },
+          {
+            "name": "forearm.bmp",
+            "file": "models/weapons/sg550/textures/viewmodel/forearm.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "1f4c6046ac3e1759d743f5887a51639c294af39f91daf88cf641660f8e76ab92"
+          },
+          {
+            "name": "scope.bmp",
+            "file": "models/weapons/sg550/textures/viewmodel/scope.tga",
+            "width": 256,
+            "height": 64,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "7b02595ddae0d4dedbda4ccf1ec19d51fb7f3bd739c3fb16825c79f947702df4"
           }
         ]
       },
@@ -1685,10 +4225,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "sg550_profile.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 6752
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "sg550_profile.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_sg550",
+                "textures": [
+                  "sg550_profile.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "sg550_profile.bmp",
+            "file": "models/weapons/sg550/textures/playermodel/sg550_profile.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "7bf325e85862d27dc64c41931947204975f3671c8c6f61c1e60bac78aa52563e"
           }
         ]
       },
@@ -1708,10 +4282,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "sg550_profile.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 5112
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "sg550_profile.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "w_sg550",
+                "textures": [
+                  "sg550_profile.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "sg550_profile.bmp",
+            "file": "models/weapons/sg550/textures/worldmodel/sg550_profile.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "7bf325e85862d27dc64c41931947204975f3671c8c6f61c1e60bac78aa52563e"
           }
         ]
       }
@@ -1820,10 +4428,101 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "knifeskin.bmp",
+            "flags": 0,
+            "width": 512,
+            "height": 512,
+            "pixel_offset": 63568
+          },
+          {
+            "index": 1,
+            "name": "view_glove.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 128,
+            "pixel_offset": 326480
+          },
+          {
+            "index": 2,
+            "name": "view_finger.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 128,
+            "pixel_offset": 360016
+          },
+          {
+            "index": 3,
+            "name": "view_skin.BMP",
+            "flags": 0,
+            "width": 256,
+            "height": 256,
+            "pixel_offset": 377168
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "knifeskin.bmp",
+            "view_glove.bmp",
+            "view_finger.bmp",
+            "view_skin.BMP"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "reference",
+                "textures": [
+                  "knifeskin.bmp",
+                  "view_glove.bmp",
+                  "view_finger.bmp",
+                  "view_skin.BMP"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "knifeskin.bmp",
+            "file": "models/weapons/knife/textures/viewmodel/knifeskin.tga",
+            "width": 512,
+            "height": 512,
+            "flags": 0,
+            "bytes": 1048594,
+            "sha256": "dfb3e0be67882f42afb46ed243ae8b642070f16793139153f30a8cc9136a6b4f"
+          },
+          {
+            "name": "view_glove.bmp",
+            "file": "models/weapons/knife/textures/viewmodel/view_glove.tga",
+            "width": 256,
+            "height": 128,
+            "flags": 0,
+            "bytes": 131090,
+            "sha256": "f678b11610fe093f6ed52191263a7316acf8c1aa8bea849727e7c538b6aee698"
+          },
+          {
+            "name": "view_finger.bmp",
+            "file": "models/weapons/knife/textures/viewmodel/view_finger.tga",
+            "width": 128,
+            "height": 128,
+            "flags": 0,
+            "bytes": 65554,
+            "sha256": "5fe39fd088976e369244a3c5e6f04cb19c29f49710cd797d2e29c2770410e38b"
+          },
+          {
+            "name": "view_skin.BMP",
+            "file": "models/weapons/knife/textures/viewmodel/view_skin.tga",
+            "width": 256,
+            "height": 256,
+            "flags": 0,
+            "bytes": 262162,
+            "sha256": "16a521573b430556a8948fe082fcd7eaa9eb34eb9890d7345c2233d777799224"
           }
         ]
       },
@@ -1854,10 +4553,44 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "pknifeskin.bmp",
+            "flags": 0,
+            "width": 244,
+            "height": 236,
+            "pixel_offset": 5280
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "pknifeskin.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "reference_knife",
+                "textures": [
+                  "pknifeskin.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "pknifeskin.bmp",
+            "file": "models/weapons/knife/textures/playermodel/pknifeskin.tga",
+            "width": 244,
+            "height": 236,
+            "flags": 0,
+            "bytes": 230354,
+            "sha256": "ff0bbe07adca4083093fcde3569b3749383760f05c0c7fd147648c48ca096cc0"
           }
         ]
       },
@@ -1888,10 +4621,82 @@
             "blends": 1
           }
         ],
+        "textures": [
+          {
+            "index": 0,
+            "name": "handle.bmp",
+            "flags": 0,
+            "width": 128,
+            "height": 50,
+            "pixel_offset": 5044
+          },
+          {
+            "index": 1,
+            "name": "handle_top.bmp",
+            "flags": 0,
+            "width": 44,
+            "height": 115,
+            "pixel_offset": 12212
+          },
+          {
+            "index": 2,
+            "name": "blade.bmp",
+            "flags": 0,
+            "width": 256,
+            "height": 67,
+            "pixel_offset": 18040
+          }
+        ],
+        "mesh_texture_map": {
+          "studio": [
+            "handle.bmp",
+            "handle_top.bmp",
+            "blade.bmp"
+          ]
+        },
         "bodyparts": [
           {
             "name": "studio",
-            "models": 1
+            "models": [
+              {
+                "index": 0,
+                "name": "world_knife",
+                "textures": [
+                  "handle.bmp",
+                  "handle_top.bmp",
+                  "blade.bmp"
+                ]
+              }
+            ]
+          }
+        ],
+        "texture_files": [
+          {
+            "name": "handle.bmp",
+            "file": "models/weapons/knife/textures/worldmodel/handle.tga",
+            "width": 128,
+            "height": 50,
+            "flags": 0,
+            "bytes": 25618,
+            "sha256": "7e8dcad885caa4fbe24b508e635afa11b5fd56a28830b09d93c1694431ac158b"
+          },
+          {
+            "name": "handle_top.bmp",
+            "file": "models/weapons/knife/textures/worldmodel/handle_top.tga",
+            "width": 44,
+            "height": 115,
+            "flags": 0,
+            "bytes": 20258,
+            "sha256": "8423aaac304bb69ad776a62856d14900dda75025c39bb66561fee3f3d84c43d8"
+          },
+          {
+            "name": "blade.bmp",
+            "file": "models/weapons/knife/textures/worldmodel/blade.tga",
+            "width": 256,
+            "height": 67,
+            "flags": 0,
+            "bytes": 68626,
+            "sha256": "31f5c4249fe1a0f7435e8367aab8a32d30df42c1c5c6695ea14b4d92dabbb19b"
           }
         ]
       }
