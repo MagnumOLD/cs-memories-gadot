@@ -138,6 +138,9 @@ func _render_player_spawn() -> void:
 		_fail("T/Glock capture has no buy/team menu.")
 		return
 	t_buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.TERRORISTS)
+	for _frame in range(2):
+		await process_frame
+	t_buy_menu.call("_select_model", "terror")
 	for _frame in range(30):
 		await process_frame
 	var t_player := t_game.get("player") as CharacterBody3D
