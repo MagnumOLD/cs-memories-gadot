@@ -364,10 +364,13 @@ func try_reload() -> bool:
 func switch_weapon(value: String) -> bool:
 	if not WEAPONS.has(value) or (not owned_weapons.has(value) and value != "knife") or value == current_weapon:
 		return false
+	_primary_attack_held = false
 	var now := _now()
 	if reload_finishes_at >= 0.0 or now < action_lock_until:
 		return false
 	_cancel_reload_audio_events()
+	_primary_attack_held = false
+	_m_b_delay_fire = false
 	burst_shots_remaining = 0
 	var old_weapon := current_weapon
 	if old_weapon in AUTO_ACCURACY_WEAPONS:
@@ -426,11 +429,13 @@ func switch_to_slot(slot: int) -> bool:
 
 
 func cycle_owned_weapon(direction: int) -> bool:
-	if owned_weapons.size() < 2 or direction == 0:
+	if direction == 0:
 		return false
 	var cycle_candidates := owned_weapons.duplicate()
 	if not cycle_candidates.has("knife"):
 		cycle_candidates.append("knife")
+	if cycle_candidates.size() < 2:
+		return false
 	var current_index := cycle_candidates.find(current_weapon)
 	if current_index < 0:
 		return false
@@ -443,6 +448,7 @@ func set_starting_weapon(weapon_name: String) -> bool:
 		return false
 	var stats: Dictionary = WEAPONS[weapon_name]
 	var previous_weapon := current_weapon
+	_primary_attack_held = false
 	_cancel_reload_audio_events()
 	# A new round must restore the source model as well as gameplay flags. Reloading
 	# the same viewmodel also clears an attached USP/M4A1 silencer left by the last round.
