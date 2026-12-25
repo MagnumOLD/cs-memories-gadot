@@ -170,6 +170,32 @@ func _run_audit() -> void:
 		_fail("CS16 HUD is missing the active round timer.")
 		return
 	menu.hide_menu()
+	var team_menu_key := InputEventKey.new()
+	team_menu_key.keycode = KEY_M
+	team_menu_key.pressed = true
+	preview.call("_unhandled_input", team_menu_key)
+	if not (menu.get("team_panel") as Control).visible:
+		_fail("M did not reopen the in-match team selection menu.")
+		return
+	if not menu.handle_selection_key(KEY_6) or state.team != CS16MatchState.Team.SPECTATOR:
+		_fail("Team menu option 6 did not enter spectator mode.")
+		return
+	await process_frame
+	if player.visible or player.is_physics_processing() or crosshair.visible or not preview_camera.current:
+		_fail("Spectator mode did not hide the player, hide the crosshair and activate the free camera.")
+		return
+	preview.call("_unhandled_input", team_menu_key)
+	if not (menu.get("team_panel") as Control).visible:
+		_fail("Spectator could not reopen the team menu to rejoin.")
+		return
+	if not menu.handle_selection_key(KEY_2) or not menu.handle_selection_key(KEY_4):
+		_fail("Spectator could not choose T and the fourth T model.")
+		return
+	await process_frame
+	if state.team != CS16MatchState.Team.TERRORISTS or menu.selected_model != "guerilla" or not player.visible or not crosshair.visible:
+		_fail("Spectator could not rejoin T as Guerilla with the classic crosshair restored.")
+		return
+	menu.hide_menu()
 	preview.queue_free()
 	await process_frame
 
