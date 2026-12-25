@@ -2,6 +2,8 @@ extends RigidBody3D
 class_name CS16WorldWeapon
 ## Original CS 1.6 world weapon model with a player-only proximity pickup area.
 
+const MODEL_TEXTURE_BINDER = preload("res://scripts/cs16_model_texture_binder.gd")
+
 const WORLD_MODEL_SCENES := {
 	"glock18": "res://models/weapons/glock18/worldmodel.scn",
 	"usp": "res://models/weapons/usp/worldmodel.scn",
@@ -45,6 +47,12 @@ func _ready() -> void:
 	_model_instance = packed.instantiate() as Node3D
 	if _model_instance == null:
 		push_error("Original CS16 world model root is not Node3D: " + scene_path)
+		return
+	var textured_surface_count := MODEL_TEXTURE_BINDER.apply(_model_instance, weapon_name, "worldmodel")
+	if textured_surface_count <= 0:
+		_model_instance.free()
+		_model_instance = null
+		push_error("Original CS16 world weapon has no bound GoldSrc textures: " + weapon_name)
 		return
 	_model_instance.name = "OriginalWorldModel"
 	add_child(_model_instance)
