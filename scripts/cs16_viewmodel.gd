@@ -5,6 +5,7 @@ class_name CS16ViewModel
 
 const MAP_VISUAL_LAYER := 2
 const VIEWMODEL_LAYER := 4
+const MODEL_TEXTURE_BINDER = preload("res://scripts/cs16_model_texture_binder.gd")
 const GOLDSRC_UNIT_SCALE := 0.025
 const VIEWMODEL_FORWARD_BOB_SCALE := 0.4
 const WEAPON_SCENES := {
@@ -110,6 +111,11 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 	var next_instance := packed.instantiate() as Node3D
 	if next_instance == null:
 		push_error("CS 1.6 viewmodel root is not Node3D: " + value)
+		return false
+	var textured_surface_count := MODEL_TEXTURE_BINDER.apply(next_instance, value, "viewmodel")
+	if textured_surface_count <= 0:
+		next_instance.free()
+		push_error("CS 1.6 viewmodel has no bound original GoldSrc textures: " + value)
 		return false
 
 	# Retain the importer's +90-degree model-facing rotation for the MDL.
