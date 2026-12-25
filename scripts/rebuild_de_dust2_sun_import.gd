@@ -6,7 +6,7 @@ const BSP_PATH := "res://maps/de_dust2.bsp"
 const SOURCE_SCENE := "res://maps/imported/de_dust_2_roof_work.tscn"
 const TARGET_SCENE := "res://maps/imported/de_dust_2_roof_sun_work.tscn"
 const SUN_HOOK := "res://shaders/cs16_sun_hook.gdshaderinc"
-const BAKED_SKY_RETENTION := Vector3(0.5, 0.5, 0.5)
+const BAKED_SKY_RETENTION := Vector3(0.5355, 0.5355, 0.5355)
 
 
 func _initialize() -> void:
