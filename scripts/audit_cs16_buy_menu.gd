@@ -180,7 +180,9 @@ func _run_audit() -> void:
 	if m4_button == null or m4_button.disabled:
 		_fail("The M4A1 purchase button is disabled despite an active buy zone and sufficient money.")
 		return
-	m4_button.pressed.emit()
+	if not menu.handle_selection_key(KEY_1):
+		_fail("Buy menu numeric shortcut 1 did not purchase the first rifle.")
+		return
 	if controller.current_weapon != "m4a1" or state.money != 1700:
 		_fail("Buy menu did not purchase and equip M4A1 for $3100.")
 		return
