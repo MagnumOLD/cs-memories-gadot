@@ -55,9 +55,34 @@ func _run_audit() -> void:
 	var imported_model := viewmodel.get("model_instance") as Node3D
 	if imported_model == null or absf(rad_to_deg(imported_model.rotation.y) - 90.0) > 0.001:
 		_fail("First-person viewmodel must retain the GoldSrc MDL +90-degree model-facing transform.")
+		return
 	if not viewmodel.scale.is_equal_approx(Vector3(-1.0, 1.0, 1.0)):
 		_fail("Default CS16 cl_righthand 1 must mirror the viewmodel horizontally in camera space.")
 		return
+	var pose_root := viewmodel.get_node_or_null("PoseRoot") as Node3D
+	if pose_root == null:
+		_fail("GoldSrc viewmodel pose root is missing.")
+		return
+	var original_camera_pitch := camera.rotation.x
+	var original_bob_units := camera.get_bob_units()
+	camera.rotation.x = deg_to_rad(20.0)
+	camera.set("_bob_units", 2.0)
+	viewmodel._process(0.0)
+	var expected_pose := Vector3(
+		deg_to_rad(-40.0 + 0.6),
+		deg_to_rad(-1.0),
+		deg_to_rad(2.0)
+	)
+	if not pose_root.rotation.is_equal_approx(expected_pose):
+		_fail("Viewmodel pitch inversion and bob angles must match GoldSrc V_CalcGunAngle/V_CalcNormalRefdef.")
+		return
+	if not viewmodel.position.is_equal_approx(Vector3(0.0, 0.025, -0.02)):
+		_fail("Viewmodel forward bob offset must match GoldSrc V_CalcNormalRefdef.")
+		return
+	camera.rotation.x = original_camera_pitch
+	camera.set("_bob_units", original_bob_units)
+	viewmodel._process(0.0)
+
 	if str(viewmodel.get("weapon_name")) != "usp":
 		_fail("CT first-person default weapon must be the original USP.")
 		return
