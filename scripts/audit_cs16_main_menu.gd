@@ -108,7 +108,18 @@ func _run_audit() -> void:
 	if sfx_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(sfx_bus)) - 0.42) > 0.001:
 		_fail("SFX volume did not reach the Godot audio bus.")
 		return
-	menu._on_voice_volume_changed(0.35)
+	var voice_page := options_tabs.get_child(5).get_child(0) as VBoxContainer
+	var voice_slider: HSlider
+	for child in voice_page.get_children():
+		if child is HBoxContainer:
+			for control in child.get_children():
+				if control is HSlider and absf((control as HSlider).min_value) < 0.000001 and absf((control as HSlider).max_value - 1.0) < 0.000001:
+					voice_slider = control as HSlider
+					break
+	if voice_slider == null:
+		_fail("Voice tab is missing its radio command volume slider.")
+		return
+	voice_slider.value = 0.35
 	var voice_bus := AudioServer.get_bus_index("Voice")
 	if voice_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(voice_bus)) - 0.35) > 0.001 or absf(float(menu.get("_config").get_value("audio", "voice_volume", 1.0)) - 0.35) > 0.001:
 		_fail("Radio voice volume did not reach its dedicated audio bus and persist.")
