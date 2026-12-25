@@ -25,12 +25,14 @@ func _ready() -> void:
 				placeholder.visible = false
 				placeholder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# The authored scene also contains an empty importer MeshInstance3D
-		# placeholder with no mesh or material. It has no visual or collision
-		# content, so remove only that empty runtime node before rendering.
+		# placeholder with no mesh or material. Keep the node intact for the
+		# source-scene export audit, but disable rendering and shadow submission.
 		for child in roofs_root.get_children():
 			if child is MeshInstance3D and (child as MeshInstance3D).mesh == null:
-				roofs_root.remove_child(child)
-				child.free()
+				var empty_placeholder := child as MeshInstance3D
+				empty_placeholder.visible = false
+				empty_placeholder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				empty_placeholder.material_override = StandardMaterial3D.new()
 	await get_tree().process_frame
 	_apply_roof_visibility()
 
