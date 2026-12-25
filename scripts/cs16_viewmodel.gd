@@ -51,8 +51,8 @@ func _ready() -> void:
 	# The importer converts MDL vertices and bones to Godot axes and applies the
 	# +90-degree GoldSrc model-facing rotation. Keep that rotation for v_* models.
 	# GoldSrc cl_righthand 1 mirrors the complete viewmodel in camera space.
-	# The viewmodel node is mirrored horizontally; no guessed model yaw/roll is added.
-	# GoldSrc places the viewmodel at the eye origin; do not add guessed offsets.
+	# MirrorRoot applies the right-hand reflection after PoseRoot; no guessed yaw/roll is added.
+	# GoldSrc viewsize 100 offsets the model origin +1 unit from the eye origin.
 	_camera.cull_mask = 1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER
 	position = Vector3(0.0, GOLDSRC_UNIT_SCALE, 0.0)
 	scale = Vector3.ONE
