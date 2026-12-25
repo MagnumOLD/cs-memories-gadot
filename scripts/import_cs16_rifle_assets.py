@@ -92,7 +92,7 @@ def convert_goldsrc_sprite_to_tga(data: bytes, label: str) -> bytes:
     version = struct.unpack_from("<i", data, 4)[0]
     texture_format = struct.unpack_from("<i", data, 12)[0]
     width, height, frame_count = struct.unpack_from("<iii", data, 20)
-    if version != 2 or frame_count != 1 or width <= 0 or height <= 0:
+    if version != 2 or frame_count < 1 or width <= 0 or height <= 0:
         raise ValueError(f"{label}: unsupported sprite version/frame layout")
     palette_count = struct.unpack_from("<H", data, 40)[0]
     if not 1 <= palette_count <= 256:
@@ -107,7 +107,7 @@ def convert_goldsrc_sprite_to_tga(data: bytes, label: str) -> bytes:
     origin_x, origin_y, frame_width, frame_height = struct.unpack_from("<iiii", data, palette_end + 4)
     pixel_start = palette_end + 20
     pixel_end = pixel_start + frame_width * frame_height
-    if frame_width != width or frame_height != height or pixel_end != len(data):
+    if frame_width != width or frame_height != height or pixel_end > len(data):
         raise ValueError(f"{label}: sprite frame dimensions or byte length mismatch")
     palette = data[palette_start:palette_end]
     rgba_bgra = bytearray()
