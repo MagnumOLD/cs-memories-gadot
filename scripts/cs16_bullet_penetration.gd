@@ -10,6 +10,10 @@ const BULLET_TYPES := {
 	"762mm": {"power": 39, "distance": 5000.0},
 	"556mm": {"power": 35, "distance": 4000.0},
 	"338magnum": {"power": 45, "distance": 8000.0},
+	"357sig": {"power": 25, "distance": 1000.0},
+	"50ae": {"power": 30, "distance": 1000.0},
+	"57mm": {"power": 30, "distance": 1000.0},
+	"buckshot": {"power": 0, "distance": 3000.0},
 }
 
 var surface_query: CS16SurfaceQuery

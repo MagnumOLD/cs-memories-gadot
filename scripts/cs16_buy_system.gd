@@ -3,6 +3,18 @@ class_name CS16BuySystem
 ## Purchase rules for the implemented CS16 armory and equipment.
 
 const ITEMS := {
+	"p228": {"name": "P228", "price": 600, "category": "pistols", "teams": [1, 2], "kind": "weapon"},
+	"deagle": {"name": "Desert Eagle", "price": 650, "category": "pistols", "teams": [1, 2], "kind": "weapon"},
+	"fiveseven": {"name": "Five-SeveN", "price": 750, "category": "pistols", "teams": [2], "kind": "weapon"},
+	"elite": {"name": "Dual Berettas", "price": 800, "category": "pistols", "teams": [1], "kind": "weapon"},
+	"m3": {"name": "M3", "price": 1700, "category": "shotguns", "teams": [1, 2], "kind": "weapon"},
+	"xm1014": {"name": "XM1014", "price": 3000, "category": "shotguns", "teams": [1, 2], "kind": "weapon"},
+	"mac10": {"name": "MAC-10", "price": 1400, "category": "smgs", "teams": [1], "kind": "weapon"},
+	"tmp": {"name": "TMP", "price": 1250, "category": "smgs", "teams": [2], "kind": "weapon"},
+	"mp5": {"name": "MP5 Navy", "price": 1500, "category": "smgs", "teams": [1, 2], "kind": "weapon"},
+	"ump45": {"name": "UMP-45", "price": 1700, "category": "smgs", "teams": [1, 2], "kind": "weapon"},
+	"p90": {"name": "P90", "price": 2350, "category": "smgs", "teams": [1, 2], "kind": "weapon"},
+	"m249": {"name": "M249", "price": 5750, "category": "machine_guns", "teams": [1, 2], "kind": "weapon"},
 	"usp": {"name": "USP", "price": 500, "category": "pistols", "teams": [2], "kind": "weapon"},
 	"glock18": {"name": "Glock-18", "price": 400, "category": "pistols", "teams": [1], "kind": "weapon"},
 	"ak47": {"name": "AK-47", "price": 2500, "category": "rifles", "teams": [1], "kind": "weapon"},
