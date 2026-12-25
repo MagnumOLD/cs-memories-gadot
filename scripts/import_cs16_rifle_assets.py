@@ -12,6 +12,7 @@ import struct
 import zipfile
 from pathlib import Path
 
+PISTOLS = ("glock18", "usp")
 RIFLES = ("ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550")
 ROLES = {"v": "viewmodel", "p": "playermodel", "w": "worldmodel"}
 KNIFE_ROLES = {"v": "viewmodel", "p": "playermodel", "w": "worldmodel"}
@@ -288,7 +289,7 @@ def main() -> int:
         "additional_sounds": [],
     }
 
-    for weapon in RIFLES:
+    for weapon in (*PISTOLS, *RIFLES):
         models = {}
         for role, role_name in ROLES.items():
             filename = f"{role}_{weapon}.mdl"
