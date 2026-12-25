@@ -235,6 +235,7 @@ func _build_ui() -> void:
 	t_button.pressed.connect(_select_team.bind(MATCH_STATE_SCRIPT.Team.TERRORISTS))
 	team_box.add_child(t_button)
 	var auto_team_button := Button.new()
+	auto_team_button.name = "AutoSelectTeamButton"
 	auto_team_button.text = "5 — Auto Select"
 	auto_team_button.pressed.connect(_select_auto_team)
 	team_box.add_child(auto_team_button)
