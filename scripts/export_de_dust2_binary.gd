@@ -1,7 +1,7 @@
 extends SceneTree
 ## Converts the preserved authored text scene into the canonical binary PackedScene.
 ## The source .tscn remains untouched and is the authoritative editable backup.
-const SOURCE_PATH := "res://maps/imported/de_dust_2_roof_work.tscn"
+const SOURCE_PATH := "res://maps/imported/de_dust_2_roof_sun_work.tscn"
 const TARGET_PATH := "res://maps/imported/de_dust2.scn"
 const EXPECTED_ROOF_NODES := 17
 const EXPECTED_COMPLETED_ROOFS := 14
@@ -19,7 +19,7 @@ func _initialize() -> void:
 func _export_authored_map() -> void:
 	var source := load(SOURCE_PATH) as PackedScene
 	if source == null:
-		_fail("Could not load authoritative working scene: " + SOURCE_PATH)
+		_fail("Could not load sun-aware authored working scene: " + SOURCE_PATH)
 		return
 	var source_instance := source.instantiate()
 	root.add_child(source_instance)
