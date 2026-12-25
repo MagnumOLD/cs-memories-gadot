@@ -39,6 +39,8 @@ func _run_audit() -> void:
 		"ump45": [1700, "smgs", [1, 2]],
 		"p90": [2350, "smgs", [1, 2]],
 		"m249": [5750, "machine_guns", [1, 2]],
+		"primary_ammo": [60, "primary_ammo", [1, 2]],
+		"secondary_ammo": [20, "secondary_ammo", [1, 2]],
 	}
 	for item_id in expected_new_items:
 		if not BUY_SYSTEM.ITEMS.has(item_id):
@@ -97,12 +99,13 @@ func _run_audit() -> void:
 		_fail("A second defuse kit purchase was allowed.")
 		return
 	controller.reserve["m4a1"] = 0
-	if purchases.get_price("ammo", controller, damageable) != 60 or not purchases.purchase("ammo", state.team, state, controller, damageable):
-		_fail("Primary ammunition purchase failed or used an incorrect price.")
+	if purchases.get_price("primary_ammo", controller, damageable) != 60 or not purchases.purchase("primary_ammo", state.team, state, controller, damageable) or controller.reserve["m4a1"] != 90:
+		_fail("Primary ammunition purchase failed, did not refill the owned rifle or used an incorrect price.")
 		return
 	controller.set_starting_weapon("usp")
-	if purchases.get_price("ammo", controller, damageable) != 20:
-		_fail("Pistol ammunition price must be $20.")
+	controller.reserve["usp"] = 0
+	if purchases.get_price("secondary_ammo", controller, damageable) != 20 or not purchases.purchase("secondary_ammo", state.team, state, controller, damageable) or controller.reserve["usp"] != 24:
+		_fail("Secondary ammunition purchase failed, did not refill the owned pistol or used an incorrect price.")
 		return
 	purchases.set_buy_zone(MATCH_STATE.Team.TERRORISTS, true)
 	if purchases.purchase("m4a1", state.team, state, controller, damageable):
