@@ -82,7 +82,7 @@ func _run() -> void:
 
 	player.queue_free()
 	await process_frame
-	print("CS16 player audio audit passed: %d original player WAVs load; movement, jump and damage/death callbacks are wired." % checked)
+	print("CS16 player audio audit passed: %d required original player WAVs load; manifest contains %d original player/item sound files; movement, jump and damage/death callbacks are wired." % [checked, player_sound_count])
 	quit(0)
 
 
