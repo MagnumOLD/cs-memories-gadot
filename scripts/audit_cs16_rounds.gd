@@ -60,11 +60,12 @@ func _run_audit() -> void:
 		_fail("Timeout result did not update the team score and loss bonus.")
 		return
 
+	var completed_round_number := state.round_number
 	rounds._restart_remaining = 0.0
 	rounds._process(0.0)
-	if not state.round_active or state.round_number != 2 or not bomb.has_bomb:
-		_fail("Automatic next round did not restart T with C4. team=%s winner=%s bomb_state=%s has_bomb=%s T_group=%s" % [
-			state.team, state.round_winner, bomb.bomb_state, bomb.has_bomb, player.is_in_group("cs16_team_t")
+	if not state.round_active or state.round_number != completed_round_number + 1 or not bomb.has_bomb:
+		_fail("Automatic next round did not restart T with C4. team=%s round=%d active=%s has_bomb=%s" % [
+			state.team, state.round_number, state.round_active, bomb.has_bomb
 		])
 		return
 	if damageable.health != 100.0 or not damageable.is_alive or damageable.armor != 0.0:
