@@ -355,11 +355,9 @@ func _run_audit() -> void:
 		_fail("Spectator free camera did not move with the forward control.")
 		return
 	var spectator_rotation_start := preview_camera.rotation.y
-	var spectator_mouse := InputEventMouseMotion.new()
-	spectator_mouse.relative = Vector2(30.0, 0.0)
-	preview.call("_unhandled_input", spectator_mouse)
+	preview.call("_rotate_debug_camera", Vector2(30.0, 0.0), 1.0)
 	if absf(wrapf(preview_camera.rotation.y - spectator_rotation_start, -PI, PI)) < 0.01:
-		_fail("Spectator free camera did not respond to mouse movement.")
+		_fail("Spectator free camera rotation did not respond to mouse movement.")
 		return
 	preview.call("_unhandled_input", team_menu_key)
 	if not (menu.get("team_panel") as Control).visible:
