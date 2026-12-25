@@ -146,7 +146,7 @@ func _spawn_bullet_decal(world: Node, position: Vector3, normal: Vector3) -> voi
 			valid_decals.append(decal_ref)
 	_live_decals = valid_decals
 	while _live_decals.size() >= MAX_LIVE_DECALS:
-		var oldest := _live_decals.pop_front()
+		var oldest: Decal = _live_decals.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()
 	var decal := Decal.new()
