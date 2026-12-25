@@ -119,6 +119,7 @@ func _run_audit() -> void:
 		return
 	var buy_key := InputEventKey.new()
 	buy_key.keycode = KEY_B
+	buy_key.physical_keycode = KEY_B
 	buy_key.pressed = true
 	preview.call("_unhandled_input", buy_key)
 	if not menu.visible_menu:
@@ -193,6 +194,7 @@ func _run_audit() -> void:
 	var scoreboard := menu.get("scoreboard") as CS16Scoreboard
 	var tab_down := InputEventKey.new()
 	tab_down.keycode = KEY_TAB
+	tab_down.physical_keycode = KEY_TAB
 	tab_down.pressed = true
 	preview.call("_unhandled_input", tab_down)
 	if scoreboard == null or not scoreboard.visible:
@@ -218,6 +220,7 @@ func _run_audit() -> void:
 		return
 	var team_menu_key := InputEventKey.new()
 	team_menu_key.keycode = KEY_M
+	team_menu_key.physical_keycode = KEY_M
 	team_menu_key.pressed = true
 	preview.call("_unhandled_input", team_menu_key)
 	if not (menu.get("team_panel") as Control).visible:
@@ -288,6 +291,7 @@ func _run_audit() -> void:
 		return
 	var t_buy_key := InputEventKey.new()
 	t_buy_key.keycode = KEY_B
+	t_buy_key.physical_keycode = KEY_B
 	t_buy_key.pressed = true
 	t_preview.call("_unhandled_input", t_buy_key)
 	t_menu.call("_select_category", "rifles")
