@@ -60,6 +60,22 @@ jobs:
       - name: Export authoritative authored map as binary de_dust2.scn
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
 
+      - name: Audit original and playable de_dust2 materials and UV coordinates
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_imported_map_materials.gd 2>&1 | tee map-material-audit.log
+          grep -q 'de_dust2 material audit' map-material-audit.log
+          python -m json.tool de-dust2-imported-material-audit.json > /dev/null
+
+      - name: Upload de_dust2 material and UV diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-dust2-material-uv-audit
+          path: |
+            de-dust2-imported-material-audit.json
+            de_dust2_material_previews/*.png
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Audit original CS16 Glock-18 and USP MDL resources
         run: |
           python scripts/audit_cs16_weapon_mdls.py models/weapons --report cs16-weapon-source-audit.json

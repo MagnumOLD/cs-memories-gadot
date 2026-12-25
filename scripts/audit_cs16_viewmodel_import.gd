@@ -110,16 +110,23 @@ func _audit_weapon(weapon_name: String, specs: Dictionary, _expected_names: Dict
 			if not animation_player.has_animation(StringName(expected_name)):
 				return "%s %s lost original sequence %s" % [weapon_name, role, expected_name]
 
+		var mesh_details := _collect_mesh_details(instance, instance.global_transform.affine_inverse())
+		var textured_surface_count := 0
+		for mesh_detail in mesh_details:
+			for surface_detail in mesh_detail.get("surfaces", []):
+				if bool(surface_detail.get("has_texture", false)):
+					textured_surface_count += 1
 		weapon_report[role] = {
 			"path": spec.path,
 			"bone_count": skeleton.get_bone_count(),
 			"animation_count": animation_names.size(),
 			"animation_names": animation_names,
 			"mesh_count": mesh_count,
+			"textured_surface_count": textured_surface_count,
 			"source_bodyparts": spec.get("source_bodyparts", []),
 			"root_transform": _transform_to_dictionary(instance.transform),
 			"skeleton_transform": _transform_to_dictionary(skeleton.transform),
-			"mesh_details": _collect_mesh_details(instance, instance.global_transform.affine_inverse()),
+			"mesh_details": mesh_details,
 			"bounds": _measure_bounds(instance),
 		}
 		instance.free()
@@ -174,11 +181,35 @@ func _collect_mesh_details(root: Node, root_inverse: Transform3D) -> Array[Dicti
 func _collect_mesh_details_recursive(node: Node, root_inverse: Transform3D, details: Array[Dictionary]) -> void:
 	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
 		var mesh_node := node as MeshInstance3D
+		var surface_details: Array[Dictionary] = []
+		for surface_index in range(mesh_node.mesh.get_surface_count()):
+			var material := mesh_node.get_active_material(surface_index)
+			var texture_paths: Array[String] = []
+			if material is BaseMaterial3D:
+				var standard := material as BaseMaterial3D
+				if standard.albedo_texture != null:
+					texture_paths.append(standard.albedo_texture.resource_path)
+			elif material is ShaderMaterial and (material as ShaderMaterial).shader != null:
+				var shader_material := material as ShaderMaterial
+				for uniform in shader_material.shader.get_shader_uniform_list():
+					var uniform_name := String(uniform.get("name", ""))
+					var uniform_value: Variant = shader_material.get_shader_parameter(uniform_name)
+					if uniform_value is Texture2D:
+						texture_paths.append((uniform_value as Texture2D).resource_path)
+			surface_details.append({
+				"surface_index": surface_index,
+				"material_class": material.get_class() if material != null else "null",
+				"material_name": material.resource_name if material != null else "",
+				"material_path": material.resource_path if material != null else "",
+				"has_texture": not texture_paths.is_empty(),
+				"texture_paths": texture_paths,
+			})
 		details.append({
 			"name": String(mesh_node.name),
 			"transform": _transform_to_dictionary(root_inverse * mesh_node.global_transform),
 			"local_aabb_min": _vector_to_array(mesh_node.get_aabb().position),
 			"local_aabb_max": _vector_to_array(mesh_node.get_aabb().end),
+			"surfaces": surface_details,
 		})
 	for child in node.get_children():
 		_collect_mesh_details_recursive(child, root_inverse, details)

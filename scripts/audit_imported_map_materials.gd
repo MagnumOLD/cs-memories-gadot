@@ -1,6 +1,9 @@
 extends SceneTree
 
-const MAP_PATH := "res://maps/imported/de_dust2_original_import.scn"
+const MAP_PATHS := {
+	"original_import": "res://maps/imported/de_dust2_original_import.scn",
+	"playable_scene": "res://maps/imported/de_dust2.scn",
+}
 const REPORT_PATH := "res://de-dust2-imported-material-audit.json"
 
 
@@ -9,24 +12,30 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var packed_map := load(MAP_PATH) as PackedScene
-	if packed_map == null:
-		push_error("Could not load imported de_dust2 scene for material audit.")
-		quit(1)
-		return
-
-	var map_instance := packed_map.instantiate()
-	map_instance.name = "de_dust2_material_audit"
-	root.add_child(map_instance)
-	await process_frame
-
-	var report: Dictionary = {
-		"mesh_instance_count": 0,
-		"surface_count": 0,
-		"sandccrete_candidates": [],
-		"materials": {},
-	}
-	_collect_materials(map_instance, report)
+	var report: Dictionary = {"maps": {}}
+	for map_label in MAP_PATHS:
+		var map_path: String = MAP_PATHS[map_label]
+		var packed_map := load(map_path) as PackedScene
+		if packed_map == null:
+			push_error("Could not load de_dust2 scene for material audit: " + map_path)
+			quit(1)
+			return
+		var map_instance := packed_map.instantiate()
+		map_instance.name = "de_dust2_material_audit_" + map_label
+		root.add_child(map_instance)
+		await process_frame
+		var map_report: Dictionary = {
+			"scene_path": map_path,
+			"mesh_instance_count": 0,
+			"surface_count": 0,
+			"sandccrete_candidates": [],
+			"materials": {},
+			"uv_samples": [],
+		}
+		_collect_materials(map_instance, map_report)
+		report["maps"][map_label] = map_report
+		map_instance.queue_free()
+		await process_frame
 
 	var output := FileAccess.open(REPORT_PATH, FileAccess.WRITE)
 	if output == null:
@@ -36,11 +45,14 @@ func _run() -> void:
 	output.store_string(JSON.stringify(report, "\t") + "\n")
 	output.close()
 
-	print("de_dust2 imported material audit: ", JSON.stringify({
-		"mesh_instance_count": report["mesh_instance_count"],
-		"surface_count": report["surface_count"],
-		"sandccrete_candidates": report["sandccrete_candidates"],
-	}))
+	for map_label in report["maps"]:
+		var map_report: Dictionary = report["maps"][map_label]
+		print("de_dust2 material audit [", map_label, "]: ", JSON.stringify({
+			"mesh_instance_count": map_report["mesh_instance_count"],
+			"surface_count": map_report["surface_count"],
+			"sandccrete_candidates": map_report["sandccrete_candidates"],
+			"uv_samples": map_report["uv_samples"].size(),
+		}))
 	quit(0)
 
 
@@ -51,6 +63,22 @@ func _collect_materials(node: Node, report: Dictionary) -> void:
 		var mesh: Mesh = mesh_node.mesh
 		for surface_index in range(mesh.get_surface_count()):
 			report["surface_count"] = int(report["surface_count"]) + 1
+			var arrays: Array = mesh.surface_get_arrays(surface_index)
+			if arrays.size() > Mesh.ARRAY_TEX_UV and arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+				var uv_values: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+				if not uv_values.is_empty() and report["uv_samples"].size() < 500:
+					var uv_min := Vector2(INF, INF)
+					var uv_max := Vector2(-INF, -INF)
+					for uv in uv_values:
+						uv_min = uv_min.min(uv)
+						uv_max = uv_max.max(uv)
+					report["uv_samples"].append({
+						"node": str(mesh_node.get_path()),
+						"surface": surface_index,
+						"uv_min": [uv_min.x, uv_min.y],
+						"uv_max": [uv_max.x, uv_max.y],
+						"vertex_count": uv_values.size(),
+					})
 			var material: Material = mesh_node.get_active_material(surface_index)
 			if material == null:
 				continue
