@@ -22,6 +22,7 @@ const THIRD_PERSON_WEAPON_SCENES := {
 	"scout": "res://models/weapons/scout/playermodel.scn",
 	"g3sg1": "res://models/weapons/g3sg1/playermodel.scn",
 	"sg550": "res://models/weapons/sg550/playermodel.scn",
+	"knife": "res://models/weapons/knife/playermodel.scn",
 }
 const REQUIRED_WEAPON_BONES := ["Bip01 R Clavicle", "Bip01 R UpperArm", "Bip01 R Forearm", "Bip01 R Hand"]
 

@@ -67,13 +67,35 @@ func _run_audit() -> void:
 			_fail(rifle_error)
 			return
 
+	var knife_source: Dictionary = source_audit.weapons.get("knife", {})
+	if knife_source.is_empty():
+		_fail("Original knife model metadata is missing from the source audit.")
+		return
+	var knife_specs := {}
+	for role in ROLES:
+		var source_model: Dictionary = knife_source[role]
+		var names: Array[String] = []
+		for sequence in source_model.sequences:
+			names.append(String(sequence.name))
+		knife_specs[role] = {
+			"path": "res://models/weapons/knife/%s.scn" % role,
+			"bones": int(source_model.bones),
+			"animations": source_model.sequences.size(),
+			"expected_names": names,
+			"source_bodyparts": source_model.bodyparts,
+		}
+	var knife_error := await _audit_weapon("knife", knife_specs, {}, report)
+	if not knife_error.is_empty():
+		_fail(knife_error)
+		return
+
 	var file := FileAccess.open("res://cs16-viewmodel-import-audit.json", FileAccess.WRITE)
 	if file == null:
 		_fail("Could not write cs16-viewmodel-import-audit.json.")
 		return
 	file.store_string(JSON.stringify(report, "\t") + "\n")
 	file.close()
-	print("CS16 weapon import audit passed: 10 original rifle sets plus USP/Glock view, player and world scenes.")
+	print("CS16 weapon import audit passed: 10 original rifle sets, original knife and USP/Glock view, player and world scenes.")
 	quit(0)
 
 

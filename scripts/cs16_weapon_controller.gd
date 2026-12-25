@@ -131,6 +131,13 @@ const WEAPONS := {
 		"penetration_power": 35, "penetration_distance": 4000.0,
 		"recoil_degrees": 0.0, "max_speed": 210.0, "max_speed_scoped": 150.0, "automatic": true, "scoped": true,
 	},
+	"knife": {
+		"magazine_size": 0, "max_reserve": 0, "starting_reserve": 0,
+		"damage": 20.0, "stab_damage": 65.0, "range": 48.0, "stab_range": 32.0,
+		"fire_interval": 0.4, "stab_interval": 1.1, "reload_time": 0.0,
+		"empty_interval": 0.4, "accuracy_start": 1.0, "accuracy_min": 1.0,
+		"recoil_degrees": 0.0, "max_speed": 250.0, "automatic": false, "melee": true,
+	},
 }
 const WORLD_AND_HITBOX_MASK := 1 | 4
 const WORLD_WEAPON_SCENE := preload("res://scenes/world_weapon.tscn")
@@ -140,8 +147,8 @@ const PISTOL_WEAPONS: Array[String] = ["usp", "glock18"]
 var current_weapon := "usp"
 var owned_weapons: Array[String] = ["usp", "glock18", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
 var surface_query: CS16SurfaceQuery
-var magazine := {"usp": 12, "glock18": 20, "ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30, "sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30}
-var reserve := {"usp": 24, "glock18": 40, "ak47": 90, "m4a1": 90, "galil": 90, "famas": 90, "aug": 90, "sg552": 90, "awp": 30, "scout": 90, "g3sg1": 90, "sg550": 90}
+var magazine := {"usp": 12, "glock18": 20, "ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30, "sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30, "knife": 0}
+var reserve := {"usp": 24, "glock18": 40, "ak47": 90, "m4a1": 90, "galil": 90, "famas": 90, "aug": 90, "sg552": 90, "awp": 30, "scout": 90, "g3sg1": 90, "sg550": 90, "knife": 0}
 var burst_mode := false
 var silenced := false
 var accuracy := 0.92
@@ -251,6 +258,8 @@ func try_fire() -> bool:
 	if now < next_fire_time:
 		return false
 	_cancel_reload_audio_events()
+	if current_weapon == "knife":
+		return _try_knife_attack(false)
 	if int(magazine[current_weapon]) <= 0:
 		_viewmodel.play_fire(true)
 		_play_sound("dryfire_pistol.wav" if current_weapon in ["usp", "glock18"] else "dryfire_rifle.wav")
@@ -271,9 +280,58 @@ func try_fire() -> bool:
 	return true
 
 
+func _try_knife_attack(stab: bool) -> bool:
+	var now := _now()
+	if not _ready_for_action(now) or now < next_fire_time:
+		return false
+	var direction := -_camera.global_basis.z
+	var reach_units := float(WEAPONS.knife.stab_range if stab else WEAPONS.knife.range)
+	var origin := _camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * reach_units * UNIT_SCALE)
+	query.collision_mask = WORLD_AND_HITBOX_MASK
+	var exclude_rids: Array[RID] = [_player.get_rid()]
+	var shooter_visual := _player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+	if shooter_visual != null:
+		for own_hitbox in shooter_visual.hitbox_areas:
+			if is_instance_valid(own_hitbox):
+				exclude_rids.append(own_hitbox.get_rid())
+	query.exclude = exclude_rids
+	var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
+	var collider: Object = hit.get("collider")
+	var damageable := _find_damageable(collider)
+	var did_hit := damageable != null
+	if not _viewmodel.play_knife_attack(stab, did_hit):
+		return false
+	var hit_position: Vector3 = hit.get("position", origin + direction * reach_units * UNIT_SCALE)
+	var hit_normal: Vector3 = hit.get("normal", -direction)
+	var health_damage := 0.0
+	if did_hit:
+		var base_damage := float(WEAPONS.knife.stab_damage if stab else WEAPONS.knife.damage)
+		var hitgroup := _get_hitgroup(collider)
+		health_damage = float(damageable.apply_damage(base_damage, hit_position, direction, _player, hitgroup))
+		target_damaged.emit(damageable, health_damage)
+		hit_registered.emit(damageable, hitgroup, health_damage, hit_position)
+		if _effects != null:
+			_effects.play_knife_hit(_player.get_parent(), hit_position, hit_normal)
+		if stab:
+			_play_sound("knife_stab.wav")
+		else:
+			_play_sound("knife_hit%d.wav" % _rng.randi_range(1, 4))
+	elif not hit.is_empty():
+		_play_sound("knife_hitwall1.wav")
+	else:
+		_play_sound("knife_slash%d.wav" % _rng.randi_range(1, 2))
+	action_lock_until = now + (0.7 if stab else 0.24)
+	next_fire_time = now + float(WEAPONS.knife.stab_interval if stab else WEAPONS.knife.fire_interval)
+	shot_fired.emit("knife", did_hit, health_damage)
+	return true
+
+
 func try_reload() -> bool:
 	var now := _now()
 	if not _ready_for_action(now) or now < next_fire_time:
+		return false
+	if current_weapon == "knife":
 		return false
 	var data: Dictionary = WEAPONS[current_weapon]
 	var missing := int(data.magazine_size) - int(magazine[current_weapon])
@@ -303,7 +361,7 @@ func try_reload() -> bool:
 
 
 func switch_weapon(value: String) -> bool:
-	if not WEAPONS.has(value) or not owned_weapons.has(value) or value == current_weapon:
+	if not WEAPONS.has(value) or (not owned_weapons.has(value) and value != "knife") or value == current_weapon:
 		return false
 	var now := _now()
 	if reload_finishes_at >= 0.0 or now < action_lock_until:
@@ -357,6 +415,8 @@ func switch_to_slot(slot: int) -> bool:
 		for owned in owned_weapons:
 			if owned in PISTOL_WEAPONS:
 				candidates.append(owned)
+	elif slot == 3:
+		return switch_weapon("knife")
 	else:
 		return false
 	if candidates.is_empty():
@@ -367,11 +427,14 @@ func switch_to_slot(slot: int) -> bool:
 func cycle_owned_weapon(direction: int) -> bool:
 	if owned_weapons.size() < 2 or direction == 0:
 		return false
-	var current_index := owned_weapons.find(current_weapon)
+	var cycle_candidates := owned_weapons.duplicate()
+	if not cycle_candidates.has("knife"):
+		cycle_candidates.append("knife")
+	var current_index := cycle_candidates.find(current_weapon)
 	if current_index < 0:
 		return false
-	var next_index := posmod(current_index + signi(direction), owned_weapons.size())
-	return switch_weapon(owned_weapons[next_index])
+	var next_index := posmod(current_index + signi(direction), cycle_candidates.size())
+	return switch_weapon(cycle_candidates[next_index])
 
 
 func set_starting_weapon(weapon_name: String) -> bool:
@@ -475,6 +538,8 @@ func try_secondary() -> bool:
 	if not _ready_for_action(now) or now < next_fire_time:
 		return false
 	burst_shots_remaining = 0
+	if current_weapon == "knife":
+		return _try_knife_attack(true)
 	if current_weapon == "usp":
 		var desired := not silenced
 		if not _viewmodel.set_silenced(desired):
@@ -1018,6 +1083,8 @@ func _finish_reload() -> void:
 
 func _play_deploy_sound() -> void:
 	match current_weapon:
+		"knife":
+			_play_sound("knife_deploy1.wav")
 		"m4a1":
 			_play_sound("m4a1_deploy.wav")
 		"awp":

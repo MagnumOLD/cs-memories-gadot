@@ -33,11 +33,16 @@ func _run_audit() -> void:
 	var round_controller := preview.get("round_controller") as CS16RoundController
 	var player := preview.get("player") as CharacterBody3D
 	var controller := player.get_node("WeaponController") as CS16WeaponController
+	var viewmodel := player.get_node("Camera3D/ViewModel") as CS16ViewModel
 	if state == null or purchases == null or menu == null or player == null:
 		_fail("Preview did not create its team, purchase, menu and player nodes.")
 		return
 	if state.team != CS16MatchState.Team.NONE or player.is_physics_processing() or player.visible:
 		_fail("Player body and viewmodel must stay hidden until team and model selection finish.")
+		return
+	var crosshair := menu.get("crosshair_root") as Control
+	if crosshair == null or crosshair.visible:
+		_fail("Classic crosshair must remain hidden while choosing the initial team.")
 		return
 	var preview_camera := preview.get("preview_camera") as Camera3D
 	if preview_camera == null or not preview_camera.current:
@@ -77,6 +82,10 @@ func _run_audit() -> void:
 	if not player.is_physics_processing() or not player.visible:
 		_fail("Player body and physics did not activate after model selection.")
 		return
+	await process_frame
+	if not crosshair.visible:
+		_fail("Classic crosshair did not appear after spawning as CT.")
+		return
 	await physics_frame
 	var buyzone := preview.get_node_or_null("de_dust2/func_buyzone_29/Volume") as Area3D
 	if buyzone == null or not buyzone.monitoring or (buyzone.collision_mask & player.collision_layer) == 0:
@@ -113,15 +122,28 @@ func _run_audit() -> void:
 	if controller.owned_weapons != ["usp", "m4a1"]:
 		_fail("Buy menu did not preserve the pistol while adding one primary weapon.")
 		return
+	controller.action_lock_until = 0.0
+	controller.next_fire_time = 0.0
 	if not controller.switch_to_slot(2) or controller.current_weapon != "usp":
 		_fail("Classic weapon slot 2 did not select the owned pistol.")
 		return
+	controller.action_lock_until = 0.0
+	controller.next_fire_time = 0.0
 	if not controller.switch_to_slot(1) or controller.current_weapon != "m4a1":
 		_fail("Classic weapon slot 1 did not select the owned primary weapon.")
 		return
-	if not controller.cycle_owned_weapon(1) or controller.current_weapon != "usp":
-		_fail("Mouse-wheel weapon cycling did not move to the next owned weapon.")
+	controller.action_lock_until = 0.0
+	controller.next_fire_time = 0.0
+	if not controller.switch_to_slot(3) or controller.current_weapon != "knife" or viewmodel.weapon_name != "knife":
+		_fail("Classic weapon slot 3 did not equip the original knife viewmodel.")
 		return
+	controller.action_lock_until = 0.0
+	controller.next_fire_time = 0.0
+	if not controller.cycle_owned_weapon(1) or controller.current_weapon != "usp":
+		_fail("Mouse-wheel weapon cycling did not wrap from knife to the next owned firearm.")
+		return
+	controller.action_lock_until = 0.0
+	controller.next_fire_time = 0.0
 	if not controller.switch_to_slot(1) or controller.current_weapon != "m4a1":
 		_fail("Primary weapon slot could not be restored after wheel cycling.")
 		return

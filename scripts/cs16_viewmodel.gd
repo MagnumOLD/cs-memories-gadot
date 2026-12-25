@@ -20,9 +20,10 @@ const WEAPON_SCENES := {
 	"scout": "res://models/weapons/scout/viewmodel.scn",
 	"g3sg1": "res://models/weapons/g3sg1/viewmodel.scn",
 	"sg550": "res://models/weapons/sg550/viewmodel.scn",
+	"knife": "res://models/weapons/knife/viewmodel.scn",
 }
 
-@export_enum("glock18", "usp", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550")
+@export_enum("glock18", "usp", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550", "knife")
 var weapon_name: String = "usp"
 
 var animation_ready := false
@@ -184,6 +185,19 @@ func play_fire(empty_magazine: bool = false) -> bool:
 			_shot_variant_index += 1
 	return _play_action(animation_name, "fire")
 
+func play_knife_attack(stab: bool, hit: bool) -> bool:
+	if not animation_ready or weapon_name != "knife":
+		return false
+	var animation_name := ""
+	if stab:
+		animation_name = "stab" if hit else "stab_miss"
+	else:
+		var variants := ["slash1", "slash2", "midslash1", "midslash2"]
+		animation_name = variants[_shot_variant_index % variants.size()]
+		_shot_variant_index += 1
+	return _play_action(animation_name, "fire")
+
+
 func get_reload_animation_name() -> String:
 	if weapon_name in ["usp", "m4a1"] and not silenced:
 		return "reload_unsil"
@@ -264,6 +278,8 @@ func _idle_animation_name() -> String:
 			return "idle1"
 		"m4a1", "usp":
 			return "idle" if silenced else "idle_unsil"
+		"knife":
+			return "idle"
 		_:
 			return "idle"
 

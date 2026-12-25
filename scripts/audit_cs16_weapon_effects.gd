@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless checks for muzzle flash, shell casing and material-specific impact effects.
+## Headless checks for original muzzle flash sprites, bullet decals, shell casings and material impacts.
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -27,8 +27,13 @@ func _run() -> void:
 		"normal": Vector3.FORWARD,
 	}])
 	await process_frame
-	if camera.get_node_or_null("CS16MuzzleFlash") == null or camera.get_node_or_null("CS16MuzzleLight") == null:
-		_fail("Muzzle flash or flash light was not created.")
+	var muzzle_flash := camera.get_node_or_null("CS16MuzzleFlash") as Sprite3D
+	if muzzle_flash == null or muzzle_flash.texture == null or camera.get_node_or_null("CS16MuzzleLight") == null:
+		_fail("Original muzzle flash sprite or flash light was not created.")
+		return
+	var flash_material := muzzle_flash.material_override as StandardMaterial3D
+	if flash_material == null or flash_material.blend_mode != BaseMaterial3D.BLEND_MODE_ADD:
+		_fail("GoldSrc additive muzzle flash material was not preserved.")
 		return
 	var world := player.get_parent()
 	if world.get_node_or_null("CS16ShellCasing") == null:
@@ -36,6 +41,10 @@ func _run() -> void:
 		return
 	if world.get_node_or_null("CS16SurfaceImpact") == null:
 		_fail("BSP material impact particles were not created.")
+		return
+	var bullet_decal := world.get_node_or_null("CS16BulletDecal") as Decal
+	if bullet_decal == null or bullet_decal.texture_albedo == null:
+		_fail("Original WAD bullet-hole decal was not projected onto the BSP surface.")
 		return
 	var impact := world.get_node("CS16SurfaceImpact") as CPUParticles3D
 	if impact == null or impact.amount != 10 or not impact.one_shot:
@@ -71,7 +80,7 @@ func _run() -> void:
 		_fail("Shell casing cleanup exceeded the live casing limit.")
 		return
 
-	print("CS16 weapon effects audit passed: muzzle flash/light, metal and wood impacts, player hit and bounded physical shell casings.")
+	print("CS16 weapon effects audit passed: original additive muzzle flash, WAD bullet decals, metal and wood impacts, player hit and bounded physical shell casings.")
 	for child in world.get_children():
 		if child is Node3D and (child.name.begins_with("CS16ShellCasing") or child.name.begins_with("CS16SurfaceImpact") or child.name.begins_with("CS16BloodImpact")):
 			child.queue_free()
