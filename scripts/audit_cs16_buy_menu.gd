@@ -198,6 +198,13 @@ func _run_audit() -> void:
 	if not radar.visible:
 		_fail("The HUD radar is not visible during an active round.")
 		return
+	menu.call("set_crosshair_settings", Color(1.0, 0.18, 0.12), 1.25, false)
+	menu.call("_update_crosshair")
+	var crosshair_segments: Array = menu.get("crosshair_segments")
+	if crosshair_segments.size() != 4 or (crosshair_segments[0] as ColorRect).color != Color(1.0, 0.18, 0.12, 1.0) or absf((crosshair_segments[0] as ColorRect).size.x - 2.5) > 0.01:
+		_fail("The gameplay HUD did not apply the selected crosshair color, opacity and size.")
+		return
+	menu.call("set_crosshair_settings", Color(0.0, 1.0, 0.0), 1.0, true)
 	var radar_viewport := radar.get("_subviewport") as SubViewport
 	var radar_camera := radar.get("_camera") as Camera3D
 	if radar_viewport == null or radar_viewport.own_world_3d:
