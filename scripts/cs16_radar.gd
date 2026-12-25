@@ -76,7 +76,7 @@ func _build_layout() -> void:
 
 	_subviewport = SubViewport.new()
 	_subviewport.size = Vector2i(RADAR_PIXELS, RADAR_PIXELS)
-	_subviewport.world_3d = get_viewport().world_3d
+	# SubViewport inherits the parent Viewport's World3D by default (own_world_3d=false).
 	_subviewport.transparent_bg = false
 	_subviewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
 	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
