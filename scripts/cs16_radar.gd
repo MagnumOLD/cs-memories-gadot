@@ -85,7 +85,7 @@ func _build_layout() -> void:
 	_camera = Camera3D.new()
 	_camera.name = "RadarTopDownCamera"
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	_camera.cull_mask = 1 << (MAP_VISUAL_LAYER - 1)
+	_camera.cull_mask = 1 | MAP_VISUAL_LAYER
 	_camera.near = 0.1
 	var radar_environment := Environment.new()
 	radar_environment.background_mode = Environment.BG_COLOR

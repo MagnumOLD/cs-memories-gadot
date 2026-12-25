@@ -69,7 +69,6 @@ func _run() -> void:
 		_fail("C radio group did not open its original submenu.")
 		return
 	radio.close_menu()
-		return
 
 	radio.queue_free()
 	player.queue_free()
