@@ -5,6 +5,7 @@ class_name CS16MainMenu
 signal start_requested(rules: Dictionary)
 signal disconnect_requested
 signal fps_visibility_changed(enabled: bool)
+signal pause_state_changed(paused: bool)
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
 const DEFAULT_KEYS := {
@@ -18,6 +19,7 @@ const DEFAULT_KEYS := {
 }
 
 var mouse_sensitivity := 0.0025
+var zoom_sensitivity_ratio := 1.0
 var master_volume := 0.8
 var sfx_volume := 1.0
 var fullscreen := false
@@ -66,6 +68,10 @@ func get_mouse_sensitivity() -> float:
 	return mouse_sensitivity
 
 
+func get_zoom_sensitivity_ratio() -> float:
+	return zoom_sensitivity_ratio
+
+
 func is_menu_visible() -> bool:
 	return not game_started and ((_main_panel != null and _main_panel.visible) or (_mode_panel != null and _mode_panel.visible) or (_custom_panel != null and _custom_panel.visible) or (_settings_panel != null and _settings_panel.visible))
 
@@ -77,6 +83,7 @@ func is_game_paused() -> bool:
 func mark_game_started() -> void:
 	game_started = true
 	paused = false
+	pause_state_changed.emit(false)
 	_main_panel.visible = false
 	_mode_panel.visible = false
 	_custom_panel.visible = false
@@ -100,6 +107,7 @@ func toggle_pause() -> void:
 	if not game_started:
 		return
 	paused = not paused
+	pause_state_changed.emit(paused)
 	_pause_panel.visible = paused
 	_settings_panel.visible = false
 	_backdrop.visible = paused
@@ -112,6 +120,7 @@ func return_to_main_menu() -> void:
 	_save_settings()
 	get_tree().paused = false
 	paused = false
+	pause_state_changed.emit(false)
 	game_started = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	disconnect_requested.emit()
@@ -120,6 +129,7 @@ func return_to_main_menu() -> void:
 func show_main_menu() -> void:
 	get_tree().paused = false
 	paused = false
+	pause_state_changed.emit(false)
 	game_started = false
 	_main_panel.visible = true
 	_mode_panel.visible = false
@@ -391,6 +401,7 @@ func _build_settings_content() -> void:
 
 	_add_section_title("МЫШЬ")
 	_add_slider_row("Чувствительность", mouse_sensitivity, 0.0005, 0.006, 0.0001, _on_mouse_sensitivity_changed)
+	_add_slider_row("Чувствительность при увеличении", zoom_sensitivity_ratio, 0.0, 2.0, 0.01, _on_zoom_sensitivity_changed)
 
 	_add_section_title("УПРАВЛЕНИЕ")
 	for action in DEFAULT_KEYS:
@@ -639,6 +650,11 @@ func _on_mouse_sensitivity_changed(value: float) -> void:
 	_save_settings()
 
 
+func _on_zoom_sensitivity_changed(value: float) -> void:
+	zoom_sensitivity_ratio = clampf(value, 0.0, 2.0)
+	_save_settings()
+
+
 func _apply_display_settings() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -669,6 +685,7 @@ func _apply_audio_settings() -> void:
 func _load_settings() -> void:
 	_config.load(SETTINGS_PATH)
 	mouse_sensitivity = clampf(float(_config.get_value("mouse", "sensitivity", 0.0025)), 0.0005, 0.006)
+	zoom_sensitivity_ratio = clampf(float(_config.get_value("mouse", "zoom_sensitivity_ratio", 1.0)), 0.0, 2.0)
 	master_volume = clampf(float(_config.get_value("audio", "master_volume", 0.8)), 0.0, 1.0)
 	sfx_volume = clampf(float(_config.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
@@ -690,6 +707,7 @@ func _load_settings() -> void:
 
 func _save_settings() -> void:
 	_config.set_value("mouse", "sensitivity", mouse_sensitivity)
+	_config.set_value("mouse", "zoom_sensitivity_ratio", zoom_sensitivity_ratio)
 	_config.set_value("audio", "master_volume", master_volume)
 	_config.set_value("audio", "sfx_volume", sfx_volume)
 	_config.set_value("graphics", "fullscreen", fullscreen)
