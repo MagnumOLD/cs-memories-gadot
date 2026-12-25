@@ -55,6 +55,9 @@ var scoreboard: CS16Scoreboard
 var radar: CS16Radar
 var crosshair_root: Control
 var crosshair_segments: Array[ColorRect] = []
+var crosshair_color := Color(0.0, 1.0, 0.0)
+var crosshair_size_scale := 1.0
+var crosshair_translucent := true
 var fps_visible := true
 var gameplay_overlay_enabled := true
 var _refresh_elapsed := 0.0
@@ -519,6 +522,17 @@ func _process(_delta: float) -> void:
 	_update_crosshair()
 
 
+func set_crosshair_settings(color: Color, size_scale: float, translucent: bool) -> void:
+	crosshair_color = color
+	crosshair_size_scale = clampf(size_scale, 0.75, 1.25)
+	crosshair_translucent = translucent
+	var display_color := crosshair_color
+	display_color.a = 0.55 if crosshair_translucent else 1.0
+	for segment in crosshair_segments:
+		segment.color = display_color
+	_update_crosshair()
+
+
 func _update_crosshair() -> void:
 	if crosshair_root == null or crosshair_segments.size() != 4:
 		return
@@ -535,17 +549,19 @@ func _update_crosshair() -> void:
 		var movement_state: Variant = player.get("state")
 		if movement_state != null and bool(movement_state.is_crouched):
 			gap = maxf(2.5, gap - 2.0)
-	gap = clampf(gap, 3.0, 24.0)
+	var scale := crosshair_size_scale
+	gap = clampf(gap * scale, 2.25, 30.0)
 	var center := Vector2(16.0, 16.0)
-	var length := 5.0
-	crosshair_segments[0].position = Vector2(center.x - 1.0, center.y - gap - length)
-	crosshair_segments[0].size = Vector2(2.0, length)
-	crosshair_segments[1].position = Vector2(center.x - 1.0, center.y + gap)
-	crosshair_segments[1].size = Vector2(2.0, length)
-	crosshair_segments[2].position = Vector2(center.x - gap - length, center.y - 1.0)
-	crosshair_segments[2].size = Vector2(length, 2.0)
-	crosshair_segments[3].position = Vector2(center.x + gap, center.y - 1.0)
-	crosshair_segments[3].size = Vector2(length, 2.0)
+	var length := 5.0 * scale
+	var thickness := 2.0 * scale
+	crosshair_segments[0].position = Vector2(center.x - thickness * 0.5, center.y - gap - length)
+	crosshair_segments[0].size = Vector2(thickness, length)
+	crosshair_segments[1].position = Vector2(center.x - thickness * 0.5, center.y + gap)
+	crosshair_segments[1].size = Vector2(thickness, length)
+	crosshair_segments[2].position = Vector2(center.x - gap - length, center.y - thickness * 0.5)
+	crosshair_segments[2].size = Vector2(length, thickness)
+	crosshair_segments[3].position = Vector2(center.x + gap, center.y - thickness * 0.5)
+	crosshair_segments[3].size = Vector2(length, thickness)
 
 func _select_team(team_value: int) -> void:
 	if team_value not in [MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS, MATCH_STATE_SCRIPT.Team.TERRORISTS]:
