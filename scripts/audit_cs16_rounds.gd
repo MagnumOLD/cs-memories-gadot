@@ -63,7 +63,9 @@ func _run_audit() -> void:
 	rounds._restart_remaining = 0.0
 	rounds._process(0.0)
 	if not state.round_active or state.round_number != 2 or not bomb.has_bomb:
-		_fail("Automatic next round did not restart T with C4.")
+		_fail("Automatic next round did not restart T with C4. team=%s winner=%s bomb_state=%s has_bomb=%s T_group=%s" % [
+			state.team, state.round_winner, bomb.bomb_state, bomb.has_bomb, player.is_in_group("cs16_team_t")
+		])
 		return
 	if damageable.health != 100.0 or not damageable.is_alive or damageable.armor != 0.0:
 		_fail("Player health and armor were not reset at round start.")
