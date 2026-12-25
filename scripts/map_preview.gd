@@ -102,11 +102,23 @@ func configure_menu(menu: CS16MainMenu) -> void:
 			main_menu.pause_state_changed.connect(_on_pause_state_changed)
 		_on_fps_visibility_changed(main_menu.show_fps)
 		_on_pause_state_changed(main_menu.is_game_paused())
+		if not main_menu.crosshair_settings_changed.is_connected(_on_crosshair_settings_changed):
+			main_menu.crosshair_settings_changed.connect(_on_crosshair_settings_changed)
+		var crosshair_settings: Dictionary = main_menu.get_crosshair_settings()
+		_on_crosshair_settings_changed(
+			crosshair_settings.get("color", Color(0.0, 1.0, 0.0)),
+			float(crosshair_settings.get("size_scale", 1.0)),
+			bool(crosshair_settings.get("translucent", true)))
 
 
 func _on_fps_visibility_changed(enabled: bool) -> void:
 	if buy_menu != null:
 		buy_menu.set_fps_visible(enabled)
+
+func _on_crosshair_settings_changed(color: Color, size_scale: float, translucent: bool) -> void:
+	if buy_menu != null:
+		buy_menu.set_crosshair_settings(color, size_scale, translucent)
+
 
 func _on_pause_state_changed(paused: bool) -> void:
 	if buy_menu != null:
