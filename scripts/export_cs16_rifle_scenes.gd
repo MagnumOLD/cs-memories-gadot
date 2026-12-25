@@ -43,7 +43,7 @@ func _export_scenes() -> void:
 			instance.free()
 			await process_frame
 			print("CS16_RIFLE_SCENE_EXPORTED ", output_path)
-	print("CS16 weapon model scene export passed: all 25 original firearm sets plus knife, view/play/world scenes; importer texture payloads sanitized for runtime rebinding.")
+	print("CS16 weapon model scene export passed: all 24 original firearm sets plus knife, view/play/world scenes; importer texture payloads sanitized for runtime rebinding.")
 	quit(0)
 
 

@@ -48,7 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/cs16-rifle-mdl-backup
-          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550; do
+          for weapon in glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 m249; do
             cp "models/weapons/$weapon/v_$weapon.mdl" "/tmp/cs16-rifle-mdl-backup/v_$weapon.mdl"
           done
           python scripts/patch_cs16_rifle_sequences.py models/weapons --backup-dir /tmp/cs16-rifle-mdl-backup/patcher-backup --manifest data/cs16_weapon_animation_manifest.json
@@ -114,7 +114,7 @@ jobs:
             exit "$godot_status"
           fi
           grep -q 'CS16 weapon model scene export passed' rifle-scene-export.log
-          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 glock18 usp knife; do
+          for weapon in glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 m249 knife; do
             test -s "models/weapons/$weapon/viewmodel.scn"
             test -s "models/weapons/$weapon/playermodel.scn"
             test -s "models/weapons/$weapon/worldmodel.scn"
@@ -123,7 +123,7 @@ jobs:
       - name: Restore byte-identical original MDLs and remove temporary importer
         run: |
           set -euo pipefail
-          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550; do
+          for weapon in glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 m249; do
             cp "/tmp/cs16-rifle-mdl-backup/v_$weapon.mdl" "models/weapons/$weapon/v_$weapon.mdl"
           done
           cp /tmp/cs16-project.godot project.godot

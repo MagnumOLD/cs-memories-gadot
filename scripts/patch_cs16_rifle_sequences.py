@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Temporarily disambiguate duplicate sequence names before importing rifle MDLs."""
+"""Temporarily disambiguate duplicate sequence names before importing all firearm MDLs."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import struct
 from collections import defaultdict
 from pathlib import Path
 
-WEAPONS = ("ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550")
+WEAPONS = tuple("glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 m249".split())
 HEADER_SIZE = 244
 SEQUENCE_RECORD_SIZE = 176
 SEQUENCE_COUNT_OFFSET = 164
@@ -86,7 +86,7 @@ def main() -> int:
         result[weapon] = patch(path, args.backup_dir)
     args.manifest.parent.mkdir(parents=True, exist_ok=True)
     args.manifest.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print("Rifle viewmodel sequence names made unique for the Godot importer.")
+    print(f"Viewmodel sequence names made unique for {len(WEAPONS)} original CS16 firearms.")
     return 0
 
 
