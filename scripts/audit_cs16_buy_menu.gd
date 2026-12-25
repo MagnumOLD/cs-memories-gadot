@@ -347,6 +347,20 @@ func _run_audit() -> void:
 	if player.visible or player.is_physics_processing() or crosshair.visible or not preview_camera.current:
 		_fail("Spectator mode did not hide the player, hide the crosshair and activate the free camera.")
 		return
+	var spectator_camera_start := preview_camera.global_position
+	Input.action_press("cs_move_forward")
+	preview.call("_process", 0.1)
+	Input.action_release("cs_move_forward")
+	if preview_camera.global_position.distance_to(spectator_camera_start) < 0.1:
+		_fail("Spectator free camera did not move with the forward control.")
+		return
+	var spectator_rotation_start := preview_camera.rotation.y
+	var spectator_mouse := InputEventMouseMotion.new()
+	spectator_mouse.relative = Vector2(30.0, 0.0)
+	preview.call("_unhandled_input", spectator_mouse)
+	if absf(wrapf(preview_camera.rotation.y - spectator_rotation_start, -PI, PI)) < 0.01:
+		_fail("Spectator free camera did not respond to mouse movement.")
+		return
 	preview.call("_unhandled_input", team_menu_key)
 	if not (menu.get("team_panel") as Control).visible:
 		_fail("Spectator could not reopen the team menu to rejoin.")
