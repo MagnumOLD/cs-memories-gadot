@@ -93,6 +93,14 @@ CS-specific значения сверены с `regamedll/pm_shared/pm_shared.h`
 
 Текущая функция `goldsrc_sun_ray_direction()` использует стандартное преобразование yaw/pitch: `(cos(pitch)*cos(yaw), cos(pitch)*sin(yaw), sin(pitch))`, затем переводит оси BSP → Godot. Попытка заменить его на вектор из отдельного фрагмента qrad `(cos(yaw), sin(yaw), sin(pitch))` нарушила существующий runtime-аудит направления солнца и была отменена. Нельзя переносить отдельную формулу из компилятора света без проверки всего пути преобразования.
 
+### GoldSrc camera/viewmodel motion
+
+`CS16PlayerCamera` теперь повторяет параметры `V_CalcBob()`: bob cycle 0.8 s, up fraction 0.5, amount 0.01, скорость в GoldSrc units/s и clamp от -7 до +4. Камера использует authoritative eye height игрока и вертикальный bob. Для strafing реализован `V_CalcViewRoll()` с GoldSrc client defaults `cl_rollangle=0.65` и `cl_rollspeed=300`.
+
+`CS16ViewModel/PoseRoot` реализует основную часть `V_CalcGunAngle()` и viewmodel offsets из `V_CalcNormalRefdef()`: обратный pitch относительно камеры, bob pitch -0.3°, yaw -0.5°, roll -1° и forward offset 0.4 × bob. Камера уже несёт вертикальный bob; viewmodel не дублирует его. Offset +1 GoldSrc unit соответствует стандартному viewsize 100 после исходного -1 и viewsize compensation +2.
+
+Автоматический аудит проверяет pitch inversion, bob angles, forward offset и strafe roll. Визуальный diagnostic дополнен отдельными кадрами при взгляде вверх и вниз на 20°.
+
 ### Разделение baked sun и dynamic sun
 
 В GoldSrc importer v0.4.0 есть shader hook, который получает долю lightmap, пришедшую с неба. При обычном импорте эта маска не запекалась. Добавлен отдельный воспроизводимый workflow `.github/workflows/rebuild-de-dust2-sun-share.yml`, который временно восстанавливает три WAD из оригинального архива, импортирует BSP с shader hook и переносит sun-share atlas в производную сцену `de_dust_2_roof_sun_work.tscn`. Исходная редактируемая сцена крыш `de_dust_2_roof_work.tscn` и исходный импорт карты остаются нетронутыми.
