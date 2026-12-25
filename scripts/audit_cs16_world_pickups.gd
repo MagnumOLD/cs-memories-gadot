@@ -29,6 +29,7 @@ func _run_audit() -> void:
 		return
 
 	menu.call("_select_team", CS16MatchState.Team.TERRORISTS)
+	menu.call("_select_model", "terror")
 	if not bomb.has_bomb or bomb.bomb_state != CS16BombController.BombState.CARRIED:
 		_fail("T player did not start with the C4 before the death-drop test.")
 		return
