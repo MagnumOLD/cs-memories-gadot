@@ -48,6 +48,48 @@ func _run_audit() -> void:
 	if preview_camera == null or not preview_camera.current:
 		_fail("The neutral map camera must remain active behind initial team selection.")
 		return
+	var initial_escape := InputEventKey.new()
+	initial_escape.keycode = KEY_ESCAPE
+	initial_escape.physical_keycode = KEY_ESCAPE
+	initial_escape.pressed = true
+	preview.call("_unhandled_input", initial_escape)
+	if (menu.get("team_panel") as Control).visible or (menu.get("model_panel") as Control).visible or state.team != CS16MatchState.Team.NONE:
+		_fail("Escape must close the initial team menu without forcing a team selection.")
+		return
+	var reopen_team_menu := InputEventKey.new()
+	reopen_team_menu.keycode = KEY_M
+	reopen_team_menu.physical_keycode = KEY_M
+	reopen_team_menu.pressed = true
+	preview.call("_unhandled_input", reopen_team_menu)
+	if not (menu.get("team_panel") as Control).visible:
+		_fail("The unassigned player could not reopen team selection with M after cancelling.")
+		return
+	var auto_select_button := menu.find_child("AutoSelectTeamButton", true, false) as Button
+	if auto_select_button == null or auto_select_button.text != "5 — Auto Select":
+		_fail("Team selection is missing the Auto Select option.")
+		return
+	var audit_t1 := Node.new()
+	var audit_t2 := Node.new()
+	var audit_ct := Node.new()
+	audit_t1.add_to_group("cs16_team_t")
+	audit_t2.add_to_group("cs16_team_t")
+	audit_ct.add_to_group("cs16_team_ct")
+	preview.add_child(audit_t1)
+	preview.add_child(audit_t2)
+	preview.add_child(audit_ct)
+	menu.call("_select_auto_team")
+	if int(menu.get("pending_team")) != CS16MatchState.Team.COUNTER_TERRORISTS or not (menu.get("model_panel") as Control).visible:
+		_fail("Auto Select did not choose the smaller team and open its model selection.")
+		return
+	audit_t1.queue_free()
+	audit_t2.queue_free()
+	audit_ct.queue_free()
+	menu.call("hide_team_selection_without_choice")
+	await process_frame
+	if state.team != CS16MatchState.Team.NONE or (menu.get("team_panel") as Control).visible or (menu.get("model_panel") as Control).visible:
+		_fail("Cancelling Auto Select changed the team or left a selection panel open.")
+		return
+	menu.call("show_team_selection")
 	var fps_label := menu.get("fps_label") as Label
 	if fps_label == null or not fps_label.visible:
 		_fail("In-game FPS counter is missing or hidden by default.")
