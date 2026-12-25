@@ -153,6 +153,7 @@ func _spawn_bullet_decal(world: Node, position: Vector3, normal: Vector3) -> voi
 	decal.name = "CS16BulletDecal"
 	decal.texture_albedo = BULLET_DECAL_TEXTURES[randi_range(0, BULLET_DECAL_TEXTURES.size() - 1)]
 	decal.size = Vector3(0.16, 0.28, 0.16)
+	decal.cull_mask = 0xFFFFFFFF
 	decal.albedo_mix = 1.0
 	world.add_child(decal)
 	var surface_normal := normal.normalized() if normal.length_squared() > 0.01 else Vector3.UP
