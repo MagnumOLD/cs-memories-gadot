@@ -29,7 +29,7 @@ var root_panel: PanelContainer
 var title_label: Label
 var money_label: Label
 var status_label: Label
-var category_row: HBoxContainer
+var category_row: GridContainer
 var item_list: VBoxContainer
 var team_panel: PanelContainer
 var model_panel: PanelContainer
@@ -311,7 +311,10 @@ func _build_ui() -> void:
 
 	status_label = Label.new()
 	buy_box.add_child(status_label)
-	category_row = HBoxContainer.new()
+	category_row = GridContainer.new()
+	category_row.columns = 4
+	category_row.add_theme_constant_override("h_separation", 6)
+	category_row.add_theme_constant_override("v_separation", 4)
 	buy_box.add_child(category_row)
 	for category in [
 		["pistols", "Пистолеты"],
@@ -320,7 +323,7 @@ func _build_ui() -> void:
 		["rifles", "Винтовки"],
 		["machine_guns", "Пулемёты"],
 		["primary_ammo", "Основные патроны"],
-		["secondary_ammo", "Пистолетные патроны"],
+		["secondary_ammo", "Патроны пист."],
 		["equipment", "Снаряжение"]
 	]:
 		var button := Button.new()
