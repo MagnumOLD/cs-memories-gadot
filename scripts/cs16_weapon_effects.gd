@@ -58,6 +58,7 @@ func _spawn_muzzle_flash(camera: Camera3D, weapon_name: String) -> void:
 	material.albedo_texture = texture
 	material.albedo_color = Color(1.0, 1.0, 1.0, 0.95)
 	material.emission_enabled = true
+	material.emission_texture = texture
 	material.emission = Color(1.0, 0.72, 0.38)
 	material.emission_energy_multiplier = 1.8
 	flash.material_override = material
