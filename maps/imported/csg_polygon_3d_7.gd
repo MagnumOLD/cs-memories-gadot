@@ -20,9 +20,12 @@ func _ready() -> void:
 		for child in roofs_root.get_children():
 			if child is MeshInstance3D and (child as MeshInstance3D).mesh == null:
 				# The authored roof scene contains one empty importer placeholder.
-				# It has no geometry and no material; remove it before the first render frame.
-				roofs_root.remove_child(child)
-				child.free()
+				# It has no geometry; give it a harmless material so the renderer never
+				# queries shader parameters from a null material during scene startup.
+				var placeholder := child as MeshInstance3D
+				placeholder.visible = false
+				placeholder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				placeholder.material_override = StandardMaterial3D.new()
 	await get_tree().process_frame
 	_apply_roof_visibility()
 
