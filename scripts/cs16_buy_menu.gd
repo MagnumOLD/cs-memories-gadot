@@ -446,7 +446,7 @@ func _process(_delta: float) -> void:
 		hud_weapon_label.text = weapon_name
 		hud_ammo_label.text = "%d / %d" % [magazine, reserve]
 		hud_round_label.text = "%s  ·  %s" % [team_name, round_controller.get_hud_text() if round_controller != null else "ROUND"]
-		var objective_text := bomb_controller.get_hud_text() if bomb_controller != null else ""
+		var objective_text: String = str(bomb_controller.get_hud_text()) if bomb_controller != null else ""
 		if grenade_controller != null and grenade_controller.has_selected_grenade():
 			var selected_grenade: String = grenade_controller.selected_grenade
 			var grenade_text := selected_grenade.to_upper() + " ×" + str(grenade_controller.get_grenade_count(selected_grenade))
