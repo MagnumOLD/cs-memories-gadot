@@ -127,8 +127,8 @@ jobs:
             throw "Exported Windows game did not reach the playable match startup marker after the smoke-start request."
           }
           # Godot 4.8's headless Dummy renderer emits this known diagnostic
-          # while querying instance shader parameters for a hidden CSG placeholder.
-          # It does not occur in the actual Forward+ renderer; keep every other
+          # during the exported map smoke test. Filter only this exact Dummy-renderer
+          # message; keep every other
           # script, parse and engine error fatal.
           $filteredExportedLog = $exportedLog -replace '(?m)^ERROR: Parameter "material" is null\.\r?\n\s+at: material_get_instance_shader_parameters \(servers/rendering/dummy/storage/material_storage\.cpp:\d+\)\r?\n?', ''
           if ($filteredExportedLog -match "SCRIPT ERROR|Parse Error|ERROR:") {
