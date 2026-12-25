@@ -192,7 +192,7 @@ func _run_audit() -> void:
 		return
 	menu.hide_menu()
 	var radar := menu.get("radar") as CS16Radar
-	if radar == null or radar.map_bounds.size.x <= 0.0 or radar.map_bounds.size.z <= 0.0:
+	if radar == null or radar.map_root == null or radar.map_bounds.size.x <= 0.0 or radar.map_bounds.size.z <= 0.0:
 		_fail("The HUD radar did not capture the de_dust2 map bounds.")
 		return
 	if not radar.visible:

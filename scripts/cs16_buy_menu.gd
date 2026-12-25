@@ -159,7 +159,7 @@ func _build_ui() -> void:
 	radar = CS16Radar.new()
 	radar.name = "ClassicRadar"
 	full_rect.add_child(radar)
-	var map_root := get_tree().current_scene.find_child("de_dust2", true, false) as Node3D
+	var map_root := get_tree().root.find_child("de_dust2", true, false) as Node3D
 	radar.configure(map_root, player, bomb_controller)
 	scoreboard = CS16Scoreboard.new()
 	scoreboard.name = "ClassicScoreboard"
