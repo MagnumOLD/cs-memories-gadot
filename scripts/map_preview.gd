@@ -7,6 +7,7 @@ const CS16_BAKED_SKY_LIGHT := Vector3(0.5355, 0.5355, 0.5355)
 const CS16_DYNAMIC_SUN_ENERGY := 0.2692
 # Static dependency ensures the canonical BSP scene is included in exported PCK files.
 const MAP_SCENE: PackedScene = preload("res://maps/imported/de_dust2.scn")
+const ROOF_RUNTIME_SCRIPT = preload("res://scripts/cs16_roof_runtime.gd")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
@@ -58,6 +59,8 @@ func _ready() -> void:
 		return
 	map_instance.name = "de_dust2"
 	map_instance.visible = true
+	var roof_shadow_materials := ROOF_RUNTIME_SCRIPT.apply_shadow_material_overrides(map_instance)
+	print("de_dust2 runtime shadow materials assigned to authored roofs: ", roof_shadow_materials)
 	add_child(map_instance)
 	var visible_map_meshes := _count_visible_map_meshes(map_instance)
 	print("de_dust2 visible map meshes: ", visible_map_meshes)
