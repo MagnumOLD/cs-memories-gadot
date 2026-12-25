@@ -58,10 +58,12 @@ func _ready() -> void:
 		push_error("The canonical de_dust2 PackedScene could not be instantiated.")
 		return
 	map_instance.name = "de_dust2"
-	map_instance.visible = true
+	map_instance.visible = false
+	add_child(map_instance)
+	await get_tree().process_frame
 	var roof_shadow_materials := ROOF_RUNTIME_SCRIPT.apply_shadow_material_overrides(map_instance)
 	print("de_dust2 runtime shadow materials assigned to authored roofs: ", roof_shadow_materials)
-	add_child(map_instance)
+	map_instance.visible = true
 	var visible_map_meshes := _count_visible_map_meshes(map_instance)
 	print("de_dust2 visible map meshes: ", visible_map_meshes)
 	if visible_map_meshes == 0:
