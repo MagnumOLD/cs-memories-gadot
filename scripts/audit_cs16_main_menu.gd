@@ -19,6 +19,27 @@ func _run_audit() -> void:
 	if menu.find_child("StartButton", true, false) == null:
 		_fail("Main menu is missing NEW GAME.")
 		return
+	var main_panel := menu.find_child("MainPanel", true, false) as PanelContainer
+	var main_content := menu.find_child("MainMenuContent", true, false) as VBoxContainer
+	if main_panel == null or main_content == null or main_panel.anchor_left != 0.0 or main_panel.anchor_bottom != 1.0:
+		_fail("Main menu entries are not anchored to the original lower-left layout.")
+		return
+	if main_content.get_child_count() < 6:
+		_fail("Main menu is missing its three entries or Counter-Strike logo.")
+		return
+	var expected_main_entries := ["NEW GAME", "OPTIONS", "QUIT"]
+	for entry_index in range(expected_main_entries.size()):
+		var entry := main_content.get_child(entry_index) as Button
+		if entry == null or entry.text != expected_main_entries[entry_index] or entry.alignment != HORIZONTAL_ALIGNMENT_LEFT:
+			_fail("Main menu entry order or left alignment differs from the approved CS16 layout.")
+			return
+	for child in main_content.get_children():
+		if child is Button and (child as Button).text.to_lower().contains("find"):
+			_fail("Find Servers must remain absent until server browsing is implemented.")
+			return
+	if main_content.get_child(3).name != "MainMenuLogo":
+		_fail("Counter-Strike logo text must follow the main menu entries.")
+		return
 	var options_tabs := menu.find_child("OptionsTabs", true, false) as TabContainer
 	if options_tabs == null or options_tabs.get_tab_count() != 6:
 		_fail("Options must expose the six original CS16 settings tabs.")
