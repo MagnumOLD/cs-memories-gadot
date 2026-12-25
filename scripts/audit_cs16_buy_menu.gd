@@ -198,6 +198,19 @@ func _run_audit() -> void:
 	if not radar.visible:
 		_fail("The HUD radar is not visible during an active round.")
 		return
+	var radar_viewport := radar.get("_subviewport") as SubViewport
+	var radar_camera := radar.get("_camera") as Camera3D
+	if radar_viewport == null or radar_viewport.own_world_3d:
+		_fail("The radar SubViewport must inherit the active map World3D.")
+		return
+	if radar_camera == null or not radar_camera.current or (radar_camera.cull_mask & 3) != 3:
+		_fail("The radar top-down camera is not active or does not include the map visual layers.")
+		return
+	var radar_top_left := radar.call("_world_to_radar", Vector3(radar.map_bounds.position.x, 0.0, radar.map_bounds.position.z)) as Vector2
+	var radar_bottom_right := radar.call("_world_to_radar", Vector3(radar.map_bounds.position.x + radar.map_bounds.size.x, 0.0, radar.map_bounds.position.z + radar.map_bounds.size.z)) as Vector2
+	if radar_top_left.distance_to(Vector2.ZERO) > 0.01 or radar_bottom_right.distance_to(Vector2(180.0, 180.0)) > 0.01:
+		_fail("Radar player/C4 marker coordinates do not match the top-down map orientation.")
+		return
 	var scoreboard := menu.get("scoreboard") as CS16Scoreboard
 	var tab_down := InputEventKey.new()
 	tab_down.keycode = KEY_TAB
