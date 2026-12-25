@@ -110,6 +110,55 @@ func _render_player_spawn() -> void:
 	for _frame in range(4):
 		await process_frame
 	print("CS16 CT first-person spawn capture completed.")
+	app.queue_free()
+	await process_frame
+
+	# Capture the actual T spawn with its original Glock-18 starting weapon.
+	var t_app := APP_SCENE.instantiate()
+	if t_app == null:
+		_fail("Could not instantiate a second application scene for T/Glock capture.")
+		return
+	root.add_child(t_app)
+	for _frame in range(3):
+		await process_frame
+	var t_menu := t_app.get("menu") as CS16MainMenu
+	if t_menu == null:
+		_fail("T/Glock capture could not initialize the main menu.")
+		return
+	t_menu.call("_on_start_pressed")
+	t_menu.call("_start_classic_match")
+	for _frame in range(20):
+		await process_frame
+	var t_game := t_app.get("game_session") as Node3D
+	if t_game == null:
+		_fail("T/Glock capture could not create the classic match.")
+		return
+	var t_buy_menu := t_game.get("buy_menu") as CS16BuyMenu
+	if t_buy_menu == null:
+		_fail("T/Glock capture has no buy/team menu.")
+		return
+	t_buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.TERRORISTS)
+	for _frame in range(30):
+		await process_frame
+	var t_player := t_game.get("player") as CharacterBody3D
+	if t_player == null:
+		_fail("T/Glock capture did not spawn a T player.")
+		return
+	var t_controller := t_player.get_node("WeaponController") as CS16WeaponController
+	if t_controller == null or t_controller.current_weapon != "glock18":
+		_fail("T spawn did not equip the original Glock-18 starting weapon.")
+		return
+	var t_camera := t_player.get_node_or_null("Camera3D") as Camera3D
+	if t_camera == null:
+		_fail("T/Glock capture has no first-person camera.")
+		return
+	t_camera.make_current()
+	for _frame in range(8):
+		await process_frame
+	print("CS16 T spawn weapon capture: ", t_controller.current_weapon, " camera=", t_camera.global_rotation, " current=", t_camera.current)
+	_emit_capture("T_SPAWN_GLOCK_YAW_0", root.get_texture().get_image())
+	t_app.queue_free()
+	await process_frame
 	quit(0)
 
 
