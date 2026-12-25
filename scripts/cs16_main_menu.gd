@@ -41,6 +41,7 @@ var _custom_panel: PanelContainer
 var _pause_panel: PanelContainer
 var _settings_panel: PanelContainer
 var _settings_body: VBoxContainer
+var _settings_pages: Array[VBoxContainer] = []
 var _rebind_buttons: Dictionary = {}
 var _prompt_label: Label
 var custom_rules := {
@@ -264,13 +265,22 @@ func _build_ui() -> void:
 	settings_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	settings_header.add_child(settings_title)
 	settings_header.add_child(_make_button("НАЗАД", _close_settings))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	settings_root.add_child(scroll)
-	_settings_body = VBoxContainer.new()
-	_settings_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_settings_body.add_theme_constant_override("separation", 10)
-	scroll.add_child(_settings_body)
+	var settings_tabs := TabContainer.new()
+	settings_tabs.name = "OptionsTabs"
+	settings_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	settings_root.add_child(settings_tabs)
+	_settings_pages.clear()
+	for tab_name in ["Video", "Audio", "Mouse", "Keyboard"]:
+		var page_scroll := ScrollContainer.new()
+		page_scroll.name = tab_name
+		page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		settings_tabs.add_child(page_scroll)
+		var page_body := VBoxContainer.new()
+		page_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		page_body.add_theme_constant_override("separation", 10)
+		page_scroll.add_child(page_body)
+		_settings_pages.append(page_body)
+	_settings_body = _settings_pages[0]
 	_prompt_label = Label.new()
 	_prompt_label.text = "Изменения сохраняются автоматически."
 	_prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -357,11 +367,13 @@ func _noop() -> void:
 
 
 func _build_settings_content() -> void:
-	for child in _settings_body.get_children():
-		_settings_body.remove_child(child)
-		child.queue_free()
+	for page in _settings_pages:
+		for child in page.get_children():
+			page.remove_child(child)
+			child.queue_free()
 	_rebind_buttons.clear()
 
+	_settings_body = _settings_pages[0]
 	_add_section_title("ГРАФИКА")
 	var fullscreen_toggle := CheckButton.new()
 	fullscreen_toggle.text = "Полноэкранный режим"
@@ -395,14 +407,17 @@ func _build_settings_content() -> void:
 	fps_toggle.toggled.connect(_on_fps_toggled)
 	_settings_body.add_child(fps_toggle)
 
+	_settings_body = _settings_pages[1]
 	_add_section_title("ЗВУК")
 	_add_slider_row("Общая громкость", master_volume, 0.0, 1.0, 0.01, _on_master_volume_changed)
 	_add_slider_row("Игровые эффекты", sfx_volume, 0.0, 1.0, 0.01, _on_sfx_volume_changed)
 
+	_settings_body = _settings_pages[2]
 	_add_section_title("МЫШЬ")
 	_add_slider_row("Чувствительность", mouse_sensitivity, 0.0005, 0.006, 0.0001, _on_mouse_sensitivity_changed)
 	_add_slider_row("Чувствительность при увеличении", zoom_sensitivity_ratio, 0.0, 2.0, 0.01, _on_zoom_sensitivity_changed)
 
+	_settings_body = _settings_pages[3]
 	_add_section_title("УПРАВЛЕНИЕ")
 	for action in DEFAULT_KEYS:
 		var row := HBoxContainer.new()

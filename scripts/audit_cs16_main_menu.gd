@@ -19,6 +19,15 @@ func _run_audit() -> void:
 	if menu.find_child("StartButton", true, false) == null:
 		_fail("Main menu is missing NEW GAME.")
 		return
+	var options_tabs := menu.find_child("OptionsTabs", true, false) as TabContainer
+	if options_tabs == null or options_tabs.get_tab_count() != 4:
+		_fail("Options must expose separate Video, Audio, Mouse and Keyboard tabs.")
+		return
+	var expected_tabs := ["Video", "Audio", "Mouse", "Keyboard"]
+	for tab_index in range(expected_tabs.size()):
+		if options_tabs.get_child(tab_index).name != expected_tabs[tab_index]:
+			_fail("Options tab order differs from the expected CS16 settings layout.")
+			return
 	if menu.get("_mode_panel") == null:
 		_fail("Create Server panel was not built.")
 		return
