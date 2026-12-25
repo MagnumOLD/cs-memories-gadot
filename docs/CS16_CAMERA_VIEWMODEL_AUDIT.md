@@ -97,9 +97,9 @@ CS-specific значения сверены с `regamedll/pm_shared/pm_shared.h`
 
 `CS16PlayerCamera` теперь повторяет параметры `V_CalcBob()`: bob cycle 0.8 s, up fraction 0.5, amount 0.01, скорость в GoldSrc units/s и clamp от -7 до +4. Камера использует authoritative eye height игрока и вертикальный bob. Для strafing реализован `V_CalcViewRoll()` с GoldSrc client defaults `cl_rollangle=0.65` и `cl_rollspeed=300`.
 
-`CS16ViewModel/PoseRoot` реализует основную часть `V_CalcGunAngle()` и viewmodel offsets из `V_CalcNormalRefdef()`: обратный pitch относительно камеры, bob pitch -0.3°, yaw -0.5°, roll -1° и forward offset 0.4 × bob. Камера уже несёт вертикальный bob; viewmodel не дублирует его. Offset +1 GoldSrc unit соответствует стандартному viewsize 100 после исходного -1 и viewsize compensation +2.
+`CS16ViewModel/PoseRoot` наследует базовые yaw/pitch/roll через родительскую `Camera3D` и добавляет только camera-relative gun-bob offsets: pitch +0.3°, yaw -0.5°, roll +1° в Godot-представлении и forward offset 0.4 × bob. Камера уже несёт вертикальный bob; viewmodel не дублирует его. Offset +1 GoldSrc unit соответствует стандартному viewsize 100 после исходного -1 и viewsize compensation +2.
 
-Автоматический аудит проверяет pitch inversion, bob angles, forward offset и strafe roll. Визуальный diagnostic дополнен отдельными кадрами при взгляде вверх и вниз на 20°.
+Прямой перенос GoldSrc `V_CalcGunAngle` pitch inversion поверх уже camera-parented модели давал двойную компенсацию и уводил оружие за экран при взгляде вверх/вниз на 20°. Поэтому в Godot оставлено наследование базового pitch от камеры, а `PoseRoot` отвечает только за небольшие bob-углы. Автоматический аудит проверяет отсутствие двойной инверсии, bob angles, forward offset и strafe roll. Визуальный diagnostic сохраняет отдельные кадры при взгляде вверх и вниз на 20°.
 
 ### Разделение baked sun и dynamic sun
 
