@@ -65,8 +65,12 @@ func _run_audit() -> void:
 	if imported_model == null or absf(rad_to_deg(imported_model.rotation.y) - 90.0) > 0.001:
 		_fail("First-person viewmodel must retain the GoldSrc MDL +90-degree model-facing transform.")
 		return
-	if not viewmodel.scale.is_equal_approx(Vector3(-1.0, 1.0, 1.0)):
-		_fail("Default CS16 cl_righthand 1 must mirror the viewmodel horizontally in camera space.")
+	if not viewmodel.scale.is_equal_approx(Vector3.ONE):
+		_fail("Viewmodel camera-space root must remain unscaled; handedness is applied after the pose.")
+		return
+	var mirror_root := viewmodel.get_node_or_null("PoseRoot/MirrorRoot") as Node3D
+	if mirror_root == null or not mirror_root.scale.is_equal_approx(Vector3(-1.0, 1.0, 1.0)):
+		_fail("Default CS16 cl_righthand 1 must mirror the model after GoldSrc viewmodel pose.")
 		return
 	var pose_root := viewmodel.get_node_or_null("PoseRoot") as Node3D
 	if pose_root == null:
