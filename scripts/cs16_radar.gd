@@ -172,5 +172,6 @@ func _world_to_radar(world_position: Vector3) -> Vector2:
 	var width := maxf(map_bounds.size.x, 1.0)
 	var depth := maxf(map_bounds.size.z, 1.0)
 	var x := clampf((world_position.x - map_bounds.position.x) / width, 0.0, 1.0)
-	var y := clampf((map_bounds.position.z + depth - world_position.z) / depth, 0.0, 1.0)
+	# The top of the downward-facing camera looks toward world -Z.
+	var y := clampf((world_position.z - map_bounds.position.z) / depth, 0.0, 1.0)
 	return Vector2(x * RADAR_PIXELS, y * RADAR_PIXELS)
