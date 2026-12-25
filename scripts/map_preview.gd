@@ -717,7 +717,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var mouse_delta := event.relative
+		var mouse_motion := event as InputEventMouseMotion
+		var mouse_delta: Vector2 = mouse_motion.relative
 		if main_menu != null and main_menu.get_mouse_filter_enabled():
 			_filtered_mouse_motion = _filtered_mouse_motion.lerp(mouse_delta, 0.5)
 			mouse_delta = _filtered_mouse_motion
