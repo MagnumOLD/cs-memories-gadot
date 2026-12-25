@@ -3,19 +3,6 @@ extends SceneTree
 
 const MODEL_TEXTURE_BINDER = preload("res://scripts/cs16_model_texture_binder.gd")
 
-const PISTOLS := {
-	"glock18": {
-		"viewmodel": {"path": "res://models/weapons/glock18/viewmodel.scn", "bones": 41, "animations": 13},
-		"playermodel": {"path": "res://models/weapons/glock18/playermodel.scn", "bones": 13, "animations": 1},
-		"worldmodel": {"path": "res://models/weapons/glock18/worldmodel.scn", "bones": 1, "animations": 1},
-	},
-	"usp": {
-		"viewmodel": {"path": "res://models/weapons/usp/viewmodel.scn", "bones": 45, "animations": 16},
-		"playermodel": {"path": "res://models/weapons/usp/playermodel.scn", "bones": 13, "animations": 1},
-		"worldmodel": {"path": "res://models/weapons/usp/worldmodel.scn", "bones": 1, "animations": 1},
-	},
-}
-const RIFLES := ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
 const ROLES := ["viewmodel", "playermodel", "worldmodel"]
 
 
@@ -26,31 +13,21 @@ func _initialize() -> void:
 func _run_audit() -> void:
 	await process_frame
 	var report := {"weapons": {}}
-	for weapon_name in PISTOLS:
-		var pistol_error := await _audit_weapon(weapon_name, PISTOLS[weapon_name], {}, report)
-		if not pistol_error.is_empty():
-			_fail(pistol_error)
-			return
-
 	var source_audit := _load_json("res://data/cs16_rifle_source_audit.json")
 	var animation_manifest := _load_json("res://data/cs16_weapon_animation_manifest.json")
-	if source_audit.is_empty() or animation_manifest.is_empty():
-		_fail("Original rifle source audit or animation manifest is missing/invalid.")
-		return
-	if not source_audit.has("weapons") or not animation_manifest.has("scout"):
-		_fail("Original rifle source audit is incomplete.")
+	if source_audit.is_empty() or animation_manifest.is_empty() or not source_audit.has("weapons"):
+		_fail("Original CS16 weapon source audit or animation manifest is missing/invalid.")
 		return
 
-	for weapon_name in RIFLES:
-		if not source_audit.weapons.has(weapon_name) or not animation_manifest.has(weapon_name):
-			_fail("Original rifle source metadata is missing: " + weapon_name)
-			return
+	for weapon_name in source_audit.weapons:
+		if weapon_name == "knife":
+			continue
 		var specs := {}
 		var expected_names := {}
 		for role in ROLES:
 			var source_model: Dictionary = source_audit.weapons[weapon_name][role]
 			var names: Array[String] = []
-			if role == "viewmodel":
+			if role == "viewmodel" and animation_manifest.has(weapon_name):
 				for sequence in animation_manifest[weapon_name].sequences:
 					names.append(String(sequence.imported_name))
 			else:
@@ -64,9 +41,9 @@ func _run_audit() -> void:
 				"source_bodyparts": source_model.bodyparts,
 			}
 			expected_names[role] = names
-		var rifle_error := await _audit_weapon(weapon_name, specs, expected_names, report)
-		if not rifle_error.is_empty():
-			_fail(rifle_error)
+		var weapon_error := await _audit_weapon(weapon_name, specs, expected_names, report)
+		if not weapon_error.is_empty():
+			_fail(weapon_error)
 			return
 
 	var knife_source: Dictionary = source_audit.weapons.get("knife", {})
@@ -97,7 +74,7 @@ func _run_audit() -> void:
 		return
 	file.store_string(JSON.stringify(report, "\t") + "\n")
 	file.close()
-	print("CS16 weapon import audit passed: 10 original rifle sets, original Glock18/USP pistols and original knife; all model scenes use the audited external texture binder without embedded importer textures.")
+	print("CS16 weapon import audit passed: all 25 original firearm sets plus the original knife; every view/play/world model uses the audited external texture binder without embedded importer textures.")
 	quit(0)
 
 

@@ -11,6 +11,18 @@ const VIEWMODEL_FORWARD_BOB_SCALE := 0.4
 const WEAPON_SCENES := {
 	"glock18": "res://models/weapons/glock18/viewmodel.scn",
 	"usp": "res://models/weapons/usp/viewmodel.scn",
+	"p228": "res://models/weapons/p228/viewmodel.scn",
+	"deagle": "res://models/weapons/deagle/viewmodel.scn",
+	"fiveseven": "res://models/weapons/fiveseven/viewmodel.scn",
+	"elite": "res://models/weapons/elite/viewmodel.scn",
+	"m3": "res://models/weapons/m3/viewmodel.scn",
+	"xm1014": "res://models/weapons/xm1014/viewmodel.scn",
+	"mac10": "res://models/weapons/mac10/viewmodel.scn",
+	"tmp": "res://models/weapons/tmp/viewmodel.scn",
+	"mp5": "res://models/weapons/mp5/viewmodel.scn",
+	"ump45": "res://models/weapons/ump45/viewmodel.scn",
+	"p90": "res://models/weapons/p90/viewmodel.scn",
+	"m249": "res://models/weapons/m249/viewmodel.scn",
 	"ak47": "res://models/weapons/ak47/viewmodel.scn",
 	"m4a1": "res://models/weapons/m4a1/viewmodel.scn",
 	"galil": "res://models/weapons/galil/viewmodel.scn",
@@ -24,7 +36,7 @@ const WEAPON_SCENES := {
 	"knife": "res://models/weapons/knife/viewmodel.scn",
 }
 
-@export_enum("glock18", "usp", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550", "knife")
+@export_enum("glock18", "usp", "p228", "deagle", "fiveseven", "elite", "m3", "xm1014", "mac10", "tmp", "mp5", "ump45", "p90", "m249", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550", "knife")
 var weapon_name: String = "usp"
 
 var animation_ready := false
@@ -186,8 +198,14 @@ func play_fire(empty_magazine: bool = false) -> bool:
 			_shot_variant_index += 1
 		"g3sg1", "sg550":
 			var variants := ["shoot", "shoot2"]
-			animation_name = variants[_shot_variant_index % variants.size()]
+			animation_name = _first_available_animation(variants)
 			_shot_variant_index += 1
+		"elite":
+			var variants := ["shoot_right1", "shoot_left1", "shoot_right2", "shoot_left2", "shoot_right3", "shoot_left3", "shoot_right4", "shoot_left4", "shoot_right5", "shoot_left5"]
+			animation_name = _first_available_animation(variants)
+			_shot_variant_index += 1
+		"tmp":
+			animation_name = "shoot"
 		_:
 			var variants := ["shoot1", "shoot2", "shoot3"]
 			animation_name = variants[_shot_variant_index % variants.size()]
@@ -259,8 +277,17 @@ func get_available_animation_names() -> PackedStringArray:
 	return animation_player.get_animation_list()
 
 
+func _first_available_animation(candidates: Array[String]) -> String:
+	if animation_player == null:
+		return ""
+	for candidate in candidates:
+		if animation_player.has_animation(candidate):
+			return candidate
+	return ""
+
+
 func _play_action(animation_name: String, action: String) -> bool:
-	if animation_player == null or not animation_player.has_animation(animation_name):
+	if animation_player == null or animation_name.is_empty() or not animation_player.has_animation(animation_name):
 		push_warning("Viewmodel animation is unavailable: " + weapon_name + "/" + animation_name)
 		return false
 	_current_action = action
@@ -282,15 +309,15 @@ func _play_idle() -> bool:
 
 
 func _idle_animation_name() -> String:
-	match weapon_name:
-		"glock18", "ak47", "awp", "scout", "g3sg1", "sg550":
-			return "idle1"
-		"m4a1", "usp":
-			return "idle" if silenced else "idle_unsil"
-		"knife":
-			return "idle"
-		_:
-			return "idle"
+	if weapon_name in ["m4a1", "usp"]:
+		var silenced_idle := "idle" if silenced else "idle_unsil"
+		if animation_player != null and animation_player.has_animation(silenced_idle):
+			return silenced_idle
+	if animation_player != null:
+		for candidate in ["idle", "idle1", "idle_unsil"]:
+			if animation_player.has_animation(candidate):
+				return candidate
+	return "idle"
 
 
 func _prepare_idle_loops() -> void:
