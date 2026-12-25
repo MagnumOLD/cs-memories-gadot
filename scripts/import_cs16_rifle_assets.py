@@ -243,6 +243,7 @@ def main() -> int:
 
     # Import the original player, radio and item sound banks without pulling in
     # unrelated ambient/music content. Prefer Counter-Strike files over shared HL files.
+    seen_additional_sound_paths = set()
     for sound_root in ("hl/cstrike/sound", "hl/sound"):
         for sound_dir in ("player", "radio", "items"):
             source_prefix = f"{sound_root}/{sound_dir}/"
@@ -253,14 +254,16 @@ def main() -> int:
                 and Path(name).name.lower() != "vip.wav"
             ):
                 relative_path = source_path[len(sound_root) + 1:]
-                destination = root / "sound" / relative_path
-                if destination.exists():
+                if relative_path in seen_additional_sound_paths:
                     continue
+                seen_additional_sound_paths.add(relative_path)
+                destination = root / "sound" / relative_path
                 data = source.read(source_path)
                 if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
                     raise SystemExit(f"Invalid original player/item WAV file: {source_path}")
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                destination.write_bytes(data)
+                if not destination.exists() or destination.read_bytes() != data:
+                    destination.write_bytes(data)
                 report["additional_sounds"].append({
                     "file": relative_path,
                     "source_path": source_path,
