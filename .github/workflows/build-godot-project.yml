@@ -163,6 +163,8 @@ jobs:
           grep -q 'VISUAL_CAPTURE_CT_SPAWN_YAW_0_BASE64_BEGIN' player-spawn-visual.log
           grep -q 'VISUAL_CAPTURE_CT_SPAWN_PITCH_DOWN_20_BASE64_BEGIN' player-spawn-visual.log
           grep -q 'VISUAL_CAPTURE_CT_SPAWN_PITCH_UP_20_BASE64_BEGIN' player-spawn-visual.log
+          grep -q 'CS16 diagnostic pitch -20.0' player-spawn-visual.log
+          grep -q 'CS16 diagnostic pitch 20.0' player-spawn-visual.log
           grep -q 'CS16 CT first-person spawn capture completed' player-spawn-visual.log
           if grep -Eq 'SCRIPT ERROR|Parse Error|CS16 first-person spawn visual diagnostic failed' player-spawn-visual.log; then
             echo "First-person spawn diagnostic reported a script error."
