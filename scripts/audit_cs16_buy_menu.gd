@@ -201,6 +201,22 @@ func _run_audit() -> void:
 	if controller.owned_weapons != ["usp", "m4a1"]:
 		_fail("Buy menu did not preserve the pistol while adding one primary weapon.")
 		return
+	controller.reserve["m4a1"] = 20
+	menu.call("_select_category", "primary_ammo")
+	if menu.item_list.get_child_count() != 1 or (menu.item_list.get_child(0).get_child(1) as Button).disabled:
+		_fail("Primary ammo purchase is unavailable while owning a primary weapon with reserve capacity.")
+		return
+	if not menu.handle_selection_key(KEY_1) or controller.reserve["m4a1"] != 90 or state.money != 1640:
+		_fail("Primary ammo purchase did not refill the owned M4A1 for $60.")
+		return
+	controller.reserve["usp"] = 10
+	menu.call("_select_category", "secondary_ammo")
+	if menu.item_list.get_child_count() != 1 or (menu.item_list.get_child(0).get_child(1) as Button).disabled:
+		_fail("Secondary ammo purchase is unavailable while owning a pistol with reserve capacity.")
+		return
+	if not menu.handle_selection_key(KEY_1) or controller.reserve["usp"] != 24 or state.money != 1620:
+		_fail("Secondary ammo purchase did not refill the owned USP for $20.")
+		return
 	controller.action_lock_until = 0.0
 	controller.next_fire_time = 0.0
 	if not controller.switch_to_slot(2) or controller.current_weapon != "usp":
@@ -242,7 +258,7 @@ func _run_audit() -> void:
 	await process_frame
 	await process_frame
 	var hud_text := (menu.get("hud_label") as Label).text
-	if not hud_text.contains("HP 87") or not hud_text.contains("AP 100") or not hud_text.contains("$1050") or not hud_text.contains("M4A1") or not hud_text.contains("30/90") or not hud_text.contains(state.get_score_text()):
+	if not hud_text.contains("HP 87") or not hud_text.contains("AP 100") or not hud_text.contains("$970") or not hud_text.contains("M4A1") or not hud_text.contains("30/90") or not hud_text.contains(state.get_score_text()):
 		_fail("CS16 HUD is missing health, armor, money, weapon ammo or team score.")
 		return
 	if round_controller == null or not hud_text.contains(round_controller.get_hud_text()):
