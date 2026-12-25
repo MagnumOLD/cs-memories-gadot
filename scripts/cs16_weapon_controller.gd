@@ -131,6 +131,18 @@ const WEAPONS := {
 		"penetration_power": 35, "penetration_distance": 4000.0,
 		"recoil_degrees": 0.0, "max_speed": 210.0, "max_speed_scoped": 150.0, "automatic": true, "scoped": true,
 	},
+	"p228": {"magazine_size":13,"max_reserve":52,"starting_reserve":52,"damage":32.0,"range":4096.0,"range_modifier":0.8,"fire_interval":0.2,"reload_time":2.7,"empty_interval":0.2,"accuracy_start":0.9,"accuracy_min":0.6,"accuracy_recovery_interval":0.325,"accuracy_recovery_rate":0.3,"recoil_degrees":0.0,"penetration_count":1,"bullet_type":"357sig","max_speed":250.0},
+	"deagle": {"magazine_size":7,"max_reserve":35,"starting_reserve":35,"damage":54.0,"range":4096.0,"range_modifier":0.81,"fire_interval":0.3,"reload_time":2.2,"empty_interval":0.2,"accuracy_start":0.9,"accuracy_min":0.55,"accuracy_recovery_interval":0.4,"accuracy_recovery_rate":0.35,"recoil_degrees":2.0,"penetration_count":2,"bullet_type":"50ae","max_speed":250.0},
+	"fiveseven": {"magazine_size":20,"max_reserve":100,"starting_reserve":100,"damage":20.0,"range":4096.0,"range_modifier":0.885,"fire_interval":0.2,"reload_time":2.7,"empty_interval":0.2,"accuracy_start":0.92,"accuracy_min":0.725,"accuracy_recovery_interval":0.275,"accuracy_recovery_rate":0.25,"recoil_degrees":0.0,"penetration_count":1,"bullet_type":"57mm","max_speed":250.0},
+	"elite": {"magazine_size":30,"max_reserve":120,"starting_reserve":120,"damage":36.0,"range":8192.0,"range_modifier":0.75,"fire_interval":0.2,"reload_time":4.5,"empty_interval":0.2,"accuracy_start":0.88,"accuracy_min":0.55,"accuracy_recovery_interval":0.325,"accuracy_recovery_rate":0.275,"recoil_degrees":0.0,"penetration_count":1,"bullet_type":"9mm","max_speed":250.0},
+	"m3": {"magazine_size":8,"max_reserve":32,"starting_reserve":32,"damage":20.0,"range":3000.0,"range_modifier":1.0,"fire_interval":0.875,"reload_time":4.5,"empty_interval":0.2,"accuracy_start":1.0,"accuracy_min":1.0,"recoil_degrees":2.5,"penetration_count":1,"bullet_type":"buckshot","pellet_count":9,"pellet_spread":0.0675,"max_speed":230.0,"shotgun":true},
+	"xm1014": {"magazine_size":7,"max_reserve":32,"starting_reserve":32,"damage":20.0,"range":3048.0,"range_modifier":1.0,"fire_interval":0.25,"reload_time":4.5,"empty_interval":0.2,"accuracy_start":1.0,"accuracy_min":1.0,"recoil_degrees":2.0,"penetration_count":1,"bullet_type":"buckshot","pellet_count":6,"pellet_spread":0.0725,"max_speed":240.0,"shotgun":true},
+	"mac10": {"magazine_size":30,"max_reserve":100,"starting_reserve":100,"damage":29.0,"range":8192.0,"range_modifier":0.82,"fire_interval":0.07,"reload_time":3.15,"empty_interval":0.2,"accuracy_start":0.15,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":200.0,"accuracy_base":0.6,"accuracy_max":1.65,"penetration_count":1,"bullet_type":"45acp","max_speed":250.0,"automatic":true},
+	"tmp": {"magazine_size":30,"max_reserve":120,"starting_reserve":120,"damage":20.0,"range":8192.0,"range_modifier":0.85,"fire_interval":0.07,"reload_time":2.12,"empty_interval":0.2,"accuracy_start":0.2,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":200.0,"accuracy_base":0.55,"accuracy_max":1.4,"penetration_count":1,"bullet_type":"9mm","max_speed":250.0,"automatic":true},
+	"mp5": {"magazine_size":30,"max_reserve":120,"starting_reserve":120,"damage":26.0,"range":8192.0,"range_modifier":0.84,"fire_interval":0.075,"reload_time":2.63,"empty_interval":0.2,"accuracy_start":0.0,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":220.1,"accuracy_base":0.45,"accuracy_max":0.75,"penetration_count":1,"bullet_type":"9mm","max_speed":250.0,"automatic":true},
+	"ump45": {"magazine_size":25,"max_reserve":100,"starting_reserve":100,"damage":30.0,"range":8192.0,"range_modifier":0.82,"fire_interval":0.1,"reload_time":3.5,"empty_interval":0.2,"accuracy_start":0.0,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":210.0,"accuracy_base":0.5,"accuracy_max":1.0,"penetration_count":1,"bullet_type":"45acp","max_speed":250.0,"automatic":true},
+	"p90": {"magazine_size":50,"max_reserve":100,"starting_reserve":100,"damage":21.0,"range":8192.0,"range_modifier":0.885,"fire_interval":0.066,"reload_time":3.4,"empty_interval":0.2,"accuracy_start":0.2,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":175.0,"accuracy_base":0.45,"accuracy_max":1.0,"penetration_count":1,"bullet_type":"57mm","max_speed":245.0,"automatic":true},
+	"m249": {"magazine_size":100,"max_reserve":200,"starting_reserve":200,"damage":32.0,"range":8192.0,"range_modifier":0.97,"fire_interval":0.1,"reload_time":4.7,"empty_interval":0.2,"accuracy_start":0.2,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":175.0,"accuracy_base":0.4,"accuracy_max":0.9,"penetration_count":2,"bullet_type":"556mm","max_speed":220.0,"automatic":true},
 	"knife": {
 		"magazine_size": 0, "max_reserve": 0, "starting_reserve": 0,
 		"damage": 20.0, "stab_damage": 65.0, "range": 48.0, "stab_range": 32.0,
@@ -141,14 +153,14 @@ const WEAPONS := {
 }
 const WORLD_AND_HITBOX_MASK := 1 | 4
 const WORLD_WEAPON_SCENE := preload("res://scenes/world_weapon.tscn")
-const PRIMARY_WEAPONS: Array[String] = ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
-const PISTOL_WEAPONS: Array[String] = ["usp", "glock18"]
+const PRIMARY_WEAPONS: Array[String] = ["m3", "xm1014", "mac10", "tmp", "mp5", "ump45", "p90", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550", "m249"]
+const PISTOL_WEAPONS: Array[String] = ["usp", "glock18", "p228", "deagle", "fiveseven", "elite"]
 
 var current_weapon := "usp"
 var owned_weapons: Array[String] = ["usp", "glock18", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
 var surface_query: CS16SurfaceQuery
-var magazine := {"usp": 12, "glock18": 20, "ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30, "sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30, "knife": 0}
-var reserve := {"usp": 24, "glock18": 40, "ak47": 90, "m4a1": 90, "galil": 90, "famas": 90, "aug": 90, "sg552": 90, "awp": 30, "scout": 90, "g3sg1": 90, "sg550": 90, "knife": 0}
+var magazine := {"usp": 12, "glock18": 20, "p228": 13, "deagle": 7, "fiveseven": 20, "elite": 30, "m3": 8, "xm1014": 7, "mac10": 30, "tmp": 30, "mp5": 30, "ump45": 25, "p90": 50, "m249": 100, "ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30, "sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30, "knife": 0}
+var reserve := {"usp": 24, "glock18": 40, "p228": 52, "deagle": 35, "fiveseven": 100, "elite": 120, "m3": 32, "xm1014": 32, "mac10": 100, "tmp": 120, "mp5": 120, "ump45": 100, "p90": 100, "m249": 200, "ak47": 90, "m4a1": 90, "galil": 90, "famas": 90, "aug": 90, "sg552": 90, "awp": 30, "scout": 90, "g3sg1": 90, "sg550": 90, "knife": 0}
 var burst_mode := false
 var silenced := false
 var accuracy := 0.92
@@ -159,7 +171,7 @@ var _primary_attack_held := false
 var _shots_decrease_at := 0.0
 var last_fire_time := -1.0
 var _last_fire_times := {
-	"usp": -1.0, "glock18": -1.0, "ak47": -1.0, "m4a1": -1.0,
+	"usp": -1.0, "glock18": -1.0, "p228": -1.0, "deagle": -1.0, "fiveseven": -1.0, "elite": -1.0, "m3": -1.0, "xm1014": -1.0, "mac10": -1.0, "tmp": -1.0, "mp5": -1.0, "ump45": -1.0, "p90": -1.0, "m249": -1.0, "ak47": -1.0, "m4a1": -1.0,
 	"galil": -1.0, "famas": -1.0, "aug": -1.0, "sg552": -1.0,
 	"awp": -1.0, "scout": -1.0, "g3sg1": -1.0, "sg550": -1.0
 }
