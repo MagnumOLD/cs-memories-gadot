@@ -30,6 +30,7 @@ var silenced := false
 
 var model_instance: Node3D
 var _pose_root: Node3D
+var _mirror_root: Node3D
 var skeleton: Skeleton3D
 var animation_player: AnimationPlayer
 
@@ -54,11 +55,15 @@ func _ready() -> void:
 	# GoldSrc places the viewmodel at the eye origin; do not add guessed offsets.
 	_camera.cull_mask = 1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER
 	position = Vector3(0.0, GOLDSRC_UNIT_SCALE, 0.0)
-	scale = Vector3(-1.0, 1.0, 1.0)
+	scale = Vector3.ONE
 	rotation = Vector3.ZERO
 	_pose_root = Node3D.new()
 	_pose_root.name = "PoseRoot"
 	add_child(_pose_root)
+	_mirror_root = Node3D.new()
+	_mirror_root.name = "MirrorRoot"
+	_mirror_root.scale = Vector3(-1.0, 1.0, 1.0)
+	_pose_root.add_child(_mirror_root)
 	if not set_weapon(weapon_name):
 		push_error("Could not initialize CS 1.6 viewmodel: " + weapon_name)
 
@@ -115,7 +120,7 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 		return false
 
 	if model_instance != null:
-		_pose_root.remove_child(model_instance)
+		_mirror_root.remove_child(model_instance)
 		model_instance.queue_free()
 
 	weapon_name = value
@@ -123,7 +128,7 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 	model_instance.name = value.capitalize() + "ViewModel"
 	_set_visual_layers(model_instance, VIEWMODEL_LAYER)
 	_disable_shadows(model_instance)
-	_pose_root.add_child(model_instance)
+	_mirror_root.add_child(model_instance)
 
 	skeleton = next_skeleton
 	animation_player = next_animation_player
