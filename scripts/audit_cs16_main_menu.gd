@@ -68,6 +68,29 @@ func _run_audit() -> void:
 	if not menu.get("_settings_panel").visible:
 		_fail("Options did not open.")
 		return
+	var crosshair_color_selector := menu.find_child("CrosshairColorSelector", true, false) as OptionButton
+	var crosshair_size_selector := menu.find_child("CrosshairSizeSelector", true, false) as OptionButton
+	var crosshair_translucent_toggle := menu.find_child("CrosshairTranslucentToggle", true, false) as CheckButton
+	if crosshair_color_selector == null or crosshair_color_selector.item_count != 6 or crosshair_size_selector == null or crosshair_size_selector.item_count != 3 or crosshair_translucent_toggle == null:
+		_fail("Multiplayer Options is missing the original-style crosshair color, size and translucency controls.")
+		return
+	var crosshair_changes: Array[Dictionary] = []
+	menu.crosshair_settings_changed.connect(func(color: Color, size_scale: float, translucent: bool) -> void:
+		crosshair_changes.append({"color": color, "size_scale": size_scale, "translucent": translucent})
+	)
+	menu._on_crosshair_color_selected(1)
+	menu._on_crosshair_size_selected(2)
+	menu._on_crosshair_translucent_toggled(false)
+	var crosshair_settings: Dictionary = menu.get_crosshair_settings()
+	if crosshair_settings.get("color") != Color(1.0, 0.18, 0.12) or float(crosshair_settings.get("size_scale", 0.0)) != 1.25 or bool(crosshair_settings.get("translucent", true)):
+		_fail("Multiplayer crosshair options did not apply their selected appearance.")
+		return
+	if crosshair_changes.size() != 3 or int(menu.get("_config").get_value("multiplayer", "crosshair_color_index", -1)) != 1 or int(menu.get("_config").get_value("multiplayer", "crosshair_size_index", -1)) != 2 or bool(menu.get("_config").get_value("multiplayer", "crosshair_translucent", true)):
+		_fail("Crosshair appearance changes did not emit and persist all three settings.")
+		return
+	menu._on_crosshair_color_selected(0)
+	menu._on_crosshair_size_selected(1)
+	menu._on_crosshair_translucent_toggled(true)
 	var fps_changes: Array[bool] = []
 	menu.fps_visibility_changed.connect(func(enabled: bool) -> void:
 		fps_changes.append(enabled)
