@@ -55,6 +55,7 @@ var invert_mouse := false
 var mouse_filter_enabled := false
 var master_volume := 0.8
 var sfx_volume := 1.0
+var voice_volume := 1.0
 var fullscreen := false
 var vsync_enabled := true
 var show_fps := true
@@ -94,6 +95,7 @@ func _ready() -> void:
 	layer = 20
 	_load_settings()
 	_ensure_sfx_bus()
+	_ensure_voice_bus()
 	_apply_display_settings()
 	_apply_audio_settings()
 	_build_ui()
@@ -639,8 +641,9 @@ func _build_settings_content() -> void:
 
 	_settings_body = _settings_pages[5]
 	_add_section_title("ГОЛОСОВАЯ СВЯЗЬ")
+	_add_slider_row("Громкость радио-команд", voice_volume, 0.0, 1.0, 0.01, _on_voice_volume_changed)
 	var voice_note := Label.new()
-	voice_note.text = "Голосовая связь и настройка микрофона пока не реализованы. Элементы управления не показываются, чтобы не создавать неработающие настройки."
+	voice_note.text = "Регулирует громкость голосовых команд Z / X / C. Голосовой чат и микрофон пока не реализованы."
 	voice_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_settings_body.add_child(voice_note)
 
@@ -941,6 +944,12 @@ func _on_sfx_volume_changed(value: float) -> void:
 	_save_settings()
 
 
+func _on_voice_volume_changed(value: float) -> void:
+	voice_volume = clampf(value, 0.0, 1.0)
+	_apply_audio_settings()
+	_save_settings()
+
+
 func _on_player_name_changed(value: String) -> void:
 	player_name = value.strip_edges()
 	if player_name.is_empty():
@@ -987,12 +996,24 @@ func _ensure_sfx_bus() -> int:
 	return bus
 
 
+func _ensure_voice_bus() -> int:
+	var bus := AudioServer.get_bus_index("Voice")
+	if bus < 0:
+		AudioServer.add_bus(AudioServer.bus_count)
+		bus = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bus, "Voice")
+		AudioServer.set_bus_send(bus, "Master")
+	return bus
+
+
 func _apply_audio_settings() -> void:
 	var master_bus := AudioServer.get_bus_index("Master")
 	if master_bus >= 0:
 		AudioServer.set_bus_volume_db(master_bus, linear_to_db(maxf(master_volume, 0.0001)))
 	var sfx_bus := _ensure_sfx_bus()
 	AudioServer.set_bus_volume_db(sfx_bus, linear_to_db(maxf(sfx_volume, 0.0001)))
+	var voice_bus := _ensure_voice_bus()
+	AudioServer.set_bus_volume_db(voice_bus, linear_to_db(maxf(voice_volume, 0.0001)))
 
 
 func _load_settings() -> void:
@@ -1011,6 +1032,7 @@ func _load_settings() -> void:
 	mouse_filter_enabled = bool(_config.get_value("mouse", "filter", false))
 	master_volume = clampf(float(_config.get_value("audio", "master_volume", 0.8)), 0.0, 1.0)
 	sfx_volume = clampf(float(_config.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
+	voice_volume = clampf(float(_config.get_value("audio", "voice_volume", 1.0)), 0.0, 1.0)
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
 	vsync_enabled = bool(_config.get_value("graphics", "vsync", true))
 	show_fps = bool(_config.get_value("graphics", "show_fps", true))
@@ -1039,6 +1061,7 @@ func _save_settings() -> void:
 	_config.set_value("mouse", "filter", mouse_filter_enabled)
 	_config.set_value("audio", "master_volume", master_volume)
 	_config.set_value("audio", "sfx_volume", sfx_volume)
+	_config.set_value("audio", "voice_volume", voice_volume)
 	_config.set_value("graphics", "fullscreen", fullscreen)
 	_config.set_value("graphics", "vsync", vsync_enabled)
 	_config.set_value("graphics", "show_fps", show_fps)
