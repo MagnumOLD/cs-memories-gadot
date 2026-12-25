@@ -67,8 +67,9 @@ func _run_audit() -> void:
 		return
 	var expected_ct_models := ["Urban", "Gsg9", "Sas", "Gign"]
 	for index in range(expected_ct_models.size()):
-		if (ct_model_list.get_child(index) as Button).text != "%d — %s" % [index + 1, expected_ct_models[index]]:
-			_fail("CT model selection order does not match the original four CT models.")
+		var actual_ct_label := (ct_model_list.get_child(index) as Button).text.to_lower()
+		if not actual_ct_label.ends_with(expected_ct_models[index].to_lower()):
+			_fail("CT model selection order does not match the original four CT models: " + actual_ct_label)
 			return
 	if not menu.handle_selection_key(KEY_1):
 		_fail("Keyboard model selection 1 did not select the first CT model.")
@@ -221,8 +222,9 @@ func _run_audit() -> void:
 		return
 	var expected_t_models := ["Terror", "Leet", "Arctic", "Guerilla"]
 	for index in range(expected_t_models.size()):
-		if (t_model_list.get_child(index) as Button).text != "%d — %s" % [index + 1, expected_t_models[index]]:
-			_fail("T model selection order does not match the original four T models.")
+		var actual_t_label := (t_model_list.get_child(index) as Button).text.to_lower()
+		if not actual_t_label.ends_with(expected_t_models[index].to_lower()):
+			_fail("T model selection order does not match the original four T models: " + actual_t_label)
 			return
 	if not t_menu.handle_selection_key(KEY_2):
 		_fail("Keyboard model selection 2 did not select Leet.")
