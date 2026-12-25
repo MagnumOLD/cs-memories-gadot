@@ -26,6 +26,29 @@ func _run_audit() -> void:
 	if state.money != 16000:
 		_fail("Default starting money must be $16000.")
 		return
+	var expected_new_items := {
+		"p228": [600, "pistols", [1, 2]],
+		"deagle": [650, "pistols", [1, 2]],
+		"fiveseven": [750, "pistols", [2]],
+		"elite": [800, "pistols", [1]],
+		"m3": [1700, "shotguns", [1, 2]],
+		"xm1014": [3000, "shotguns", [1, 2]],
+		"mac10": [1400, "smgs", [1]],
+		"tmp": [1250, "smgs", [2]],
+		"mp5": [1500, "smgs", [1, 2]],
+		"ump45": [1700, "smgs", [1, 2]],
+		"p90": [2350, "smgs", [1, 2]],
+		"m249": [5750, "machine_guns", [1, 2]],
+	}
+	for item_id in expected_new_items:
+		if not BUY_SYSTEM.ITEMS.has(item_id):
+			_fail("Missing buy-menu item: " + item_id)
+			return
+		var item: Dictionary = BUY_SYSTEM.ITEMS[item_id]
+		var expected: Array = expected_new_items[item_id]
+		if int(item.price) != int(expected[0]) or str(item.category) != str(expected[1]) or item.teams != expected[2]:
+			_fail(item_id + " buy price, category or team restriction is incorrect.")
+			return
 	# Keep purchase-accounting checks independent from the default starting balance.
 	state.money = 800
 	if controller == null or damageable == null:

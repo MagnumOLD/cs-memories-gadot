@@ -3,6 +3,18 @@ extends SceneTree
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const EXPECTED_WEAPONS := {
+	"p228": {"magazine_size":13,"max_reserve":52,"damage":32.0,"range_modifier":0.8,"fire_interval":0.2,"reload_time":2.7,"max_speed":250.0,"penetration_count":1,"bullet_type":"357sig"},
+	"deagle": {"magazine_size":7,"max_reserve":35,"damage":54.0,"range_modifier":0.81,"fire_interval":0.3,"reload_time":2.2,"max_speed":250.0,"penetration_count":2,"bullet_type":"50ae"},
+	"fiveseven": {"magazine_size":20,"max_reserve":100,"damage":20.0,"range_modifier":0.885,"fire_interval":0.2,"reload_time":2.7,"max_speed":250.0,"penetration_count":1,"bullet_type":"57mm"},
+	"elite": {"magazine_size":30,"max_reserve":120,"damage":36.0,"range_modifier":0.75,"fire_interval":0.2,"reload_time":4.5,"max_speed":250.0,"penetration_count":1,"bullet_type":"9mm"},
+	"m3": {"magazine_size":8,"max_reserve":32,"damage":20.0,"fire_interval":0.875,"reload_time":4.5,"max_speed":230.0,"pellet_count":9,"pellet_spread":0.0675},
+	"xm1014": {"magazine_size":7,"max_reserve":32,"damage":20.0,"fire_interval":0.25,"reload_time":4.5,"max_speed":240.0,"pellet_count":6,"pellet_spread":0.0725},
+	"mac10": {"magazine_size":30,"max_reserve":100,"damage":29.0,"range_modifier":0.82,"fire_interval":0.07,"reload_time":3.15,"max_speed":250.0,"penetration_count":1,"bullet_type":"45acp"},
+	"tmp": {"magazine_size":30,"max_reserve":120,"damage":20.0,"range_modifier":0.85,"fire_interval":0.07,"reload_time":2.12,"max_speed":250.0,"penetration_count":1,"bullet_type":"9mm"},
+	"mp5": {"magazine_size":30,"max_reserve":120,"damage":26.0,"range_modifier":0.84,"fire_interval":0.075,"reload_time":2.63,"max_speed":250.0,"penetration_count":1,"bullet_type":"9mm"},
+	"ump45": {"magazine_size":25,"max_reserve":100,"damage":30.0,"range_modifier":0.82,"fire_interval":0.1,"reload_time":3.5,"max_speed":250.0,"penetration_count":1,"bullet_type":"45acp"},
+	"p90": {"magazine_size":50,"max_reserve":100,"damage":21.0,"range_modifier":0.885,"fire_interval":0.066,"reload_time":3.4,"max_speed":245.0,"penetration_count":1,"bullet_type":"57mm"},
+	"m249": {"magazine_size":100,"max_reserve":200,"damage":32.0,"range_modifier":0.97,"fire_interval":0.1,"reload_time":4.7,"max_speed":220.0,"penetration_count":2,"bullet_type":"556mm"},
 	"usp": {"magazine_size": 12, "max_reserve": 100, "damage": 34.0, "silenced_damage": 30.0, "range_modifier": 0.79, "fire_interval": 0.15, "reload_time": 2.7, "max_speed": 250.0, "penetration_count": 1, "bullet_type": "45acp"},
 	"glock18": {"magazine_size": 20, "max_reserve": 120, "damage": 25.0, "range_modifier": 0.75, "fire_interval": 0.15, "reload_time": 2.2, "max_speed": 250.0, "penetration_count": 1, "bullet_type": "9mm", "recoil_degrees": 0.0, "burst_cycle_time": 0.5, "burst_shot_interval": 0.1},
 	"ak47": {"magazine_size": 30, "max_reserve": 90, "damage": 36.0, "range_modifier": 0.98, "fire_interval": 0.0955, "reload_time": 2.45, "max_speed": 221.0, "penetration_count": 2, "bullet_type": "762mm", "accuracy_divisor": 200.0, "automatic": true},

@@ -10,6 +10,18 @@ const UNIT_SCALE := 0.025
 const EXPECTED_SPEEDS := {
 	"usp": 250.0,
 	"glock18": 250.0,
+	"p228": 250.0,
+	"deagle": 250.0,
+	"fiveseven": 250.0,
+	"elite": 250.0,
+	"m3": 230.0,
+	"xm1014": 240.0,
+	"mac10": 250.0,
+	"tmp": 250.0,
+	"mp5": 250.0,
+	"ump45": 250.0,
+	"p90": 245.0,
+	"m249": 220.0,
 	"ak47": 221.0,
 	"m4a1": 230.0,
 	"galil": 240.0,
@@ -62,7 +74,9 @@ func _run_audit() -> void:
 	if not controller.set_starting_weapon("usp"):
 		_fail("Could not initialize the live player with its original USP starting loadout.")
 		return
-	controller.owned_weapons = ["usp", "glock18", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
+	controller.owned_weapons.clear()
+	for weapon_name in EXPECTED_SPEEDS:
+		controller.owned_weapons.append(weapon_name)
 
 	var simulation = MOVEMENT.Simulation.new(CONFIG_FACTORY.create())
 	var state = MOVEMENT.MovementState.new()
@@ -124,7 +138,7 @@ func _run_audit() -> void:
 				_fail(weapon + " base movement speed was not restored after leaving the scope.")
 				return
 
-	print("CS16 weapon movement audit passed: all 12 firearms plus knife, base speeds, scoped speeds, run/walk/diagonal/crouch command caps.")
+	print("CS16 weapon movement audit passed: all 24 firearms plus knife, base speeds, scoped speeds, run/walk/diagonal/crouch command caps.")
 	player.queue_free()
 	await process_frame
 	quit(0)
