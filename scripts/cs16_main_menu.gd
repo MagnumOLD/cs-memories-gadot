@@ -7,6 +7,7 @@ signal disconnect_requested
 signal fps_visibility_changed(enabled: bool)
 signal pause_state_changed(paused: bool)
 signal crosshair_settings_changed(color: Color, size_scale: float, translucent: bool)
+signal change_team_requested
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
 const CROSSHAIR_COLOR_NAMES := ["Green", "Red", "Blue", "Yellow", "Cyan", "White"]
@@ -123,6 +124,7 @@ func is_game_paused() -> bool:
 
 
 func mark_game_started() -> void:
+	get_tree().paused = false
 	game_started = true
 	paused = false
 	pause_state_changed.emit(false)
@@ -156,6 +158,19 @@ func toggle_pause() -> void:
 	_awaiting_action = &""
 	get_tree().paused = paused
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
+
+
+func request_team_change() -> void:
+	if not game_started:
+		return
+	get_tree().paused = false
+	paused = false
+	pause_state_changed.emit(false)
+	_pause_panel.visible = false
+	_settings_panel.visible = false
+	_backdrop.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	change_team_requested.emit()
 
 
 func return_to_main_menu() -> void:
@@ -301,6 +316,9 @@ func _build_ui() -> void:
 	pause_box.add_child(pause_title)
 	pause_box.add_child(_make_button("RESUME GAME", toggle_pause, true))
 	pause_box.add_child(_make_button("OPTIONS", _open_settings_from_pause))
+	var change_team_button := _make_button("CHANGE TEAM", request_team_change)
+	change_team_button.name = "ChangeTeamButton"
+	pause_box.add_child(change_team_button)
 	var pause_main_menu_button := _make_button("DISCONNECT", return_to_main_menu)
 	pause_main_menu_button.name = "PauseMainMenuButton"
 	pause_box.add_child(pause_main_menu_button)
