@@ -53,8 +53,10 @@ func _run_audit() -> void:
 		_fail("Viewmodel must use the GoldSrc eye-origin and forward-bob placement.")
 		return
 	var imported_model := viewmodel.get("model_instance") as Node3D
-	if imported_model == null or absf(rad_to_deg(imported_model.rotation.y)) > 0.001:
-		_fail("First-person viewmodel must remove the importer's generic +90-degree facing rotation while retaining converted mesh/bone axes.")
+	if imported_model == null or absf(rad_to_deg(imported_model.rotation.y) - 90.0) > 0.001:
+		_fail("First-person viewmodel must retain the GoldSrc MDL +90-degree model-facing transform.")
+	if not viewmodel.scale.is_equal_approx(Vector3(-1.0, 1.0, 1.0)):
+		_fail("Default CS16 cl_righthand 1 must mirror the viewmodel horizontally in camera space.")
 		return
 	if str(viewmodel.get("weapon_name")) != "usp":
 		_fail("CT first-person default weapon must be the original USP.")
@@ -121,7 +123,7 @@ func _run_audit() -> void:
 		_fail("USP idle did not restore after weapon switching.")
 		return
 
-	print("CS16 first-person viewmodel audit passed: GoldSrc camera/FOV/bob placement, no guessed viewmodel rotation, first-person MDL facing correction, USP/Glock18 models and animation sequences.")
+	print("CS16 first-person viewmodel audit passed: GoldSrc camera/FOV/bob placement, no guessed viewmodel rotation, default right-hand camera-space mirror, USP/Glock18 models and animation sequences.")
 	player.queue_free()
 	await process_frame
 	quit(0)
