@@ -591,7 +591,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			radio_controller.toggle_menu()
 			return
 		if event.keycode == KEY_ESCAPE:
-			if buy_menu != null and buy_menu.visible_menu:
+			if buy_menu != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
+				buy_menu.hide_menu()
+			elif buy_menu != null and buy_menu.visible_menu:
 				buy_menu.hide_menu()
 			elif main_menu != null and main_menu.game_started:
 				main_menu.toggle_pause()
