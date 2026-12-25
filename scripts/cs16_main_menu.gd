@@ -19,7 +19,7 @@ const DEFAULT_KEYS := {
 }
 
 var mouse_sensitivity := 0.0025
-var zoom_sensitivity_ratio := 1.0
+var zoom_sensitivity_ratio := 1.2
 var master_volume := 0.8
 var sfx_volume := 1.0
 var fullscreen := false
@@ -685,7 +685,7 @@ func _apply_audio_settings() -> void:
 func _load_settings() -> void:
 	_config.load(SETTINGS_PATH)
 	mouse_sensitivity = clampf(float(_config.get_value("mouse", "sensitivity", 0.0025)), 0.0005, 0.006)
-	zoom_sensitivity_ratio = clampf(float(_config.get_value("mouse", "zoom_sensitivity_ratio", 1.0)), 0.0, 2.0)
+	zoom_sensitivity_ratio = clampf(float(_config.get_value("mouse", "zoom_sensitivity_ratio", 1.2)), 0.0, 2.0)
 	master_volume = clampf(float(_config.get_value("audio", "master_volume", 0.8)), 0.0, 1.0)
 	sfx_volume = clampf(float(_config.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
