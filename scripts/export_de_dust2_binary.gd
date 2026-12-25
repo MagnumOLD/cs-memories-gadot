@@ -2,6 +2,7 @@ extends SceneTree
 ## Converts the preserved authored text scene into the canonical binary PackedScene.
 ## The source .tscn remains untouched and is the authoritative editable backup.
 const SOURCE_PATH := "res://maps/imported/de_dust_2_roof_sun_work.tscn"
+const FALLBACK_SOURCE_PATH := "res://maps/imported/de_dust_2_roof_work.tscn"
 const TARGET_PATH := "res://maps/imported/de_dust2.scn"
 const EXPECTED_ROOF_NODES := 17
 const EXPECTED_COMPLETED_ROOFS := 14
@@ -17,9 +18,10 @@ const UNFINISHED_ROOF_NAMES: Array[StringName] = [
 func _initialize() -> void:
 	call_deferred("_export_authored_map")
 func _export_authored_map() -> void:
-	var source := load(SOURCE_PATH) as PackedScene
+	var authored_source_path := SOURCE_PATH if FileAccess.file_exists(SOURCE_PATH) else FALLBACK_SOURCE_PATH
+	var source := load(authored_source_path) as PackedScene
 	if source == null:
-		_fail("Could not load sun-aware authored working scene: " + SOURCE_PATH)
+		_fail("Could not load authored working scene: " + authored_source_path)
 		return
 	var source_instance := source.instantiate()
 	root.add_child(source_instance)
@@ -39,9 +41,9 @@ func _export_authored_map() -> void:
 		_fail("Expected %d authored CSG roof nodes, found %d." % [EXPECTED_ROOF_NODES, roof_count])
 		return
 
-	var source_file := FileAccess.open(SOURCE_PATH, FileAccess.READ)
+	var source_file := FileAccess.open(authored_source_path, FileAccess.READ)
 	if source_file == null:
-		_fail("Could not read the authoritative text scene for authored-polygon checks.")
+		_fail("Could not read the authored text scene for polygon checks: " + authored_source_path)
 		return
 	var source_text := source_file.get_as_text()
 	source_file.close()
