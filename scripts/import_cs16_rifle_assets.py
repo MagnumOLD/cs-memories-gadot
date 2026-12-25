@@ -14,6 +14,9 @@ from pathlib import Path
 
 RIFLES = ("ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550")
 ROLES = {"v": "viewmodel", "p": "playermodel", "w": "worldmodel"}
+KNIFE_ROLES = {"v": "viewmodel", "p": "playermodel", "w": "worldmodel"}
+EFFECT_SPRITES = tuple(f"muzzleflash{i}.spr" for i in range(1, 5)) + tuple(f"wall_puff{i}.spr" for i in range(1, 5))
+BULLET_DECALS = tuple(f"{{shot{i}" for i in range(1, 6))
 HEADER_SIZE = 244
 BONE_RECORD_SIZE = 112
 SEQUENCE_RECORD_SIZE = 176
@@ -119,6 +122,51 @@ def convert_goldsrc_sprite_to_tga(data: bytes, label: str) -> bytes:
     return header + rgba_bgra
 
 
+def convert_wad3_miptex_to_tga(wad_data: bytes, texture_name: str) -> bytes:
+    """Extract one paletted WAD3 mip texture as RGBA TGA; masked index 255 stays transparent."""
+    if len(wad_data) < 12 or wad_data[:4] != b"WAD3":
+        raise ValueError("Invalid WAD3 decal archive")
+    lump_count, directory_offset = struct.unpack_from("<ii", wad_data, 4)
+    if lump_count <= 0 or directory_offset < 12 or directory_offset + lump_count * 32 > len(wad_data):
+        raise ValueError("Invalid WAD3 directory")
+    lump = None
+    for index in range(lump_count):
+        entry_offset = directory_offset + index * 32
+        file_offset, disk_size, _size = struct.unpack_from("<iii", wad_data, entry_offset)
+        compression = wad_data[entry_offset + 13]
+        name = c_string(wad_data, entry_offset + 16, 16)
+        if name.lower() != texture_name.lower():
+            continue
+        if compression != 0 or file_offset < 0 or disk_size <= 40 or file_offset + disk_size > len(wad_data):
+            raise ValueError(f"{texture_name}: unsupported or invalid WAD3 lump")
+        lump = wad_data[file_offset:file_offset + disk_size]
+        break
+    if lump is None:
+        raise ValueError(f"WAD3 decal texture is missing: {texture_name}")
+    width, height = struct.unpack_from("<ii", lump, 16)
+    mip_offsets = struct.unpack_from("<4i", lump, 24)
+    if width <= 0 or height <= 0 or mip_offsets[0] < 40:
+        raise ValueError(f"{texture_name}: invalid mip texture dimensions")
+    base_start = mip_offsets[0]
+    base_end = base_start + width * height
+    palette_offset = base_end + (width // 2) * (height // 2) + (width // 4) * (height // 4) + (width // 8) * (height // 8)
+    if palette_offset + 2 > len(lump):
+        raise ValueError(f"{texture_name}: truncated mip texture")
+    palette_count = struct.unpack_from("<H", lump, palette_offset)[0]
+    palette_start = palette_offset + 2
+    if palette_count < 256 or palette_start + palette_count * 3 > len(lump):
+        raise ValueError(f"{texture_name}: invalid decal palette")
+    palette = lump[palette_start:palette_start + palette_count * 3]
+    bgra = bytearray()
+    for index in lump[base_start:base_end]:
+        offset = index * 3
+        red, green, blue = palette[offset:offset + 3]
+        alpha = 0 if index == 255 else 255
+        bgra.extend((blue, green, red, alpha))
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 32, 0x28)
+    return header + bgra
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("archive", type=Path, help="Artifact ZIP containing the user's original hl.zip")
@@ -132,6 +180,8 @@ def main() -> int:
         "weapons": {},
         "sounds": [],
         "scope_sprites": [],
+        "effect_sprites": [],
+        "decal_textures": [],
         "additional_sounds": [],
     }
 
@@ -153,6 +203,21 @@ def main() -> int:
         if not viewmodel["sequences"]:
             raise SystemExit(f"{weapon}: viewmodel has no original animation sequences")
         report["weapons"][weapon] = models
+
+    # The original knife is a separate GoldSrc weapon set, not a rifle.
+    knife_models = {}
+    for role, role_name in KNIFE_ROLES.items():
+        filename = f"{role}_knife.mdl"
+        source_path = f"hl/cstrike/models/{filename}"
+        if source_path not in names:
+            raise SystemExit(f"Missing original knife {role_name}: {source_path}")
+        data = source.read(source_path)
+        info = inspect_mdl(data, source_path)
+        destination = root / "models" / "weapons" / "knife" / filename
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+        knife_models[role_name] = info
+    report["weapons"]["knife"] = knife_models
 
     # Import the complete original CS weapon sound bank, not only rifle samples.
     # This includes pistol, knife and equipment sounds needed by later gameplay wiring.
@@ -230,6 +295,44 @@ def main() -> int:
             sprite_entry["converted_bytes"] = len(converted)
         report["scope_sprites"].append(sprite_entry)
 
+    # Preserve original muzzle-flash and wall-puff sprites as raw SPR plus native TGA textures.
+    for filename in EFFECT_SPRITES:
+        source_path = f"hl/cstrike/sprites/{filename}"
+        if source_path not in names:
+            raise SystemExit(f"Missing original CS effect sprite: {source_path}")
+        data = source.read(source_path)
+        raw_destination = root / "sprites" / "original_effects" / filename
+        raw_destination.parent.mkdir(parents=True, exist_ok=True)
+        raw_destination.write_bytes(data)
+        converted = convert_goldsrc_sprite_to_tga(data, source_path)
+        converted_destination = raw_destination.with_suffix(".tga")
+        converted_destination.write_bytes(converted)
+        report["effect_sprites"].append({
+            "file": filename,
+            "source_path": source_path,
+            "converted_to": converted_destination.relative_to(root).as_posix(),
+            "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+        })
+
+    # GoldSrc bullet-hole decals are masked mip textures in decals.wad.
+    decals_path = "hl/cstrike/decals.wad"
+    if decals_path not in names:
+        raise SystemExit("Original Counter-Strike decals.wad is missing")
+    decals_wad = source.read(decals_path)
+    for texture_name in BULLET_DECALS:
+        converted = convert_wad3_miptex_to_tga(decals_wad, texture_name)
+        output_name = texture_name.lstrip("{")
+        destination = root / "textures" / "decals" / f"{output_name}.tga"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(converted)
+        report["decal_textures"].append({
+            "name": texture_name,
+            "file": destination.relative_to(root).as_posix(),
+            "bytes": len(converted),
+            "sha256": hashlib.sha256(converted).hexdigest(),
+        })
+
     materials_path = "hl/cstrike/sound/materials.txt"
     if materials_path not in names:
         raise SystemExit("Original Counter-Strike sound/materials.txt is missing")
@@ -240,7 +343,7 @@ def main() -> int:
 
     report_path = root / "data" / "cs16_rifle_source_audit.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Imported {len(RIFLES)} original rifle model sets, {len(report['sounds'])} weapon WAV files, {len(report['additional_sounds'])} player/radio/item WAV files and {len(report['scope_sprites'])} scope sprite resources.")
+    print(f"Imported {len(RIFLES)} original rifle sets plus the original knife, {len(report['sounds'])} weapon WAV files, {len(report['effect_sprites'])} effect sprites and {len(report['decal_textures'])} bullet decals.")
     print(f"Source audit: {report_path.relative_to(root)}")
     return 0
 

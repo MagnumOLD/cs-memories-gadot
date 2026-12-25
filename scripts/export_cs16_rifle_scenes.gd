@@ -1,7 +1,7 @@
 extends SceneTree
 ## Packs imported GoldSrc rifle MDLs into portable, native Godot PackedScenes.
 
-const WEAPONS := ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
+const WEAPONS := ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550", "knife"]
 const ROLES := {
 	"viewmodel": "v",
 	"playermodel": "p",
@@ -42,7 +42,7 @@ func _export_scenes() -> void:
 			instance.free()
 			await process_frame
 			print("CS16_RIFLE_SCENE_EXPORTED ", output_path)
-	print("CS16 rifle model scene export passed: 10 original rifle sets, view/play/world scenes.")
+	print("CS16 weapon model scene export passed: 10 original rifle sets plus the original knife, view/play/world scenes.")
 	quit(0)
 
 
