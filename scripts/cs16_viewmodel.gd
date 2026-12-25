@@ -277,7 +277,7 @@ func get_available_animation_names() -> PackedStringArray:
 	return animation_player.get_animation_list()
 
 
-func _first_available_animation(candidates: Array[String]) -> String:
+func _first_available_animation(candidates: Array) -> String:
 	if animation_player == null:
 		return ""
 	for candidate in candidates:
