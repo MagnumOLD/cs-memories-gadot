@@ -138,6 +138,8 @@ func _audit_weapon(weapon_name: String, specs: Dictionary, _expected_names: Dict
 			for surface_detail in mesh_detail.get("surfaces", []):
 				if bool(surface_detail.get("has_texture", false)):
 					textured_surface_count += 1
+		if textured_surface_count < 1:
+			return "%s %s has no imported textured mesh surfaces" % [weapon_name, role]
 		weapon_report[role] = {
 			"path": spec.path,
 			"bone_count": skeleton.get_bone_count(),
