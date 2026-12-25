@@ -108,7 +108,22 @@ func _run_audit() -> void:
 	if sfx_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(sfx_bus)) - 0.42) > 0.001:
 		_fail("SFX volume did not reach the Godot audio bus.")
 		return
-	menu._on_mouse_sensitivity_changed(0.0031)
+	var mouse_page := options_tabs.get_child(2).get_child(0) as VBoxContainer
+	var sensitivity_slider: HSlider
+	for child in mouse_page.get_children():
+		if child is HBoxContainer:
+			for control in child.get_children():
+				if control is HSlider and absf((control as HSlider).min_value - 0.0005) < 0.000001:
+					sensitivity_slider = control as HSlider
+					break
+	if sensitivity_slider == null:
+		_fail("Mouse sensitivity slider is missing from the Mouse tab.")
+		return
+	sensitivity_slider.value = 0.0031
+	var sensitivity_value_label := sensitivity_slider.get_parent().get_child(2) as Label
+	if sensitivity_value_label == null or sensitivity_value_label.text != "0.0031":
+		_fail("Mouse sensitivity value label must preserve four decimal places.")
+		return
 	if absf(menu.get_mouse_sensitivity() - 0.0031) > 0.00001:
 		_fail("Mouse sensitivity did not update.")
 		return
