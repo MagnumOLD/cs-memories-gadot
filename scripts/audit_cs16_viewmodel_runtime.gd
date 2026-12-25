@@ -70,7 +70,13 @@ func _run_audit() -> void:
 		return
 	var mirror_root := viewmodel.get_node_or_null("PoseRoot/MirrorRoot") as Node3D
 	if mirror_root == null or not mirror_root.scale.is_equal_approx(Vector3(-1.0, 1.0, 1.0)):
-		_fail("Default CS16 cl_righthand 1 must mirror the model after GoldSrc viewmodel pose.")
+		_fail("Default CS16 cl_righthand 1 must mirror firearm models after GoldSrc viewmodel pose.")
+		return
+	if not viewmodel.set_weapon("knife") or not mirror_root.scale.is_equal_approx(Vector3.ONE):
+		_fail("The original knife viewmodel must retain its right-hand camera-space orientation.")
+		return
+	if not viewmodel.set_weapon("usp") or not mirror_root.scale.is_equal_approx(Vector3(-1.0, 1.0, 1.0)):
+		_fail("Switching back to a firearm must restore the default right-hand mirror.")
 		return
 	var pose_root := viewmodel.get_node_or_null("PoseRoot") as Node3D
 	if pose_root == null:
