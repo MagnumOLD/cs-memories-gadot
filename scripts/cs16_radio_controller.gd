@@ -64,8 +64,15 @@ func configure(player: CharacterBody3D, match_state: CS16MatchState) -> void:
 
 
 func _ready() -> void:
+	var voice_bus := AudioServer.get_bus_index("Voice")
+	if voice_bus < 0:
+		AudioServer.add_bus(AudioServer.bus_count)
+		voice_bus = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(voice_bus, "Voice")
+		AudioServer.set_bus_send(voice_bus, "Master")
 	_audio = AudioStreamPlayer3D.new()
 	_audio.name = "RadioVoice"
+	_audio.bus = "Voice"
 	_audio.volume_db = -2.0
 	_audio.unit_size = 1.0
 	_audio.max_distance = 28.0
