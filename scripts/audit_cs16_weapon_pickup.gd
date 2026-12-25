@@ -65,6 +65,32 @@ func _run_audit() -> void:
 	if not controller.purchase_weapon("ak47"):
 		_fail("Could not add an AK-47 primary weapon to the test inventory.")
 		return
+
+	# Verify the in-match number keys and mouse wheel operate on owned weapons only.
+	_clear_action_lock(controller)
+	if not controller.switch_to_slot(1) or controller.current_weapon != "ak47":
+		_fail("Weapon slot 1 did not select the owned AK-47 primary.")
+		return
+	_clear_action_lock(controller)
+	if not controller.switch_to_slot(2) or controller.current_weapon != "usp":
+		_fail("Weapon slot 2 did not select the owned USP pistol.")
+		return
+	_clear_action_lock(controller)
+	if not controller.switch_to_slot(3) or controller.current_weapon != "knife":
+		_fail("Weapon slot 3 did not select the knife.")
+		return
+	_clear_action_lock(controller)
+	if not controller.cycle_owned_weapon(1) or controller.current_weapon != "usp":
+		_fail("Mouse-wheel cycling did not move from knife to the next owned weapon.")
+		return
+	_clear_action_lock(controller)
+	if not controller.cycle_owned_weapon(-1) or controller.current_weapon != "knife":
+		_fail("Reverse mouse-wheel cycling did not restore the previous owned weapon.")
+		return
+	_clear_action_lock(controller)
+	if not controller.switch_weapon("usp"):
+		_fail("Could not equip the USP before testing its drop.")
+		return
 	# The purchase draw animation intentionally locks switching for 450 ms.
 	controller.set("action_lock_until", 0.0)
 	controller.set("next_fire_time", 0.0)
