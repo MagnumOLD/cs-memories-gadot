@@ -87,6 +87,17 @@ func _run_audit() -> void:
 	if not crosshair.visible:
 		_fail("Classic crosshair did not appear after spawning as CT.")
 		return
+	menu.call("show_team_selection")
+	if not (menu.get("team_panel") as Control).visible:
+		_fail("In-match team selection did not open.")
+		return
+	var escape_team_menu := InputEventKey.new()
+	escape_team_menu.keycode = KEY_ESCAPE
+	escape_team_menu.pressed = true
+	preview.call("_unhandled_input", escape_team_menu)
+	if (menu.get("team_panel") as Control).visible or state.team != CS16MatchState.Team.COUNTER_TERRORISTS or not crosshair.visible:
+		_fail("Escape must close in-match team selection without changing the current team.")
+		return
 	menu.call("show_buy_menu")
 	if crosshair.visible or (menu.get("hud_health_label") as Label).visible:
 		_fail("Crosshair and HUD must be hidden while the buy menu is open.")
