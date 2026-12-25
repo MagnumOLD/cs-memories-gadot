@@ -46,9 +46,10 @@ func _ready() -> void:
 		push_error("CS16ViewModel must be a child of CS16PlayerCamera.")
 		return
 
-	# The importer converts MDL vertices and bones to Godot axes, then adds a generic
-	# +90-degree model-facing rotation. A first-person viewmodel already faces the
-	# GoldSrc view direction, so remove only that extra root-facing rotation.
+	# The importer converts MDL vertices and bones to Godot axes and applies the
+	# +90-degree GoldSrc model-facing rotation. Keep that rotation for v_* models.
+	# GoldSrc cl_righthand 1 mirrors the complete viewmodel in camera space.
+	# The viewmodel node is mirrored horizontally; no guessed model yaw/roll is added.
 	# GoldSrc places the viewmodel at the eye origin; do not add guessed offsets.
 	_camera.cull_mask = 1 | MAP_VISUAL_LAYER | VIEWMODEL_LAYER
 	position = Vector3(0.0, GOLDSRC_UNIT_SCALE, 0.0)
@@ -88,9 +89,8 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 		push_error("CS 1.6 viewmodel root is not Node3D: " + value)
 		return false
 
-	# Keep the importer's per-vertex/per-bone axis conversion, but undo its
-	# generic +90-degree entity-facing rotation for first-person v_* models.
-	next_instance.rotation.y = 0.0
+	# Retain the importer's +90-degree model-facing rotation for the MDL.
+	next_instance.rotation.y = deg_to_rad(90.0)
 
 	var next_skeleton := _find_skeleton(next_instance)
 	var next_animation_player := _find_animation_player(next_instance)
