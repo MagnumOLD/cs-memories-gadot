@@ -76,15 +76,17 @@ func _process(_delta: float) -> void:
 	var bob_units := _camera.get_bob_units()
 	position = Vector3(0.0, GOLDSRC_UNIT_SCALE, -bob_units * VIEWMODEL_FORWARD_BOB_SCALE * GOLDSRC_UNIT_SCALE)
 
-	# GoldSrc V_CalcGunAngle reverses view pitch for the weapon, then applies
-	# the original bob angles. PoseRoot is below the camera-space right-hand
-	# mirror so these angles remain camera-relative.
+	# The model is parented to Camera3D, so base yaw/pitch/roll already follow
+	# the view. Apply only GoldSrc's camera-relative gun-bob angles here; do not
+	# invert camera pitch a second time (that sends the weapon out of frame).
+	# PoseRoot is above MirrorRoot so these offsets are applied before cl_righthand.
 	if _pose_root != null:
 		_pose_root.rotation = Vector3(
-			-2.0 * _camera.rotation.x + deg_to_rad(bob_units * 0.3),
+			deg_to_rad(bob_units * 0.3),
 			deg_to_rad(-bob_units * 0.5),
 			deg_to_rad(bob_units)
 		)
+
 
 
 func set_weapon(value: String, reset_state: bool = false) -> bool:
