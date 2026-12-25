@@ -3,6 +3,7 @@ extends SceneTree
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const ARMORY := ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
+const NEW_FIREARMS := ["p228", "deagle", "fiveseven", "elite", "m3", "xm1014", "mac10", "tmp", "mp5", "ump45", "p90", "m249"]
 const EXPECTED_MAGAZINES := {
 	"ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30,
 	"sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30,
@@ -195,7 +196,73 @@ func _run_audit() -> void:
 			_fail(weapon + " automatic-fire profile is inconsistent.")
 			return
 
-	print("CS16 armory gameplay audit passed: ten original rifle/sniper viewmodels, fire/reload cycles, ammunition profiles, scopes, zoom movement speeds and FAMAS burst scheduling.")
+	for weapon in NEW_FIREARMS:
+		var stats := controller.get_weapon_stats(weapon)
+		if stats.is_empty() or int(stats.get("magazine_size", 0)) <= 0 or int(stats.get("max_reserve", 0)) <= 0:
+			_fail(weapon + " is missing its original weapon/ammunition profile.")
+			return
+		if not CS16WeaponController.WEAPONS.has(weapon) or not CS16WeaponController.PRIMARY_WEAPONS.has(weapon) and not CS16WeaponController.PISTOL_WEAPONS.has(weapon):
+			_fail(weapon + " is missing its weapon slot registration.")
+			return
+		controller.owned_weapons = ["usp", weapon]
+		controller.set("action_lock_until", 0.0)
+		controller.set("next_fire_time", 0.0)
+		controller.set("reload_finishes_at", -1.0)
+		controller.set("_shotgun_reload_stage", "")
+		if not controller.switch_weapon(weapon):
+			_fail("Could not equip imported " + weapon + " viewmodel.")
+			return
+		if absf(float(player.game_speed_scale) - float(stats.max_speed) / 320.0) > 0.001:
+			_fail(weapon + " did not apply its original movement speed.")
+			return
+		if not viewmodel.play_fire(false):
+			_fail(weapon + " original fire animation could not be played.")
+			return
+		if weapon in ["m3", "xm1014"]:
+			if not viewmodel.play_reload("start_reload"):
+				_fail(weapon + " original shell reload start animation could not be played.")
+				return
+		else:
+			if not viewmodel.play_reload():
+				_fail(weapon + " original reload animation could not be played.")
+				return
+		if not viewmodel.play_draw():
+			_fail(weapon + " original draw animation could not be played.")
+			return
+		controller.magazine[weapon] = 2
+		controller.reserve[weapon] = 2
+		controller.set("action_lock_until", 0.0)
+		controller.set("next_fire_time", 0.0)
+		if not controller.try_fire() or controller.get_magazine() != 1:
+			_fail(weapon + " did not fire and consume one round.")
+			return
+		controller.set("action_lock_until", 0.0)
+		controller.set("next_fire_time", 0.0)
+		if weapon in ["m3", "xm1014"]:
+			controller.magazine[weapon] = 0
+			controller.reserve[weapon] = 2
+			if not controller.try_reload():
+				_fail(weapon + " shell-by-shell reload could not start.")
+				return
+			controller.call("_finish_reload")
+			controller.call("_finish_reload")
+			if controller.get_magazine() != 1 or controller.get_reserve() != 1:
+				_fail(weapon + " did not insert one shell per reload interval.")
+				return
+			controller.set("next_fire_time", 0.0)
+			if not controller.try_fire() or controller.get_magazine() != 0:
+				_fail(weapon + " could not interrupt its shell reload by firing.")
+				return
+		else:
+			if not controller.try_reload():
+				_fail(weapon + " magazine reload could not start.")
+				return
+			controller.call("_finish_reload")
+			if controller.get_magazine() != 3 or controller.get_reserve() != 0:
+				_fail(weapon + " magazine reload did not transfer reserve ammunition.")
+				return
+
+	print("CS16 armory gameplay audit passed: all 24 firearms plus knife, original models/animations, firing, ammunition, shell reloads, auto-fire and scoped weapons.")
 	player.queue_free()
 	await process_frame
 	quit(0)
