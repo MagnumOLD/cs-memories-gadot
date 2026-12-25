@@ -247,7 +247,7 @@ func _process(delta: float) -> void:
 		burst_shots_remaining -= 1
 		burst_next_shot_at = now + float(WEAPONS[current_weapon].get("burst_shot_interval", 0.1))
 
-	if bool(WEAPONS[current_weapon].get("automatic", false)) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and _primary_attack_held:
+	if bool(WEAPONS[current_weapon].get("automatic", false)) and _primary_attack_held:
 		if now >= next_fire_time:
 			try_fire()
 
