@@ -143,6 +143,8 @@ func _on_team_selected(team_value: int) -> void:
 	if weapon_controller != null:
 		weapon_controller.set_primary_attack_held(false)
 	if team_value == MATCH_STATE_SCRIPT.Team.SPECTATOR:
+		if player_camera != null and preview_camera != null:
+			preview_camera.global_transform = player_camera.global_transform
 		player.velocity = Vector3.ZERO
 		player.set_physics_process(false)
 		player.visible = false
