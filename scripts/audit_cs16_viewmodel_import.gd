@@ -148,6 +148,8 @@ func _audit_weapon(weapon_name: String, specs: Dictionary, _expected_names: Dict
 					textured_surface_count += 1
 		if textured_surface_count < 1:
 			return "%s %s has no imported textured mesh surfaces" % [weapon_name, role]
+		if textured_surface_count != bound_surface_count:
+			return "%s %s texture binding count mismatch: binder applied %d surfaces, audit found %d textured surfaces." % [weapon_name, role, bound_surface_count, textured_surface_count]
 		weapon_report[role] = {
 			"path": spec.path,
 			"bone_count": skeleton.get_bone_count(),
