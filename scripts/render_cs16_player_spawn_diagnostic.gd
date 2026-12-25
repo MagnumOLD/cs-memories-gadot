@@ -92,6 +92,20 @@ func _render_player_spawn() -> void:
 			await process_frame
 		var frame_image := root.get_texture().get_image()
 		_emit_capture("CT_SPAWN_YAW_" + str(int(yaw_offset)), frame_image)
+	for pitch_offset in [-20.0, 20.0]:
+		camera.global_rotation = Vector3(
+			original_global_rotation.x + deg_to_rad(pitch_offset),
+			original_global_rotation.y,
+			original_global_rotation.z
+		)
+		for _frame in range(8):
+			await process_frame
+		var frame_image := root.get_texture().get_image()
+		var pitch_label := "PITCH_DOWN_20" if pitch_offset < 0.0 else "PITCH_UP_20"
+		_emit_capture("CT_SPAWN_" + pitch_label, frame_image)
+	camera.global_rotation = original_global_rotation
+	for _frame in range(4):
+		await process_frame
 	print("CS16 CT first-person spawn capture completed.")
 	quit(0)
 
