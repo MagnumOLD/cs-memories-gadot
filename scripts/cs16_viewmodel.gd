@@ -198,17 +198,19 @@ func play_fire(empty_magazine: bool = false) -> bool:
 			_shot_variant_index += 1
 		"g3sg1", "sg550":
 			var variants := ["shoot", "shoot2"]
-			animation_name = _first_available_animation(variants)
+			animation_name = _first_available_animation(variants, _shot_variant_index)
 			_shot_variant_index += 1
 		"elite":
-			var variants := ["shoot_right1", "shoot_left1", "shoot_right2", "shoot_left2", "shoot_right3", "shoot_left3", "shoot_right4", "shoot_left4", "shoot_right5", "shoot_left5"]
-			animation_name = _first_available_animation(variants)
+			var variants := ["shoot_right1", "shoot_left1", "shoot_right2", "shoot_left2", "shoot_right3", "shoot_left3", "shoot_right4", "shoot_left4", "shoot_right5", "shoot_left5", "shoot_rightlast", "shoot_leftlast"]
+			animation_name = _first_available_animation(variants, _shot_variant_index)
 			_shot_variant_index += 1
 		"tmp":
-			animation_name = "shoot"
+			var variants := ["shoot_s003", "shoot_s004", "shoot_s005"]
+			animation_name = _first_available_animation(variants, _shot_variant_index)
+			_shot_variant_index += 1
 		_:
 			var variants := ["shoot1", "shoot2", "shoot3"]
-			animation_name = variants[_shot_variant_index % variants.size()]
+			animation_name = _first_available_animation(variants, _shot_variant_index)
 			_shot_variant_index += 1
 	return _play_action(animation_name, "fire")
 
@@ -277,10 +279,11 @@ func get_available_animation_names() -> PackedStringArray:
 	return animation_player.get_animation_list()
 
 
-func _first_available_animation(candidates: Array) -> String:
-	if animation_player == null:
+func _first_available_animation(candidates: Array, start_index: int = 0) -> String:
+	if animation_player == null or candidates.is_empty():
 		return ""
-	for candidate in candidates:
+	for offset in range(candidates.size()):
+		var candidate := String(candidates[(start_index + offset) % candidates.size()])
 		if animation_player.has_animation(candidate):
 			return candidate
 	return ""
