@@ -81,29 +81,32 @@ func _render_player_spawn() -> void:
 	if have_bounds:
 		print("CS16 de_dust2 world bounds: ", map_bounds, " contains player=", map_bounds.has_point(player.global_position))
 
-	var original_global_rotation := camera.global_rotation
+	var original_player_rotation := player.rotation
+	var original_player_pitch := float(player.get("pitch"))
+	print("CS16 diagnostic original player rotation=", original_player_rotation, " pitch=", original_player_pitch, " camera=", camera.global_rotation, " current=", camera.current)
 	for yaw_offset in [0.0, 90.0, 180.0, 270.0]:
-		camera.global_rotation = Vector3(
-			original_global_rotation.x,
-			original_global_rotation.y + deg_to_rad(yaw_offset),
-			original_global_rotation.z
-		)
+		player.rotation.y = original_player_rotation.y + deg_to_rad(yaw_offset)
+		camera.rotation.x = original_player_pitch
+		camera.make_current()
 		for _frame in range(8):
 			await process_frame
+		print("CS16 diagnostic yaw ", yaw_offset, " player=", player.rotation, " camera=", camera.global_rotation, " current=", camera.current)
 		var frame_image := root.get_texture().get_image()
 		_emit_capture("CT_SPAWN_YAW_" + str(int(yaw_offset)), frame_image)
 	for pitch_offset in [-20.0, 20.0]:
-		camera.global_rotation = Vector3(
-			original_global_rotation.x + deg_to_rad(pitch_offset),
-			original_global_rotation.y,
-			original_global_rotation.z
-		)
+		player.pitch = original_player_pitch + deg_to_rad(pitch_offset)
+		camera.rotation.x = player.pitch
+		camera.make_current()
 		for _frame in range(8):
 			await process_frame
+		print("CS16 diagnostic pitch ", pitch_offset, " player pitch=", player.pitch, " camera=", camera.global_rotation, " current=", camera.current)
 		var frame_image := root.get_texture().get_image()
 		var pitch_label := "PITCH_DOWN_20" if pitch_offset < 0.0 else "PITCH_UP_20"
 		_emit_capture("CT_SPAWN_" + pitch_label, frame_image)
-	camera.global_rotation = original_global_rotation
+	player.rotation = original_player_rotation
+	player.pitch = original_player_pitch
+	camera.rotation.x = original_player_pitch
+	camera.make_current()
 	for _frame in range(4):
 		await process_frame
 	print("CS16 CT first-person spawn capture completed.")
