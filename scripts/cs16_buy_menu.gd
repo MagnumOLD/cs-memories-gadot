@@ -319,6 +319,8 @@ func _build_ui() -> void:
 		["smgs", "ПП"],
 		["rifles", "Винтовки"],
 		["machine_guns", "Пулемёты"],
+		["primary_ammo", "Основные патроны"],
+		["secondary_ammo", "Пистолетные патроны"],
 		["equipment", "Снаряжение"]
 	]:
 		var button := Button.new()
