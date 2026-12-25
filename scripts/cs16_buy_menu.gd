@@ -461,7 +461,7 @@ func _process(_delta: float) -> void:
 		hud_money_label.text = "$%d" % match_state.money
 		hud_weapon_label.text = weapon_name
 		hud_ammo_label.text = "%d / %d" % [magazine, reserve]
-		hud_round_label.text = "%s  ·  %s" % [team_name, round_controller.get_hud_text() if round_controller != null else "ROUND"]
+		hud_round_label.text = round_controller.get_hud_text() if round_controller != null else "ROUND"
 		var objective_text: String = str(bomb_controller.get_hud_text()) if bomb_controller != null else ""
 		if grenade_controller != null and grenade_controller.has_selected_grenade():
 			var selected_grenade: String = grenade_controller.selected_grenade
@@ -487,7 +487,7 @@ func _update_crosshair() -> void:
 	if crosshair_root == null or crosshair_segments.size() != 4:
 		return
 	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
-	crosshair_root.visible = playable_team and gameplay_overlay_enabled and not visible_menu and not team_panel.visible and not model_panel.visible
+	crosshair_root.visible = playable_team and gameplay_overlay_enabled and not visible_menu and not team_panel.visible and not model_panel.visible and (weapon_controller == null or not weapon_controller.is_scope_enabled())
 	if not crosshair_root.visible:
 		return
 	var gap := 4.0
