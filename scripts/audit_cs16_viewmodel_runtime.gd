@@ -41,6 +41,15 @@ func _run_audit() -> void:
 	if absf(camera.position.y - expected_camera_y) > 0.001:
 		_fail("First-person camera must follow movement eye height and GoldSrc bob.")
 		return
+	var original_velocity := movement.velocity
+	movement.velocity = movement.global_basis.x * (150.0 * 0.025)
+	camera._process(0.0)
+	if absf(camera.rotation.z + deg_to_rad(0.325)) > 0.001:
+		_fail("Camera strafe roll must match GoldSrc V_CalcViewRoll and cl_rollangle/cl_rollspeed.")
+		return
+	movement.velocity = original_velocity
+	camera._process(0.0)
+
 	var viewmodel: Node3D = camera.get_node_or_null("ViewModel") as Node3D
 	if viewmodel == null or not bool(viewmodel.get("animation_ready")):
 		_fail("Original CS16 viewmodel did not initialize under the first-person camera.")
