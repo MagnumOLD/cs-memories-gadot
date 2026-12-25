@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.spr"
+type="PackedScene"
+uid="uid://b674uhfhh185m"
+path="res://.godot/imported/muzzleflash4.spr-98901d11fe6b8527e5dc85d3b808bf0c.scn"
+
+[deps]
+
+source_file="res://sprites/original_effects/muzzleflash4.spr"
+dest_files=["res://.godot/imported/muzzleflash4.spr-98901d11fe6b8527e5dc85d3b808bf0c.scn"]
+
+[params]
+
+animation_fps=10.0
+loop=true

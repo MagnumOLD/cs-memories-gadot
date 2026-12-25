@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.spr"
+type="PackedScene"
+uid="uid://38dxqcskyk6y"
+path="res://.godot/imported/wall_puff1.spr-4c9b355183ac1443c2db327e2bd3deb8.scn"
+
+[deps]
+
+source_file="res://sprites/original_effects/wall_puff1.spr"
+dest_files=["res://.godot/imported/wall_puff1.spr-4c9b355183ac1443c2db327e2bd3deb8.scn"]
+
+[params]
+
+animation_fps=10.0
+loop=true
