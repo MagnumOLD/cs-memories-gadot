@@ -64,7 +64,7 @@ func _run_audit() -> void:
 	var before_stab := target_damageable.health
 	controller.action_lock_until = 0.0
 	controller.next_fire_time = 0.0
-	if not controller.try_secondary_fire():
+	if not controller.try_secondary():
 		_fail("Secondary knife stab was not accepted.")
 		return
 	await physics_frame
