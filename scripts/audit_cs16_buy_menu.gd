@@ -36,8 +36,12 @@ func _run_audit() -> void:
 	if state == null or purchases == null or menu == null or player == null:
 		_fail("Preview did not create its team, purchase, menu and player nodes.")
 		return
-	if state.team != CS16MatchState.Team.NONE or player.is_physics_processing():
-		_fail("Player should wait for team selection before the round.")
+	if state.team != CS16MatchState.Team.NONE or player.is_physics_processing() or player.visible:
+		_fail("Player body and viewmodel must stay hidden until team and model selection finish.")
+		return
+	var preview_camera := preview.get("preview_camera") as Camera3D
+	if preview_camera == null or not preview_camera.current:
+		_fail("The neutral map camera must remain active behind initial team selection.")
 		return
 	var fps_label := menu.get("fps_label") as Label
 	if fps_label == null or not fps_label.visible:
@@ -52,14 +56,26 @@ func _run_audit() -> void:
 		_fail("FPS counter did not return when enabled.")
 		return
 	menu.call("_select_team", CS16MatchState.Team.COUNTER_TERRORISTS)
+	var ct_model_list := menu.get("model_list") as VBoxContainer
+	if not (menu.get("model_panel") as Control).visible or ct_model_list.get_child_count() != 4:
+		_fail("CT model selection must offer exactly four original models.")
+		return
+	var expected_ct_models := ["Urban", "Gsg9", "Sas", "Gign"]
+	for index in range(expected_ct_models.size()):
+		if (ct_model_list.get_child(index) as Button).text != "%d — %s" % [index + 1, expected_ct_models[index]]:
+			_fail("CT model selection order does not match the original four CT models.")
+			return
+	if not menu.handle_selection_key(KEY_1):
+		_fail("Keyboard model selection 1 did not select the first CT model.")
+		return
 	if state.team != CS16MatchState.Team.COUNTER_TERRORISTS or not state.round_active:
 		_fail("CT selection did not start the round.")
 		return
 	if controller.current_weapon != "usp" or controller.owned_weapons != ["usp"]:
 		_fail("CT did not receive only the original USP starting pistol.")
 		return
-	if not player.is_physics_processing():
-		_fail("Player physics did not activate after team selection.")
+	if not player.is_physics_processing() or not player.visible:
+		_fail("Player body and physics did not activate after model selection.")
 		return
 	await physics_frame
 	var buyzone := preview.get_node_or_null("de_dust2/func_buyzone_29/Volume") as Area3D
@@ -96,6 +112,18 @@ func _run_audit() -> void:
 		return
 	if controller.owned_weapons != ["usp", "m4a1"]:
 		_fail("Buy menu did not preserve the pistol while adding one primary weapon.")
+		return
+	if not controller.switch_to_slot(2) or controller.current_weapon != "usp":
+		_fail("Classic weapon slot 2 did not select the owned pistol.")
+		return
+	if not controller.switch_to_slot(1) or controller.current_weapon != "m4a1":
+		_fail("Classic weapon slot 1 did not select the owned primary weapon.")
+		return
+	if not controller.cycle_owned_weapon(1) or controller.current_weapon != "usp":
+		_fail("Mouse-wheel weapon cycling did not move to the next owned weapon.")
+		return
+	if not controller.switch_to_slot(1) or controller.current_weapon != "m4a1":
+		_fail("Primary weapon slot could not be restored after wheel cycling.")
 		return
 	if menu.get_item_purchase_sound_path("kevlar", CS16MatchState.Team.COUNTER_TERRORISTS) != "res://sound/items/kevlar.wav":
 		_fail("CT armor purchase did not resolve to the original CT Kevlar voice.")
@@ -139,6 +167,18 @@ func _run_audit() -> void:
 		_fail("T preview did not create its match and purchase systems.")
 		return
 	t_menu.call("_select_team", CS16MatchState.Team.TERRORISTS)
+	var t_model_list := t_menu.get("model_list") as VBoxContainer
+	if not (t_menu.get("model_panel") as Control).visible or t_model_list.get_child_count() != 4:
+		_fail("T model selection must offer exactly four original models.")
+		return
+	var expected_t_models := ["Terror", "Leet", "Arctic", "Guerilla"]
+	for index in range(expected_t_models.size()):
+		if (t_model_list.get_child(index) as Button).text != "%d — %s" % [index + 1, expected_t_models[index]]:
+			_fail("T model selection order does not match the original four T models.")
+			return
+	if not t_menu.handle_selection_key(KEY_2):
+		_fail("Keyboard model selection 2 did not select Leet.")
+		return
 	for _frame in range(3):
 		await physics_frame
 	var t_buyzone := t_preview.get_node_or_null("de_dust2/func_buyzone_30/Volume") as Area3D

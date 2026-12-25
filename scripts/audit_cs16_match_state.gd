@@ -26,8 +26,14 @@ func _initialize() -> void:
 	if not state.spend_money(300) or state.money != 500:
 		_fail("Purchase deduction failed.")
 		return
-	if state.select_team(MATCH_STATE.Team.TERRORISTS):
-		_fail("Team switching must be blocked during an active round.")
+	if not state.select_team(MATCH_STATE.Team.TERRORISTS) or state.round_active:
+		_fail("The in-match team menu must allow switching teams and abandon the current local round.")
+		return
+	if not state.select_spectator() or state.team != MATCH_STATE.Team.SPECTATOR or state.round_active:
+		_fail("Spectator selection must end active participation without awarding a round.")
+		return
+	if not state.select_team(MATCH_STATE.Team.COUNTER_TERRORISTS) or not state.start_round():
+		_fail("A spectator must be able to rejoin a playable team and start a fresh round.")
 		return
 	if state.finish_round(MATCH_STATE.Team.COUNTER_TERRORISTS) != 3250:
 		_fail("Round win reward is incorrect.")

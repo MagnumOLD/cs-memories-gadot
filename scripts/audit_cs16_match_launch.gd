@@ -55,6 +55,7 @@ func _run_audit() -> void:
 		_fail("Loaded de_dust2 has no visible map geometry.")
 		return
 	buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
+	buy_menu.call("_select_model", "urban")
 	await process_frame
 	if match_state.team != MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS or not match_state.round_active:
 		_fail("Selecting CT did not start the first classic round.")
