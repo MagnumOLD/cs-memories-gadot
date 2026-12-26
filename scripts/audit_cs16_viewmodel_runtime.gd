@@ -129,6 +129,13 @@ func _run_audit() -> void:
 	if not bool(viewmodel.call("play_fire", false)) or str(viewmodel.call("get_current_animation_name")) != "shoot1_unsil":
 		_fail("USP fire animation mapping failed.")
 		return
+	animation_player.seek(0.12, true)
+	if not bool(viewmodel.call("play_fire", false)) or str(viewmodel.call("get_current_animation_name")) != "shoot2_unsil":
+		_fail("Rapid USP fire did not select the next authored recoil sequence.")
+		return
+	if animation_player.current_animation_position > 0.001:
+		_fail("Rapid USP fire did not restart its recoil animation from frame zero.")
+		return
 	if not bool(viewmodel.call("play_reload")) or str(viewmodel.call("get_current_animation_name")) != "reload_unsil":
 		_fail("USP reload animation mapping failed.")
 		return
