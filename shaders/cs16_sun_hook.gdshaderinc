@@ -1,7 +1,7 @@
 #ifdef GOLDSRC_HOOK_WORLD
 // Keep the fitted ambient-sky share of the baked lightmap. The fitted direct-sun
 // component is removed here and reintroduced by the shadowed DirectionalLight3D.
-uniform vec3 cs16_baked_sky_light = vec3(0.5355);
+uniform vec3 cs16_baked_sky_light = vec3(0.15);
 
 vec3 goldsrc_lightmap(vec3 lm, float sun_share, vec3 world_pos) {
 	return lm * pow(max(mix(vec3(1.0), cs16_baked_sky_light, sun_share), vec3(0.0)), vec3(0.55));
