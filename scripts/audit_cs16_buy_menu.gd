@@ -328,6 +328,11 @@ func _run_audit() -> void:
 	if scoreboard_name == null or scoreboard_name.text != "Player":
 		_fail("Scoreboard did not display the local player's configured name.")
 		return
+	var empty_team_grid := scoreboard.find_child("ScoreboardTeamGrid_1", true, false) as GridContainer
+	var local_team_grid := scoreboard.find_child("ScoreboardTeamGrid_2", true, false) as GridContainer
+	if empty_team_grid == null or empty_team_grid.visible or local_team_grid == null or not local_team_grid.visible or scoreboard.find_child("ScoreboardHint", true, false) != null:
+		_fail("Scoreboard must hide empty team rows and omit the non-original hold hint.")
+		return
 	var deaths_before := state.player_deaths
 	menu.call("_on_local_player_died", player)
 	if state.player_deaths != deaths_before + 1:
