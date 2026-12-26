@@ -727,6 +727,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _event_keycode(event) == KEY_ESCAPE:
 			if buy_menu != null and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
 				buy_menu.hide_team_selection_without_choice()
+				# Cancelling the first team selection must return to the standalone
+				# main menu; otherwise the player is left in an unassigned dead end.
+				if main_menu != null:
+					main_menu.return_to_main_menu()
 			elif buy_menu != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
 				buy_menu.hide_menu()
 			elif buy_menu != null and buy_menu.visible_menu:
