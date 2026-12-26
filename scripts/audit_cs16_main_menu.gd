@@ -21,6 +21,12 @@ func _run_audit() -> void:
 		"show_fps": menu.show_fps,
 		"sfx_volume": menu.sfx_volume,
 		"voice_volume": menu.voice_volume,
+		"master_volume": menu.master_volume,
+		"invert_mouse": menu.invert_mouse,
+		"mouse_filter_enabled": menu.mouse_filter_enabled,
+		"fullscreen": menu.fullscreen,
+		"vsync_enabled": menu.vsync_enabled,
+		"resolution": menu.resolution,
 		"mouse_sensitivity": menu.mouse_sensitivity,
 		"zoom_sensitivity_ratio": menu.zoom_sensitivity_ratio,
 		"player_name": menu.player_name,
@@ -189,6 +195,25 @@ func _run_audit() -> void:
 	if voice_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(voice_bus)) - 0.35) > 0.001 or absf(float(menu.get("_config").get_value("audio", "voice_volume", 1.0)) - 0.35) > 0.001:
 		_fail("Radio voice volume did not reach its dedicated audio bus and persist.")
 		return
+	menu._on_master_volume_changed(0.63)
+	var master_bus := AudioServer.get_bus_index("Master")
+	if master_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(master_bus)) - 0.63) > 0.001:
+		_fail("Master volume did not reach the Master audio bus.")
+		return
+	menu._on_invert_mouse_toggled(true)
+	menu._on_mouse_filter_toggled(true)
+	if not menu.invert_mouse or not menu.mouse_filter_enabled:
+		_fail("Mouse inversion and filtering options did not update their live settings.")
+		return
+	menu._on_fullscreen_toggled(true)
+	menu._on_vsync_toggled(false)
+	menu._on_resolution_selected(0)
+	if not menu.fullscreen or menu.vsync_enabled or menu.resolution != Vector2i(1280, 720):
+		_fail("Fullscreen, VSync and resolution options did not update their selected settings.")
+		return
+	if not bool(menu.get("_config").get_value("graphics", "fullscreen", false)) or bool(menu.get("_config").get_value("graphics", "vsync", true)) or menu.get("_config").get_value("graphics", "resolution", Vector2i.ZERO) != Vector2i(1280, 720):
+		_fail("Video settings were not persisted to the settings file.")
+		return
 	var mouse_page := options_tabs.get_child(2).get_child(0) as VBoxContainer
 	var sensitivity_slider: HSlider
 	for child in mouse_page.get_children():
@@ -312,15 +337,41 @@ func _run_audit() -> void:
 	menu._on_fps_toggled(bool(original_settings["show_fps"]))
 	menu._on_sfx_volume_changed(float(original_settings["sfx_volume"]))
 	menu._on_voice_volume_changed(float(original_settings["voice_volume"]))
+	menu._on_master_volume_changed(float(original_settings["master_volume"]))
+	menu._on_invert_mouse_toggled(bool(original_settings["invert_mouse"]))
+	menu._on_mouse_filter_toggled(bool(original_settings["mouse_filter_enabled"]))
+	menu._on_fullscreen_toggled(bool(original_settings["fullscreen"]))
+	menu._on_vsync_toggled(bool(original_settings["vsync_enabled"]))
+	var original_resolution: Vector2i = original_settings["resolution"]
+	menu._on_resolution_selected([Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)].find(original_resolution))
 	menu._on_mouse_sensitivity_changed(float(original_settings["mouse_sensitivity"]))
 	menu._on_zoom_sensitivity_changed(float(original_settings["zoom_sensitivity_ratio"]))
 	menu._on_player_name_changed(str(original_settings["player_name"]))
 	menu.call("_set_key_binding", &"cs_move_forward", int(original_settings["forward_key"]))
 	menu.call("_set_key_binding", &"cs_jump", int(original_settings["jump_key"]))
 	menu.call("_save_settings")
+	var reloaded_menu := MENU_SCRIPT.new() as CS16MainMenu
+	root.add_child(reloaded_menu)
+	await process_frame
+	if reloaded_menu.master_volume != float(original_settings["master_volume"]) or reloaded_menu.sfx_volume != float(original_settings["sfx_volume"]) or reloaded_menu.voice_volume != float(original_settings["voice_volume"]):
+		_fail("Audio settings did not survive reloading the menu from the saved profile.")
+		return
+	if reloaded_menu.mouse_sensitivity != float(original_settings["mouse_sensitivity"]) or reloaded_menu.zoom_sensitivity_ratio != float(original_settings["zoom_sensitivity_ratio"]) or reloaded_menu.invert_mouse != bool(original_settings["invert_mouse"]) or reloaded_menu.mouse_filter_enabled != bool(original_settings["mouse_filter_enabled"]):
+		_fail("Mouse settings did not survive reloading the menu from the saved profile.")
+		return
+	if reloaded_menu.fullscreen != bool(original_settings["fullscreen"]) or reloaded_menu.vsync_enabled != bool(original_settings["vsync_enabled"]) or reloaded_menu.resolution != original_resolution:
+		_fail("Video settings did not survive reloading the menu from the saved profile.")
+		return
+	if reloaded_menu.crosshair_color_index != int(original_settings["crosshair_color_index"]) or reloaded_menu.crosshair_size_index != int(original_settings["crosshair_size_index"]) or reloaded_menu.crosshair_translucent != bool(original_settings["crosshair_translucent"]) or reloaded_menu.show_fps != bool(original_settings["show_fps"]):
+		_fail("Crosshair and FPS settings did not survive reloading the menu from the saved profile.")
+		return
+	if reloaded_menu.player_name != str(original_settings["player_name"]) or int(reloaded_menu.call("_get_key_binding", &"cs_move_forward")) != int(original_settings["forward_key"]) or int(reloaded_menu.call("_get_key_binding", &"cs_jump")) != int(original_settings["jump_key"]):
+		_fail("Player identity and keyboard bindings did not survive reloading the menu from the saved profile.")
+		return
+	reloaded_menu.queue_free()
 	menu.queue_free()
 	await process_frame
-	print("CS16 main menu audit passed: startup, Create Server, options, pause/resume, keyboard binding swaps and disconnect signal.")
+	print("CS16 main menu audit passed: startup, Create Server, options, pause/resume, keyboard binding swaps, saved-profile reload and disconnect signal.")
 	quit(0)
 
 
