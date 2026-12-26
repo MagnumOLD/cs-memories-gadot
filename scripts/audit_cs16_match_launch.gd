@@ -180,12 +180,12 @@ func _run_audit() -> void:
 		{"team": MATCH_STATE_SCRIPT.Team.TERRORISTS, "models": ["terror", "leet", "arctic", "guerilla"]},
 	]
 	for model_set in model_sets:
-		buy_menu.call("_select_team", int(model_set["team"]))
 		var expected_models: Array = model_set["models"]
-		if model_list == null or model_list.get_child_count() != expected_models.size():
-			_fail("Team model selector does not expose all four models for the selected side.")
-			return
 		for model_index in range(expected_models.size()):
+			buy_menu.call("_select_team", int(model_set["team"]))
+			if model_list == null or model_list.get_child_count() != expected_models.size():
+				_fail("Team model selector does not expose all four models for the selected side.")
+				return
 			var model_button := model_list.get_child(model_index) as Button
 			if model_button == null:
 				_fail("Team model selector contains a non-button entry.")
