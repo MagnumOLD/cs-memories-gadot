@@ -170,6 +170,9 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 func play_fire(empty_magazine: bool = false) -> bool:
 	if not animation_ready:
 		return false
+	if empty_magazine and weapon_name not in ["usp", "glock18"]:
+		# Only the original USP and Glock viewmodels provide a dedicated empty-fire sequence.
+		return false
 	var animation_name := ""
 	match weapon_name:
 		"glock18":
