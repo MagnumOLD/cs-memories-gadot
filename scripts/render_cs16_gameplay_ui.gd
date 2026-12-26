@@ -138,6 +138,7 @@ func _render() -> void:
 	radar.bomb_controller.has_bomb = false
 	var dropped_c4 := CS16WorldItem.new()
 	dropped_c4.configure("c4")
+	dropped_c4.load_visual_model = false
 	root.add_child(dropped_c4)
 	for _frame in range(2):
 		await process_frame
