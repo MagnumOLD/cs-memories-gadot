@@ -935,7 +935,7 @@ func _create_cs16_sky_material() -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	var shader := Shader.new()
 	shader.code = """shader_type sky;
-uniform samplerCube skybox_texture : filter_linear, source_color;
+uniform samplerCube skybox_texture : filter_linear, source_color, hint_default_black;
 void sky() {
 	COLOR = texture(skybox_texture, EYEDIR).rgb;
 }
