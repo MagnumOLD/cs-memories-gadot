@@ -201,6 +201,31 @@ func _run_audit() -> void:
 	if int(menu.call("_get_key_binding", &"cs_jump")) != old_forward_key or int(menu.call("_get_key_binding", &"cs_move_forward")) != old_jump_key:
 		_fail("Rebinding a key already in use must swap the conflicting action to the previous key.")
 		return
+
+	# Gameplay initialization must preserve an existing user binding instead of
+	# silently adding the default key back as a second active binding.
+	const PREVIEW_INPUT_SCRIPT := preload("res://scripts/map_preview.gd")
+	var input_probe := PREVIEW_INPUT_SCRIPT.new()
+	var custom_action: StringName = &"cs16_audit_custom_binding"
+	InputMap.add_action(custom_action)
+	var custom_key := InputEventKey.new()
+	custom_key.physical_keycode = KEY_Q
+	InputMap.action_add_event(custom_action, custom_key)
+	input_probe.call("_ensure_key_action", custom_action, KEY_W)
+	var custom_events := InputMap.action_get_events(custom_action)
+	if custom_events.size() != 1 or not (custom_events[0] is InputEventKey) or (custom_events[0] as InputEventKey).physical_keycode != KEY_Q:
+		_fail("Gameplay initialization re-added the default key and broke the user's custom binding.")
+		return
+	InputMap.erase_action(custom_action)
+
+	var default_action: StringName = &"cs16_audit_default_binding"
+	input_probe.call("_ensure_key_action", default_action, KEY_W)
+	var default_events := InputMap.action_get_events(default_action)
+	if default_events.size() != 1 or not (default_events[0] is InputEventKey) or (default_events[0] as InputEventKey).physical_keycode != KEY_W:
+		_fail("Gameplay initialization did not create the default key for a new input action.")
+		return
+	InputMap.erase_action(default_action)
+	input_probe.free()
 	menu.queue_free()
 	await process_frame
 	print("CS16 main menu audit passed: startup, Create Server, options, pause/resume, keyboard binding swaps and disconnect signal.")
