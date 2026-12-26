@@ -226,6 +226,10 @@ func _run_audit() -> void:
 	if grenade_controller.get_grenade_count("hegrenade") != grenade_count_before or grenade_controller.has_selected_grenade():
 		_fail("Left click used an unselected grenade instead of requiring an inventory selection.")
 		return
+	var release_click := InputEventMouseButton.new()
+	release_click.button_index = MOUSE_BUTTON_LEFT
+	release_click.pressed = false
+	game.call("_unhandled_input", release_click)
 	var grenade_slot_key := InputEventKey.new()
 	grenade_slot_key.physical_keycode = KEY_4
 	grenade_slot_key.pressed = true
@@ -233,9 +237,12 @@ func _run_audit() -> void:
 	if not grenade_controller.has_selected_grenade():
 		_fail("Slot 4 did not select the owned grenade in the live match.")
 		return
-	game.call("_unhandled_input", unselected_click)
+	var selected_click := InputEventMouseButton.new()
+	selected_click.button_index = MOUSE_BUTTON_LEFT
+	selected_click.pressed = true
+	game.call("_unhandled_input", selected_click)
 	if grenade_controller.get_grenade_count("hegrenade") != grenade_count_before - 1:
-		_fail("Selected grenade was not thrown from the live left-click input path.")
+		_fail("Selected grenade was not thrown from the live left-click input path. selected=%s alive=%s captured=%s debug_camera=%s team=%s camera=%s" % [str(grenade_controller.selected_grenade), str((player.get_node("CS16Damageable") as CS16Damageable).is_alive), str(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED), str(game.get("debug_camera_active")), str(match_state.team), str(player.get_node_or_null("Camera3D") != null)])
 		return
 	if not bomb.select_bomb():
 		_fail("T player could not select the carried C4 after throwing a grenade.")
