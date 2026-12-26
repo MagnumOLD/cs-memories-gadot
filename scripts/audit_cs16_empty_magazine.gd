@@ -40,11 +40,12 @@ func _run() -> void:
 	viewmodel.call("_play_idle")
 	controller.set("next_fire_time", 0.0)
 	controller.set("action_lock_until", 0.0)
+	var usp_idle := viewmodel.get_current_animation_name()
 	if not controller.try_fire() or controller.get_magazine() != 0:
 		_fail("USP empty click did not preserve the empty magazine state.")
 		return
-	if viewmodel.get_current_animation_name() != "shoot_empty":
-		_fail("USP empty click did not play its original shoot_empty sequence.")
+	if viewmodel.get_current_animation_name() != usp_idle:
+		_fail("USP empty click incorrectly replayed a shot animation.")
 		return
 
 	if not controller.set_starting_weapon("glock18"):
@@ -59,8 +60,9 @@ func _run() -> void:
 	viewmodel.call("_play_idle")
 	controller.set("next_fire_time", 0.0)
 	controller.set("action_lock_until", 0.0)
-	if not controller.try_fire() or viewmodel.get_current_animation_name() != "shoot_empty":
-		_fail("Glock-18 empty click did not play its original shoot_empty sequence.")
+	var glock_idle := viewmodel.get_current_animation_name()
+	if not controller.try_fire() or viewmodel.get_current_animation_name() != glock_idle:
+		_fail("Glock-18 empty click incorrectly replayed a shot animation.")
 		return
 
 	if not controller.set_starting_weapon("ak47"):
@@ -83,7 +85,7 @@ func _run() -> void:
 		_fail("AK-47 empty click incorrectly replayed a firing animation instead of remaining idle.")
 		return
 
-	print("CS16 empty-magazine audit passed: last rounds use normal shot animations; USP/Glock use their dedicated empty sequence; AK-47 does not animate an empty shot.")
+	print("CS16 empty-magazine audit passed: last rounds use normal shot animations; empty triggers do not invent a viewmodel animation; AK-47 does not animate an empty shot.")
 	player.queue_free()
 	await process_frame
 	quit(0)
