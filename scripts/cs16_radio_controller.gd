@@ -180,8 +180,9 @@ func _build_menu() -> void:
 	layer.layer = 25
 	add_child(layer)
 	_panel = PanelContainer.new()
-	_panel.position = Vector2(18.0, 112.0)
+	_panel.position = Vector2(18.0, 216.0)
 	_panel.custom_minimum_size = Vector2(310.0, 220.0)
+	_panel.add_theme_stylebox_override("panel", _make_radio_panel_style(0.94))
 	layer.add_child(_panel)
 	_menu_label = Label.new()
 	_menu_label.add_theme_font_size_override("font_size", 16)
@@ -196,6 +197,7 @@ func _build_menu() -> void:
 	_message_panel.offset_top = -166.0
 	_message_panel.offset_right = 390.0
 	_message_panel.offset_bottom = -118.0
+	_message_panel.add_theme_stylebox_override("panel", _make_radio_panel_style(0.88))
 	layer.add_child(_message_panel)
 	_message_label = Label.new()
 	_message_label.name = "RadioMessage"
@@ -214,6 +216,19 @@ func _build_menu() -> void:
 			_message_panel.visible = false
 	)
 	add_child(_message_timer)
+
+
+func _make_radio_panel_style(background_alpha: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.012, 0.018, 0.025, background_alpha)
+	style.border_color = Color(0.48, 0.42, 0.31, 0.78)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(2)
+	style.content_margin_left = 12.0
+	style.content_margin_right = 12.0
+	style.content_margin_top = 9.0
+	style.content_margin_bottom = 9.0
+	return style
 
 
 func _show_command_message(message: String) -> void:
