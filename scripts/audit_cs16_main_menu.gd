@@ -25,6 +25,16 @@ func _run_audit() -> void:
 	if main_panel == null or main_content == null or main_panel.anchor_left != 0.0 or main_panel.anchor_bottom != 1.0:
 		_fail("Main menu entries are not anchored to the original lower-left layout.")
 		return
+	var original_viewport_size := root.size
+	for viewport_size in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.size = viewport_size
+		await process_frame
+		var menu_rect := main_panel.get_global_rect()
+		if absf(menu_rect.position.x - 28.0) > 1.0 or absf(menu_rect.position.y - (float(viewport_size.y) - 322.0)) > 1.0 or menu_rect.end.x > float(viewport_size.x) or menu_rect.end.y > float(viewport_size.y):
+			_fail("Main menu lower-left anchoring or safe bounds failed at %d × %d." % [viewport_size.x, viewport_size.y])
+			return
+	root.size = original_viewport_size
+	await process_frame
 	if main_content.get_child_count() < 6:
 		_fail("Main menu is missing its three entries or Counter-Strike logo.")
 		return
