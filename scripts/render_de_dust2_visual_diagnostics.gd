@@ -39,6 +39,10 @@ func _render_diagnostics() -> void:
 		for _frame in range(12):
 			await process_frame
 		_emit_capture("B_SITE_NO_DYNAMIC_SUN", root.get_texture().get_image())
+		sun.light_energy = 2.0
+		for _frame in range(12):
+			await process_frame
+		_emit_capture("B_SITE_HIGH_DYNAMIC_SUN", root.get_texture().get_image())
 		sun.light_energy = original_sun_energy
 
 	for node in preview.find_children("*", "MeshInstance3D", true, false):
@@ -52,6 +56,13 @@ func _render_diagnostics() -> void:
 	for _frame in range(12):
 		await process_frame
 	_emit_capture("B_SITE_NO_BAKED_SKY", root.get_texture().get_image())
+	if sun != null:
+		sun.light_energy = 2.0
+		for _frame in range(12):
+			await process_frame
+		_emit_capture("B_SITE_NO_BAKED_SKY_HIGH_SUN", root.get_texture().get_image())
+		if sun != null:
+			sun.light_energy = 0.2692
 
 	for baked_sky_multiplier in [0.35, 0.25, 0.15]:
 		for node in preview.find_children("*", "MeshInstance3D", true, false):
