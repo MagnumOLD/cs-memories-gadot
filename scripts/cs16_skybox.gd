@@ -7,30 +7,36 @@ shader_type sky;
 uniform float exposure = 1.0;
 uniform vec3 sun_direction = vec3(0.365677, 0.866025, -0.340999);
 uniform float cloud_coverage = 0.53;
-uniform float cloud_scale = 2.0;
+uniform float cloud_scale = 3.0;
 uniform float cloud_speed = 0.006;
 
-float hash_value(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+float hash_value(vec3 p) {
+	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
 }
 
-float value_noise(vec2 p) {
-	vec2 cell = floor(p);
-	vec2 local = fract(p);
+float value_noise(vec3 p) {
+	vec3 cell = floor(p);
+	vec3 local = fract(p);
 	local = local * local * (3.0 - 2.0 * local);
-	float a = hash_value(cell);
-	float b = hash_value(cell + vec2(1.0, 0.0));
-	float c = hash_value(cell + vec2(0.0, 1.0));
-	float d = hash_value(cell + vec2(1.0, 1.0));
-	return mix(mix(a, b, local.x), mix(c, d, local.x), local.y);
+	float n000 = hash_value(cell);
+	float n100 = hash_value(cell + vec3(1.0, 0.0, 0.0));
+	float n010 = hash_value(cell + vec3(0.0, 1.0, 0.0));
+	float n110 = hash_value(cell + vec3(1.0, 1.0, 0.0));
+	float n001 = hash_value(cell + vec3(0.0, 0.0, 1.0));
+	float n101 = hash_value(cell + vec3(1.0, 0.0, 1.0));
+	float n011 = hash_value(cell + vec3(0.0, 1.0, 1.0));
+	float n111 = hash_value(cell + vec3(1.0, 1.0, 1.0));
+	float z0 = mix(mix(n000, n100, local.x), mix(n010, n110, local.x), local.y);
+	float z1 = mix(mix(n001, n101, local.x), mix(n011, n111, local.x), local.y);
+	return mix(z0, z1, local.z);
 }
 
-float cloud_noise(vec2 p) {
+float cloud_noise(vec3 p) {
 	float value = 0.0;
 	float amplitude = 0.5;
 	for (int octave = 0; octave < 5; octave++) {
 		value += value_noise(p) * amplitude;
-		p = p * 2.03 + vec2(13.7, 7.1);
+		p = p * 2.03 + vec3(13.7, 7.1, 3.3);
 		amplitude *= 0.5;
 	}
 	return value;
@@ -48,11 +54,10 @@ void sky() {
 	float horizon_glow = exp(-abs(height) * 5.0);
 	sky_color = mix(sky_color, vec3(0.98, 0.73, 0.49), horizon_glow * 0.32);
 
-	vec2 cloud_coordinates = vec2(atan(direction.x, direction.z), asin(clamp(direction.y, -1.0, 1.0)));
-	cloud_coordinates *= vec2(cloud_scale, cloud_scale * 1.35);
-	cloud_coordinates += vec2(TIME * cloud_speed, TIME * cloud_speed * 0.27);
+	vec3 cloud_coordinates = direction * cloud_scale;
+	cloud_coordinates += vec3(TIME * cloud_speed, TIME * cloud_speed * 0.08, TIME * cloud_speed * 0.3);
 	float cloud_density = cloud_noise(cloud_coordinates);
-	float cloud_mask = smoothstep(cloud_coverage, cloud_coverage + 0.14, cloud_density);
+	float cloud_mask = smoothstep(cloud_coverage, cloud_coverage + 0.13, cloud_density);
 	cloud_mask *= smoothstep(-0.04, 0.18, direction.y);
 
 	float sun_amount = max(dot(direction, normalize(sun_direction)), 0.0);
