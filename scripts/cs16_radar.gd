@@ -13,6 +13,7 @@ var map_bounds := AABB()
 var player_marker: Polygon2D
 var bomb_marker: Polygon2D
 var ally_markers: Array[Polygon2D] = []
+var _radar_content: Control
 var _subviewport: SubViewport
 var _camera: Camera3D
 var _radar_filter_material: ShaderMaterial
@@ -92,7 +93,7 @@ func _update_ally_markers() -> void:
 		marker.polygon = points
 		marker.color = Color(0.72, 0.88, 1.0)
 		marker.z_index = 9
-		add_child(marker)
+		_radar_content.add_child(marker)
 		ally_markers.append(marker)
 	for marker_index in range(ally_markers.size()):
 		var marker := ally_markers[marker_index]
@@ -120,6 +121,7 @@ func _build_layout() -> void:
 	add_child(panel)
 
 	var content := Control.new()
+	_radar_content = content
 	content.custom_minimum_size = Vector2(RADAR_PIXELS, RADAR_PIXELS)
 	panel.add_child(content)
 	_subviewport = SubViewport.new()
