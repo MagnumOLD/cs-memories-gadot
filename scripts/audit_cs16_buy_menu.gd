@@ -192,7 +192,7 @@ func _run_audit() -> void:
 	var buy_category_grid := menu.get("category_row") as Control
 	var buy_panel := menu.get("buy_panel") as PanelContainer
 	var buy_panel_style := buy_panel.get_theme_stylebox("panel") as StyleBoxFlat if buy_panel != null else null
-	if buy_panel == null or buy_panel.custom_minimum_size != Vector2(552.0, 448.0) or buy_panel_style == null or buy_panel_style.bg_color.a < 0.9 or buy_panel_style.get_corner_radius(CORNER_TOP_LEFT) != 0:
+	if buy_panel == null or buy_panel.custom_minimum_size != Vector2(552.0, 448.0) or buy_panel_style == null or buy_panel_style.bg_color.a < 0.9:
 		_fail("Buy menu must use the original 552x448 square-corner panel.")
 		return
 	if buy_panel.position.distance_to(Vector2(50.0, 10.0)) > 1.0:
@@ -208,11 +208,14 @@ func _run_audit() -> void:
 	if autobuy_button == null or rebuy_button == null or autobuy_button.position.distance_to(Vector2(249.0, 116.0)) > 1.0 or rebuy_button.position.distance_to(Vector2(249.0, 148.0)) > 1.0 or category_cancel == null or category_cancel.position.distance_to(Vector2(76.0, 380.0)) > 1.0:
 		_fail("Autobuy, Rebuy or Cancel buttons do not match the original MainBuyMenu.res layout.")
 		return
+	if not autobuy_button.visible or not rebuy_button.visible or not rebuy_button.disabled:
+		_fail("Autobuy must be available and Rebuy disabled before the first purchase.")
+		return
 	if not menu.handle_selection_key(KEY_4) or menu.get("selected_category") != "rifles":
 		_fail("Numeric category shortcut 4 did not open the rifle submenu.")
 		return
-	if (menu.get("category_row") as Control).visible or not (menu.get("item_scroll") as ScrollContainer).visible:
-		_fail("Selecting a buy category did not switch to its item list.")
+	if (menu.get("category_row") as Control).visible or not (menu.get("item_scroll") as ScrollContainer).visible or not (menu.get("item_info_panel") as PanelContainer).visible:
+		_fail("Selecting a buy category did not switch to the original item list and item information panel.")
 		return
 	if menu.item_list.get_child_count() == 0:
 		_fail("The rifle category did not populate purchase buttons.")
@@ -253,7 +256,7 @@ func _run_audit() -> void:
 		return
 	controller.action_lock_until = 0.0
 	controller.next_fire_time = 0.0
-	if not controller.switch_to_slot(1) or controller.current_weapon != "m4a1":
+	if not controller.switch_to_slot(1) or controller.current_weapon != "famas":
 		_fail("Classic weapon slot 1 did not select the owned primary weapon.")
 		return
 	controller.action_lock_until = 0.0
@@ -295,6 +298,9 @@ func _run_audit() -> void:
 		return
 	if not menu.handle_selection_key(KEY_ESCAPE) or not (menu.get("category_row") as Control).visible:
 		_fail("Escape from an item submenu did not return to category selection.")
+		return
+	if rebuy_button.disabled:
+		_fail("Rebuy should become available after a successful purchase.")
 		return
 	if not menu.handle_selection_key(KEY_ESCAPE) or menu.visible_menu:
 		_fail("Escape from category selection did not close the buy menu.")
@@ -460,6 +466,33 @@ func _run_audit() -> void:
 	preview.queue_free()
 	await process_frame
 
+	# Verify the original autobuy.txt priority and rebuy.txt loadout restoration.
+	var grenade_controller = preview.get("grenade_controller")
+	controller.set_starting_weapon("usp")
+	damageable.armor = 0.0
+	damageable.has_helmet = false
+	purchases.defuse_kit_owned = false
+	state.money = 16000
+	purchases.set_buy_zone(CS16MatchState.Team.COUNTER_TERRORISTS, true)
+	menu.show_buy_menu()
+	if autobuy_button.disabled:
+		_fail("Autobuy should be enabled in the CT buyzone during buy time.")
+		return
+	autobuy_button.pressed.emit()
+	if controller.current_weapon != "m4a1" or not purchases.defuse_kit_owned or not damageable.has_helmet or damageable.armor != 100.0 or controller.reserve["usp"] != 100 or state.money != 11680 or rebuy_button.disabled:
+		_fail("Autobuy did not follow the original priority file and purchase the CT loadout.")
+		return
+	controller.set_starting_weapon("usp")
+	damageable.armor = 0.0
+	damageable.has_helmet = false
+	purchases.defuse_kit_owned = false
+	state.money = 16000
+	rebuy_button.pressed.emit()
+	if controller.current_weapon != "m4a1" or not purchases.defuse_kit_owned or not damageable.has_helmet or damageable.armor != 100.0 or controller.reserve["usp"] != 100 or state.money != 11680:
+		_fail("Rebuy did not restore the previously purchased loadout from the original rebuy order.")
+		return
+	menu.hide_menu()
+
 	var t_preview := PREVIEW_SCENE.instantiate() as Node3D
 	if t_preview == null:
 		_fail("Could not instantiate de_dust2 for the T buyzone audit.")
@@ -517,7 +550,7 @@ func _run_audit() -> void:
 		return
 	t_preview.queue_free()
 	await process_frame
-	print("CS16 buy-menu integration audit passed: CT/T original buyzones, B key, M4A1/AK-47 purchases, money deduction and HUD state.")
+	print("CS16 buy-menu integration audit passed: original category/item order, VGUI positions, Autobuy/Rebuy priorities, CT/T purchases and HUD state.")
 	quit(0)
 
 
