@@ -2,7 +2,7 @@ extends RefCounted
 ## Builds the original CS16 Clouds over Gray six-face sky as a native Godot Cubemap.
 
 const ATLAS_PATH := "res://assets/sky/clouds_over_gray/cubemap_atlas.webp"
-const ATLAS_TEXTURE: Texture2D = preload(ATLAS_PATH)
+const ATLAS_TEXTURE: Texture2D = preload("res://assets/sky/clouds_over_gray/cubemap_atlas.webp")
 const FACE_SIZE := 256
 # Godot Cubemap order: +X, -X, +Y, -Y, +Z, -Z.
 # Atlas source layout: left/right/up on row 1; down/back/front on row 2.
