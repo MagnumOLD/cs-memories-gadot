@@ -62,6 +62,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_empty_magazine.gd 2>&1 | tee empty-magazine-audit.log
           grep -q 'CS16 empty-magazine audit passed' empty-magazine-audit.log
 
+      - name: Audit original muzzle flash, shell casings, surface impacts and bullet decals
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_effects.gd 2>&1 | tee weapon-effects-audit.log
+          grep -q 'CS16 weapon effects audit passed' weapon-effects-audit.log
+
       - name: Audit C4 slot key, wheel selection and bombsite physics
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_bomb.gd 2>&1 | tee bomb-audit.log
