@@ -238,7 +238,10 @@ func _run_audit() -> void:
 	if not bomb.select_bomb():
 		_fail("T player could not select the carried C4 after throwing a grenade.")
 		return
-	player.global_position = site_b.global_position
+	var site_b_shape := site_b.get_node("ConvexShape_0") as CollisionShape3D
+	var site_b_local_bounds := site_b_shape.shape.get_debug_mesh().get_aabb()
+	var site_b_trigger_center := site_b_shape.global_transform * site_b_local_bounds.get_center()
+	player.global_position = site_b_trigger_center
 	movement_state.on_floor = true
 	# Wait for the real Area3D overlap rather than manually emitting body_entered.
 	for _frame in range(3):
