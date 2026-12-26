@@ -40,6 +40,8 @@ func _render() -> void:
 	for _frame in range(3):
 		await process_frame
 
+	_audit_missing_mesh_materials(preview)
+
 	var buy_menu := preview.get("buy_menu") as CS16BuyMenu
 	if buy_menu == null or not buy_menu.get("team_panel").visible:
 		_fail("The match did not open its CT/T selection before gameplay UI capture.")
@@ -221,6 +223,20 @@ func _capture(label: String) -> void:
 		_fail("Could not save gameplay UI capture: " + path)
 		return
 	print("CS16_GAMEPLAY_UI_CAPTURE ", path)
+
+
+func _audit_missing_mesh_materials(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh != null:
+			for surface_index in range(mesh_instance.mesh.get_surface_count()):
+				var surface_material := mesh_instance.get_surface_override_material(surface_index)
+				if surface_material == null:
+					surface_material = mesh_instance.mesh.surface_get_material(surface_index)
+				if surface_material == null:
+					print("CS16_NULL_MESH_MATERIAL ", mesh_instance.get_path(), " surface=", surface_index)
+	for child in node.get_children():
+		_audit_missing_mesh_materials(child)
 
 
 func _fail(message: String) -> void:
