@@ -130,6 +130,9 @@ jobs:
       - name: Audit de_dust2 B-site surface placement and export
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_de_dust2_b_site.gd
 
+      - name: Sample baked sun contribution on B-site UV2 coordinates
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_de_dust2_b_site_lighting.gd
+
       - name: Validate menu-only application startup
         shell: bash
         run: |
