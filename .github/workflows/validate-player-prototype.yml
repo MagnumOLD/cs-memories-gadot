@@ -12,6 +12,7 @@ on:
       - "sprites/**"
       - "addons/pmove/**"
       - "shaders/**"
+      - "assets/sky/**"
       - "maps/imported/**"
       - "materials/**"
       - "models/player/**"
@@ -378,12 +379,13 @@ jobs:
 
       - name: Package portable project with authored map scene
         run: |
-          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models materials data sound addons/pmove README.md docs third_party -x 'scenes/tests/*'
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models materials data sound sprites assets addons/pmove README.md docs third_party -x 'scenes/tests/*'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scenes/player.tscn'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust_2_roof_work.tscn'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust2.scn'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust2_original_import.scn'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'materials/roofs/roof_texture.png'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'assets/sky/clouds_over_gray/cubemap_atlas.webp'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_movement_config.gd'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'addons/pmove/pmove_character_3d.gd'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'third_party/licenses/pmove-godot-MIT.txt'
