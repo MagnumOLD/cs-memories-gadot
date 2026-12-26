@@ -27,6 +27,11 @@ func _run() -> void:
 	root.add_child(radio)
 	radio.configure(player, state)
 	await process_frame
+	var radio_menu_panel := radio.get("_panel") as PanelContainer
+	var radio_menu_style := radio_menu_panel.get_theme_stylebox("panel") as StyleBoxFlat if radio_menu_panel != null else null
+	if radio_menu_panel == null or radio_menu_panel.position.y < 205.0 or radio_menu_style == null or radio_menu_style.bg_color.a < 0.9:
+		_fail("The radio menu must sit below the radar in a readable dark panel.")
+		return
 
 	for team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
 		if not state.select_team(team):
