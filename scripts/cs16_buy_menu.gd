@@ -312,9 +312,19 @@ func _build_ui() -> void:
 	model_panel.visible = false
 
 	buy_panel = PanelContainer.new()
-	buy_panel.custom_minimum_size = Vector2(560, 500)
+	buy_panel.custom_minimum_size = Vector2(430, 500)
 	buy_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	buy_panel.position = Vector2(-280, -250)
+	buy_panel.position = Vector2(-215, -250)
+	var buy_panel_style := StyleBoxFlat.new()
+	buy_panel_style.bg_color = Color(0.012, 0.017, 0.024, 0.94)
+	buy_panel_style.border_color = Color(0.52, 0.45, 0.33, 0.85)
+	buy_panel_style.set_border_width_all(1)
+	buy_panel_style.set_corner_radius_all(2)
+	buy_panel_style.content_margin_left = 12.0
+	buy_panel_style.content_margin_right = 12.0
+	buy_panel_style.content_margin_top = 10.0
+	buy_panel_style.content_margin_bottom = 10.0
+	buy_panel.add_theme_stylebox_override("panel", buy_panel_style)
 	full_rect.add_child(buy_panel)
 	var buy_box := VBoxContainer.new()
 	buy_box.add_theme_constant_override("separation", 8)
@@ -337,8 +347,8 @@ func _build_ui() -> void:
 	buy_box.add_child(status_label)
 	category_row = GridContainer.new()
 	category_row.name = "BuyCategoryGrid"
-	category_row.columns = 4
-	category_row.add_theme_constant_override("h_separation", 6)
+	category_row.columns = 1
+	category_row.add_theme_constant_override("h_separation", 0)
 	category_row.add_theme_constant_override("v_separation", 4)
 	buy_box.add_child(category_row)
 	for category_index in range(CATEGORY_KEYS.size()):
@@ -346,6 +356,7 @@ func _build_ui() -> void:
 		var button := Button.new()
 		button.text = "%d. %s" % [category_index + 1, str(CATEGORY_LABELS[category_key])]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size = Vector2(0.0, 34.0)
 		button.pressed.connect(_select_category.bind(category_key))
 		category_row.add_child(button)
 
