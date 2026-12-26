@@ -910,10 +910,8 @@ func _goldsrc_spawn_to_godot_feet(origin: Vector3) -> Vector3:
 
 func _create_world_environment() -> void:
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = load("res://textures/skybox/clouds_over_gray_sky.tres") as Sky
-	if environment.sky == null:
-		push_error("The original Clouds over Gray cubemap sky could not be loaded.")
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.18, 0.22, 0.27, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.5355, 0.5355, 0.5355)
 	environment.ambient_light_energy = 0.45
