@@ -28,9 +28,9 @@ func _render() -> void:
 	world.add_child(light)
 	var camera := Camera3D.new()
 	camera.position = Vector3(0.0, 1.2, 8.0)
+	world.add_child(camera)
 	camera.look_at(Vector3.ZERO, Vector3.UP)
 	camera.current = true
-	world.add_child(camera)
 	for index in range(5):
 		var target := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
