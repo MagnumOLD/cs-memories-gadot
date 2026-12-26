@@ -171,7 +171,10 @@ func _render() -> void:
 		return
 	var timer_panel := buy_menu.get("hud_top_panel") as Control
 	var timer_digits := buy_menu.find_child("HUDTimerDigits", true, false) as HBoxContainer
-	print("CS16 HUD timer diagnostic: round_active=", match_state.round_active, " visible=", timer_panel.visible, " rect=", timer_panel.get_global_rect(), " digits=", timer_digits.get_child_count() if timer_digits != null else -1, " value=", str(timer_digits.get_meta("last_value", "")) if timer_digits != null else "missing")
+	if not match_state.round_active or timer_panel == null or not timer_panel.visible or timer_digits == null or timer_digits.get_child_count() == 0:
+		_fail("The live round timer did not render in the bottom-center CS16 HUD position.")
+		return
+	print("CS16 HUD timer diagnostic: round_active=", match_state.round_active, " visible=", timer_panel.visible, " rect=", timer_panel.get_global_rect(), " digits=", timer_digits.get_child_count(), " value=", str(timer_digits.get_meta("last_value", "")))
 	_capture("hud-radar")
 
 	buy_menu.set_scoreboard_visible(true)
