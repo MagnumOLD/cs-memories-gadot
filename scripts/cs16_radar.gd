@@ -69,22 +69,26 @@ func _build_layout() -> void:
 	var content := Control.new()
 	content.custom_minimum_size = Vector2(RADAR_PIXELS, RADAR_PIXELS)
 	panel.add_child(content)
-	var viewport_container := SubViewportContainer.new()
-	viewport_container.set_anchors_preset(Control.PRESET_FULL_RECT)
-	viewport_container.stretch = true
-	viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var radar_material := ShaderMaterial.new()
-	radar_material.shader = RADAR_FILTER_SHADER
-	viewport_container.material = radar_material
-	content.add_child(viewport_container)
-
 	_subviewport = SubViewport.new()
+	_subviewport.name = "RadarMapViewport"
 	_subviewport.size = Vector2i(RADAR_PIXELS, RADAR_PIXELS)
 	# SubViewport inherits the parent Viewport's World3D by default (own_world_3d=false).
 	_subviewport.transparent_bg = false
 	_subviewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
 	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	viewport_container.add_child(_subviewport)
+	content.add_child(_subviewport)
+
+	var radar_texture := TextureRect.new()
+	radar_texture.name = "RadarMapTexture"
+	radar_texture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	radar_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	radar_texture.stretch_mode = TextureRect.STRETCH_SCALE
+	radar_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radar_texture.texture = _subviewport.get_texture()
+	var radar_material := ShaderMaterial.new()
+	radar_material.shader = RADAR_FILTER_SHADER
+	radar_texture.material = radar_material
+	content.add_child(radar_texture)
 
 	_camera = Camera3D.new()
 	_camera.name = "RadarTopDownCamera"
