@@ -61,6 +61,17 @@ func _run_audit() -> void:
 		if entry == null or entry.text != expected_main_entries[entry_index] or entry.alignment != HORIZONTAL_ALIGNMENT_LEFT:
 			_fail("Main menu entry order or left alignment differs from the approved CS16 layout.")
 			return
+	var first_menu_button := main_content.get_child(0) as Button
+	var normal_style := first_menu_button.get_theme_stylebox("normal") as StyleBoxFlat
+	var hover_style := first_menu_button.get_theme_stylebox("hover") as StyleBoxFlat
+	var pressed_style := first_menu_button.get_theme_stylebox("pressed") as StyleBoxFlat
+	var focus_style := first_menu_button.get_theme_stylebox("focus") as StyleBoxFlat
+	if normal_style == null or hover_style == null or pressed_style == null or focus_style == null:
+		_fail("Main menu buttons must define normal, hover, pressed and focus visual states.")
+		return
+	if normal_style.bg_color == hover_style.bg_color:
+		_fail("Main menu hover state must visibly differ from its normal state.")
+		return
 	for child in main_content.get_children():
 		if child is Button and (child as Button).text.to_lower().contains("find"):
 			_fail("Find Servers must remain absent until server browsing is implemented.")
@@ -202,9 +213,13 @@ func _run_audit() -> void:
 		_fail("Zoom sensitivity ratio did not update and persist.")
 		return
 	menu._close_settings()
-	menu._on_start_pressed()
+	var new_game_button := menu.find_child("StartButton", true, false) as Button
+	if new_game_button == null:
+		_fail("NEW GAME button disappeared before interaction.")
+		return
+	new_game_button.pressed.emit()
 	if not menu.get("_mode_panel").visible:
-		_fail("NEW GAME did not open Create Server.")
+		_fail("Activating NEW GAME did not open Create Server.")
 		return
 	var start_count := [0]
 	var rules := [{}]
