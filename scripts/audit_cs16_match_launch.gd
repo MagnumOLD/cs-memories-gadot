@@ -76,13 +76,34 @@ func _run_audit() -> void:
 	if team_panel == null or not team_panel.visible:
 		_fail("CT/T selection did not appear after START.")
 		return
-	buy_menu.hide_team_selection_without_choice()
-	if team_panel.visible or match_state.team != MATCH_STATE_SCRIPT.Team.NONE or match_state.round_active:
-		_fail("Closing CT/T selection without choosing a team did not leave the match unassigned.")
+	var escape_key := InputEventKey.new()
+	escape_key.physical_keycode = KEY_ESCAPE
+	escape_key.pressed = true
+	game.call("_unhandled_input", escape_key)
+	await process_frame
+	await process_frame
+	if app.get("game_session") != null or not menu.is_menu_visible():
+		_fail("ESC during initial CT/T selection must return to the standalone main menu and unload the unassigned match.")
 		return
-	buy_menu.show_team_selection()
-	if not team_panel.visible:
-		_fail("Team selection did not reopen after being dismissed.")
+
+	# Start the same configured match again and continue the gameplay audit.
+	var restart_rules: Dictionary = menu.custom_rules.duplicate(true)
+	restart_rules["mode"] = "custom"
+	restart_rules["map"] = "de_dust2"
+	restart_rules["player_name"] = "RulesAudit"
+	menu.start_requested.emit(restart_rules)
+	await process_frame
+	await process_frame
+	game = app.get("game_session") as Node3D
+	if game == null:
+		_fail("The match could not be started again after cancelling initial team selection.")
+		return
+	map_instance = game.get("map_instance") as Node3D
+	buy_menu = game.get("buy_menu") as CS16BuyMenu
+	match_state = game.get("match_state") as CS16MatchState
+	team_panel = buy_menu.get("team_panel") as Control if buy_menu != null else null
+	if map_instance == null or buy_menu == null or match_state == null or team_panel == null or not team_panel.visible:
+		_fail("Restarting after cancelling team selection did not restore de_dust2 and the CT/T selector.")
 		return
 	var visible_meshes := 0
 	for candidate in map_instance.find_children("*", "MeshInstance3D", true, false):
