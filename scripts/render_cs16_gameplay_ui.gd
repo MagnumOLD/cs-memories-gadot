@@ -92,7 +92,7 @@ func _render() -> void:
 	if radar.player_marker == null or not radar.player_marker.visible:
 		_fail("The live player marker is missing from the radar.")
 		return
-	var expected_marker_position := radar.call("_world_to_radar", radar.player.global_position) as Vector2
+	var expected_marker_position: Vector2 = radar.call("_world_to_radar", radar.player.global_position)
 	if radar.player_marker.position.distance_to(expected_marker_position) > 0.1:
 		_fail("The live player marker does not match the player's world position on the radar.")
 		return
