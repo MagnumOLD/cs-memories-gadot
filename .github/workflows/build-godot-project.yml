@@ -205,11 +205,12 @@ jobs:
 
       - name: Package portable project
         run: |
-          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models materials data sound addons README.md docs third_party
+          zip -qr cs-memories-godot-project.zip project.godot scenes scripts shaders maps models materials data sound sprites assets addons README.md docs third_party
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "maps/imported/de_dust_2_roof_work.tscn"
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "maps/imported/de_dust2.scn"
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "maps/imported/de_dust2_original_import.scn"
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "materials/roofs/roof_texture.png"
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq "assets/sky/clouds_over_gray/cubemap_atlas.webp"
           sha256sum cs-memories-godot-project.zip
 
       - name: Upload project package
