@@ -281,8 +281,10 @@ func try_fire() -> bool:
 	if current_weapon == "knife":
 		return _try_knife_attack(false)
 	if int(magazine[current_weapon]) <= 0:
-		# GoldSrc viewmodels in the supplied CS16 weapon set do not define a shoot_empty sequence.
-		# An empty trigger plays the dry-fire sound without replaying a shot animation.
+		# The original USP and Glock viewmodels include GoldSrc's dedicated shoot_empty sequence.
+		# Other supplied weapon models have no empty-fire animation and only play the dry-fire sound.
+		if current_weapon in ["usp", "glock18"]:
+			_viewmodel.play_fire(true)
 		_play_sound("dryfire_pistol.wav" if current_weapon in PISTOL_WEAPONS else "dryfire_rifle.wav")
 		next_fire_time = now + float(WEAPONS[current_weapon].empty_interval)
 		return true
