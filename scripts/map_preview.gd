@@ -807,14 +807,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.pressed and not debug_camera_active and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			if bomb_controller != null and bomb_controller.has_selected_bomb():
-				if not bomb_controller.begin_plant():
-					print("C4 can only be planted at bombsite A or B.")
-			elif grenade_controller != null and grenade_controller.has_selected_grenade():
-				grenade_controller.throw_selected()
-			else:
-				weapon_controller.set_primary_attack_held(true)
-				weapon_controller.try_fire()
+			_handle_primary_attack()
 			return
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			weapon_controller.try_secondary()
@@ -823,6 +816,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var mouse_motion := event as InputEventMouseMotion
 		_process_mouse_motion(mouse_motion.relative)
+
+
+func _handle_primary_attack() -> void:
+	if bomb_controller != null and bomb_controller.has_selected_bomb():
+		if not bomb_controller.begin_plant():
+			print("C4 can only be planted at bombsite A or B.")
+	elif grenade_controller != null and grenade_controller.has_selected_grenade():
+		grenade_controller.throw_selected()
+	elif weapon_controller != null:
+		weapon_controller.set_primary_attack_held(true)
+		weapon_controller.try_fire()
+
 
 
 func _process_mouse_motion(mouse_delta: Vector2) -> void:
