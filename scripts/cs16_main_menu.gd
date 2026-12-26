@@ -1086,7 +1086,7 @@ func _load_settings() -> void:
 	if aspect_ratio not in ["16:9", "4:3"]:
 		aspect_ratio = "16:9"
 	resolution = _config.get_value("graphics", "resolution", Vector2i(1920, 1080))
-	var expected_wide := resolution.x * 3 == resolution.y * 16
+	var expected_wide := resolution.x * 9 == resolution.y * 16
 	var expected_classic := resolution.x * 3 == resolution.y * 4
 	if (aspect_ratio == "16:9" and not expected_wide) or (aspect_ratio == "4:3" and not expected_classic):
 		resolution = Vector2i(1920, 1080) if aspect_ratio == "16:9" else Vector2i(1024, 768)
