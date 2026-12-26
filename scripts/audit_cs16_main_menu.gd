@@ -27,6 +27,7 @@ func _run_audit() -> void:
 		"fullscreen": menu.fullscreen,
 		"vsync_enabled": menu.vsync_enabled,
 		"resolution": menu.resolution,
+		"aspect_ratio": menu.aspect_ratio,
 		"mouse_sensitivity": menu.mouse_sensitivity,
 		"zoom_sensitivity_ratio": menu.zoom_sensitivity_ratio,
 		"player_name": menu.player_name,
@@ -214,6 +215,23 @@ func _run_audit() -> void:
 	if not bool(menu.get("_config").get_value("graphics", "fullscreen", false)) or bool(menu.get("_config").get_value("graphics", "vsync", true)) or menu.get("_config").get_value("graphics", "resolution", Vector2i.ZERO) != Vector2i(1280, 720):
 		_fail("Video settings were not persisted to the settings file.")
 		return
+	var aspect_selector := menu.find_child("AspectRatioSelector", true, false) as OptionButton
+	if aspect_selector == null or aspect_selector.item_count != 2 or aspect_selector.get_item_text(0) != "16:9" or aspect_selector.get_item_text(1) != "4:3":
+		_fail("Video Options must expose both 16:9 and classic 4:3 display formats.")
+		return
+	menu._on_aspect_ratio_selected(1)
+	if menu.aspect_ratio != "4:3" or menu.resolution != Vector2i(1024, 768):
+		_fail("Selecting 4:3 did not choose a matching classic resolution.")
+		return
+	menu._on_resolution_selected(2)
+	if menu.resolution != Vector2i(1280, 960) or menu.get("_config").get_value("graphics", "aspect_ratio", "") != "4:3":
+		_fail("The 4:3 resolution and format were not applied and persisted together.")
+		return
+	menu._on_aspect_ratio_selected(0)
+	menu._on_resolution_selected(0)
+	if menu.aspect_ratio != "16:9" or menu.resolution != Vector2i(1280, 720):
+		_fail("Returning to 16:9 did not restore a matching widescreen mode.")
+		return
 	var mouse_page := options_tabs.get_child(2).get_child(0) as VBoxContainer
 	var sensitivity_slider: HSlider
 	for child in mouse_page.get_children():
@@ -342,8 +360,15 @@ func _run_audit() -> void:
 	menu._on_mouse_filter_toggled(bool(original_settings["mouse_filter_enabled"]))
 	menu._on_fullscreen_toggled(bool(original_settings["fullscreen"]))
 	menu._on_vsync_toggled(bool(original_settings["vsync_enabled"]))
+	var original_aspect_ratio := str(original_settings["aspect_ratio"])
+	menu._on_aspect_ratio_selected(0 if original_aspect_ratio == "16:9" else 1)
 	var original_resolution: Vector2i = original_settings["resolution"]
-	menu._on_resolution_selected([Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)].find(original_resolution))
+	var original_sizes: Array[Vector2i] = (
+		[Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+		if original_aspect_ratio == "16:9"
+		else [Vector2i(800, 600), Vector2i(1024, 768), Vector2i(1280, 960), Vector2i(1600, 1200)]
+	)
+	menu._on_resolution_selected(original_sizes.find(original_resolution))
 	menu._on_mouse_sensitivity_changed(float(original_settings["mouse_sensitivity"]))
 	menu._on_zoom_sensitivity_changed(float(original_settings["zoom_sensitivity_ratio"]))
 	menu._on_player_name_changed(str(original_settings["player_name"]))
@@ -359,7 +384,7 @@ func _run_audit() -> void:
 	if reloaded_menu.mouse_sensitivity != float(original_settings["mouse_sensitivity"]) or reloaded_menu.zoom_sensitivity_ratio != float(original_settings["zoom_sensitivity_ratio"]) or reloaded_menu.invert_mouse != bool(original_settings["invert_mouse"]) or reloaded_menu.mouse_filter_enabled != bool(original_settings["mouse_filter_enabled"]):
 		_fail("Mouse settings did not survive reloading the menu from the saved profile.")
 		return
-	if reloaded_menu.fullscreen != bool(original_settings["fullscreen"]) or reloaded_menu.vsync_enabled != bool(original_settings["vsync_enabled"]) or reloaded_menu.resolution != original_resolution:
+	if reloaded_menu.fullscreen != bool(original_settings["fullscreen"]) or reloaded_menu.vsync_enabled != bool(original_settings["vsync_enabled"]) or reloaded_menu.resolution != original_resolution or reloaded_menu.aspect_ratio != original_aspect_ratio:
 		_fail("Video settings did not survive reloading the menu from the saved profile.")
 		return
 	if reloaded_menu.crosshair_color_index != int(original_settings["crosshair_color_index"]) or reloaded_menu.crosshair_size_index != int(original_settings["crosshair_size_index"]) or reloaded_menu.crosshair_translucent != bool(original_settings["crosshair_translucent"]) or reloaded_menu.show_fps != bool(original_settings["show_fps"]):
