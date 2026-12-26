@@ -147,10 +147,16 @@ jobs:
       - name: Audit local de_dust2 match creation and disconnect cleanup
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_launch.gd
 
-      - name: Render visual diagnostics for B-site and sky
+      - name: Prepare software Vulkan for Forward+ visual diagnostics
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers vulkan-tools
+          vulkaninfo --summary
+
+      - name: Render visual diagnostics for B-site and sky with Forward+
         run: |
           command -v xvfb-run
-          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_de_dust2_visual_diagnostics.gd --resolution 800x450 --windowed 2>&1 | tee visual-diagnostics.log
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --rendering-method forward_plus --rendering-driver vulkan --path . --script res://scripts/render_de_dust2_visual_diagnostics.gd --resolution 800x450 --windowed 2>&1 | tee visual-diagnostics.log
           grep -q 'VISUAL_CAPTURE_B_SITE_BASE64_BEGIN' visual-diagnostics.log
           grep -q 'VISUAL_CAPTURE_SKY_FROM_B_BASE64_BEGIN' visual-diagnostics.log
 
