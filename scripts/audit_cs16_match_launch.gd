@@ -49,6 +49,21 @@ func _run_audit() -> void:
 	if game == null:
 		_fail("START did not create a gameplay scene.")
 		return
+	var game_viewport_container := app.get("_game_viewport_container") as SubViewportContainer
+	var game_subviewport := app.get("_game_subviewport") as SubViewport
+	if game_viewport_container == null or game_subviewport == null or game.get_parent() != game_subviewport or game_viewport_container.focus_mode != Control.FOCUS_ALL:
+		_fail("The live match must run inside the focused aspect-correct SubViewport.")
+		return
+	menu._on_aspect_ratio_selected(1)
+	await process_frame
+	if absf(game_viewport_container.size.x / game_viewport_container.size.y - (4.0 / 3.0)) > 0.01 or game_subviewport.size.x * 3 != game_subviewport.size.y * 4:
+		_fail("Selecting 4:3 did not produce a true 4:3 game viewport with correct letterboxing.")
+		return
+	menu._on_aspect_ratio_selected(0)
+	await process_frame
+	if absf(game_viewport_container.size.x / game_viewport_container.size.y - (16.0 / 9.0)) > 0.01 or game_subviewport.size.x * 9 != game_subviewport.size.y * 16:
+		_fail("Selecting 16:9 did not restore a true widescreen game viewport.")
+		return
 	var map_instance := game.get("map_instance") as Node3D
 	var buy_menu := game.get("buy_menu") as CS16BuyMenu
 	var match_state := game.get("match_state") as CS16MatchState
