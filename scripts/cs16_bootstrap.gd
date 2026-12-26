@@ -103,8 +103,7 @@ func _apply_game_viewport_settings() -> void:
 		container_size.y = screen_size.x / target_aspect
 	_game_viewport_container.size = container_size
 	_game_viewport_container.position = (screen_size - container_size) * 0.5
-	if _game_subviewport != null:
-		_game_subviewport.size = menu.resolution
+	# With stretch enabled, Godot sizes the SubViewport to this container.
 
 
 func _on_display_settings_changed(_aspect_ratio: String, _resolution: Vector2i, _fullscreen: bool) -> void:
