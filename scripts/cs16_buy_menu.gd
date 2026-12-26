@@ -1085,7 +1085,7 @@ func _run_autobuy() -> void:
 	if purchased.is_empty():
 		status_label.text = "Автозакупка не выполнена: нет доступных покупок."
 	else:
-		status_label.text = "Автозакупка: " + PackedStringArray(purchased).join(", ")
+		status_label.text = "Автозакупка: " + ", ".join(PackedStringArray(purchased))
 		_play_item_purchase_sound(purchased[purchased.size() - 1])
 	_update_buy_status()
 
