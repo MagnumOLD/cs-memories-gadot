@@ -63,13 +63,14 @@ func _run_audit() -> void:
 		_fail("Dedicated C4 slot key did not select the carried bomb.")
 		return
 	bomb.clear_selection()
-	var wheel_selected_c4 := false
-	for _step in range(12):
-		if not bool(preview.call("_cycle_inventory_selection", 1)):
-			continue
-		if bomb.has_selected_bomb():
-			wheel_selected_c4 = true
-			break
+	var weapon_controller := player.get_node("WeaponController") as CS16WeaponController
+	weapon_controller.action_lock_until = 0.0
+	if not weapon_controller.switch_weapon("knife"):
+		_fail("Could not prepare the knife slot for the C4 wheel-selection audit.")
+		return
+	# The next inventory item after the knife is the carried C4 when no grenades are owned.
+	weapon_controller.action_lock_until = 0.0
+	var wheel_selected_c4 := bool(preview.call("_cycle_inventory_selection", 1)) and bomb.has_selected_bomb()
 	if not wheel_selected_c4:
 		_fail("Mouse-wheel inventory cycling could not select the carried C4.")
 		return
