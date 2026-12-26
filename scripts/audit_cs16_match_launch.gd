@@ -55,8 +55,13 @@ func _run_audit() -> void:
 	if map_instance == null or not map_instance.is_inside_tree() or buy_menu == null or match_state == null:
 		_fail("de_dust2, team selector or match state was not initialized.")
 		return
+	var match_state_rule_keys := {
+		"round_time": "round_time_seconds",
+		"buy_time": "buy_time_seconds",
+	}
 	for rule_key in custom_values:
-		var state_value: Variant = match_state.get(rule_key)
+		var state_key: String = str(match_state_rule_keys.get(rule_key, rule_key))
+		var state_value: Variant = match_state.get(state_key)
 		var expected_value: int = int(custom_values[rule_key])
 		if state_value == null or int(state_value) != expected_value:
 			_fail("New Game setting %s did not reach the live match state (expected %d, got %s)." % [rule_key, expected_value, str(state_value)])
