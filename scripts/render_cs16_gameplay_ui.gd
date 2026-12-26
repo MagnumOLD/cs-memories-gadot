@@ -97,16 +97,39 @@ func _render() -> void:
 		_fail("The live player marker does not match the player's world position on the radar.")
 		return
 	if radar.bomb_marker == null or radar.bomb_marker.visible:
-		_fail("The radar must hide the C4 marker before the bomb is planted.")
+		_fail("The radar must hide the C4 marker while no bomb is carried, dropped, or planted.")
 		return
 	if radar.bomb_controller == null:
 		_fail("The radar is not connected to the live C4 controller.")
 		return
-	var planted_test_position := radar.map_bounds.position + Vector3(radar.map_bounds.size.x * 0.62, 0.0, radar.map_bounds.size.z * 0.38)
-	radar.bomb_controller.planted_position = planted_test_position
-	radar.bomb_controller.bomb_state = CS16BombController.BombState.PLANTED
+	radar.bomb_controller.has_bomb = true
+	radar.bomb_controller.bomb_state = CS16BombController.BombState.CARRIED
+	radar.bomb_controller.player = radar.player
 	radar.update_marker()
-	var expected_bomb_position: Vector2 = radar.call("_world_to_radar", planted_test_position)
+	var expected_bomb_position: Vector2 = radar.call("_world_to_radar", radar.player.global_position)
+	if not radar.bomb_marker.visible or radar.bomb_marker.position.distance_to(expected_bomb_position) > 0.1:
+		_fail("The carried C4 marker is missing or does not follow its carrier.")
+		return
+	radar.bomb_controller.has_bomb = false
+	var dropped_c4 := CS16WorldItem.new()
+	dropped_c4.configure("c4")
+	root.add_child(dropped_c4)
+	for _frame in range(2):
+		await process_frame
+	var dropped_test_position := radar.map_bounds.position + Vector3(radar.map_bounds.size.x * 0.28, 0.0, radar.map_bounds.size.z * 0.72)
+	dropped_c4.global_position = dropped_test_position
+	radar.bomb_controller.bomb_state = CS16BombController.BombState.DROPPED
+	radar.update_marker()
+	expected_bomb_position = radar.call("_world_to_radar", dropped_test_position)
+	if not radar.bomb_marker.visible or radar.bomb_marker.position.distance_to(expected_bomb_position) > 0.1:
+		_fail("The dropped C4 marker is missing or does not match the backpack position.")
+		return
+	dropped_c4.queue_free()
+	var planted_test_position := radar.map_bounds.position + Vector3(radar.map_bounds.size.x * 0.62, 0.0, radar.map_bounds.size.z * 0.38)
+	radar.bomb_controller.bomb_state = CS16BombController.BombState.PLANTED
+	radar.bomb_controller.planted_position = planted_test_position
+	radar.update_marker()
+	expected_bomb_position = radar.call("_world_to_radar", planted_test_position)
 	if not radar.bomb_marker.visible or radar.bomb_marker.position.distance_to(expected_bomb_position) > 0.1:
 		_fail("The planted C4 marker is missing or does not match the planted world position.")
 		return
