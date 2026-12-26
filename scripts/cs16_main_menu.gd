@@ -589,6 +589,7 @@ func _build_settings_content() -> void:
 	aspect_label.custom_minimum_size = Vector2(170.0, 0.0)
 	aspect_row.add_child(aspect_label)
 	_aspect_ratio_selector = OptionButton.new()
+	_aspect_ratio_selector.name = "AspectRatioSelector"
 	_aspect_ratio_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_aspect_ratio_selector.add_item("16:9")
 	_aspect_ratio_selector.add_item("4:3")
