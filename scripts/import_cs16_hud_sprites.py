@@ -12,6 +12,26 @@ from pathlib import Path
 
 SPRITES = ("640hud1", "640hud2", "640hud7")
 SOURCE_PREFIX = "hl/cstrike/sprites/"
+UI_RESOURCE_FILES = (
+    "resource/ClientScheme.res",
+    "resource/GameMenu.res",
+    "resource/UI/BuyMenu.res",
+    "resource/UI/MainBuyMenu.res",
+    "resource/UI/BuyPistols_CT.res",
+    "resource/UI/BuyPistols_TER.res",
+    "resource/UI/BuyShotguns_CT.res",
+    "resource/UI/BuyShotguns_TER.res",
+    "resource/UI/BuySubMachineguns_CT.res",
+    "resource/UI/BuySubMachineguns_TER.res",
+    "resource/UI/BuyRifles_CT.res",
+    "resource/UI/BuyRifles_TER.res",
+    "resource/UI/BuyMachineguns_CT.res",
+    "resource/UI/BuyMachineguns_TER.res",
+    "resource/UI/BuyEquipment_CT.res",
+    "resource/UI/BuyEquipment_TER.res",
+    "autobuy.txt",
+    "rebuy.txt",
+)
 
 
 def _png_chunk(kind: bytes, data: bytes) -> bytes:
@@ -97,6 +117,7 @@ def main() -> None:
         "source_archive_member": SOURCE_PREFIX,
         "source_hud_txt_sha256": None,
         "sprites": {},
+        "ui_resources": {},
     }
     with zipfile.ZipFile(args.archive) as archive:
         hud_data = archive.read(SOURCE_PREFIX + "hud.txt")
@@ -110,6 +131,15 @@ def main() -> None:
             rgba = info.pop("rgba")
             _write_png(output / (name + ".png"), info["width"], info["height"], rgba)
             manifest["sprites"][name] = info
+
+        ui_output = args.root / "data" / "cs16_original_ui"
+        for relative_path in UI_RESOURCE_FILES:
+            source_path = "hl/cstrike/" + relative_path
+            resource_data = archive.read(source_path)
+            destination = ui_output / relative_path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(resource_data)
+            manifest["ui_resources"][relative_path] = hashlib.sha256(resource_data).hexdigest()
 
     (output / "manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n",

@@ -153,7 +153,7 @@ jobs:
             echo "main advanced during import; refusing to publish stale equipment assets."
             exit 1
           fi
-          git add models/items data/cs16_equipment_source_audit.json sprites/original_hud
+          git add models/items data/cs16_equipment_source_audit.json sprites/original_hud data/cs16_original_ui
           if git diff --cached --quiet; then
             echo "Original equipment resources are already up to date."
             exit 0

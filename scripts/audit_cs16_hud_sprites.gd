@@ -51,7 +51,22 @@ func _run() -> void:
 	if hud_definition.is_empty() or not hud_definition.contains("cross") or not hud_definition.contains("stopwatch"):
 		_fail("The original CS16 hud.txt definition file is missing or incomplete.")
 		return
-	print("CS16 original HUD sprite audit passed")
+	var original_buy_menu := FileAccess.get_file_as_string("res://data/cs16_original_ui/resource/UI/MainBuyMenu.res")
+	var original_buy_root := FileAccess.get_file_as_string("res://data/cs16_original_ui/resource/UI/BuyMenu.res")
+	var original_game_menu := FileAccess.get_file_as_string("res://data/cs16_original_ui/resource/GameMenu.res")
+	var original_autobuy := FileAccess.get_file_as_string("res://data/cs16_original_ui/autobuy.txt")
+	var original_rebuy := FileAccess.get_file_as_string("res://data/cs16_original_ui/rebuy.txt")
+	if original_buy_menu.is_empty() or original_buy_root.is_empty() or original_game_menu.is_empty() or original_autobuy.is_empty() or original_rebuy.is_empty():
+		_fail("Original CS16 Buy Menu, Game Menu, Autobuy or Rebuy reference resources are missing.")
+		return
+	for expected in ["pistols", "shotguns", "submachineguns", "rifles", "machineguns", "primaryammo", "secammo", "equipment", "AutobuyButton", "RebuyButton"]:
+		if not original_buy_menu.contains(expected):
+			_fail("Original CS16 MainBuyMenu.res is missing " + expected)
+			return
+	if not original_autobuy.contains("m4a1") or not original_rebuy.contains("PrimaryWeapon"):
+		_fail("Original CS16 Autobuy/Rebuy priority resources are incomplete.")
+		return
+	print("CS16 original HUD and UI resource audit passed")
 	quit(0)
 
 
