@@ -1,6 +1,6 @@
 extends Control
 class_name CS16Radar
-## One-time top-down capture of de_dust2 with live player and planted-C4 markers.
+## One-time top-down capture of de_dust2 with live player and C4 state markers.
 
 const MAP_VISUAL_LAYER := 2
 const RADAR_PIXELS := 180
@@ -44,9 +44,28 @@ func update_marker() -> void:
 		player_marker.position = _world_to_radar(player.global_position)
 		player_marker.rotation = -player.rotation.y
 		player_marker.color = Color(1.0, 0.78, 0.28) if bomb_controller != null and bomb_controller.has_bomb else Color(0.7, 1.0, 0.55)
-	bomb_marker.visible = bomb_controller != null and bomb_controller.bomb_state == CS16BombController.BombState.PLANTED
+	if bomb_controller == null:
+		bomb_marker.visible = false
+		return
+	var bomb_position := Vector3.ZERO
+	var has_bomb_position := false
+	match bomb_controller.bomb_state:
+		CS16BombController.BombState.CARRIED, CS16BombController.BombState.PLANTING:
+			if bomb_controller.has_bomb and is_instance_valid(bomb_controller.player):
+				bomb_position = bomb_controller.player.global_position
+				has_bomb_position = true
+		CS16BombController.BombState.DROPPED:
+			for item in get_tree().get_nodes_in_group("cs16_world_items"):
+				if item is CS16WorldItem and item.item_type == "c4":
+					bomb_position = item.global_position
+					has_bomb_position = true
+					break
+		CS16BombController.BombState.PLANTED, CS16BombController.BombState.DEFUSING:
+			bomb_position = bomb_controller.planted_position
+			has_bomb_position = true
+	bomb_marker.visible = has_bomb_position
 	if bomb_marker.visible:
-		bomb_marker.position = _world_to_radar(bomb_controller.planted_position)
+		bomb_marker.position = _world_to_radar(bomb_position)
 
 
 func _process(_delta: float) -> void:
