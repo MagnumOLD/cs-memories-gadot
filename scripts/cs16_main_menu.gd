@@ -1029,14 +1029,13 @@ func _on_mouse_filter_toggled(enabled: bool) -> void:
 
 
 func _apply_display_settings() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	# Keep the desktop's native fullscreen mode. The game SubViewport applies
-	# the selected 4:3/16:9 aspect inside it without stretching the rendered view.
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
-	if not fullscreen:
-		DisplayServer.window_set_size(resolution)
+	if DisplayServer.get_name() != "headless":
+		# Keep the desktop's native fullscreen mode. The game SubViewport applies
+		# the selected 4:3/16:9 aspect inside it without stretching the rendered view.
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
+		if not fullscreen:
+			DisplayServer.window_set_size(resolution)
 	display_settings_changed.emit(aspect_ratio, resolution, fullscreen)
 
 
