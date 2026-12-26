@@ -355,9 +355,16 @@ func _run_audit() -> void:
 		if not radio.is_menu_open():
 			_fail("Radio menu %d did not open for an active CT player." % menu_index)
 			return
-		if not radio.handle_menu_key(KEY_1):
-			_fail("Radio menu %d did not accept its first command." % menu_index)
-			return
+		if menu_index == 1:
+			var physical_choice := InputEventKey.new()
+			physical_choice.keycode = KEY_9
+			physical_choice.physical_keycode = KEY_1
+			physical_choice.pressed = true
+			preview.call("_unhandled_input", physical_choice)
+		else:
+			if not radio.handle_menu_key(KEY_1):
+				_fail("Radio menu %d did not accept its first command." % menu_index)
+				return
 		if radio.is_menu_open() or radio_messages.size() != menu_index:
 			_fail("Radio menu %d did not send its command and close." % menu_index)
 			return
