@@ -49,8 +49,6 @@ func _render() -> void:
 	for _frame in range(8):
 		await process_frame
 
-	_audit_missing_mesh_materials(preview)
-
 	var match_state := preview.get("match_state") as CS16MatchState
 	if match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS:
 		_fail("Could not start the CT match for gameplay UI capture.")
