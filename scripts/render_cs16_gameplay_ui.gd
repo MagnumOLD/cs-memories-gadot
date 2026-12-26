@@ -226,6 +226,10 @@ func _capture(label: String) -> void:
 
 
 func _audit_missing_mesh_materials(node: Node) -> void:
+	if node is CSGShape3D:
+		var csg_shape := node as CSGShape3D
+		if csg_shape.material == null and csg_shape.material_override == null:
+			print("CS16_NULL_CSG_MATERIAL ", csg_shape.get_path())
 	if node is MeshInstance3D:
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance.mesh != null:
