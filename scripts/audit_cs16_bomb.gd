@@ -80,8 +80,9 @@ func _run_audit() -> void:
 
 	var site_b_shape := site_b.get_node("ConvexShape_0") as CollisionShape3D
 	var site_b_local_bounds := site_b_shape.shape.get_debug_mesh().get_aabb()
-	var site_b_trigger_center := site_b_shape.global_transform * site_b_local_bounds.get_center()
-	player.global_position = site_b_trigger_center
+	var site_b_trigger_center := site_b_local_bounds.get_center()
+	var site_b_floor_position := site_b_shape.global_transform * Vector3(site_b_trigger_center.x, site_b_local_bounds.position.y + 0.08, site_b_trigger_center.z)
+	player.global_position = site_b_floor_position
 	# Let Godot's physics server detect the real overlap; do not fake body_entered.
 	for _frame in range(3):
 		await physics_frame
