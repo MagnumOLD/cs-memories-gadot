@@ -58,6 +58,8 @@ func _render() -> void:
 		return
 	for _frame in range(3):
 		await process_frame
+	# Run the same HUD refresh callback used by the live CanvasLayer before taking a deterministic capture.
+	buy_menu.call("_process", 0.016)
 	var radar := buy_menu.get("radar") as CS16Radar
 	if radar == null or not radar.visible:
 		_fail("The live CT HUD did not show the de_dust2 radar.")
