@@ -53,10 +53,10 @@ func _build_layout() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "ScoreboardPanel"
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -360.0
-	panel.offset_top = -205.0
-	panel.offset_right = 360.0
-	panel.offset_bottom = 205.0
+	panel.offset_left = -340.0
+	panel.offset_top = -160.0
+	panel.offset_right = 340.0
+	panel.offset_bottom = 160.0
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.025, 0.035, 0.05, 0.96)
