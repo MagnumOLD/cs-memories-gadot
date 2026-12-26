@@ -83,8 +83,8 @@ static func create_sky(exposure: float = 1.0) -> Sky:
 	material.shader = shader
 	material.set_shader_parameter("exposure", exposure)
 	material.set_shader_parameter("sun_direction", Vector3(0.365677, 0.866025, -0.340999))
-	material.set_shader_parameter("cloud_coverage", 0.53)
-	material.set_shader_parameter("cloud_scale", 2.0)
+	material.set_shader_parameter("cloud_coverage", 0.47)
+	material.set_shader_parameter("cloud_scale", 3.5)
 	material.set_shader_parameter("cloud_speed", 0.006)
 
 	var sky := Sky.new()
