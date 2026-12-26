@@ -77,6 +77,10 @@ func _render() -> void:
 		_fail("The classic buy menu did not open for visual capture.")
 		return
 	_capture("buy-menu")
+	buy_menu.call("_select_category", "pistols")
+	for _frame in range(2):
+		await process_frame
+	_capture("buy-menu-pistols")
 	buy_menu.hide_menu()
 
 	var radio := preview.get("radio_controller") as CS16RadioController
