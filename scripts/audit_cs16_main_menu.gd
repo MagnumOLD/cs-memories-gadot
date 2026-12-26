@@ -345,6 +345,18 @@ func _run_audit() -> void:
 		_fail("Gameplay initialization did not populate an existing but empty input action.")
 		return
 	InputMap.erase_action(empty_action)
+
+	var gameplay_slot_bindings := [
+		[&"cs_slot1", KEY_1], [&"cs_slot2", KEY_2], [&"cs_slot3", KEY_3],
+		[&"cs_slot4", KEY_4], [&"cs_toggle_c4", KEY_5],
+	]
+	for slot_binding in gameplay_slot_bindings:
+		var slot_event := InputEventKey.new()
+		slot_event.pressed = true
+		slot_event.physical_keycode = int(slot_binding[1])
+		if not bool(input_probe.call("_is_action_pressed", slot_event, slot_binding[0], int(slot_binding[1]))):
+			_fail("Gameplay inventory key %s did not resolve through its saved InputMap binding." % OS.get_keycode_string(int(slot_binding[1])))
+			return
 	input_probe.free()
 
 	# The audit runs before visual capture in CI; restore the user's settings so
