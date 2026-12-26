@@ -81,3 +81,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Add original Clouds over Gray cubemap skybox"
           git push origin HEAD:main
+
+# Trigger the first asset import after the workflow is registered.
