@@ -904,47 +904,18 @@ func _goldsrc_spawn_to_godot_feet(origin: Vector3) -> Vector3:
 	return Vector3(-origin.x, origin.z + PLAYER_HULL_MIN_Z_GOLDSRC, origin.y) * CS16_CONFIG.UNIT_SCALE
 
 
-func _create_cs16_sky_material() -> ShaderMaterial:
-	const SKYBOX_ARCHIVE := "res://assets/skybox/desert_sky_faces.zip"
-	# GoldSrc face names mapped to Godot Cubemap order: +X, -X, +Y, -Y, +Z, -Z.
-	# Keep the original six faces; only the container format is changed for Godot loading.
-	const FACE_FILES := ["deslf.jpg", "desrt.jpg", "desup.jpg", "desdn.jpg", "desbk.jpg", "desft.jpg"]
-	var archive := ZIPReader.new()
-	var open_error := archive.open(SKYBOX_ARCHIVE)
-	if open_error != OK:
-		push_error("CS 1.6 skybox archive could not be opened: %s" % SKYBOX_ARCHIVE)
-		return null
+func _create_world_environment() -> void:
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.18, 0.22, 0.27, 1.0)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.5355, 0.5355, 0.5355)
+	environment.ambient_light_energy = 0.45
 
-	var images: Array[Image] = []
-	for face_file in FACE_FILES:
-		var image := Image.new()
-		var image_error := image.load_jpg_from_buffer(archive.read_file(face_file))
-		if image_error != OK:
-			archive.close()
-			push_error("CS 1.6 skybox face could not be loaded: %s" % face_file)
-			return null
-		images.append(image)
-	archive.close()
-
-	var cubemap := Cubemap.new()
-	var cubemap_error := cubemap.create_from_images(images)
-	if cubemap_error != OK:
-		push_error("Godot failed to create the CS 1.6 skybox cubemap.")
-		return null
-
-	var material := ShaderMaterial.new()
-	var shader := Shader.new()
-	shader.code = """shader_type sky;
-uniform samplerCube skybox_texture : filter_linear, source_color, hint_default_black;
-void sky() {
-	COLOR = texture(skybox_texture, EYEDIR).rgb;
-}
-"""
-	material.shader = shader
-	material.set_shader_parameter("skybox_texture", cubemap)
-	return material
-
-
+	var world_environment := WorldEnvironment.new()
+	world_environment.name = "WorldEnvironment"
+	world_environment.environment = environment
+	add_child(world_environment)
 func _create_world_environment() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
