@@ -88,7 +88,7 @@ func _ready() -> void:
 	_setup_bomb_zones(map_instance)
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw/plant, RMB secondary, R reload, V cycles grenades, C selects C4, E defuses/picks up, G drops, F1 free-fly.")
+	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw/plant, RMB secondary, R reload, 4/V selects grenades, 5 selects C4, E defuses/picks up, G drops, F1 free-fly.")
 
 
 func configure_menu(menu: CS16MainMenu) -> void:
