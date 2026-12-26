@@ -637,15 +637,41 @@ func _event_keycode(event: InputEvent) -> int:
 
 
 func _is_action_pressed(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
+	if not (event is InputEventKey):
+		return false
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return false
 	if InputMap.has_action(action_name):
-		return event.is_action_pressed(action_name)
-	return event is InputEventKey and _event_keycode(event) == default_keycode and event.pressed
+		if key_event.is_action_pressed(action_name):
+			return true
+		return _matches_bound_key(key_event, action_name)
+	return _event_keycode(key_event) == default_keycode
 
 
 func _is_action_released(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
+	if not (event is InputEventKey):
+		return false
+	var key_event := event as InputEventKey
+	if key_event.pressed:
+		return false
 	if InputMap.has_action(action_name):
-		return event.is_action_released(action_name)
-	return event is InputEventKey and _event_keycode(event) == default_keycode and not event.pressed
+		if key_event.is_action_released(action_name):
+			return true
+		return _matches_bound_key(key_event, action_name)
+	return _event_keycode(key_event) == default_keycode
+
+
+func _matches_bound_key(event: InputEventKey, action_name: StringName) -> bool:
+	for binding in InputMap.action_get_events(action_name):
+		if not (binding is InputEventKey):
+			continue
+		var bound_key := binding as InputEventKey
+		if bound_key.physical_keycode != 0 and event.physical_keycode == bound_key.physical_keycode:
+			return true
+		if bound_key.keycode != 0 and event.keycode == bound_key.keycode:
+			return true
+	return false
 
 
 
