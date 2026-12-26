@@ -471,11 +471,11 @@ func _run_audit() -> void:
 
 	# Return to CT and start a fresh buy timer before testing autobuy/rebuy.
 	menu.call("_select_team", CS16MatchState.Team.COUNTER_TERRORISTS)
-	var ct_model_list := menu.get("model_list") as VBoxContainer
-	if ct_model_list == null or ct_model_list.get_child_count() == 0:
+	var autobuy_ct_model_list := menu.get("model_list") as VBoxContainer
+	if autobuy_ct_model_list == null or autobuy_ct_model_list.get_child_count() == 0:
 		_fail("CT model selection was not available for the Autobuy audit.")
 		return
-	(ct_model_list.get_child(0) as Button).pressed.emit()
+	(autobuy_ct_model_list.get_child(0) as Button).pressed.emit()
 	await process_frame
 
 	# Verify the original autobuy.txt priority and rebuy.txt loadout restoration.
