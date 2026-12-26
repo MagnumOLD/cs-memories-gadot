@@ -341,7 +341,7 @@ func _run_audit() -> void:
 	radio.command_sent.connect(func(message: String, _audio_path: String) -> void:
 		radio_messages.append(message)
 	)
-	var radio_menu_data: Dictionary = radio.RADIO_MENUS
+	var radio_menu_data: Dictionary = CS16RadioController.RADIO_MENUS
 	for menu_index in [1, 2, 3]:
 		var menu_data: Dictionary = radio_menu_data[menu_index]
 		var commands: Array = menu_data["commands"]
