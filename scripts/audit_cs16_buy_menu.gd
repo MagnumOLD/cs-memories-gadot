@@ -334,7 +334,7 @@ func _run_audit() -> void:
 		return
 	var empty_team_grid := scoreboard.find_child("ScoreboardTeamGrid_1", true, false) as GridContainer
 	var local_team_grid := scoreboard.find_child("ScoreboardTeamGrid_2", true, false) as GridContainer
-	if empty_team_grid == null or empty_team_grid.visible or local_team_grid == null or not local_team_grid.visible or scoreboard.find_child("ScoreboardHint", true, false) != null:
+	if empty_team_grid == null or empty_team_grid.visible or local_team_grid == null or not local_team_grid.visible or scoreboard.find_child("ScoreboardHint", true, false) != null or scoreboard.find_child("ScoreboardRoundStatus", true, false) != null:
 		_fail("Scoreboard must hide empty team rows and omit the non-original hold hint.")
 		return
 	var deaths_before := state.player_deaths
