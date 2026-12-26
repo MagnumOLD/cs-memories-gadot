@@ -8,7 +8,6 @@ var round_controller: CS16RoundController
 var bomb_controller: CS16BombController
 var _refresh_elapsed := 0.0
 var _score_label: Label
-var _round_label: Label
 var _team_headers: Dictionary = {}
 var _team_grids: Dictionary = {}
 var _player_rows: Dictionary = {}
@@ -54,9 +53,9 @@ func _build_layout() -> void:
 	panel.name = "ScoreboardPanel"
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -340.0
-	panel.offset_top = -160.0
+	panel.offset_top = -140.0
 	panel.offset_right = 340.0
-	panel.offset_bottom = 160.0
+	panel.offset_bottom = 140.0
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.025, 0.035, 0.05, 0.96)
@@ -82,11 +81,6 @@ func _build_layout() -> void:
 	_add_team_section(root, CS16MatchState.Team.TERRORISTS, "TERRORISTS")
 	_add_team_section(root, CS16MatchState.Team.COUNTER_TERRORISTS, "COUNTER-TERRORISTS")
 	_add_team_section(root, CS16MatchState.Team.SPECTATOR, "SPECTATORS")
-	_round_label = Label.new()
-	_round_label.name = "ScoreboardRoundStatus"
-	_round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_round_label.add_theme_font_size_override("font_size", 13)
-	root.add_child(_round_label)
 
 
 func _add_team_section(parent: VBoxContainer, team: int, title: String) -> void:
@@ -145,9 +139,3 @@ func _refresh() -> void:
 			for cell in row:
 				cell.text = "—"
 				cell.modulate = Color(0.55, 0.58, 0.62)
-	_round_label.text = round_controller.get_hud_text() if round_controller != null else ""
-	if bomb_controller != null:
-		if bomb_controller.bomb_state == CS16BombController.BombState.PLANTED:
-			_round_label.text = "BOMB PLANTED  ·  SITE " + bomb_controller.current_bomb_site
-		elif bomb_controller.bomb_state == CS16BombController.BombState.DEFUSING:
-			_round_label.text = "BOMB BEING DEFUSED"
