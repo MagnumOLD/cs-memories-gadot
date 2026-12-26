@@ -44,5 +44,25 @@
       "palette_entries": 256,
       "source_sha256": "cf8ee32657eddad86b23dd1ef3c71221fc7901f0e3cb3c2a5a52ce845e18c092"
     }
+  },
+  "ui_resources": {
+    "resource/ClientScheme.res": "3ee17dadb18f63e256e75126db405cf8fe1815b36a750f600710cea96b14e553",
+    "resource/GameMenu.res": "1049a849312520630b21f0124693868684feb1e290a5ab00df5b086fa51ec7a9",
+    "resource/UI/BuyMenu.res": "4796d61a0973916109ded781d6e01a23d9a52af08401689125f8b6002a493852",
+    "resource/UI/MainBuyMenu.res": "5e48373f11306d87a5ca7484e48bb39937ccec4fc7f816533a230d3dff40a651",
+    "resource/UI/BuyPistols_CT.res": "3b9f5325491f582270c928a54a63649dff0e39f3a65cbb21d7a1026786c582cf",
+    "resource/UI/BuyPistols_TER.res": "c26c45f61b2a151c4b9f4667c61ebefa592660045eac3eef7566a1aeb5ec2606",
+    "resource/UI/BuyShotguns_CT.res": "d8cb85a4511eb2bdcebf6af64133712b2a636c57e0986cf0972d27a253d5edf1",
+    "resource/UI/BuyShotguns_TER.res": "3c8c179f3439614437a4f84937499ff49bf4937423f492ba89873f4761b20bdb",
+    "resource/UI/BuySubMachineguns_CT.res": "02435b8e49535aa59f4674483548f1d00edaa4760480a60e5647321524e8117c",
+    "resource/UI/BuySubMachineguns_TER.res": "6a257a63a8ba96c99e3874c828ecd3f64b62cb27a740267177f3aa0c53981a06",
+    "resource/UI/BuyRifles_CT.res": "edcae2292562c7541a8ae67ddc5079b4f80f5396c73a52f1ba3706ce57922efb",
+    "resource/UI/BuyRifles_TER.res": "834f7e8b533d8c3cf97d19f35161612f48fefcf4a4d08d88832b5025d2c3e3c2",
+    "resource/UI/BuyMachineguns_CT.res": "029f1d2efbe30ed8d86d3dfad17f4759b19f7efe153201901577258744df55b7",
+    "resource/UI/BuyMachineguns_TER.res": "509e9a1ae3ad06fb1c9a0ca0dc3db8713e18e4c0ae1a665a103336d9e43f7d5b",
+    "resource/UI/BuyEquipment_CT.res": "468727cf8d2fbc9b6aa3da082040f3066891b13e3135e2a537215239fd4111fe",
+    "resource/UI/BuyEquipment_TER.res": "234d0deb991c0cd96e62e44596a2f1146f01e95afe401471152d25e0d9029aba",
+    "autobuy.txt": "86c46b428de6116e176b148bb3712f28cdbf9d948c2e77b069c167640e23a2d1",
+    "rebuy.txt": "94cdf574fd89585f5855658c02d020e2c6ef77b249a472bd19b7a314aa84260e"
   }
 }
