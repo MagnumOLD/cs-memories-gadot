@@ -306,7 +306,9 @@ func _run_audit() -> void:
 	var hud_health_icon := menu.find_child("HUDHealthIcon", true, false) as TextureRect
 	var hud_health_digits := menu.find_child("HUDHealthDigits", true, false) as HBoxContainer
 	var hud_timer_icon := menu.find_child("HUDTimerIcon", true, false) as TextureRect
-	if hud_health_icon == null or hud_health_digits == null or hud_timer_icon == null or hud_health_digits.get_child_count() != 3:
+	var hud_timer_digits := menu.find_child("HUDTimerDigits", true, false) as HBoxContainer
+	var expected_health_digit_count := str(int(round(damageable.health))).length()
+	if hud_health_icon == null or hud_health_digits == null or hud_timer_icon == null or hud_timer_digits == null or hud_health_digits.get_child_count() != expected_health_digit_count or hud_timer_digits.get_child_count() == 0:
 		_fail("Original CS16 sprite-based health and timer HUD elements were not created.")
 		return
 	var radar_viewport := radar.get("_subviewport") as SubViewport
