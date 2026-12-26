@@ -926,7 +926,7 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 			pow(float(shots), float(data.get("accuracy_power", 3))) / float(data.accuracy_divisor) + float(data.accuracy_base),
 			float(data.accuracy_max)
 		)
-	_viewmodel.play_fire(int(magazine[current_weapon]) == 0)
+	_viewmodel.play_fire(false)
 	_begin_scope_resume(now)
 	_apply_recoil(float(data.recoil_degrees), is_burst_round)
 	_play_fire_sound()
