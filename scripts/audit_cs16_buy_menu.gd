@@ -467,11 +467,11 @@ func _run_audit() -> void:
 		_fail("Spectator could not rejoin T as Guerilla with the classic crosshair restored.")
 		return
 	menu.hide_menu()
+	var grenade_controller = preview.get("grenade_controller")
 	preview.queue_free()
 	await process_frame
 
 	# Verify the original autobuy.txt priority and rebuy.txt loadout restoration.
-	var grenade_controller = preview.get("grenade_controller")
 	controller.set_starting_weapon("usp")
 	damageable.armor = 0.0
 	damageable.has_helmet = false
