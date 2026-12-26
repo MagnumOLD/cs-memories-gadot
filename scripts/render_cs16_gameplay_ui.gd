@@ -96,6 +96,31 @@ func _render() -> void:
 	if radar.player_marker.position.distance_to(expected_marker_position) > 0.1:
 		_fail("The live player marker does not match the player's world position on the radar.")
 		return
+	var ally_test_position := radar.map_bounds.position + Vector3(radar.map_bounds.size.x * 0.34, 0.0, radar.map_bounds.size.z * 0.66)
+	var ally_actor := CharacterBody3D.new()
+	ally_actor.name = "RadarAllyAuditActor"
+	ally_actor.add_to_group("cs16_players")
+	ally_actor.add_to_group("cs16_team_ct")
+	root.add_child(ally_actor)
+	ally_actor.global_position = ally_test_position
+	var enemy_actor := CharacterBody3D.new()
+	enemy_actor.name = "RadarEnemyAuditActor"
+	enemy_actor.add_to_group("cs16_players")
+	enemy_actor.add_to_group("cs16_team_t")
+	root.add_child(enemy_actor)
+	enemy_actor.global_position = radar.map_bounds.position + Vector3(radar.map_bounds.size.x * 0.8, 0.0, radar.map_bounds.size.z * 0.2)
+	radar.update_marker()
+	var expected_ally_position: Vector2 = radar.call("_world_to_radar", ally_test_position)
+	if radar.ally_markers.size() != 1 or not radar.ally_markers[0].visible or radar.ally_markers[0].position.distance_to(expected_ally_position) > 0.1:
+		_fail("The radar did not show the allied player at the correct map position.")
+		return
+	ally_actor.queue_free()
+	enemy_actor.queue_free()
+	await process_frame
+	radar.update_marker()
+	if radar.ally_markers.size() != 1 or radar.ally_markers[0].visible:
+		_fail("The radar kept an allied marker visible after its player left the match.")
+		return
 	if radar.bomb_marker == null or radar.bomb_marker.visible:
 		_fail("The radar must hide the C4 marker while no bomb is carried, dropped, or planted.")
 		return
