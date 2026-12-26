@@ -209,13 +209,46 @@ func _run_audit() -> void:
 	if bomb == null or buy_system == null or movement_state == null or site_b == null:
 		_fail("Full match round is missing its C4, buy system, movement state or original B bombsite.")
 		return
-	if match_state.team != MATCH_STATE_SCRIPT.Team.TERRORISTS or not bomb.has_bomb or not bomb.toggle_selection():
+	if match_state.team != MATCH_STATE_SCRIPT.Team.TERRORISTS or not bomb.has_bomb:
 		_fail("T round did not retain the assigned C4 after player model selection.")
 		return
+	# Verify that a left click without selecting a grenade does not consume one.
+	var grenade_controller := game.get("grenade_controller") as CS16GrenadeController
+	if grenade_controller == null or not grenade_controller.add_grenade("hegrenade"):
+		_fail("Could not prepare a live HE grenade selection test.")
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var grenade_count_before := grenade_controller.get_grenade_count("hegrenade")
+	var unselected_click := InputEventMouseButton.new()
+	unselected_click.button_index = MOUSE_BUTTON_LEFT
+	unselected_click.pressed = true
+	game.call("_unhandled_input", unselected_click)
+	if grenade_controller.get_grenade_count("hegrenade") != grenade_count_before or grenade_controller.has_selected_grenade():
+		_fail("Left click used an unselected grenade instead of requiring an inventory selection.")
+		return
+	var grenade_slot_key := InputEventKey.new()
+	grenade_slot_key.physical_keycode = KEY_4
+	grenade_slot_key.pressed = true
+	game.call("_unhandled_input", grenade_slot_key)
+	if not grenade_controller.has_selected_grenade():
+		_fail("Slot 4 did not select the owned grenade in the live match.")
+		return
+	game.call("_unhandled_input", unselected_click)
+	if grenade_controller.get_grenade_count("hegrenade") != grenade_count_before - 1:
+		_fail("Selected grenade was not thrown from the live left-click input path.")
+		return
+	if not bomb.select_bomb():
+		_fail("T player could not select the carried C4 after throwing a grenade.")
+		return
 	player.global_position = site_b.global_position
-	site_b.body_entered.emit(player)
 	movement_state.on_floor = true
-	if bomb.current_bomb_site != "B" or not bomb.begin_plant():
+	# Wait for the real Area3D overlap rather than manually emitting body_entered.
+	for _frame in range(3):
+		await physics_frame
+	if not site_b.get_overlapping_bodies().has(player) or bomb.current_bomb_site != "B":
+		_fail("T player did not enter the original B bombsite trigger through real physics overlap.")
+		return
+	if not bomb.begin_plant():
 		_fail("T player could not begin planting C4 at the original B bombsite.")
 		return
 	bomb._complete_plant()
