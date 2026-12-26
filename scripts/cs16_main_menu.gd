@@ -601,13 +601,14 @@ func _build_settings_content() -> void:
 	var resolution_row := HBoxContainer.new()
 	_settings_body.add_child(resolution_row)
 	var resolution_label := Label.new()
-	resolution_label.text = "Разрешение экрана"
+	resolution_label.text = "Разрешение окна"
 	resolution_label.custom_minimum_size = Vector2(170.0, 0.0)
 	resolution_row.add_child(resolution_label)
 	_resolution_selector = OptionButton.new()
 	_resolution_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_populate_resolution_selector()
 	_resolution_selector.item_selected.connect(_on_resolution_selected)
+	_resolution_selector.disabled = fullscreen
 	resolution_row.add_child(_resolution_selector)
 	var vsync_toggle := CheckButton.new()
 	vsync_toggle.text = "Вертикальная синхронизация"
@@ -967,6 +968,8 @@ func _on_resolution_selected(index: int) -> void:
 
 func _on_fullscreen_toggled(enabled: bool) -> void:
 	fullscreen = enabled
+	if _resolution_selector != null:
+		_resolution_selector.disabled = fullscreen
 	_apply_display_settings()
 	_save_settings()
 
