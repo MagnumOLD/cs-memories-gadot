@@ -198,7 +198,7 @@ func try_interact() -> bool:
 func get_hud_text() -> String:
 	match bomb_state:
 		BombState.CARRIED:
-			return "C4 — нажми C, чтобы взять в руки" if not bomb_selected else ("C4 — зона " + current_bomb_site if in_bomb_zone() else "C4 — иди на точку A/B")
+			return "C4 — нажми 5, чтобы выбрать" if not bomb_selected else ("C4 — зона " + current_bomb_site if in_bomb_zone() else "C4 — иди на точку A/B")
 		BombState.DROPPED:
 			return "C4 — бомба на земле"
 		BombState.PLANTING:
