@@ -33,6 +33,10 @@ func _run_audit() -> void:
 	if menu.find_child("StartButton", true, false) == null:
 		_fail("Main menu is missing NEW GAME.")
 		return
+	var backdrop := menu.get("_backdrop") as ColorRect
+	if backdrop == null or not (backdrop.material is ShaderMaterial) or (backdrop.material as ShaderMaterial).shader == null:
+		_fail("Main menu is missing its lightweight procedural background composition.")
+		return
 	var main_panel := menu.find_child("MainPanel", true, false) as PanelContainer
 	var main_content := menu.find_child("MainMenuContent", true, false) as VBoxContainer
 	if main_panel == null or main_content == null or main_panel.anchor_left != 0.0 or main_panel.anchor_bottom != 1.0:
