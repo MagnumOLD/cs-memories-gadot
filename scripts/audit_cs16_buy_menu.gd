@@ -332,6 +332,38 @@ func _run_audit() -> void:
 	if scoreboard.visible:
 		_fail("Releasing Tab did not close the classic scoreboard.")
 		return
+
+	var radio := preview.get("radio_controller") as CS16RadioController
+	if radio == null:
+		_fail("The integrated match is missing its radio controller.")
+		return
+	var radio_messages: Array[String] = []
+	radio.command_sent.connect(func(message: String, _audio_path: String) -> void:
+		radio_messages.append(message)
+	)
+	var radio_menu_data: Dictionary = radio.RADIO_MENUS
+	for menu_index in [1, 2, 3]:
+		var menu_data: Dictionary = radio_menu_data[menu_index]
+		var commands: Array = menu_data["commands"]
+		for command_index in range(commands.size()):
+			var command: Dictionary = commands[command_index]
+			var audio_path := radio.get_command_audio_path(menu_index, command_index + 1, state.team)
+			if audio_path.is_empty() or not ResourceLoader.exists(audio_path):
+				_fail("Radio command audio is missing for menu %d, option %d: %s" % [menu_index, command_index + 1, audio_path])
+				return
+		radio.open_menu(menu_index)
+		if not radio.is_menu_open():
+			_fail("Radio menu %d did not open for an active CT player." % menu_index)
+			return
+		if not radio.handle_menu_key(KEY_1):
+			_fail("Radio menu %d did not accept its first command." % menu_index)
+			return
+		if radio.is_menu_open() or radio_messages.size() != menu_index:
+			_fail("Radio menu %d did not send its command and close." % menu_index)
+			return
+	if radio_messages.size() != 3 or not radio_messages[0].contains("Player:"):
+		_fail("Radio commands did not publish player-labelled messages.")
+		return
 	var team_menu_key := InputEventKey.new()
 	team_menu_key.keycode = KEY_M
 	team_menu_key.physical_keycode = KEY_M
