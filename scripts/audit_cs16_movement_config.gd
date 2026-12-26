@@ -41,6 +41,7 @@ func _initialize() -> void:
 	command.move_input = Vector2(1.0, 1.0)
 	command.walk = false
 	_check(simulation.get_wish_speed(state, command) / UNIT, 240.0, "diagonal run command matches forward speed")
+	command.walk = true
 
 	state.is_crouched = true
 	state.duck_command_active = true
