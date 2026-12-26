@@ -40,6 +40,12 @@ jobs:
           gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name dropmefiles-cs16-original --dir incoming
           test -s incoming/hl.zip
 
+      - name: Extract original CS16 HUD sprite atlases
+        run: |
+          set -euo pipefail
+          python scripts/import_cs16_hud_sprites.py incoming/hl.zip
+          python -m json.tool sprites/original_hud/manifest.json > /dev/null
+
       - name: Extract and validate original grenade and C4 world models
         run: |
           set -euo pipefail
@@ -123,6 +129,12 @@ jobs:
           test ! -d addons/goldsrc
           test ! -e .godot/extension_list.cfg
 
+      - name: Audit original HUD sprite atlas resources
+        run: |
+          set -euo pipefail
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_hud_sprites.gd 2>&1 | tee hud-sprite-audit.log
+          grep -q 'CS16 original HUD sprite audit passed' hud-sprite-audit.log
+
       - name: Verify original equipment MDLs remain byte-identical
         run: |
           set -euo pipefail
@@ -141,7 +153,7 @@ jobs:
             echo "main advanced during import; refusing to publish stale equipment assets."
             exit 1
           fi
-          git add models/items data/cs16_equipment_source_audit.json
+          git add models/items data/cs16_equipment_source_audit.json sprites/original_hud
           if git diff --cached --quiet; then
             echo "Original equipment resources are already up to date."
             exit 0

@@ -1,0 +1,73 @@
+extends SceneTree
+## Verifies the extracted original GoldSrc HUD atlases and the regions used by the CS16 HUD.
+
+const HUD1 := preload("res://sprites/original_hud/640hud1.png")
+const HUD2 := preload("res://sprites/original_hud/640hud2.png")
+const HUD7 := preload("res://sprites/original_hud/640hud7.png")
+
+const HUD7_REGIONS := {
+	"cross": Rect2(48, 25, 24, 24),
+	"suit_full": Rect2(0, 25, 24, 24),
+	"suit_empty": Rect2(24, 25, 24, 24),
+	"dollar": Rect2(192, 25, 18, 25),
+	"stopwatch": Rect2(144, 72, 24, 24),
+	"number_0": Rect2(0, 0, 20, 25),
+	"number_1": Rect2(23, 0, 20, 25),
+	"number_2": Rect2(47, 0, 20, 25),
+	"number_3": Rect2(70, 0, 20, 25),
+	"number_4": Rect2(95, 0, 20, 25),
+	"number_5": Rect2(119, 0, 20, 25),
+	"number_6": Rect2(144, 0, 20, 25),
+	"number_7": Rect2(169, 0, 20, 25),
+	"number_8": Rect2(192, 0, 20, 25),
+	"number_9": Rect2(216, 0, 20, 25),
+	"c4": Rect2(0, 148, 32, 32),
+	"defuser": Rect2(32, 148, 32, 32),
+}
+
+const HUD2_REGIONS := {
+	"item_healthkit": Rect2(176, 48, 44, 44),
+	"item_battery": Rect2(176, 0, 44, 44),
+}
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	for atlas in [HUD1, HUD2, HUD7]:
+		if atlas == null or atlas.get_width() != 256 or atlas.get_height() != 256:
+			_fail("An original 640 HUD atlas is missing or has incorrect dimensions.")
+			return
+	for region_name in HUD7_REGIONS:
+		if not _validate_region(HUD7, HUD7_REGIONS[region_name], region_name):
+			return
+	for region_name in HUD2_REGIONS:
+		if not _validate_region(HUD2, HUD2_REGIONS[region_name], region_name):
+			return
+
+	var hud_definition := FileAccess.get_file_as_string("res://sprites/original_hud/hud.txt")
+	if hud_definition.is_empty() or not hud_definition.contains("cross") or not hud_definition.contains("stopwatch"):
+		_fail("The original CS16 hud.txt definition file is missing or incomplete.")
+		return
+	print("CS16 original HUD sprite audit passed")
+	quit(0)
+
+
+func _validate_region(atlas: Texture2D, region: Rect2, region_name: String) -> bool:
+	if region.position.x < 0.0 or region.position.y < 0.0 or region.end.x > atlas.get_width() or region.end.y > atlas.get_height():
+		_fail("Original HUD sprite region is outside its atlas: " + region_name)
+		return false
+	var texture := AtlasTexture.new()
+	texture.atlas = atlas
+	texture.region = region
+	if texture.get_width() != int(region.size.x) or texture.get_height() != int(region.size.y):
+		_fail("Original HUD AtlasTexture region has incorrect dimensions: " + region_name)
+		return false
+	return true
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
