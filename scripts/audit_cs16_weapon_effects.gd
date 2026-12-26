@@ -49,6 +49,33 @@ func _run() -> void:
 	if bullet_decal == null or bullet_decal.texture_albedo == null:
 		_fail("Original WAD bullet-hole decal was not projected onto the BSP surface.")
 		return
+	if bullet_decal.global_basis.y.dot(Vector3.UP) < 0.99:
+		_fail("Bullet decal projector is not aligned with the hit surface normal.")
+		return
+	var first_decal := bullet_decal
+	effects._spawn_bullet_decal(world, Vector3(1.0, 1.0, -2.0), Vector3.FORWARD)
+	await process_frame
+	var wall_decal: Decal
+	for child in world.get_children():
+		if child is Decal and child != first_decal:
+			wall_decal = child as Decal
+	if wall_decal == null or wall_decal.global_basis.y.dot(Vector3.FORWARD) < 0.99:
+		_fail("Bullet decal projector did not orient correctly on a vertical wall.")
+		return
+	for index in range(CS16WeaponEffects.MAX_LIVE_DECALS + 5):
+		var normals := [Vector3.UP, Vector3.DOWN, Vector3.FORWARD, Vector3.BACK, Vector3.RIGHT, Vector3.LEFT]
+		effects._spawn_bullet_decal(world, Vector3(index * 0.1, 0.5, -2.0), normals[index % normals.size()])
+	if effects._live_decals.size() != CS16WeaponEffects.MAX_LIVE_DECALS or not first_decal.is_queued_for_deletion():
+		_fail("Bullet decal lifetime/pool policy must retain recent impacts and evict the oldest after the 64-decal limit.")
+		return
+	await process_frame
+	var live_decal_count := 0
+	for child in world.get_children():
+		if child is Decal and child.name == "CS16BulletDecal":
+			live_decal_count += 1
+	if live_decal_count != CS16WeaponEffects.MAX_LIVE_DECALS:
+		_fail("Bullet decal cleanup did not enforce the 64-live-decal limit.")
+		return
 	var impact := world.get_node("CS16SurfaceImpact") as CPUParticles3D
 	if impact == null or impact.amount != 10 or not impact.one_shot:
 		_fail("Metal impact did not use the expected restrained spark burst.")
