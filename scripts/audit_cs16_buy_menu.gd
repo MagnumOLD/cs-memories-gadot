@@ -187,6 +187,12 @@ func _run_audit() -> void:
 	if not (menu.get("category_row") as GridContainer).visible or (menu.get("item_scroll") as ScrollContainer).visible or (menu.get("category_row") as GridContainer).get_child_count() != 8:
 		_fail("Buy menu must open on the eight-category selection screen.")
 		return
+	var buy_category_grid := menu.get("category_row") as GridContainer
+	var buy_panel := menu.get("buy_panel") as PanelContainer
+	var buy_panel_style := buy_panel.get_theme_stylebox("panel") as StyleBoxFlat if buy_panel != null else null
+	if buy_category_grid.columns != 1 or buy_panel == null or buy_panel.custom_minimum_size.x > 480.0 or buy_panel_style == null or buy_panel_style.bg_color.a < 0.9:
+		_fail("Buy categories must use a compact vertical list on an opaque classic panel.")
+		return
 	if not menu.handle_selection_key(KEY_4) or menu.get("selected_category") != "rifles":
 		_fail("Numeric category shortcut 4 did not open the rifle submenu.")
 		return
