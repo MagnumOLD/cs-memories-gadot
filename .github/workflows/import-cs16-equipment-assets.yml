@@ -133,7 +133,7 @@ jobs:
         run: |
           set -euo pipefail
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_hud_sprites.gd 2>&1 | tee hud-sprite-audit.log
-          grep -q 'CS16 original HUD sprite audit passed' hud-sprite-audit.log
+          grep -q 'CS16 original HUD and UI resource audit passed' hud-sprite-audit.log
 
       - name: Verify original equipment MDLs remain byte-identical
         run: |
