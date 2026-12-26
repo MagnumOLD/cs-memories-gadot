@@ -76,6 +76,14 @@ func _run_audit() -> void:
 	if team_panel == null or not team_panel.visible:
 		_fail("CT/T selection did not appear after START.")
 		return
+	buy_menu.hide_team_selection_without_choice()
+	if team_panel.visible or match_state.team != MATCH_STATE_SCRIPT.Team.NONE or match_state.round_active:
+		_fail("Closing CT/T selection without choosing a team did not leave the match unassigned.")
+		return
+	buy_menu.show_team_selection()
+	if not team_panel.visible:
+		_fail("Team selection did not reopen after being dismissed.")
+		return
 	var visible_meshes := 0
 	for candidate in map_instance.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := candidate as MeshInstance3D
@@ -164,6 +172,35 @@ func _run_audit() -> void:
 	if weapon_controller == null or weapon_controller.current_weapon != "glock18":
 		_fail("T selection did not equip the original Glock-18 starting weapon.")
 		return
+
+	# Exercise every original CT and T model through the actual model-selection buttons.
+	var model_list := buy_menu.get("model_list") as VBoxContainer
+	var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+	var model_sets := [
+		{"team": MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS, "models": ["urban", "gsg9", "sas", "gign"]},
+		{"team": MATCH_STATE_SCRIPT.Team.TERRORISTS, "models": ["terror", "leet", "arctic", "guerilla"]},
+	]
+	for model_set in model_sets:
+		buy_menu.call("_select_team", int(model_set["team"]))
+		var expected_models: Array = model_set["models"]
+		if model_list == null or model_list.get_child_count() != expected_models.size():
+			_fail("Team model selector does not expose all four models for the selected side.")
+			return
+		for model_index in range(expected_models.size()):
+			var model_button := model_list.get_child(model_index) as Button
+			if model_button == null:
+				_fail("Team model selector contains a non-button entry.")
+				return
+			model_button.pressed.emit()
+			await process_frame
+			if player_visual == null or player_visual.model_name != str(expected_models[model_index]):
+				_fail("Selecting %s did not apply the requested classic player model." % str(expected_models[model_index]))
+				return
+			var expected_team: int = int(model_set["team"])
+			var expected_weapon := "usp" if expected_team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
+			if match_state.team != expected_team or weapon_controller.current_weapon != expected_weapon:
+				_fail("Model selection changed the team or starting weapon incorrectly.")
+				return
 
 	# The spectator option must leave the player hidden and hand camera control to the observer camera.
 	buy_menu.show_team_selection()
