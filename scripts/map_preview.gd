@@ -427,6 +427,10 @@ func _configure_goldsrc_sun_materials(root: Node) -> int:
 	if root == null:
 		return 0
 	var configured_surfaces := 0
+	# GoldSrc's shader performs its texture/lightmap multiplication in gamma
+	# space. Forward+/Mobile render in linear space and encode on output, so
+	# the final GoldSrc sRGB value must be converted back to linear first.
+	var linear_output := RenderingServer.get_current_rendering_method() != &"gl_compatibility"
 	for node in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance == null or mesh_instance.mesh == null:
@@ -441,6 +445,7 @@ func _configure_goldsrc_sun_materials(root: Node) -> int:
 			if sun_texture == null:
 				continue
 			material.set_shader_parameter("cs16_baked_sky_light", CS16_BAKED_SKY_LIGHT)
+			material.set_shader_parameter("linear_output", linear_output)
 			configured_surfaces += 1
 	return configured_surfaces
 
@@ -479,7 +484,7 @@ func _configure_sun_light() -> void:
 	var sun_ray_direction := goldsrc_sun_ray_direction(43.0, -60.0)
 	sun.global_basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
 	var configured_surfaces := _configure_goldsrc_sun_materials(map_instance)
-	print("CS16 dynamic sun separation: ", configured_surfaces, " world surfaces retain the fitted ambient-sky share (53.55%); fitted direct sun energy 0.2692 is supplied dynamically with shadows.")
+	print("CS16 dynamic sun separation: ", configured_surfaces, " world surfaces retain the fitted ambient-sky share (53.55%); fitted direct sun energy 0.2692 is supplied dynamically with shadows; linear output=", linear_output, " renderer=", RenderingServer.get_current_rendering_method())
 	if configured_surfaces == 0:
 		push_error("Sun-aware de_dust2 scene is missing its baked-sky hook or sun-share textures.")
 
