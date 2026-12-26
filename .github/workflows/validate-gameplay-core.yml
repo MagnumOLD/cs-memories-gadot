@@ -57,6 +57,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_runtime.gd 2>&1 | tee viewmodel-audit.log
           grep -q 'CS16 first-person viewmodel audit passed' viewmodel-audit.log
 
+      - name: Audit GoldSrc diagonal and crouch movement scaling
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-audit.log
+          grep -q 'CS16 movement config audit passed' movement-audit.log
+
       - name: Audit live grenade slot selection, inventory and effects
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_grenades.gd 2>&1 | tee grenade-audit.log
