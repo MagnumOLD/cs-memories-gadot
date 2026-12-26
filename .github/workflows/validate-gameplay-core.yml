@@ -67,6 +67,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_launch.gd 2>&1 | tee match-launch-audit.log
           grep -q 'CS16 match launch audit passed' match-launch-audit.log
 
+      - name: Audit original HUD, radar, buy menu and CT/T item order
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_buy_menu.gd 2>&1 | tee buy-menu-audit.log
+          grep -q 'CS16 buy-menu integration audit passed' buy-menu-audit.log
+
       - name: Render live HUD, radar, scoreboard, buy menu and radio diagnostics
         run: |
           xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_gameplay_ui.gd 2>&1 | tee gameplay-ui-visual-render.log
