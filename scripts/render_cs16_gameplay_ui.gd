@@ -51,6 +51,8 @@ func _render() -> void:
 	for _frame in range(8):
 		await process_frame
 
+	_audit_missing_mesh_materials(preview)
+
 	var match_state := preview.get("match_state") as CS16MatchState
 	if match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS:
 		_fail("Could not start the CT match for gameplay UI capture.")
@@ -232,7 +234,9 @@ func _audit_missing_mesh_materials(node: Node) -> void:
 			print("CS16_NULL_CSG_MATERIAL ", csg_shape.get_path())
 	if node is MeshInstance3D:
 		var mesh_instance := node as MeshInstance3D
-		if mesh_instance.mesh != null:
+		if mesh_instance.mesh == null:
+			print("CS16_NULL_MESH_INSTANCE ", mesh_instance.get_path())
+		else:
 			for surface_index in range(mesh_instance.mesh.get_surface_count()):
 				var surface_material := mesh_instance.get_surface_override_material(surface_index)
 				if surface_material == null:
