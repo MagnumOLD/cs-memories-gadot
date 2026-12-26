@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/import-cs16-equipment-assets.yml"
       - "scripts/import_cs16_equipment_assets.py"
+      - "scripts/import_cs16_hud_sprites.py"
+      - "scripts/audit_cs16_hud_sprites.gd"
       - "scripts/export_cs16_equipment_scenes.gd"
       - "scripts/audit_cs16_equipment_import.gd"
       - "scripts/cs16_bomb_controller.gd"
