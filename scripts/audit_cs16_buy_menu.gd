@@ -294,6 +294,10 @@ func _run_audit() -> void:
 	menu.call("set_crosshair_settings", Color(0.0, 1.0, 0.0), 1.0, true)
 	var radar_viewport := radar.get("_subviewport") as SubViewport
 	var radar_camera := radar.get("_camera") as Camera3D
+	var radar_container := radar.find_child("SubViewportContainer", true, false) as SubViewportContainer
+	if radar_container == null or not (radar_container.material is ShaderMaterial) or (radar_container.material as ShaderMaterial).shader == null:
+		_fail("The CS16 radar map is missing its monochrome presentation filter.")
+		return
 	if radar_viewport == null or radar_viewport.own_world_3d:
 		_fail("The radar SubViewport must inherit the active map World3D.")
 		return
