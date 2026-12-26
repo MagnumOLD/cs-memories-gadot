@@ -58,6 +58,12 @@ jobs:
       - name: Import project resources
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit
 
+      - name: Audit original Clouds over Gray Cubemap skybox
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_skybox.gd
+
+      - name: Audit original CS16 HUD sprite atlases and UI resources
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_hud_sprites.gd
+
       - name: Export authoritative authored map as binary de_dust2.scn
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
 
