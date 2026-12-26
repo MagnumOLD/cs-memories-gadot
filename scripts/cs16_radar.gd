@@ -12,6 +12,7 @@ var bomb_controller: CS16BombController
 var map_bounds := AABB()
 var player_marker: Polygon2D
 var bomb_marker: Polygon2D
+var ally_markers: Array[Polygon2D] = []
 var _subviewport: SubViewport
 var _camera: Camera3D
 var _radar_filter_material: ShaderMaterial
@@ -44,6 +45,7 @@ func update_marker() -> void:
 		player_marker.position = _world_to_radar(player.global_position)
 		player_marker.rotation = -player.rotation.y
 		player_marker.color = Color(1.0, 0.78, 0.28) if bomb_controller != null and bomb_controller.has_bomb else Color(0.7, 1.0, 0.55)
+	_update_ally_markers()
 	if bomb_controller == null:
 		bomb_marker.visible = false
 		return
@@ -66,6 +68,37 @@ func update_marker() -> void:
 	bomb_marker.visible = has_bomb_position
 	if bomb_marker.visible:
 		bomb_marker.position = _world_to_radar(bomb_position)
+
+
+func _update_ally_markers() -> void:
+	var ally_nodes: Array[Node3D] = []
+	if player != null and is_instance_valid(player):
+		var player_is_t := player.is_in_group("cs16_team_t")
+		var player_is_ct := player.is_in_group("cs16_team_ct")
+		if player_is_t or player_is_ct:
+			for candidate in get_tree().get_nodes_in_group("cs16_players"):
+				if not (candidate is Node3D) or candidate == player or not candidate.visible:
+					continue
+				var is_ally := (player_is_t and candidate.is_in_group("cs16_team_t")) or (player_is_ct and candidate.is_in_group("cs16_team_ct"))
+				if is_ally:
+					ally_nodes.append(candidate as Node3D)
+	while ally_markers.size() < ally_nodes.size():
+		var marker := Polygon2D.new()
+		marker.name = "RadarAllyMarker"
+		var points := PackedVector2Array()
+		for point_index in range(8):
+			var angle := TAU * float(point_index) / 8.0
+			points.append(Vector2(cos(angle), sin(angle)) * 3.5)
+		marker.polygon = points
+		marker.color = Color(0.72, 0.88, 1.0)
+		marker.z_index = 9
+		add_child(marker)
+		ally_markers.append(marker)
+	for marker_index in range(ally_markers.size()):
+		var marker := ally_markers[marker_index]
+		marker.visible = marker_index < ally_nodes.size()
+		if marker.visible:
+			marker.position = _world_to_radar(ally_nodes[marker_index].global_position)
 
 
 func _process(_delta: float) -> void:
