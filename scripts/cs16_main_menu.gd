@@ -8,6 +8,7 @@ signal fps_visibility_changed(enabled: bool)
 signal pause_state_changed(paused: bool)
 signal crosshair_settings_changed(color: Color, size_scale: float, translucent: bool)
 signal change_team_requested
+signal display_settings_changed(aspect_ratio: String, resolution: Vector2i, fullscreen: bool)
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
 const MENU_BACKDROP_SHADER := preload("res://shaders/cs16_menu_backdrop.gdshader")
@@ -1030,11 +1031,13 @@ func _on_mouse_filter_toggled(enabled: bool) -> void:
 func _apply_display_settings() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	# Exclusive fullscreen applies the selected display mode instead of stretching
-	# a borderless desktop-sized window to a different aspect ratio.
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	# Keep the desktop's native fullscreen mode. The game SubViewport applies
+	# the selected 4:3/16:9 aspect inside it without stretching the rendered view.
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
-	DisplayServer.window_set_size(resolution)
+	if not fullscreen:
+		DisplayServer.window_set_size(resolution)
+	display_settings_changed.emit(aspect_ratio, resolution, fullscreen)
 
 
 func _ensure_sfx_bus() -> int:
