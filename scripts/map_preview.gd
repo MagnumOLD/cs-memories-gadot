@@ -776,7 +776,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _is_action_pressed(event, "cs_toggle_c4", KEY_5) and bomb_controller != null:
 				if grenade_controller != null:
 					grenade_controller.clear_selection()
-				if not bomb_controller.toggle_selection():
+				if not bomb_controller.select_bomb():
 					print("C4 is not in your inventory.")
 				return
 			if _is_action_pressed(event, "cs_reload", KEY_R):
