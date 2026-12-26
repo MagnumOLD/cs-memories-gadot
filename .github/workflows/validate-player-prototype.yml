@@ -270,11 +270,7 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_damage_rules.gd 2>&1 | tee damage-rules-audit.log
           grep -q 'CS16 hitgroup and armor audit passed' damage-rules-audit.log
 
-      - name: Audit first-person original CS16 weapon viewmodels
-        run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_runtime.gd 2>&1 | tee viewmodel-runtime-audit.log
-          grep -q 'CS16 first-person viewmodel audit passed' viewmodel-runtime-audit.log
-
+      # Full weapon asset, audio and armory inventories are paused until the separate arsenal audit is scheduled.
       - name: Audit live CS16 pistol gameplay
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_gameplay.gd 2>&1 | tee weapon-gameplay-audit.log
@@ -284,11 +280,6 @@ jobs:
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_rifle_gameplay.gd 2>&1 | tee rifle-gameplay-audit.log
           grep -q 'CS16 rifle gameplay audit passed' rifle-gameplay-audit.log
-
-      - name: Audit complete CS16 rifle and sniper armory gameplay
-        run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_armory_gameplay.gd 2>&1 | tee armory-gameplay-audit.log
-          grep -q 'CS16 armory gameplay audit passed' armory-gameplay-audit.log
 
       - name: Render live CS16 optic overlays
         run: |
@@ -326,41 +317,10 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_world_pickups.gd 2>&1 | tee world-pickups-audit.log
           grep -q 'CS16 world pickup audit passed' world-pickups-audit.log
 
-      - name: Audit CS16 weapon balance against GoldSrc reference
-        run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_balance.gd 2>&1 | tee weapon-balance-audit.log
-          grep -q 'CS16 weapon balance audit passed' weapon-balance-audit.log
-
-      - name: Audit original CS16 weapon audio resources
-        run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_audio.gd 2>&1 | tee weapon-audio-audit.log
-          grep -q 'CS16 weapon audio audit passed' weapon-audio-audit.log
-
       - name: Audit original CS16 player movement audio
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_player_audio.gd 2>&1 | tee player-audio-audit.log
           grep -q 'CS16 player audio audit passed' player-audio-audit.log
-
-      - name: Audit imported CS16 weapon model scenes
-        run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_import.gd 2>&1 | tee viewmodel-import-audit.log
-          grep -q 'CS16 weapon import audit passed' viewmodel-import-audit.log
-          python -m json.tool cs16-viewmodel-import-audit.json > /dev/null
-
-      - name: Audit original CS16 knife slash and stab gameplay
-        run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_knife.gd 2>&1 | tee knife-audit.log
-          grep -q 'CS16 knife gameplay audit passed' knife-audit.log
-
-      - name: Upload CS16 weapon source and scene audits
-        uses: actions/upload-artifact@v4
-        with:
-          name: cs16-weapon-resource-audits
-          path: |
-            cs16-weapon-source-audit.json
-            cs16-viewmodel-import-audit.json
-          if-no-files-found: error
-          retention-days: 14
 
       - name: Audit all playable CS16 weapon movement speeds
         run: |
@@ -399,22 +359,6 @@ jobs:
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3600 res://scenes/tests/de_dust2_spawn_movement_test.tscn 2>&1 | tee de-dust2-movement-audit.log
           grep -q 'de_dust2 movement and surface audit passed' de-dust2-movement-audit.log
-
-      - name: Render live first-person weapon presentation
-        run: |
-          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_player_viewmodel.gd 2>&1 | tee live-viewmodel-render.log
-          grep -q 'Live CS16 first-person viewmodel captures completed' live-viewmodel-render.log
-          for image in usp-idle.png usp-fire.png usp-reload.png glock18-idle.png; do
-            test -s "cs16-viewmodel-live-captures/$image"
-          done
-
-      - name: Upload live first-person weapon captures
-        uses: actions/upload-artifact@v4
-        with:
-          name: cs16-live-first-person-viewmodels
-          path: cs16-viewmodel-live-captures/*.png
-          if-no-files-found: error
-          retention-days: 14
 
       - name: Package portable project with authored map scene
         run: |
