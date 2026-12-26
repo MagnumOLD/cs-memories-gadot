@@ -464,14 +464,15 @@ class Simulation:
 
 
 	func get_wish_speed(state: MovementState, cmd) -> float:
-		## GoldSrc client commands carry raw forward/side axes. +speed scales each axis
-		## before the server caps the resulting wish velocity to the active weapon maxspeed.
+		## GoldSrc PM_CmdScale normalizes combined forward/side input so diagonal
+		## movement never gains extra speed over a single-axis command.
 		var command_speed: float = cfg.command_speed
 		if cmd.walk:
 			command_speed *= cfg.walk_input_scale
 		if state.duck_command_active:
 			command_speed *= cfg.duck_mult
-		return minf(command_speed * cmd.move_input.length(), get_max_speed(state, cmd))
+		var input_magnitude := minf(cmd.move_input.length(), 1.0)
+		return minf(command_speed * input_magnitude, get_max_speed(state, cmd))
 
 
 	func normal_movement(body, state: MovementState, cmd) -> void:
