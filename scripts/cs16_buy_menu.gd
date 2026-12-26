@@ -563,12 +563,12 @@ func _build_classic_hud(parent: Control) -> void:
 	hud_top_panel.name = "ClassicHUDTimer"
 	hud_top_panel.anchor_left = 0.5
 	hud_top_panel.anchor_right = 0.5
-	hud_top_panel.anchor_top = 1.0
-	hud_top_panel.anchor_bottom = 1.0
+	hud_top_panel.anchor_top = 0.0
+	hud_top_panel.anchor_bottom = 0.0
 	hud_top_panel.offset_left = -100.0
-	hud_top_panel.offset_top = -38.0
+	hud_top_panel.offset_top = 12.0
 	hud_top_panel.offset_right = 100.0
-	hud_top_panel.offset_bottom = -8.0
+	hud_top_panel.offset_bottom = 60.0
 	hud_top_panel.add_theme_constant_override("separation", 0)
 	hud_top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(hud_top_panel)
