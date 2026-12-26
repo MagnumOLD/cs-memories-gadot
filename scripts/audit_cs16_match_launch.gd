@@ -26,7 +26,23 @@ func _run_audit() -> void:
 		_fail("Main menu does not expose QUIT.")
 		return
 	menu._on_start_pressed()
-	menu._start_classic_match()
+	var custom_values := {
+		"starting_money": 8000,
+		"max_money": 30000,
+		"round_time": 90,
+		"buy_time": 30,
+		"round_win_reward": 4500,
+		"rounds_to_win": 12,
+		"max_rounds": 24,
+	}
+	for rule_key in custom_values:
+		var rule_slider := menu.find_child("RuleSlider_%s" % rule_key, true, false) as HSlider
+		if rule_slider == null:
+			_fail("New Game is missing the slider for " + rule_key + ".")
+			return
+		rule_slider.value = float(custom_values[rule_key])
+	menu._on_player_name_changed("RulesAudit")
+	menu._start_custom_match()
 	await process_frame
 	await process_frame
 	var game := app.get("game_session") as Node3D
@@ -38,6 +54,15 @@ func _run_audit() -> void:
 	var match_state := game.get("match_state") as CS16MatchState
 	if map_instance == null or not map_instance.is_inside_tree() or buy_menu == null or match_state == null:
 		_fail("de_dust2, team selector or match state was not initialized.")
+		return
+	for rule_key in custom_values:
+		var state_value: Variant = match_state.get(rule_key)
+		var expected_value: int = int(custom_values[rule_key])
+		if state_value == null or int(state_value) != expected_value:
+			_fail("New Game setting %s did not reach the live match state (expected %d, got %s)." % [rule_key, expected_value, str(state_value)])
+			return
+	if match_state.player_name != "RulesAudit" or match_state.money != 8000:
+		_fail("Custom player name or starting money was not applied to the live match.")
 		return
 	if not map_instance.is_visible_in_tree():
 		_fail("de_dust2 is hidden after START.")
