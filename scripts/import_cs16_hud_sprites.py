@@ -133,6 +133,9 @@ def main() -> None:
             manifest["sprites"][name] = info
 
         ui_output = args.root / "data" / "cs16_original_ui"
+        if ui_output.exists():
+            for stale_resource in ui_output.rglob("*.res"):
+                stale_resource.unlink()
         for relative_path in UI_RESOURCE_FILES:
             source_path = "hl/cstrike/" + relative_path
             resource_data = archive.read(source_path)
