@@ -16,6 +16,7 @@ on:
       - "sound/**"
       - "sprites/**"
       - "addons/**"
+      - "assets/sky/**"
       - ".github/workflows/build-windows-portable.yml"
   workflow_dispatch:
 
