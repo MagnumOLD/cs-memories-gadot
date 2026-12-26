@@ -53,6 +53,20 @@ func _render_diagnostics() -> void:
 		await process_frame
 	_emit_capture("B_SITE_NO_BAKED_SKY", root.get_texture().get_image())
 
+	for baked_sky_multiplier in [0.35, 0.25, 0.15]:
+		for node in preview.find_children("*", "MeshInstance3D", true, false):
+			var mesh_instance := node as MeshInstance3D
+			if mesh_instance == null or mesh_instance.mesh == null:
+				continue
+			for surface_index in range(mesh_instance.mesh.get_surface_count()):
+				var material := mesh_instance.mesh.surface_get_material(surface_index) as ShaderMaterial
+				if material != null and material.shader != null and material.shader.code.contains("cs16_sun_hook.gdshaderinc"):
+					material.set_shader_parameter("cs16_baked_sky_light", Vector3.ONE * baked_sky_multiplier)
+		for _frame in range(12):
+			await process_frame
+		var capture_name := "B_SITE_SKY_%03d" % int(round(baked_sky_multiplier * 100.0))
+		_emit_capture(capture_name, root.get_texture().get_image())
+
 	camera.position = Vector3(40.0, 1.6, 68.0)
 	camera.look_at(Vector3(40.0, 30.0, 68.0), Vector3.FORWARD)
 	camera.make_current()
