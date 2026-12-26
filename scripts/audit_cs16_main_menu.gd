@@ -85,11 +85,10 @@ func _run_audit() -> void:
 		_fail("New Game must expose only the currently implemented de_dust2 map.")
 		return
 	var cpu_page := new_game_tabs.get_child(2)
-	var cpu_note := cpu_page.find_child("", true, false) as Label
-	var cpu_labels: Array[String] = []
+	var cpu_text := ""
 	for child in cpu_page.find_children("*", "Label", true, false):
-		cpu_labels.append((child as Label).text)
-	if cpu_labels.is_empty() or not " ".join(cpu_labels).contains("Боты пока не реализованы"):
+		cpu_text += (child as Label).text + " "
+	if cpu_text.is_empty() or not cpu_text.contains("Боты пока не реализованы"):
 		_fail("CPU Player Options must clearly disclose that bot setup is not implemented rather than imply fake bot support.")
 		return
 	menu._open_settings_from_main()
