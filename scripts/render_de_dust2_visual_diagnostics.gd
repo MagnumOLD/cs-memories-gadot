@@ -62,6 +62,12 @@ func _render_diagnostics() -> void:
 			await process_frame
 		_emit_capture("B_SITE_NO_BAKED_SKY_HIGH_SUN", root.get_texture().get_image())
 		if sun != null:
+			for dynamic_sun_energy in [0.5, 0.75, 1.0]:
+				sun.light_energy = dynamic_sun_energy
+				for _frame in range(12):
+					await process_frame
+				var energy_capture_name := "B_SITE_NO_BAKED_SKY_SUN_%03d" % int(round(dynamic_sun_energy * 100.0))
+				_emit_capture(energy_capture_name, root.get_texture().get_image())
 			sun.light_energy = 0.2692
 
 	for baked_sky_multiplier in [0.35, 0.25, 0.15]:
