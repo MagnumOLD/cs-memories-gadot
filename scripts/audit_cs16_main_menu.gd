@@ -2,6 +2,7 @@ extends SceneTree
 ## Verifies the standalone CS 1.6-style menu, options, pause and disconnect flow.
 
 const MENU_SCRIPT := preload("res://scripts/cs16_main_menu.gd")
+const PREVIEW_INPUT_SCRIPT := preload("res://scripts/map_preview.gd")
 
 
 func _initialize() -> void:
@@ -204,7 +205,6 @@ func _run_audit() -> void:
 
 	# Gameplay initialization must preserve an existing user binding instead of
 	# silently adding the default key back as a second active binding.
-	const PREVIEW_INPUT_SCRIPT := preload("res://scripts/map_preview.gd")
 	var input_probe := PREVIEW_INPUT_SCRIPT.new()
 	var custom_action: StringName = &"cs16_audit_custom_binding"
 	InputMap.add_action(custom_action)
