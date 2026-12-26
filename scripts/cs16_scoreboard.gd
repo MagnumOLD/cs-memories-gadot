@@ -10,6 +10,7 @@ var _refresh_elapsed := 0.0
 var _score_label: Label
 var _round_label: Label
 var _team_headers: Dictionary = {}
+var _team_grids: Dictionary = {}
 var _player_rows: Dictionary = {}
 
 
@@ -53,9 +54,9 @@ func _build_layout() -> void:
 	panel.name = "ScoreboardPanel"
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -360.0
-	panel.offset_top = -225.0
+	panel.offset_top = -205.0
 	panel.offset_right = 360.0
-	panel.offset_bottom = 225.0
+	panel.offset_bottom = 205.0
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.025, 0.035, 0.05, 0.96)
@@ -86,12 +87,6 @@ func _build_layout() -> void:
 	_round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_round_label.add_theme_font_size_override("font_size", 13)
 	root.add_child(_round_label)
-	var footer := Label.new()
-	footer.text = "HOLD TAB TO VIEW"
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_theme_font_size_override("font_size", 11)
-	footer.modulate = Color(0.68, 0.7, 0.73, 0.85)
-	root.add_child(footer)
 
 
 func _add_team_section(parent: VBoxContainer, team: int, title: String) -> void:
@@ -100,6 +95,8 @@ func _add_team_section(parent: VBoxContainer, team: int, title: String) -> void:
 	parent.add_child(header)
 	_team_headers[team] = header
 	var grid := GridContainer.new()
+	grid.name = "ScoreboardTeamGrid_%d" % team
+	_team_grids[team] = grid
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 4)
@@ -132,7 +129,9 @@ func _refresh() -> void:
 		var wins_text := "  —  %d WINS" % wins if team != CS16MatchState.Team.SPECTATOR else ""
 		_team_headers[team].text = "%s  (%d)%s" % [team_name, count, wins_text]
 		var row: Array = _player_rows[team]
-		if match_state.team == team:
+		var has_players := match_state.team == team
+		_team_grids[team].visible = has_players
+		if has_players:
 			row[0].text = match_state.player_name
 			row[1].text = str(match_state.player_kills)
 			row[2].text = str(match_state.player_deaths)
