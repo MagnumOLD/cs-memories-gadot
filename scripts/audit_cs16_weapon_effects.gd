@@ -71,7 +71,7 @@ func _run() -> void:
 	await process_frame
 	var live_decal_count := 0
 	for child in world.get_children():
-		if child is Decal and child.name == "CS16BulletDecal":
+		if child is Decal:
 			live_decal_count += 1
 	if live_decal_count != CS16WeaponEffects.MAX_LIVE_DECALS:
 		_fail("Bullet decal cleanup did not enforce the 64-live-decal limit.")
