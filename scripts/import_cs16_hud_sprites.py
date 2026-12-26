@@ -136,7 +136,8 @@ def main() -> None:
         for relative_path in UI_RESOURCE_FILES:
             source_path = "hl/cstrike/" + relative_path
             resource_data = archive.read(source_path)
-            destination = ui_output / relative_path
+            destination_relative = relative_path + ".txt" if relative_path.endswith(".res") else relative_path
+            destination = ui_output / destination_relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(resource_data)
             manifest["ui_resources"][relative_path] = hashlib.sha256(resource_data).hexdigest()
