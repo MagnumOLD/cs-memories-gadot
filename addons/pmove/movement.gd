@@ -471,7 +471,7 @@ class Simulation:
 			command_speed *= cfg.walk_input_scale
 		if state.duck_command_active:
 			command_speed *= cfg.duck_mult
-		var input_magnitude := minf(cmd.move_input.length(), 1.0)
+		var input_magnitude := maxf(absf(cmd.move_input.x), absf(cmd.move_input.y))
 		return minf(command_speed * input_magnitude, get_max_speed(state, cmd))
 
 
