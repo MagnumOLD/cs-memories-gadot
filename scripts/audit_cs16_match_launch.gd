@@ -103,8 +103,8 @@ func _run_audit() -> void:
 	var original_sensitivity := menu.mouse_sensitivity
 	var original_invert := menu.invert_mouse
 	var original_filter := menu.mouse_filter_enabled
-	var original_yaw := player.rotation.y
-	var original_pitch := player.pitch
+	var original_yaw: float = player.rotation.y
+	var original_pitch: float = float(player.pitch)
 	menu._on_mouse_sensitivity_changed(0.004)
 	menu._on_invert_mouse_toggled(false)
 	menu._on_mouse_filter_toggled(false)
