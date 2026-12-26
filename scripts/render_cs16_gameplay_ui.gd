@@ -79,7 +79,7 @@ func _render() -> void:
 			var sample_color := radar_image.get_pixel(sample_x, sample_y)
 			sampled_luminance.append(sample_color.get_luminance())
 	sampled_luminance.sort()
-	var luminance_spread := sampled_luminance.back() - sampled_luminance.front() if not sampled_luminance.is_empty() else 0.0
+	var luminance_spread: float = sampled_luminance.back() - sampled_luminance.front() if not sampled_luminance.is_empty() else 0.0
 	var distinct_samples := 0
 	var previous_luminance := -1.0
 	for luminance in sampled_luminance:
