@@ -243,10 +243,11 @@ func _run_audit() -> void:
 	var site_b_trigger_center := site_b_local_bounds.get_center()
 	var site_b_floor_position := site_b_shape.global_transform * Vector3(site_b_trigger_center.x, site_b_local_bounds.position.y + 0.9, site_b_trigger_center.z)
 	player.global_position = site_b_floor_position
-	movement_state.on_floor = true
 	# Wait for the real Area3D overlap rather than manually emitting body_entered.
 	for _frame in range(3):
 		await physics_frame
+	# The audit teleports the player; restore the known grounded state before testing the plant action.
+	movement_state.on_floor = true
 	if not site_b.get_overlapping_bodies().has(player) or bomb.current_bomb_site != "B":
 		var shape_diagnostics: Array[String] = []
 		for shape_node in site_b.find_children("*", "CollisionShape3D", true, false):
