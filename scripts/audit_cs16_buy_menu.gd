@@ -193,6 +193,9 @@ func _run_audit() -> void:
 	if buy_category_grid.columns != 1 or buy_panel == null or buy_panel.custom_minimum_size.x > 480.0 or buy_panel_style == null or buy_panel_style.bg_color.a < 0.9:
 		_fail("Buy categories must use a compact vertical list on an opaque classic panel.")
 		return
+	if buy_panel.position.distance_to(Vector2(16.0, 86.0)) > 1.0:
+		_fail("Buy menu must stay in the original left-side screen position instead of centering over the player.")
+		return
 	if not menu.handle_selection_key(KEY_4) or menu.get("selected_category") != "rifles":
 		_fail("Numeric category shortcut 4 did not open the rifle submenu.")
 		return
