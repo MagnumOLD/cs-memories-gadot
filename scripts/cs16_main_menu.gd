@@ -61,6 +61,8 @@ var fullscreen := false
 var vsync_enabled := true
 var show_fps := true
 var resolution := Vector2i(1920, 1080)
+var aspect_ratio := "16:9"
+var _aspect_ratio_selector: OptionButton
 var _resolution_selector: OptionButton
 var game_started := false
 var paused := false
@@ -580,20 +582,29 @@ func _build_settings_content() -> void:
 	fullscreen_toggle.button_pressed = fullscreen
 	fullscreen_toggle.toggled.connect(_on_fullscreen_toggled)
 	_settings_body.add_child(fullscreen_toggle)
+	var aspect_row := HBoxContainer.new()
+	_settings_body.add_child(aspect_row)
+	var aspect_label := Label.new()
+	aspect_label.text = "Формат экрана"
+	aspect_label.custom_minimum_size = Vector2(170.0, 0.0)
+	aspect_row.add_child(aspect_label)
+	_aspect_ratio_selector = OptionButton.new()
+	_aspect_ratio_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_aspect_ratio_selector.add_item("16:9")
+	_aspect_ratio_selector.add_item("4:3")
+	_aspect_ratio_selector.select(0 if aspect_ratio == "16:9" else 1)
+	_aspect_ratio_selector.item_selected.connect(_on_aspect_ratio_selected)
+	aspect_row.add_child(_aspect_ratio_selector)
+
 	var resolution_row := HBoxContainer.new()
 	_settings_body.add_child(resolution_row)
 	var resolution_label := Label.new()
-	resolution_label.text = "Разрешение окна"
+	resolution_label.text = "Разрешение экрана"
 	resolution_label.custom_minimum_size = Vector2(170.0, 0.0)
 	resolution_row.add_child(resolution_label)
 	_resolution_selector = OptionButton.new()
 	_resolution_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for size in [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
-		_resolution_selector.add_item("%d × %d" % [size.x, size.y])
-		if size == resolution:
-			_resolution_selector.select(_resolution_selector.item_count - 1)
-	if _resolution_selector.selected < 0:
-		_resolution_selector.select(2)
+	_populate_resolution_selector()
 	_resolution_selector.item_selected.connect(_on_resolution_selected)
 	resolution_row.add_child(_resolution_selector)
 	var vsync_toggle := CheckButton.new()
@@ -909,8 +920,38 @@ func _on_crosshair_translucent_toggled(enabled: bool) -> void:
 	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent)
 
 
+func _populate_resolution_selector() -> void:
+	if _resolution_selector == null:
+		return
+	_resolution_selector.clear()
+	var sizes: Array[Vector2i] = (
+		[Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+		if aspect_ratio == "16:9"
+		else [Vector2i(800, 600), Vector2i(1024, 768), Vector2i(1280, 960), Vector2i(1600, 1200)]
+	)
+	for size in sizes:
+		_resolution_selector.add_item("%d × %d" % [size.x, size.y])
+		if size == resolution:
+			_resolution_selector.select(_resolution_selector.item_count - 1)
+	if _resolution_selector.selected < 0:
+		var default_index := 2 if aspect_ratio == "16:9" else 1
+		_resolution_selector.select(default_index)
+		resolution = sizes[default_index]
+
+
+func _on_aspect_ratio_selected(index: int) -> void:
+	aspect_ratio = "16:9" if index == 0 else "4:3"
+	_populate_resolution_selector()
+	_apply_display_settings()
+	_save_settings()
+
+
 func _on_resolution_selected(index: int) -> void:
-	var sizes := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+	var sizes: Array[Vector2i] = (
+		[Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+		if aspect_ratio == "16:9"
+		else [Vector2i(800, 600), Vector2i(1024, 768), Vector2i(1280, 960), Vector2i(1600, 1200)]
+	)
 	if index < 0 or index >= sizes.size():
 		return
 	resolution = sizes[index]
@@ -984,10 +1025,11 @@ func _on_mouse_filter_toggled(enabled: bool) -> void:
 func _apply_display_settings() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	# Exclusive fullscreen applies the selected display mode instead of stretching
+	# a borderless desktop-sized window to a different aspect ratio.
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
-	if not fullscreen:
-		DisplayServer.window_set_size(resolution)
+	DisplayServer.window_set_size(resolution)
 
 
 func _ensure_sfx_bus() -> int:
@@ -1040,7 +1082,14 @@ func _load_settings() -> void:
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
 	vsync_enabled = bool(_config.get_value("graphics", "vsync", true))
 	show_fps = bool(_config.get_value("graphics", "show_fps", true))
+	aspect_ratio = String(_config.get_value("graphics", "aspect_ratio", "16:9"))
+	if aspect_ratio not in ["16:9", "4:3"]:
+		aspect_ratio = "16:9"
 	resolution = _config.get_value("graphics", "resolution", Vector2i(1920, 1080))
+	var expected_wide := resolution.x * 3 == resolution.y * 16
+	var expected_classic := resolution.x * 3 == resolution.y * 4
+	if (aspect_ratio == "16:9" and not expected_wide) or (aspect_ratio == "4:3" and not expected_classic):
+		resolution = Vector2i(1920, 1080) if aspect_ratio == "16:9" else Vector2i(1024, 768)
 	for rule_key in custom_rules:
 		custom_rules[rule_key] = int(_config.get_value("match", rule_key, custom_rules[rule_key]))
 	for action in DEFAULT_KEYS:
@@ -1070,6 +1119,7 @@ func _save_settings() -> void:
 	_config.set_value("graphics", "vsync", vsync_enabled)
 	_config.set_value("graphics", "show_fps", show_fps)
 	_config.set_value("graphics", "resolution", resolution)
+	_config.set_value("graphics", "aspect_ratio", aspect_ratio)
 	for rule_key in custom_rules:
 		_config.set_value("match", rule_key, custom_rules[rule_key])
 	for action in DEFAULT_KEYS:
