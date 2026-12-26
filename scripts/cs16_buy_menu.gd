@@ -14,7 +14,7 @@ const CATEGORY_LABELS := {
 	"smgs": "ПП",
 	"rifles": "Винтовки",
 	"machine_guns": "Пулемёты",
-	"primary_ammo": "Основные патроны",
+	"primary_ammo": "Патроны осн.",
 	"secondary_ammo": "Патроны пист.",
 	"equipment": "Снаряжение",
 }
@@ -44,7 +44,15 @@ var root_panel: PanelContainer
 var title_label: Label
 var money_label: Label
 var status_label: Label
-var category_row: GridContainer
+var category_row: Control
+var select_category_label: Label
+var autobuy_button: Button
+var rebuy_button: Button
+var buy_divider: ColorRect
+var item_info_panel: PanelContainer
+var item_info_title: Label
+var item_info_price: Label
+var item_info_description: Label
 var item_scroll: ScrollContainer
 var category_back_button: Button
 var footer_label: Label
@@ -154,15 +162,12 @@ func handle_selection_key(keycode: int) -> bool:
 		if keycode >= KEY_1 and keycode <= KEY_9:
 			var item_index := keycode - KEY_1
 			if item_index < item_list.get_child_count():
-				var item_row := item_list.get_child(item_index)
-				for control in item_row.get_children():
-					if control is Button and control.has_meta("cs16_buy_item_id"):
-						var purchase_button := control as Button
-						if purchase_button.disabled:
-							status_label.text = "Покупка недоступна: проверьте деньги, команду, зону и время."
-						else:
-							_purchase(String(purchase_button.get_meta("cs16_buy_item_id")))
-						return true
+				var purchase_button := item_list.get_child(item_index) as Button
+				if purchase_button != null and purchase_button.has_meta("cs16_buy_item_id"):
+					if purchase_button.disabled:
+						status_label.text = "Покупка недоступна: проверьте деньги, команду, зону и время."
+					else:
+						_purchase(String(purchase_button.get_meta("cs16_buy_item_id")))
 			return true
 	return false
 
@@ -321,76 +326,178 @@ func _build_ui() -> void:
 	model_panel.visible = false
 
 	buy_panel = PanelContainer.new()
-	buy_panel.custom_minimum_size = Vector2(430, 500)
+	buy_panel.name = "CS16BuyMenuPanel"
+	buy_panel.custom_minimum_size = Vector2(552, 448)
+	buy_panel.size = Vector2(552, 448)
 	buy_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	buy_panel.position = Vector2(16, 86)
+	buy_panel.position = Vector2(50, 10)
 	var buy_panel_style := StyleBoxFlat.new()
-	buy_panel_style.bg_color = Color(0.012, 0.017, 0.024, 0.94)
+	buy_panel_style.bg_color = Color(0.012, 0.017, 0.024, 0.96)
 	buy_panel_style.border_color = Color(0.52, 0.45, 0.33, 0.85)
 	buy_panel_style.set_border_width_all(1)
-	buy_panel_style.set_corner_radius_all(2)
-	buy_panel_style.content_margin_left = 12.0
-	buy_panel_style.content_margin_right = 12.0
-	buy_panel_style.content_margin_top = 10.0
-	buy_panel_style.content_margin_bottom = 10.0
+	buy_panel_style.set_corner_radius_all(0)
+	buy_panel_style.content_margin_left = 0.0
+	buy_panel_style.content_margin_right = 0.0
+	buy_panel_style.content_margin_top = 0.0
+	buy_panel_style.content_margin_bottom = 0.0
 	buy_panel.add_theme_stylebox_override("panel", buy_panel_style)
 	full_rect.add_child(buy_panel)
-	var buy_box := VBoxContainer.new()
-	buy_box.add_theme_constant_override("separation", 8)
-	buy_panel.add_child(buy_box)
 
-	var header := HBoxContainer.new()
-	buy_box.add_child(header)
+	var buy_content := Control.new()
+	buy_content.name = "BuyMenuContent"
+	buy_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	buy_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buy_panel.add_child(buy_content)
+
 	title_label = Label.new()
+	title_label.name = "BuyMenuTitle"
 	title_label.text = "BUY MENU"
-	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title_label)
+	title_label.position = Vector2(76, 22)
+	title_label.size = Vector2(340, 34)
+	title_label.add_theme_font_size_override("font_size", 24)
+	buy_content.add_child(title_label)
+
 	money_label = Label.new()
-	header.add_child(money_label)
-	var close_button := Button.new()
-	close_button.text = "X"
-	close_button.pressed.connect(hide_menu)
-	header.add_child(close_button)
+	money_label.name = "BuyMenuMoney"
+	money_label.position = Vector2(430, 22)
+	money_label.size = Vector2(100, 26)
+	money_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	money_label.add_theme_font_size_override("font_size", 18)
+	buy_content.add_child(money_label)
 
 	status_label = Label.new()
-	buy_box.add_child(status_label)
-	category_row = GridContainer.new()
+	status_label.name = "BuyMenuStatus"
+	status_label.position = Vector2(76, 58)
+	status_label.size = Vector2(420, 20)
+	status_label.add_theme_font_size_override("font_size", 12)
+	status_label.add_theme_color_override("font_color", Color(0.72, 0.72, 0.68))
+	buy_content.add_child(status_label)
+
+	select_category_label = Label.new()
+	select_category_label.name = "BuySelectCategory"
+	select_category_label.text = "Выберите категорию"
+	select_category_label.position = Vector2(84, 87)
+	select_category_label.size = Vector2(160, 24)
+	select_category_label.add_theme_font_size_override("font_size", 14)
+	buy_content.add_child(select_category_label)
+
+	category_row = Control.new()
 	category_row.name = "BuyCategoryGrid"
-	category_row.columns = 1
-	category_row.add_theme_constant_override("h_separation", 0)
-	category_row.add_theme_constant_override("v_separation", 4)
-	buy_box.add_child(category_row)
+	category_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	category_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buy_content.add_child(category_row)
 	for category_index in range(CATEGORY_KEYS.size()):
 		var category_key := CATEGORY_KEYS[category_index]
 		var button := Button.new()
+		button.name = "BuyCategory_%s" % category_key
 		button.text = "%d. %s" % [category_index + 1, str(CATEGORY_LABELS[category_key])]
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(0.0, 34.0)
+		button.position = Vector2(76, 116 + category_index * 32)
+		button.custom_minimum_size = Vector2(148, 20)
+		button.size = Vector2(148, 20)
+		button.add_theme_font_size_override("font_size", 13)
 		button.pressed.connect(_select_category.bind(category_key))
 		category_row.add_child(button)
 
+	buy_divider = ColorRect.new()
+	buy_divider.name = "BuyMenuDivider"
+	buy_divider.position = Vector2(236, 116)
+	buy_divider.size = Vector2(2, 284)
+	buy_divider.color = Color(0.42, 0.39, 0.33, 0.8)
+	buy_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buy_content.add_child(buy_divider)
+
+	autobuy_button = Button.new()
+	autobuy_button.name = "AutobuyButton"
+	autobuy_button.text = "Автозакупка"
+	autobuy_button.position = Vector2(249, 116)
+	autobuy_button.custom_minimum_size = Vector2(160, 20)
+	autobuy_button.size = Vector2(160, 20)
+	autobuy_button.add_theme_font_size_override("font_size", 13)
+	autobuy_button.pressed.connect(_run_autobuy)
+	buy_content.add_child(autobuy_button)
+
+	rebuy_button = Button.new()
+	rebuy_button.name = "RebuyButton"
+	rebuy_button.text = "Повторить закупку"
+	rebuy_button.position = Vector2(249, 148)
+	rebuy_button.custom_minimum_size = Vector2(160, 20)
+	rebuy_button.size = Vector2(160, 20)
+	rebuy_button.add_theme_font_size_override("font_size", 13)
+	rebuy_button.pressed.connect(_run_rebuy)
+	buy_content.add_child(rebuy_button)
+
 	item_scroll = ScrollContainer.new()
 	item_scroll.name = "BuyItemScroll"
-	item_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	buy_box.add_child(item_scroll)
+	item_scroll.position = Vector2(76, 116)
+	item_scroll.size = Vector2(148, 264)
+	item_scroll.custom_minimum_size = Vector2(148, 264)
+	item_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	buy_content.add_child(item_scroll)
 	item_list = VBoxContainer.new()
-	item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	item_list.name = "BuyItemList"
+	item_list.custom_minimum_size = Vector2(148, 0)
+	item_list.add_theme_constant_override("separation", 12)
 	item_scroll.add_child(item_list)
-	var footer_row := HBoxContainer.new()
-	buy_box.add_child(footer_row)
-	footer_label = Label.new()
-	footer_label.text = "1–8 — категория    Esc — закрыть"
-	footer_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer_row.add_child(footer_label)
+
+	item_info_panel = PanelContainer.new()
+	item_info_panel.name = "BuyItemInfoPanel"
+	item_info_panel.position = Vector2(244, 116)
+	item_info_panel.size = Vector2(280, 264)
+	item_info_panel.custom_minimum_size = Vector2(280, 264)
+	var item_info_style := StyleBoxFlat.new()
+	item_info_style.bg_color = Color(0.02, 0.026, 0.034, 0.9)
+	item_info_style.border_color = Color(0.28, 0.3, 0.31, 0.7)
+	item_info_style.set_border_width_all(1)
+	item_info_style.set_corner_radius_all(0)
+	item_info_style.content_margin_left = 12.0
+	item_info_style.content_margin_right = 12.0
+	item_info_style.content_margin_top = 12.0
+	item_info_style.content_margin_bottom = 12.0
+	item_info_panel.add_theme_stylebox_override("panel", item_info_style)
+	buy_content.add_child(item_info_panel)
+	var item_info_box := VBoxContainer.new()
+	item_info_box.add_theme_constant_override("separation", 8)
+	item_info_panel.add_child(item_info_box)
+	item_info_title = Label.new()
+	item_info_title.name = "BuyItemInfoTitle"
+	item_info_title.add_theme_font_size_override("font_size", 20)
+	item_info_box.add_child(item_info_title)
+	item_info_price = Label.new()
+	item_info_price.name = "BuyItemInfoPrice"
+	item_info_price.add_theme_font_size_override("font_size", 17)
+	item_info_price.add_theme_color_override("font_color", Color(0.92, 0.78, 0.38))
+	item_info_box.add_child(item_info_price)
+	item_info_description = Label.new()
+	item_info_description.name = "BuyItemInfoDescription"
+	item_info_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	item_info_description.add_theme_font_size_override("font_size", 13)
+	item_info_description.add_theme_color_override("font_color", Color(0.72, 0.74, 0.74))
+	item_info_box.add_child(item_info_description)
+
 	category_back_button = Button.new()
 	category_back_button.name = "BuyCategoryBackButton"
-	category_back_button.text = "Назад"
-	category_back_button.pressed.connect(_show_category_selection)
-	category_back_button.visible = false
-	footer_row.add_child(category_back_button)
+	category_back_button.text = "Отмена"
+	category_back_button.position = Vector2(76, 380)
+	category_back_button.custom_minimum_size = Vector2(148, 20)
+	category_back_button.size = Vector2(148, 20)
+	category_back_button.add_theme_font_size_override("font_size", 13)
+	category_back_button.pressed.connect(_on_buy_cancel_pressed)
+	buy_content.add_child(category_back_button)
+
+	footer_label = Label.new()
+	footer_label.name = "BuyMenuFooter"
+	footer_label.text = "Esc — закрыть"
+	footer_label.position = Vector2(249, 380)
+	footer_label.size = Vector2(260, 20)
+	footer_label.add_theme_font_size_override("font_size", 11)
+	footer_label.add_theme_color_override("font_color", Color(0.62, 0.64, 0.65))
+	buy_content.add_child(footer_label)
+
+	item_scroll.visible = false
+	item_info_panel.visible = false
 	buy_panel.visible = false
 	_update_fps_label()
+_update_fps_label()
 
 
 func _build_classic_hud(parent: Control) -> void:
@@ -843,10 +950,16 @@ func _select_category(category: String) -> void:
 	selected_category = category
 	category_selection_active = false
 	category_row.visible = false
+	select_category_label.visible = false
+	buy_divider.visible = false
+	autobuy_button.visible = false
+	rebuy_button.visible = false
 	item_scroll.visible = true
+	item_info_panel.visible = true
 	category_back_button.visible = true
-	footer_label.text = "1–9 — купить предмет    Esc / 0 — категории"
-	title_label.text = "BUY MENU — " + String(CATEGORY_LABELS.get(category, category))
+	category_back_button.text = "Отмена"
+	footer_label.text = "Esc / 0 — категории"
+	title_label.text = String(CATEGORY_LABELS.get(category, category)).to_upper()
 	_refresh_items()
 
 
@@ -854,10 +967,24 @@ func _show_category_selection() -> void:
 	category_selection_active = true
 	selected_category = ""
 	category_row.visible = true
+	select_category_label.visible = true
+	buy_divider.visible = true
+	autobuy_button.visible = true
+	rebuy_button.visible = true
 	item_scroll.visible = false
-	category_back_button.visible = false
+	item_info_panel.visible = false
+	category_back_button.visible = true
+	category_back_button.text = "Отмена"
 	title_label.text = "BUY MENU"
-	footer_label.text = "1–8 — категория    Esc — закрыть"
+	footer_label.text = "Esc — закрыть"
+	_update_buy_status()
+
+
+func _on_buy_cancel_pressed() -> void:
+	if category_selection_active:
+		hide_menu()
+	else:
+		_show_category_selection()
 
 
 func _update_buy_status() -> void:
@@ -865,6 +992,7 @@ func _update_buy_status() -> void:
 		return
 	money_label.text = "$%d" % match_state.money
 	var time_left := match_state.get_buy_time_remaining()
+	var can_buy_now := buy_system.in_buy_zone and buy_system.buy_zone_team == match_state.team and time_left > 0.0 and match_state.can_buy()
 	if not buy_system.in_buy_zone:
 		status_label.text = "Покупка доступна только в зоне закупки."
 	elif buy_system.buy_zone_team != match_state.team:
@@ -873,6 +1001,10 @@ func _update_buy_status() -> void:
 		status_label.text = "Время закупки закончилось."
 	else:
 		status_label.text = "Время закупки: %.1f сек." % time_left
+	if autobuy_button != null:
+		autobuy_button.disabled = not can_buy_now
+	if rebuy_button != null:
+		rebuy_button.disabled = not can_buy_now or not buy_system.has_rebuy_snapshot()
 
 
 func _refresh_items() -> void:
@@ -885,36 +1017,59 @@ func _refresh_items() -> void:
 	var ids := buy_system.get_items_for_category(selected_category, match_state.team)
 	if ids.is_empty():
 		var unavailable := Label.new()
-		unavailable.text = "В этой категории пока нет реализованных предметов."
+		unavailable.text = "В этой категории пока нет доступных предметов."
 		item_list.add_child(unavailable)
 		return
 	for item_index in range(ids.size()):
 		var item_id: String = ids[item_index]
 		var item := buy_system.get_item(item_id)
-		var row := HBoxContainer.new()
-		item_list.add_child(row)
-		var item_label := Label.new()
-		item_label.text = "%d. %s     $%d" % [item_index + 1, str(item.name), buy_system.get_price(item_id, weapon_controller, damageable)]
-		item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(item_label)
 		var buy_button := Button.new()
-		buy_button.text = "%d — Купить" % (item_index + 1)
+		buy_button.name = "BuyItem_%s" % item_id
+		buy_button.text = "%d. %s" % [item_index + 1, str(item.name)]
+		buy_button.custom_minimum_size = Vector2(148, 20)
+		buy_button.size = Vector2(148, 20)
+		buy_button.add_theme_font_size_override("font_size", 12)
 		buy_button.set_meta("cs16_buy_item_id", item_id)
 		buy_button.disabled = not buy_system.can_purchase(item_id, match_state.team, match_state, weapon_controller, damageable, grenade_controller)
 		buy_button.pressed.connect(_purchase.bind(item_id))
-		row.add_child(buy_button)
-		if item_list.get_child_count() == 1:
-			call_deferred("_focus_first_purchase_button")
+		buy_button.focus_entered.connect(_show_item_info.bind(item_id))
+		buy_button.mouse_entered.connect(_show_item_info.bind(item_id))
+		item_list.add_child(buy_button)
+	if not ids.is_empty():
+		_show_item_info(ids[0])
+		call_deferred("_focus_first_purchase_button")
 
 
 func _focus_first_purchase_button() -> void:
 	if item_list == null or not item_list.is_inside_tree():
 		return
-	for row in item_list.get_children():
-		for child in row.get_children():
-			if child is Button and not (child as Button).disabled:
-				(child as Button).grab_focus()
-				return
+	for child in item_list.get_children():
+		if child is Button and not (child as Button).disabled:
+			(child as Button).grab_focus()
+			return
+
+
+func _show_item_info(item_id: String) -> void:
+	if item_info_title == null or buy_system == null:
+		return
+	var item := buy_system.get_item(item_id)
+	if item.is_empty():
+		return
+	item_info_title.text = str(item.get("name", item_id))
+	item_info_price.text = "$%d" % buy_system.get_price(item_id, weapon_controller, damageable)
+	var team_name := "CT" if match_state.team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "T"
+	var team_allowed: bool = match_state.team in item.get("teams", [])
+	var can_buy := buy_system.can_purchase(item_id, match_state.team, match_state, weapon_controller, damageable, grenade_controller)
+	var state_text := "Доступно для покупки" if can_buy else "Сейчас купить нельзя"
+	if not team_allowed:
+		state_text = "Недоступно для команды " + team_name
+	elif not buy_system.in_buy_zone:
+		state_text = "Требуется зона закупки"
+	elif match_state.get_buy_time_remaining() <= 0.0:
+		state_text = "Время закупки закончилось"
+	elif not match_state.can_afford(buy_system.get_price(item_id, weapon_controller, damageable)):
+		state_text = "Недостаточно денег"
+	item_info_description.text = state_text
 
 
 func _purchase(item_id: String) -> void:
@@ -924,6 +1079,26 @@ func _purchase(item_id: String) -> void:
 	else:
 		status_label.text = "Покупка недоступна: проверьте деньги, команду, зону и время."
 	_refresh_items()
+
+
+func _run_autobuy() -> void:
+	var purchased := buy_system.autobuy(match_state.team, match_state, weapon_controller, damageable, grenade_controller)
+	if purchased.is_empty():
+		status_label.text = "Автозакупка не выполнена: нет доступных покупок."
+	else:
+		status_label.text = "Автозакупка: " + ", ".join(purchased)
+		_play_item_purchase_sound(purchased[purchased.size() - 1])
+	_update_buy_status()
+
+
+func _run_rebuy() -> void:
+	var purchased := buy_system.rebuy(match_state.team, match_state, weapon_controller, damageable, grenade_controller)
+	if purchased.is_empty():
+		status_label.text = "Повторная закупка недоступна."
+	else:
+		status_label.text = "Повторная закупка: " + ", ".join(purchased)
+		_play_item_purchase_sound(purchased[purchased.size() - 1])
+	_update_buy_status()
 
 
 func get_item_purchase_sound_path(item_id: String, team_value: int) -> String:
