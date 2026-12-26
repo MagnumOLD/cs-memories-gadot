@@ -201,6 +201,42 @@ func _run_audit() -> void:
 				_fail("Model selection changed the team or starting weapon incorrectly.")
 				return
 
+	# Complete a real menu-started round through T planting C4 and CT defusing it.
+	var bomb := game.get("bomb_controller") as CS16BombController
+	var buy_system := game.get("buy_system") as CS16BuySystem
+	var movement_state: Variant = player.get("state")
+	var site_b := map_instance.get_node_or_null("func_bomb_target_16/Volume") as Area3D
+	if bomb == null or buy_system == null or movement_state == null or site_b == null:
+		_fail("Full match round is missing its C4, buy system, movement state or original B bombsite.")
+		return
+	if match_state.team != MATCH_STATE_SCRIPT.Team.TERRORISTS or not bomb.has_bomb or not bomb.toggle_selection():
+		_fail("T round did not retain the assigned C4 after player model selection.")
+		return
+	player.global_position = site_b.global_position
+	site_b.body_entered.emit(player)
+	movement_state.on_floor = true
+	if bomb.current_bomb_site != "B" or not bomb.begin_plant():
+		_fail("T player could not begin planting C4 at the original B bombsite.")
+		return
+	bomb._complete_plant()
+	if bomb.bomb_state != CS16BombController.BombState.PLANTED:
+		_fail("T player did not complete C4 planting during the live match.")
+		return
+	var planted_position: Vector3 = bomb.planted_position
+	buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
+	buy_menu.call("_select_model", "urban")
+	await process_frame
+	player.global_position = planted_position
+	buy_system.defuse_kit_owned = true
+	if match_state.team != MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS or not bomb.try_interact():
+		_fail("CT player could not begin defusing the planted C4.")
+		return
+	bomb._defuse_started_at_msec = Time.get_ticks_msec() - int(CS16BombController.DEFUSE_WITH_KIT_SECONDS * 1000.0)
+	bomb._process(0.0)
+	if bomb.bomb_state != CS16BombController.BombState.DEFUSED or match_state.round_active or match_state.round_winner != MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS:
+		_fail("Successful CT defuse did not complete the live match round.")
+		return
+
 	# The spectator option must leave the player hidden and hand camera control to the observer camera.
 	buy_menu.show_team_selection()
 	buy_menu.call("_select_spectator")
