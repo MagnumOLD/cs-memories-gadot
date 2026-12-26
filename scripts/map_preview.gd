@@ -920,7 +920,7 @@ func _create_world_environment() -> void:
 	environment.sky = CS16_SKYBOX_SCRIPT.create_sky(1.0)
 	environment.background_energy_multiplier = 1.0
 	if environment.sky == null:
-		push_error("CS16 skybox could not be created from the Clouds over Gray cubemap.")
+		push_error("CS16 native procedural desert sky could not be created.")
 		environment.background_mode = Environment.BG_COLOR
 		environment.background_color = Color(0.18, 0.22, 0.27, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
