@@ -2,16 +2,34 @@ extends Node
 class_name CS16BuySystem
 ## Purchase rules for the implemented CS16 armory and equipment.
 
-const CATEGORY_ITEM_ORDER := {
-	"pistols": ["usp", "glock18", "p228", "deagle", "fiveseven", "elite"],
-	"shotguns": ["m3", "xm1014"],
-	"smgs": ["mac10", "tmp", "mp5", "ump45", "p90"],
-	"rifles": ["ak47", "m4a1", "sg552", "aug", "galil", "famas", "scout", "awp", "g3sg1", "sg550"],
-	"machine_guns": ["m249"],
-	"primary_ammo": ["primary_ammo"],
-	"secondary_ammo": ["secondary_ammo"],
-	"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "defuser"],
+const CATEGORY_ITEM_ORDER_BY_TEAM := {
+	1: {
+		"pistols": ["glock18", "p228", "deagle", "elite"],
+		"shotguns": ["m3", "xm1014"],
+		"smgs": ["mac10", "mp5", "ump45", "p90"],
+		"rifles": ["galil", "ak47", "scout", "sg552", "awp", "g3sg1"],
+		"machine_guns": ["m249"],
+		"primary_ammo": ["primary_ammo"],
+		"secondary_ammo": ["secondary_ammo"],
+		"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade"],
+	},
+	2: {
+		"pistols": ["glock18", "usp", "p228", "deagle", "fiveseven"],
+		"shotguns": ["m3", "xm1014"],
+		"smgs": ["tmp", "mp5", "ump45", "p90"],
+		"rifles": ["famas", "scout", "m4a1", "aug", "sg550", "awp"],
+		"machine_guns": ["m249"],
+		"primary_ammo": ["primary_ammo"],
+		"secondary_ammo": ["secondary_ammo"],
+		"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "defuser"],
+	},
 }
+const AUTOBUY_ITEM_MAP := {
+	"m4a1": "m4a1", "ak47": "ak47", "famas": "famas", "galil": "galil", "p90": "p90", "mp5": "mp5",
+	"primammo": "primary_ammo", "secammo": "secondary_ammo", "defuser": "defuser",
+	"vesthelm": "vesthelm", "vest": "kevlar",
+}
+const REBUY_ORDER := ["primaryweapon", "primaryammo", "defuser", "armor", "hegrenade", "flashbang", "smokegrenade", "secondaryweapon", "secondaryammo", "nightvision"]
 
 const ITEMS := {
 	"p228": {"name": "P228", "price": 600, "category": "pistols", "teams": [1, 2], "kind": "weapon"},
@@ -51,6 +69,7 @@ const ITEMS := {
 var defuse_kit_owned := false
 var in_buy_zone := false
 var buy_zone_team := 0
+var _rebuy_snapshot: Dictionary = {}
 
 
 func set_buy_zone(team_value: int, inside: bool) -> void:
@@ -133,7 +152,10 @@ func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 			succeeded = grenade_controller.add_grenade(item_id)
 	if not succeeded:
 		return false
-	return match_state.spend_money(purchase_price)
+	if not match_state.spend_money(purchase_price):
+		return false
+	_capture_rebuy_snapshot(weapon_controller, damageable, grenade_controller)
+	return true
 
 func reset_for_new_round() -> void:
 	defuse_kit_owned = false
@@ -142,7 +164,8 @@ func reset_for_new_round() -> void:
 
 func get_items_for_category(category: String, team_value: int) -> Array[String]:
 	var result: Array[String] = []
-	var ordered_items: Array = CATEGORY_ITEM_ORDER.get(category, [])
+	var team_order: Dictionary = CATEGORY_ITEM_ORDER_BY_TEAM.get(team_value, {})
+	var ordered_items: Array = team_order.get(category, [])
 	for item_id in ordered_items:
 		var item: Dictionary = ITEMS.get(item_id, {})
 		if not item.is_empty() and str(item.category) == category and team_value in item.teams:
@@ -152,3 +175,116 @@ func get_items_for_category(category: String, team_value: int) -> Array[String]:
 
 func get_item(item_id: String) -> Dictionary:
 	return ITEMS.get(item_id, {}).duplicate(true)
+
+func has_rebuy_snapshot() -> bool:
+	return not _rebuy_snapshot.is_empty()
+
+
+func autobuy(team_value: int, match_state: CS16MatchState,
+		weapon_controller: CS16WeaponController, damageable: CS16Damageable,
+		grenade_controller = null) -> Array[String]:
+	var purchased: Array[String] = []
+	var has_primary := _owned_slot_weapon(weapon_controller, CS16WeaponController.PRIMARY_WEAPONS) != ""
+	for alias in _read_buy_config("res://data/cs16_original_ui/autobuy.txt"):
+		var item_id: String = str(AUTOBUY_ITEM_MAP.get(alias, ""))
+		if item_id.is_empty():
+			continue
+		if item_id in CS16WeaponController.PRIMARY_WEAPONS:
+			if has_primary:
+				continue
+			if purchase(item_id, team_value, match_state, weapon_controller, damageable, grenade_controller):
+				purchased.append(item_id)
+				has_primary = true
+		elif purchase(item_id, team_value, match_state, weapon_controller, damageable, grenade_controller):
+			purchased.append(item_id)
+	return purchased
+
+
+func rebuy(team_value: int, match_state: CS16MatchState,
+		weapon_controller: CS16WeaponController, damageable: CS16Damageable,
+		grenade_controller = null) -> Array[String]:
+	var purchased: Array[String] = []
+	if _rebuy_snapshot.is_empty():
+		return purchased
+	var snapshot := _rebuy_snapshot.duplicate(true)
+	for category in REBUY_ORDER:
+		match category:
+			"primaryweapon":
+				var primary: String = str(snapshot.get("primary_weapon", ""))
+				if not primary.is_empty() and not weapon_controller.owned_weapons.has(primary):
+					if purchase(primary, team_value, match_state, weapon_controller, damageable, grenade_controller):
+						purchased.append(primary)
+			"primaryammo":
+				var primary_weapon: String = str(snapshot.get("primary_weapon", ""))
+				if not primary_weapon.is_empty() and int(weapon_controller.reserve.get(primary_weapon, 0)) < int(snapshot.get("primary_reserve", 0)):
+					if purchase("primary_ammo", team_value, match_state, weapon_controller, damageable, grenade_controller):
+						purchased.append("primary_ammo")
+			"defuser":
+				if bool(snapshot.get("defuser", false)) and not defuse_kit_owned:
+					if purchase("defuser", team_value, match_state, weapon_controller, damageable, grenade_controller):
+						purchased.append("defuser")
+			"armor":
+				var armor_item: String = str(snapshot.get("armor", ""))
+				if armor_item == "vesthelm" and not damageable.has_helmet:
+					if purchase("vesthelm", team_value, match_state, weapon_controller, damageable, grenade_controller):
+						purchased.append("vesthelm")
+				elif armor_item == "kevlar" and damageable.armor < 100.0:
+					if purchase("kevlar", team_value, match_state, weapon_controller, damageable, grenade_controller):
+						purchased.append("kevlar")
+			"hegrenade", "flashbang", "smokegrenade":
+				if grenade_controller != null:
+					var target_count := int(snapshot.get("grenades", {}).get(category, 0))
+					while grenade_controller.get_grenade_count(category) < target_count:
+						if not purchase(category, team_value, match_state, weapon_controller, damageable, grenade_controller):
+							break
+						purchased.append(category)
+			"secondaryweapon":
+				var secondary: String = str(snapshot.get("secondary_weapon", ""))
+				if not secondary.is_empty() and not weapon_controller.owned_weapons.has(secondary):
+					if purchase(secondary, team_value, match_state, weapon_controller, damageable, grenade_controller):
+						purchased.append(secondary)
+			"secondaryammo":
+				var secondary_weapon: String = str(snapshot.get("secondary_weapon", ""))
+				if not secondary_weapon.is_empty() and int(weapon_controller.reserve.get(secondary_weapon, 0)) < int(snapshot.get("secondary_reserve", 0)):
+					if purchase("secondary_ammo", team_value, match_state, weapon_controller, damageable, grenade_controller):
+						purchased.append("secondary_ammo")
+			# NightVision is intentionally skipped until that equipment exists in the project.
+	return purchased
+
+
+func _capture_rebuy_snapshot(weapon_controller: CS16WeaponController,
+		damageable: CS16Damageable, grenade_controller = null) -> void:
+	var primary := _owned_slot_weapon(weapon_controller, CS16WeaponController.PRIMARY_WEAPONS)
+	var secondary := _owned_slot_weapon(weapon_controller, CS16WeaponController.PISTOL_WEAPONS)
+	var grenade_counts := {}
+	for grenade_id in ["hegrenade", "flashbang", "smokegrenade"]:
+		grenade_counts[grenade_id] = grenade_controller.get_grenade_count(grenade_id) if grenade_controller != null else 0
+	var armor_item := "vesthelm" if damageable.has_helmet else "kevlar" if damageable.armor > 0.0 else ""
+	_rebuy_snapshot = {
+		"primary_weapon": primary,
+		"primary_reserve": int(weapon_controller.reserve.get(primary, 0)),
+		"secondary_weapon": secondary,
+		"secondary_reserve": int(weapon_controller.reserve.get(secondary, 0)),
+		"defuser": defuse_kit_owned,
+		"armor": armor_item,
+		"grenades": grenade_counts,
+	}
+
+
+func _owned_slot_weapon(weapon_controller: CS16WeaponController, slot_weapons: Array[String]) -> String:
+	for weapon_name in weapon_controller.owned_weapons:
+		if weapon_name in slot_weapons:
+			return weapon_name
+	return ""
+
+
+func _read_buy_config(path: String) -> Array[String]:
+	var result: Array[String] = []
+	if not FileAccess.file_exists(path):
+		return result
+	for raw_line in FileAccess.get_file_as_string(path).split("\n"):
+		var line := str(raw_line).strip_edges().to_lower()
+		if line.is_empty() or line.begins_with("//") or line.begins_with("#"):
+			continue
+		result.append(line)
+	return result
