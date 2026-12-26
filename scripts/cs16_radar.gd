@@ -4,6 +4,7 @@ class_name CS16Radar
 
 const MAP_VISUAL_LAYER := 2
 const RADAR_PIXELS := 180
+const RADAR_FILTER_SHADER := preload("res://shaders/cs16_radar_filter.gdshader")
 
 var map_root: Node3D
 var player: Node3D
@@ -72,6 +73,9 @@ func _build_layout() -> void:
 	viewport_container.set_anchors_preset(Control.PRESET_FULL_RECT)
 	viewport_container.stretch = true
 	viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var radar_material := ShaderMaterial.new()
+	radar_material.shader = RADAR_FILTER_SHADER
+	viewport_container.material = radar_material
 	content.add_child(viewport_container)
 
 	_subviewport = SubViewport.new()
