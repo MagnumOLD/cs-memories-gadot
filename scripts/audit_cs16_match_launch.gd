@@ -108,17 +108,16 @@ func _run_audit() -> void:
 	menu._on_mouse_sensitivity_changed(0.004)
 	menu._on_invert_mouse_toggled(false)
 	menu._on_mouse_filter_toggled(false)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var mouse_motion := InputEventMouseMotion.new()
 	mouse_motion.relative = Vector2(10.0, 10.0)
-	game.call("_unhandled_input", mouse_motion)
+	game.call("_process_mouse_motion", mouse_motion.relative)
 	if absf(player.rotation.y - (original_yaw - 0.04)) > 0.0001 or absf(player.pitch - (original_pitch - 0.04)) > 0.0001:
 		_fail("Mouse sensitivity setting did not change first-person yaw and pitch by the expected amount.")
 		return
 	player.rotation.y = original_yaw
 	player.pitch = original_pitch
 	menu._on_invert_mouse_toggled(true)
-	game.call("_unhandled_input", mouse_motion)
+	game.call("_process_mouse_motion", mouse_motion.relative)
 	if absf(player.pitch - (original_pitch + 0.04)) > 0.0001:
 		_fail("Invert mouse setting did not reverse vertical look in the live game.")
 		return
@@ -127,7 +126,7 @@ func _run_audit() -> void:
 	menu._on_invert_mouse_toggled(false)
 	menu._on_mouse_filter_toggled(true)
 	game.set("_filtered_mouse_motion", Vector2.ZERO)
-	game.call("_unhandled_input", mouse_motion)
+	game.call("_process_mouse_motion", mouse_motion.relative)
 	if absf(player.rotation.y - (original_yaw - 0.02)) > 0.0001 or absf(player.pitch - (original_pitch - 0.02)) > 0.0001:
 		_fail("Mouse filter setting did not smooth first-person look input.")
 		return
@@ -136,7 +135,6 @@ func _run_audit() -> void:
 	menu._on_mouse_sensitivity_changed(original_sensitivity)
 	menu._on_invert_mouse_toggled(original_invert)
 	menu._on_mouse_filter_toggled(original_filter)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	# Pause menu must reopen team selection and resume the tree before accepting a new team.
 	menu.toggle_pause()
