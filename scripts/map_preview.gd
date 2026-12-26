@@ -916,23 +916,3 @@ func _create_world_environment() -> void:
 	world_environment.name = "WorldEnvironment"
 	world_environment.environment = environment
 	add_child(world_environment)
-func _create_world_environment() -> void:
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.45
-
-	var sky := Sky.new()
-	var sky_material := _create_cs16_sky_material()
-	if sky_material == null:
-		environment.background_mode = Environment.BG_COLOR
-		environment.background_color = Color(0.18, 0.22, 0.27, 1.0)
-	else:
-		sky.sky_material = sky_material
-		environment.sky = sky
-	environment.background_energy_multiplier = 1.0
-
-	var world_environment := WorldEnvironment.new()
-	world_environment.name = "WorldEnvironment"
-	world_environment.environment = environment
-	add_child(world_environment)
