@@ -904,6 +904,47 @@ func _goldsrc_spawn_to_godot_feet(origin: Vector3) -> Vector3:
 	return Vector3(-origin.x, origin.z + PLAYER_HULL_MIN_Z_GOLDSRC, origin.y) * CS16_CONFIG.UNIT_SCALE
 
 
+func _create_cs16_sky_material() -> ShaderMaterial:
+	const SKYBOX_ARCHIVE := "res://assets/skybox/desert_sky_faces.zip"
+	# GoldSrc face names mapped to Godot Cubemap order: +X, -X, +Y, -Y, +Z, -Z.
+	# Keep the original six faces; only the container format is changed for Godot loading.
+	const FACE_FILES := ["deslf.jpg", "desrt.jpg", "desup.jpg", "desdn.jpg", "desbk.jpg", "desft.jpg"]
+	var archive := ZIPReader.new()
+	var open_error := archive.open(SKYBOX_ARCHIVE)
+	if open_error != OK:
+		push_error("CS 1.6 skybox archive could not be opened: %s" % SKYBOX_ARCHIVE)
+		return null
+
+	var images: Array[Image] = []
+	for face_file in FACE_FILES:
+		var image := Image.new()
+		var image_error := image.load_jpg_from_buffer(archive.read_file(face_file))
+		if image_error != OK:
+			archive.close()
+			push_error("CS 1.6 skybox face could not be loaded: %s" % face_file)
+			return null
+		images.append(image)
+	archive.close()
+
+	var cubemap := Cubemap.new()
+	var cubemap_error := cubemap.create_from_images(images)
+	if cubemap_error != OK:
+		push_error("Godot failed to create the CS 1.6 skybox cubemap.")
+		return null
+
+	var material := ShaderMaterial.new()
+	var shader := Shader.new()
+	shader.code = """shader_type sky;
+uniform samplerCube skybox_texture : filter_linear, source_color;
+void sky() {
+	COLOR = texture(skybox_texture, EYEDIR).rgb;
+}
+"""
+	material.shader = shader
+	material.set_shader_parameter("skybox_texture", cubemap)
+	return material
+
+
 func _create_world_environment() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
@@ -911,22 +952,13 @@ func _create_world_environment() -> void:
 	environment.ambient_light_energy = 0.45
 
 	var sky := Sky.new()
-	# Use the lightweight built-in procedural sky as a reliable visible baseline.
-	# The custom cloud/sky treatment can replace this later without changing map geometry.
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.20, 0.34, 0.54)
-	sky_material.sky_horizon_color = Color(0.62, 0.70, 0.78)
-	sky_material.sky_curve = 0.18
-	sky_material.sky_energy_multiplier = 1.0
-	sky_material.ground_bottom_color = Color(0.16, 0.15, 0.13)
-	sky_material.ground_horizon_color = Color(0.46, 0.43, 0.38)
-	sky_material.ground_curve = 0.08
-	sky_material.ground_energy_multiplier = 1.0
-	sky_material.sun_angle_max = 8.0
-	sky_material.sun_curve = 0.12
-	sky_material.use_debanding = true
-	sky.sky_material = sky_material
-	environment.sky = sky
+	var sky_material := _create_cs16_sky_material()
+	if sky_material == null:
+		environment.background_mode = Environment.BG_COLOR
+		environment.background_color = Color(0.18, 0.22, 0.27, 1.0)
+	else:
+		sky.sky_material = sky_material
+		environment.sky = sky
 	environment.background_energy_multiplier = 1.0
 
 	var world_environment := WorldEnvironment.new()
