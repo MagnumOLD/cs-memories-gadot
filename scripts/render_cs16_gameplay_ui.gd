@@ -53,13 +53,7 @@ func _render() -> void:
 	if match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS:
 		_fail("Could not start the CT match for gameplay UI capture.")
 		return
-	if not match_state.round_active and not match_state.start_round():
-		_fail("Could not start a live round for gameplay HUD capture.")
-		return
-	for _frame in range(3):
-		await process_frame
-	# Run the same HUD refresh callback used by the live CanvasLayer before taking a deterministic capture.
-	buy_menu.call("_process", 0.016)
+
 	var radar := buy_menu.get("radar") as CS16Radar
 	if radar == null or not radar.visible:
 		_fail("The live CT HUD did not show the de_dust2 radar.")
@@ -171,6 +165,14 @@ func _render() -> void:
 	if radar.bomb_marker.visible:
 		_fail("The C4 marker remained visible after the bomb state returned to NONE.")
 		return
+	# Start the round only after temporary radar test actors have been removed, so they cannot trigger elimination.
+	if not match_state.round_active and not match_state.start_round():
+		_fail("Could not start a live round for gameplay HUD capture.")
+		return
+	for _frame in range(3):
+		await process_frame
+	# Run the same HUD refresh callback used by the live CanvasLayer before taking a deterministic capture.
+	buy_menu.call("_process", 0.016)
 	var timer_panel := buy_menu.get("hud_top_panel") as Control
 	var timer_digits := buy_menu.find_child("HUDTimerDigits", true, false) as HBoxContainer
 	if not match_state.round_active or timer_panel == null or not timer_panel.visible or timer_digits == null or timer_digits.get_child_count() == 0:
