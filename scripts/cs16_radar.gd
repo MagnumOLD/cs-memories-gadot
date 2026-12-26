@@ -4,7 +4,7 @@ class_name CS16Radar
 
 const MAP_VISUAL_LAYER := 2
 const RADAR_PIXELS := 128
-const RADAR_CONTENT_PIXELS := RADAR_PIXELS - 2
+const RADAR_CONTENT_PIXELS := RADAR_PIXELS
 const RADAR_FILTER_SHADER := preload("res://shaders/cs16_radar_filter.gdshader")
 
 var map_root: Node3D
