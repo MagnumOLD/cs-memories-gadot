@@ -175,7 +175,6 @@ func _run_audit() -> void:
 
 	# Exercise every original CT and T model through the actual model-selection buttons.
 	var model_list := buy_menu.get("model_list") as VBoxContainer
-	var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
 	var model_sets := [
 		{"team": MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS, "models": ["urban", "gsg9", "sas", "gign"]},
 		{"team": MATCH_STATE_SCRIPT.Team.TERRORISTS, "models": ["terror", "leet", "arctic", "guerilla"]},
