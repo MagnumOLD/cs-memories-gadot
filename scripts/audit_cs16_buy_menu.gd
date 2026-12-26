@@ -155,11 +155,13 @@ func _run_audit() -> void:
 		_fail("Escape must close in-match team selection without changing the current team.")
 		return
 	menu.call("show_buy_menu")
-	if crosshair.visible or (menu.get("hud_health_label") as Label).visible:
+	var hud_left := menu.get("hud_left_panel") as Control
+	var hud_right := menu.get("hud_right_panel") as Control
+	if crosshair.visible or hud_left.visible or hud_right.visible:
 		_fail("Crosshair and HUD must be hidden while the buy menu is open.")
 		return
 	menu.call("hide_menu")
-	if not crosshair.visible or not (menu.get("hud_health_label") as Label).visible:
+	if not crosshair.visible or not hud_left.visible or not hud_right.visible:
 		_fail("Crosshair and HUD must return after closing the buy menu.")
 		return
 	await physics_frame
@@ -301,6 +303,12 @@ func _run_audit() -> void:
 		_fail("The gameplay HUD did not apply the selected crosshair color, opacity and size.")
 		return
 	menu.call("set_crosshair_settings", Color(0.0, 1.0, 0.0), 1.0, true)
+	var hud_health_icon := menu.find_child("HUDHealthIcon", true, false) as TextureRect
+	var hud_health_digits := menu.find_child("HUDHealthDigits", true, false) as HBoxContainer
+	var hud_timer_icon := menu.find_child("HUDTimerIcon", true, false) as TextureRect
+	if hud_health_icon == null or hud_health_digits == null or hud_timer_icon == null or hud_health_digits.get_child_count() != 3:
+		_fail("Original CS16 sprite-based health and timer HUD elements were not created.")
+		return
 	var radar_viewport := radar.get("_subviewport") as SubViewport
 	var radar_camera := radar.get("_camera") as Camera3D
 	var radar_texture := radar.find_child("RadarMapTexture", true, false) as TextureRect
@@ -319,7 +327,7 @@ func _run_audit() -> void:
 		return
 	var radar_top_left := radar.call("_world_to_radar", Vector3(radar.map_bounds.position.x, 0.0, radar.map_bounds.position.z)) as Vector2
 	var radar_bottom_right := radar.call("_world_to_radar", Vector3(radar.map_bounds.position.x + radar.map_bounds.size.x, 0.0, radar.map_bounds.position.z + radar.map_bounds.size.z)) as Vector2
-	if radar_top_left.distance_to(Vector2.ZERO) > 0.01 or radar_bottom_right.distance_to(Vector2(180.0, 180.0)) > 0.01:
+	if radar_top_left.distance_to(Vector2.ZERO) > 0.01 or radar_bottom_right.distance_to(Vector2(CS16Radar.RADAR_PIXELS, CS16Radar.RADAR_PIXELS)) > 0.01:
 		_fail("Radar player/C4 marker coordinates do not match the top-down map orientation.")
 		return
 	var scoreboard := menu.get("scoreboard") as CS16Scoreboard

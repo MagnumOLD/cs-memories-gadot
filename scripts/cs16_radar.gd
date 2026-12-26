@@ -3,7 +3,7 @@ class_name CS16Radar
 ## One-time top-down capture of de_dust2 with live player and C4 state markers.
 
 const MAP_VISUAL_LAYER := 2
-const RADAR_PIXELS := 180
+const RADAR_PIXELS := 128
 const RADAR_FILTER_SHADER := preload("res://shaders/cs16_radar_filter.gdshader")
 
 var map_root: Node3D
@@ -23,8 +23,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	offset_left = 14.0
 	offset_top = 14.0
-	offset_right = 204.0
-	offset_bottom = 204.0
+	offset_right = 142.0
+	offset_bottom = 142.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_layout()
 

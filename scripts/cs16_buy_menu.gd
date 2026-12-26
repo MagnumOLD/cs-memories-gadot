@@ -4,6 +4,9 @@ class_name CS16BuyMenu
 
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
 const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
+const HUD_ATLAS_7 := preload("res://sprites/original_hud/640hud7.png")
+const HUD_NUMBER_X: Array[int] = [0, 23, 47, 70, 95, 119, 144, 169, 192, 216]
+const HUD_TINT := Color(1.0, 0.82, 0.32, 1.0)
 const CATEGORY_KEYS: Array[String] = ["pistols", "shotguns", "smgs", "rifles", "machine_guns", "primary_ammo", "secondary_ammo", "equipment"]
 const CATEGORY_LABELS := {
 	"pistols": "Пистолеты",
@@ -63,9 +66,15 @@ var hud_weapon_label: Label
 var hud_ammo_label: Label
 var hud_round_label: Label
 var hud_objective_label: Label
-var hud_left_panel: PanelContainer
-var hud_right_panel: PanelContainer
-var hud_top_panel: PanelContainer
+var hud_left_panel: Control
+var hud_right_panel: Control
+var hud_top_panel: Control
+var hud_health_digits: HBoxContainer
+var hud_armor_digits: HBoxContainer
+var hud_money_digits: HBoxContainer
+var hud_ammo_magazine_digits: HBoxContainer
+var hud_ammo_reserve_digits: HBoxContainer
+var hud_timer_digits: HBoxContainer
 var fps_label: Label
 var scoreboard: CS16Scoreboard
 var radar: CS16Radar
@@ -385,67 +394,166 @@ func _build_ui() -> void:
 
 
 func _build_classic_hud(parent: Control) -> void:
-	hud_left_panel = _make_hud_panel("ClassicHUDLeft")
+	# Original CS 1.6 HUD is sprite-based and has no framed panels.
+	hud_left_panel = HBoxContainer.new()
+	hud_left_panel.name = "ClassicHUDLeft"
 	hud_left_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	hud_left_panel.offset_left = 14.0
-	hud_left_panel.offset_top = -76.0
-	hud_left_panel.offset_right = 338.0
-	hud_left_panel.offset_bottom = -14.0
+	hud_left_panel.offset_top = -36.0
+	hud_left_panel.offset_right = 410.0
+	hud_left_panel.offset_bottom = -8.0
+	hud_left_panel.add_theme_constant_override("separation", 14)
+	hud_left_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(hud_left_panel)
-	var left_box := VBoxContainer.new()
-	left_box.add_theme_constant_override("separation", 3)
-	hud_left_panel.add_child(left_box)
-	var vitals := HBoxContainer.new()
-	vitals.add_theme_constant_override("separation", 18)
-	left_box.add_child(vitals)
-	hud_health_label = _make_hud_label("HEALTH  100", Color(0.82, 0.88, 0.72), 16)
-	hud_health_label.name = "HUDHealth"
-	vitals.add_child(hud_health_label)
-	hud_armor_label = _make_hud_label("ARMOR  0", Color(0.72, 0.82, 0.92), 16)
-	hud_armor_label.name = "HUDArmor"
-	vitals.add_child(hud_armor_label)
-	hud_money_label = _make_hud_label("$16000", Color(0.92, 0.78, 0.48), 15)
-	hud_money_label.name = "HUDMoney"
-	left_box.add_child(hud_money_label)
 
-	hud_right_panel = _make_hud_panel("ClassicHUDRight")
+	var health_group := HBoxContainer.new()
+	health_group.name = "HUDHealthGroup"
+	health_group.add_theme_constant_override("separation", 2)
+	health_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_left_panel.add_child(health_group)
+	health_group.add_child(_make_hud_sprite("HUDHealthIcon", Rect2(48, 25, 24, 24)))
+	hud_health_digits = _make_hud_digits("HUDHealthDigits")
+	health_group.add_child(hud_health_digits)
+
+	var armor_group := HBoxContainer.new()
+	armor_group.name = "HUDArmorGroup"
+	armor_group.add_theme_constant_override("separation", 2)
+	armor_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_left_panel.add_child(armor_group)
+	armor_group.add_child(_make_hud_sprite("HUDArmorIcon", Rect2(0, 25, 24, 24)))
+	hud_armor_digits = _make_hud_digits("HUDArmorDigits")
+	armor_group.add_child(hud_armor_digits)
+
+	var money_group := HBoxContainer.new()
+	money_group.name = "HUDMoneyGroup"
+	money_group.add_theme_constant_override("separation", 1)
+	money_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_left_panel.add_child(money_group)
+	money_group.add_child(_make_hud_sprite("HUDMoneyIcon", Rect2(192, 25, 18, 25)))
+	hud_money_digits = _make_hud_digits("HUDMoneyDigits")
+	money_group.add_child(hud_money_digits)
+
+	hud_right_panel = HBoxContainer.new()
+	hud_right_panel.name = "ClassicHUDRight"
 	hud_right_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	hud_right_panel.offset_left = -330.0
-	hud_right_panel.offset_top = -76.0
+	hud_right_panel.offset_left = -170.0
+	hud_right_panel.offset_top = -36.0
 	hud_right_panel.offset_right = -14.0
-	hud_right_panel.offset_bottom = -14.0
+	hud_right_panel.offset_bottom = -8.0
+	hud_right_panel.add_theme_constant_override("separation", 5)
+	hud_right_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(hud_right_panel)
-	var right_box := VBoxContainer.new()
-	right_box.add_theme_constant_override("separation", 3)
-	hud_right_panel.add_child(right_box)
-	hud_weapon_label = _make_hud_label("USP", Color(0.90, 0.86, 0.72), 15)
-	hud_weapon_label.name = "HUDWeapon"
-	hud_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right_box.add_child(hud_weapon_label)
-	hud_ammo_label = _make_hud_label("12 / 24", Color(0.96, 0.84, 0.55), 20)
-	hud_ammo_label.name = "HUDAmmo"
-	hud_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right_box.add_child(hud_ammo_label)
+	hud_ammo_magazine_digits = _make_hud_digits("HUDAmmoMagazineDigits")
+	hud_right_panel.add_child(hud_ammo_magazine_digits)
+	var ammo_separator := _make_hud_label("|", HUD_TINT, 17)
+	ammo_separator.name = "HUDAmmoSeparator"
+	ammo_separator.custom_minimum_size = Vector2(8, 25)
+	ammo_separator.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hud_right_panel.add_child(ammo_separator)
+	hud_ammo_reserve_digits = _make_hud_digits("HUDAmmoReserveDigits")
+	hud_right_panel.add_child(hud_ammo_reserve_digits)
 
-	hud_top_panel = _make_hud_panel("ClassicHUDRound")
+	hud_top_panel = VBoxContainer.new()
+	hud_top_panel.name = "ClassicHUDTimer"
 	hud_top_panel.anchor_left = 0.5
 	hud_top_panel.anchor_right = 0.5
-	hud_top_panel.offset_left = -190.0
-	hud_top_panel.offset_top = 12.0
-	hud_top_panel.offset_right = 190.0
-	hud_top_panel.offset_bottom = 68.0
+	hud_top_panel.offset_left = -100.0
+	hud_top_panel.offset_top = -56.0
+	hud_top_panel.offset_right = 100.0
+	hud_top_panel.offset_bottom = -8.0
+	hud_top_panel.add_theme_constant_override("separation", 0)
+	hud_top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(hud_top_panel)
-	var top_box := VBoxContainer.new()
-	top_box.add_theme_constant_override("separation", 2)
-	hud_top_panel.add_child(top_box)
-	hud_round_label = _make_hud_label("ROUND 1  ·  115 SEC", Color(0.92, 0.88, 0.75), 15)
+	var timer_row := HBoxContainer.new()
+	timer_row.name = "HUDTimerRow"
+	timer_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	timer_row.add_theme_constant_override("separation", 2)
+	timer_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_top_panel.add_child(timer_row)
+	timer_row.add_child(_make_hud_sprite("HUDTimerIcon", Rect2(144, 72, 24, 24)))
+	hud_timer_digits = _make_hud_digits("HUDTimerDigits")
+	timer_row.add_child(hud_timer_digits)
+
+	hud_round_label = _make_hud_label("", HUD_TINT, 12)
 	hud_round_label.name = "HUDRound"
 	hud_round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	top_box.add_child(hud_round_label)
-	hud_objective_label = _make_hud_label("", Color(0.98, 0.78, 0.38), 13)
+	hud_round_label.visible = false
+	hud_top_panel.add_child(hud_round_label)
+	hud_objective_label = _make_hud_label("", HUD_TINT, 11)
 	hud_objective_label.name = "HUDObjective"
 	hud_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	top_box.add_child(hud_objective_label)
+	hud_objective_label.visible = false
+	hud_top_panel.add_child(hud_objective_label)
+
+	# Keep machine-readable values for gameplay diagnostics without drawing text labels.
+	hud_health_label = _make_hud_label("HEALTH 100", HUD_TINT, 1)
+	hud_health_label.name = "HUDHealthState"
+	hud_armor_label = _make_hud_label("ARMOR 0", HUD_TINT, 1)
+	hud_armor_label.name = "HUDArmorState"
+	hud_money_label = _make_hud_label("$16000", HUD_TINT, 1)
+	hud_money_label.name = "HUDMoneyState"
+	hud_weapon_label = _make_hud_label("USP", HUD_TINT, 1)
+	hud_weapon_label.name = "HUDWeaponState"
+	hud_ammo_label = _make_hud_label("12/24", HUD_TINT, 1)
+	hud_ammo_label.name = "HUDAmmoState"
+	for state_label in [hud_health_label, hud_armor_label, hud_money_label, hud_weapon_label, hud_ammo_label]:
+		state_label.visible = false
+		parent.add_child(state_label)
+
+
+func _make_hud_sprite(sprite_name: String, region: Rect2) -> TextureRect:
+	var atlas_texture := AtlasTexture.new()
+	atlas_texture.atlas = HUD_ATLAS_7
+	atlas_texture.region = region
+	var sprite := TextureRect.new()
+	sprite.name = sprite_name
+	sprite.texture = atlas_texture
+	sprite.custom_minimum_size = region.size
+	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sprite.modulate = HUD_TINT
+	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return sprite
+
+
+func _make_hud_digits(container_name: String) -> HBoxContainer:
+	var digits := HBoxContainer.new()
+	digits.name = container_name
+	digits.add_theme_constant_override("separation", 0)
+	digits.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return digits
+
+
+func _set_hud_digits(container: HBoxContainer, value: String, tint: Color = HUD_TINT) -> void:
+	if container == null or str(container.get_meta("last_value", "")) == value:
+		return
+	container.set_meta("last_value", value)
+	for child in container.get_children():
+		child.queue_free()
+	for character in value:
+		if character >= "0" and character <= "9":
+			var digit_index := int(character)
+			var atlas_texture := AtlasTexture.new()
+			atlas_texture.atlas = HUD_ATLAS_7
+			atlas_texture.region = Rect2(HUD_NUMBER_X[digit_index], 0, 20, 25)
+			var digit := TextureRect.new()
+			digit.texture = atlas_texture
+			digit.custom_minimum_size = Vector2(20, 25)
+			digit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			digit.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			digit.modulate = tint
+			digit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			container.add_child(digit)
+		else:
+			var separator := Label.new()
+			separator.text = character
+			separator.custom_minimum_size = Vector2(9, 25)
+			separator.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			separator.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			separator.add_theme_font_size_override("font_size", 17)
+			separator.add_theme_color_override("font_color", tint)
+			separator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			container.add_child(separator)
 
 
 func _make_hud_panel(panel_name: String) -> PanelContainer:
@@ -509,9 +617,10 @@ func set_gameplay_overlay_visible(enabled: bool) -> void:
 		hud_right_panel.visible = enabled and playable_team
 	if hud_top_panel != null:
 		hud_top_panel.visible = enabled and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE
-	for hud_control in [hud_health_label, hud_armor_label, hud_money_label, hud_weapon_label, hud_ammo_label, hud_round_label, hud_objective_label]:
-		if hud_control != null:
-			hud_control.visible = enabled and playable_team
+	if hud_round_label != null:
+		hud_round_label.visible = enabled and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR
+	if hud_objective_label != null:
+		hud_objective_label.visible = false
 	_update_crosshair()
 
 
@@ -539,10 +648,9 @@ func _process(_delta: float) -> void:
 		hud_left_panel.visible = false
 		hud_right_panel.visible = false
 		hud_top_panel.visible = gameplay_overlay_enabled and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR
-		for hud_control in [hud_health_label, hud_armor_label, hud_money_label, hud_weapon_label, hud_ammo_label, hud_round_label, hud_objective_label]:
-			hud_control.visible = gameplay_overlay_enabled and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR and hud_control == hud_round_label
-		if match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR:
-			hud_round_label.text = "SPECTATING"
+		hud_round_label.text = "SPECTATING" if match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR else ""
+		hud_round_label.visible = gameplay_overlay_enabled and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR
+		hud_objective_label.visible = false
 	else:
 		var team_name := "CT" if match_state.team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "T"
 		var health := int(round(damageable.health)) if damageable != null else 0
@@ -558,21 +666,36 @@ func _process(_delta: float) -> void:
 			hud_label.text += "\\n" + bomb_controller.get_hud_text()
 		if round_controller != null:
 			hud_label.text += "\\n" + round_controller.get_hud_text()
+
 		hud_left_panel.visible = gameplay_overlay_enabled
 		hud_right_panel.visible = gameplay_overlay_enabled
 		hud_top_panel.visible = gameplay_overlay_enabled
-		for hud_control in [hud_health_label, hud_armor_label, hud_money_label, hud_weapon_label, hud_ammo_label, hud_round_label, hud_objective_label]:
-			hud_control.visible = gameplay_overlay_enabled
-		hud_health_label.text = "HEALTH  %03d" % health
-		hud_armor_label.text = "ARMOR  %03d" % armor
+		hud_health_label.text = "HEALTH %d" % health
+		hud_armor_label.text = "ARMOR %d" % armor
 		hud_money_label.text = "$%d" % match_state.money
 		hud_weapon_label.text = weapon_name
-		hud_ammo_label.text = "%d / %d" % [magazine, reserve]
-		hud_round_label.text = round_controller.get_hud_text() if round_controller != null else "ROUND"
+		hud_ammo_label.text = "%d/%d" % [magazine, reserve]
+
+		_set_hud_digits(hud_health_digits, str(health))
+		_set_hud_digits(hud_armor_digits, str(armor))
+		_set_hud_digits(hud_money_digits, str(match_state.money))
+		_set_hud_digits(hud_ammo_magazine_digits, str(magazine))
+		_set_hud_digits(hud_ammo_reserve_digits, str(reserve))
+
+		if match_state.round_active:
+			var seconds_left := maxi(0, int(ceil(match_state.get_round_time_remaining())))
+			_set_hud_digits(hud_timer_digits, "%d:%02d" % [int(seconds_left / 60), seconds_left % 60])
+			hud_round_label.text = ""
+			hud_round_label.visible = false
+		else:
+			_set_hud_digits(hud_timer_digits, "")
+			hud_round_label.text = round_controller.get_hud_text() if round_controller != null else match_state.get_score_text()
+			hud_round_label.visible = gameplay_overlay_enabled
+
 		var objective_text: String = str(bomb_controller.get_hud_text()) if bomb_controller != null else ""
 		if grenade_controller != null and grenade_controller.has_selected_grenade():
 			var selected_grenade: String = grenade_controller.selected_grenade
-			var grenade_text := selected_grenade.to_upper() + " ×" + str(grenade_controller.get_grenade_count(selected_grenade))
+			var grenade_text := selected_grenade.to_upper() + " x" + str(grenade_controller.get_grenade_count(selected_grenade))
 			objective_text = grenade_text if objective_text.is_empty() else objective_text + "  ·  " + grenade_text
 		hud_objective_label.text = objective_text
 		hud_objective_label.visible = gameplay_overlay_enabled and not objective_text.is_empty()
