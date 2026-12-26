@@ -53,9 +53,51 @@ func _render() -> void:
 	if match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS:
 		_fail("Could not start the CT match for gameplay UI capture.")
 		return
-	var radar := buy_menu.get("radar") as Control
+	var radar := buy_menu.get("radar") as CS16Radar
 	if radar == null or not radar.visible:
 		_fail("The live CT HUD did not show the de_dust2 radar.")
+		return
+	for _frame in range(3):
+		await process_frame
+	if radar.map_root == null or radar.player != preview.get("player"):
+		_fail("The radar is not configured with the live de_dust2 map and controlled player.")
+		return
+	if radar.map_bounds.size.x < 1.0 or radar.map_bounds.size.z < 1.0:
+		_fail("The radar did not calculate valid horizontal bounds from de_dust2.")
+		return
+	var radar_viewport := radar.get("_subviewport") as SubViewport
+	if radar_viewport == null:
+		_fail("The radar top-down SubViewport is missing.")
+		return
+	var radar_image := radar_viewport.get_texture().get_image()
+	if radar_image == null or radar_image.is_empty():
+		_fail("The radar map capture is empty.")
+		return
+	var sampled_luminance: Array[float] = []
+	for sample_y in range(0, radar_image.get_height(), 9):
+		for sample_x in range(0, radar_image.get_width(), 9):
+			var sample_color := radar_image.get_pixel(sample_x, sample_y)
+			sampled_luminance.append(sample_color.get_luminance())
+	sampled_luminance.sort()
+	var luminance_spread := sampled_luminance.back() - sampled_luminance.front() if not sampled_luminance.is_empty() else 0.0
+	var distinct_samples := 0
+	var previous_luminance := -1.0
+	for luminance in sampled_luminance:
+		if previous_luminance < 0.0 or absf(luminance - previous_luminance) > 0.015:
+			distinct_samples += 1
+			previous_luminance = luminance
+	if luminance_spread < 0.08 or distinct_samples < 8:
+		_fail("The radar viewport rendered a blank or nearly uniform map instead of de_dust2 geometry.")
+		return
+	if radar.player_marker == null or not radar.player_marker.visible:
+		_fail("The live player marker is missing from the radar.")
+		return
+	var expected_marker_position := radar.call("_world_to_radar", radar.player.global_position) as Vector2
+	if radar.player_marker.position.distance_to(expected_marker_position) > 0.1:
+		_fail("The live player marker does not match the player's world position on the radar.")
+		return
+	if radar.bomb_marker == null or radar.bomb_marker.visible:
+		_fail("The radar must hide the C4 marker before the bomb is planted.")
 		return
 	_capture("hud-radar")
 
