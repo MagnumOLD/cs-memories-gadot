@@ -79,9 +79,14 @@ func _run_audit() -> void:
 		return
 
 	player.global_position = site_b.global_position
-	site_b.body_entered.emit(player)
+	# Let Godot's physics server detect the real overlap; do not fake body_entered.
+	for _frame in range(3):
+		await physics_frame
+	if not site_b.get_overlapping_bodies().has(player):
+		_fail("Player did not physically overlap the original B bombsite trigger volume.")
+		return
 	if bomb.current_bomb_site != "B":
-		_fail("Original B bombsite trigger did not identify site B.")
+		_fail("Original B bombsite trigger did not identify site B through real physics overlap.")
 		return
 	movement_state.on_floor = false
 	if bomb.begin_plant():
