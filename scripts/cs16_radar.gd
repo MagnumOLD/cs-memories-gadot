@@ -14,6 +14,7 @@ var player_marker: Polygon2D
 var bomb_marker: Polygon2D
 var _subviewport: SubViewport
 var _camera: Camera3D
+var _radar_filter_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -85,9 +86,12 @@ func _build_layout() -> void:
 	radar_texture.stretch_mode = TextureRect.STRETCH_SCALE
 	radar_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	radar_texture.texture = _subviewport.get_texture()
-	var radar_material := ShaderMaterial.new()
-	radar_material.shader = RADAR_FILTER_SHADER
-	radar_texture.material = radar_material
+	_radar_filter_material = ShaderMaterial.new()
+	_radar_filter_material.shader = RADAR_FILTER_SHADER
+	# The headless dummy renderer cannot instantiate CanvasItem shader materials.
+	# Keep the resource for audits, but apply it in real rendered game sessions.
+	if RenderingServer.get_current_rendering_method() != &"dummy":
+		radar_texture.material = _radar_filter_material
 	content.add_child(radar_texture)
 
 	_camera = Camera3D.new()
