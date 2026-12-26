@@ -335,8 +335,8 @@ func _run_audit() -> void:
 	var radar_viewport := radar.get("_subviewport") as SubViewport
 	var radar_camera := radar.get("_camera") as Camera3D
 	var radar_content := radar.get("_radar_content") as Control
-	if radar.size != Vector2(128.0, 128.0) or radar_content == null or radar_content.size != Vector2(128.0, 128.0):
-		_fail("The CS16 radar must keep its original 128px outer footprint and 128px map texture inside the original footprint.")
+	if radar.size != Vector2(192.0, 192.0) or radar_content == null or radar_content.size != Vector2(192.0, 192.0):
+		_fail("The CS16 radar must use the enlarged 192px outer footprint and matching 192px map texture.")
 		return
 	var radar_texture := radar.find_child("RadarMapTexture", true, false) as TextureRect
 	var radar_filter := radar.get("_radar_filter_material") as ShaderMaterial
