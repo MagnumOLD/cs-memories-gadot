@@ -4,6 +4,7 @@ class_name CS16Radar
 
 const MAP_VISUAL_LAYER := 2
 const RADAR_PIXELS := 128
+const RADAR_CONTENT_PIXELS := RADAR_PIXELS - 2
 const RADAR_FILTER_SHADER := preload("res://shaders/cs16_radar_filter.gdshader")
 
 var map_root: Node3D
@@ -116,13 +117,13 @@ func _build_layout() -> void:
 	panel_style.bg_color = Color(0.025, 0.035, 0.045, 0.94)
 	panel_style.border_color = Color(0.48, 0.52, 0.56, 0.85)
 	panel_style.set_border_width_all(1)
-	panel_style.set_content_margin_all(2.0)
+	panel_style.set_content_margin_all(0.0)
 	panel.add_theme_stylebox_override("panel", panel_style)
 	add_child(panel)
 
 	var content := Control.new()
 	_radar_content = content
-	content.custom_minimum_size = Vector2(RADAR_PIXELS, RADAR_PIXELS)
+	content.custom_minimum_size = Vector2(RADAR_CONTENT_PIXELS, RADAR_CONTENT_PIXELS)
 	panel.add_child(content)
 	_subviewport = SubViewport.new()
 	_subviewport.name = "RadarMapViewport"
@@ -240,4 +241,4 @@ func _world_to_radar(world_position: Vector3) -> Vector2:
 	var x := clampf((world_position.x - map_bounds.position.x) / width, 0.0, 1.0)
 	# The top of the downward-facing camera looks toward world -Z.
 	var y := clampf((world_position.z - map_bounds.position.z) / depth, 0.0, 1.0)
-	return Vector2(x * RADAR_PIXELS, y * RADAR_PIXELS)
+	return Vector2(x * RADAR_CONTENT_PIXELS, y * RADAR_CONTENT_PIXELS)
