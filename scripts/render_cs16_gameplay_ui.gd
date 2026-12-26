@@ -172,7 +172,7 @@ func _render() -> void:
 	var timer_panel := buy_menu.get("hud_top_panel") as Control
 	var timer_digits := buy_menu.find_child("HUDTimerDigits", true, false) as HBoxContainer
 	if not match_state.round_active or timer_panel == null or not timer_panel.visible or timer_digits == null or timer_digits.get_child_count() == 0:
-		_fail("The live round timer did not render in the bottom-center CS16 HUD position.")
+		_fail("The live round timer did not render in the bottom-center CS16 HUD position. round_active=%s team=%s panel_visible=%s panel_rect=%s overlay=%s digits=%s value=%s" % [str(match_state.round_active), str(match_state.team), str(timer_panel.visible if timer_panel != null else false), str(timer_panel.get_global_rect() if timer_panel != null else Rect2()), str(buy_menu.get("gameplay_overlay_enabled")), str(timer_digits.get_child_count() if timer_digits != null else -1), str(timer_digits.get_meta("last_value", "") if timer_digits != null else "missing")])
 		return
 	print("CS16 HUD timer diagnostic: round_active=", match_state.round_active, " visible=", timer_panel.visible, " rect=", timer_panel.get_global_rect(), " digits=", timer_digits.get_child_count(), " value=", str(timer_digits.get_meta("last_value", "")))
 	_capture("hud-radar")
