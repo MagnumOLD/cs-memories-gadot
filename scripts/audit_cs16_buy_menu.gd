@@ -36,11 +36,11 @@ func _run_audit() -> void:
 	if purchases.get_items_for_category("pistols", CS16MatchState.Team.TERRORISTS) != ["glock18", "p228", "deagle", "elite"]:
 		_fail("T pistol order does not match the classic CS 1.6 buy menu.")
 		return
-	if purchases.get_items_for_category("rifles", CS16MatchState.Team.COUNTER_TERRORISTS) != ["m4a1", "aug", "famas", "scout", "awp", "sg550"]:
-		_fail("CT rifle order does not match the classic CS 1.6 buy menu.")
+	if purchases.get_items_for_category("rifles", CS16MatchState.Team.COUNTER_TERRORISTS) != ["famas", "scout", "m4a1", "aug", "sg550", "awp"]:
+		_fail("CT rifle order does not match the original CS 1.6 BuyRifles_CT.res order.")
 		return
-	if purchases.get_items_for_category("rifles", CS16MatchState.Team.TERRORISTS) != ["ak47", "sg552", "galil", "scout", "awp", "g3sg1"]:
-		_fail("T rifle order does not match the classic CS 1.6 buy menu.")
+	if purchases.get_items_for_category("rifles", CS16MatchState.Team.TERRORISTS) != ["galil", "ak47", "scout", "sg552", "awp", "g3sg1"]:
+		_fail("T rifle order does not match the original CS 1.6 BuyRifles_TER.res order.")
 		return
 	var round_controller := preview.get("round_controller") as CS16RoundController
 	var player := preview.get("player") as CharacterBody3D
@@ -186,54 +186,64 @@ func _run_audit() -> void:
 	# Use a controlled balance to verify the exact $3100 purchase deduction.
 	state.money = 800
 	state.add_money(4000)
-	if not (menu.get("category_row") as GridContainer).visible or (menu.get("item_scroll") as ScrollContainer).visible or (menu.get("category_row") as GridContainer).get_child_count() != 8:
+	if not (menu.get("category_row") as Control).visible or (menu.get("item_scroll") as ScrollContainer).visible or (menu.get("category_row") as Control).get_child_count() != 8:
 		_fail("Buy menu must open on the eight-category selection screen.")
 		return
-	var buy_category_grid := menu.get("category_row") as GridContainer
+	var buy_category_grid := menu.get("category_row") as Control
 	var buy_panel := menu.get("buy_panel") as PanelContainer
 	var buy_panel_style := buy_panel.get_theme_stylebox("panel") as StyleBoxFlat if buy_panel != null else null
-	if buy_category_grid.columns != 1 or buy_panel == null or buy_panel.custom_minimum_size.x > 480.0 or buy_panel_style == null or buy_panel_style.bg_color.a < 0.9:
-		_fail("Buy categories must use a compact vertical list on an opaque classic panel.")
+	if buy_panel == null or buy_panel.custom_minimum_size != Vector2(552.0, 448.0) or buy_panel_style == null or buy_panel_style.bg_color.a < 0.9 or buy_panel_style.get_corner_radius(CORNER_TOP_LEFT) != 0:
+		_fail("Buy menu must use the original 552x448 square-corner panel.")
 		return
-	if buy_panel.position.distance_to(Vector2(16.0, 86.0)) > 1.0:
-		_fail("Buy menu must stay in the original left-side screen position instead of centering over the player.")
+	if buy_panel.position.distance_to(Vector2(50.0, 10.0)) > 1.0:
+		_fail("Buy menu root must match the original VGUI panel position.")
+		return
+	var first_category_button := buy_category_grid.get_child(0) as Button
+	var autobuy_button := menu.get("autobuy_button") as Button
+	var rebuy_button := menu.get("rebuy_button") as Button
+	var category_cancel := menu.get("category_back_button") as Button
+	if first_category_button == null or first_category_button.position.distance_to(Vector2(76.0, 116.0)) > 1.0 or first_category_button.custom_minimum_size != Vector2(148.0, 20.0):
+		_fail("Buy category buttons do not match the original MainBuyMenu.res coordinates and dimensions.")
+		return
+	if autobuy_button == null or rebuy_button == null or autobuy_button.position.distance_to(Vector2(249.0, 116.0)) > 1.0 or rebuy_button.position.distance_to(Vector2(249.0, 148.0)) > 1.0 or category_cancel == null or category_cancel.position.distance_to(Vector2(76.0, 380.0)) > 1.0:
+		_fail("Autobuy, Rebuy or Cancel buttons do not match the original MainBuyMenu.res layout.")
 		return
 	if not menu.handle_selection_key(KEY_4) or menu.get("selected_category") != "rifles":
 		_fail("Numeric category shortcut 4 did not open the rifle submenu.")
 		return
-	if (menu.get("category_row") as GridContainer).visible or not (menu.get("item_scroll") as ScrollContainer).visible:
+	if (menu.get("category_row") as Control).visible or not (menu.get("item_scroll") as ScrollContainer).visible:
 		_fail("Selecting a buy category did not switch to its item list.")
 		return
 	if menu.item_list.get_child_count() == 0:
 		_fail("The rifle category did not populate purchase buttons.")
 		return
-	var m4_button := menu.item_list.get_child(0).get_child(1) as Button
-	if m4_button == null or m4_button.disabled:
-		_fail("The M4A1 purchase button is disabled despite an active buy zone and sufficient money.")
+	var famas_button := menu.item_list.get_child(0) as Button
+	if famas_button == null or famas_button.disabled or not famas_button.text.contains("FAMAS"):
+		_fail("The first CT rifle must be FAMAS, matching BuyRifles_CT.res.")
 		return
 	if not menu.handle_selection_key(KEY_1):
 		_fail("Buy menu numeric shortcut 1 did not purchase the first rifle.")
 		return
-	if controller.current_weapon != "m4a1" or state.money != 1700:
-		_fail("Buy menu did not purchase and equip M4A1 for $3100.")
+	if controller.current_weapon != "famas" or state.money != 2550:
+		_fail("Buy menu did not purchase and equip the first CT rifle FAMAS for $2250.")
 		return
-	if controller.owned_weapons != ["usp", "m4a1"]:
+	if controller.owned_weapons != ["usp", "famas"]:
 		_fail("Buy menu did not preserve the pistol while adding one primary weapon.")
 		return
-	controller.reserve["m4a1"] = 20
+	controller.reserve["famas"] = 20
 	menu.call("_select_category", "primary_ammo")
-	if menu.item_list.get_child_count() != 1 or (menu.item_list.get_child(0).get_child(1) as Button).disabled:
+	if menu.item_list.get_child_count() != 1 or (menu.item_list.get_child(0) as Button).disabled:
 		_fail("Primary ammo purchase is unavailable while owning a primary weapon with reserve capacity.")
 		return
-	if not menu.handle_selection_key(KEY_1) or controller.reserve["m4a1"] != 90 or state.money != 1640:
-		_fail("Primary ammo purchase did not refill the owned M4A1 for $60.")
+	if not menu.handle_selection_key(KEY_1) or controller.reserve["famas"] != 90 or state.money != 2490:
+		_fail("Primary ammo purchase did not refill the owned FAMAS for $60.")
 		return
 	controller.reserve["usp"] = 10
 	menu.call("_select_category", "secondary_ammo")
-	if menu.item_list.get_child_count() != 1 or (menu.item_list.get_child(0).get_child(1) as Button).disabled:
+	if menu.item_list.get_child_count() != 1 or (menu.item_list.get_child(0) as Button).disabled:
 		_fail("Secondary ammo purchase is unavailable while owning a pistol with reserve capacity.")
 		return
-	if not menu.handle_selection_key(KEY_1) or controller.reserve["usp"] != 100 or state.money != 1620:
+	if not menu.handle_selection_key(KEY_1) or controller.reserve["usp"] != 100 or state.money != 2470:
 		_fail("Secondary ammo purchase did not refill the owned USP for $20.")
 		return
 	controller.action_lock_until = 0.0
@@ -258,7 +268,7 @@ func _run_audit() -> void:
 		return
 	controller.action_lock_until = 0.0
 	controller.next_fire_time = 0.0
-	if not controller.switch_to_slot(1) or controller.current_weapon != "m4a1":
+	if not controller.switch_to_slot(1) or controller.current_weapon != "famas":
 		_fail("Primary weapon slot could not be restored after wheel cycling.")
 		return
 	if menu.get_item_purchase_sound_path("kevlar", CS16MatchState.Team.COUNTER_TERRORISTS) != "res://sound/items/kevlar.wav":
@@ -277,13 +287,13 @@ func _run_audit() -> void:
 	await process_frame
 	await process_frame
 	var hud_text := (menu.get("hud_label") as Label).text
-	if not hud_text.contains("HP 87") or not hud_text.contains("AP 100") or not hud_text.contains("$970") or not hud_text.contains("M4A1") or not hud_text.contains("30/90") or not hud_text.contains(state.get_score_text()):
+	if not hud_text.contains("HP 87") or not hud_text.contains("AP 100") or not hud_text.contains("$1820") or not hud_text.contains("FAMAS") or not hud_text.contains("25/90") or not hud_text.contains(state.get_score_text()):
 		_fail("CS16 HUD is missing health, armor, money, weapon ammo or team score.")
 		return
 	if round_controller == null or not hud_text.contains(round_controller.get_hud_text()):
 		_fail("CS16 HUD is missing the active round timer.")
 		return
-	if not menu.handle_selection_key(KEY_ESCAPE) or not (menu.get("category_row") as GridContainer).visible:
+	if not menu.handle_selection_key(KEY_ESCAPE) or not (menu.get("category_row") as Control).visible:
 		_fail("Escape from an item submenu did not return to category selection.")
 		return
 	if not menu.handle_selection_key(KEY_ESCAPE) or menu.visible_menu:
@@ -497,13 +507,13 @@ func _run_audit() -> void:
 	t_buy_key.pressed = true
 	t_preview.call("_unhandled_input", t_buy_key)
 	t_menu.call("_select_category", "rifles")
-	var ak_button := t_menu.item_list.get_child(0).get_child(1) as Button
-	if ak_button == null or ak_button.disabled:
-		_fail("T AK-47 purchase button is disabled inside the original T buyzone.")
+	var galil_button := t_menu.item_list.get_child(0) as Button
+	if galil_button == null or galil_button.disabled or not galil_button.text.contains("Galil"):
+		_fail("The first T rifle must be Galil, matching BuyRifles_TER.res.")
 		return
-	ak_button.pressed.emit()
-	if t_controller.current_weapon != "ak47" or t_state.money != 13500:
-		_fail("T buy menu did not purchase and equip AK-47 for $2500.")
+	galil_button.pressed.emit()
+	if t_controller.current_weapon != "galil" or t_state.money != 14000:
+		_fail("T buy menu did not purchase and equip Galil for $2000.")
 		return
 	t_preview.queue_free()
 	await process_frame
