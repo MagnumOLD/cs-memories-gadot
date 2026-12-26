@@ -65,6 +65,33 @@ func _run_audit() -> void:
 	if new_game_tabs.get_child(1).find_child("RuleSlider_starting_money", true, false) == null:
 		_fail("Game tab is missing its functional match-rule sliders.")
 		return
+	var expected_rule_ranges := {
+		"starting_money": Vector3(800, 16000, 800),
+		"max_money": Vector3(16000, 65000, 1000),
+		"round_time": Vector3(30, 180, 15),
+		"buy_time": Vector3(5, 60, 5),
+		"round_win_reward": Vector3(1000, 5000, 250),
+		"rounds_to_win": Vector3(1, 16, 1),
+		"max_rounds": Vector3(1, 30, 1),
+	}
+	for rule_key in expected_rule_ranges:
+		var rule_slider := new_game_tabs.get_child(1).find_child("RuleSlider_%s" % rule_key, true, false) as HSlider
+		var expected_range: Vector3 = expected_rule_ranges[rule_key]
+		if rule_slider == null or rule_slider.min_value != expected_range.x or rule_slider.max_value != expected_range.y or rule_slider.step != expected_range.z:
+			_fail("Game tab is missing a correctly configured slider for " + rule_key + ".")
+			return
+	var map_selector := menu.get("_map_selector") as OptionButton
+	if map_selector == null or map_selector.item_count != 1 or map_selector.get_item_text(0) != "de_dust2":
+		_fail("New Game must expose only the currently implemented de_dust2 map.")
+		return
+	var cpu_page := new_game_tabs.get_child(2)
+	var cpu_note := cpu_page.find_child("", true, false) as Label
+	var cpu_labels: Array[String] = []
+	for child in cpu_page.find_children("*", "Label", true, false):
+		cpu_labels.append((child as Label).text)
+	if cpu_labels.is_empty() or not " ".join(cpu_labels).contains("Боты пока не реализованы"):
+		_fail("CPU Player Options must clearly disclose that bot setup is not implemented rather than imply fake bot support.")
+		return
 	menu._open_settings_from_main()
 	if not menu.get("_settings_panel").visible:
 		_fail("Options did not open.")
