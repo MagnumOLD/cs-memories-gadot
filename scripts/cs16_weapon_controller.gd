@@ -917,8 +917,6 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 		target_damaged.emit(target, health_damage)
 		hit_registered.emit(target, hitgroup, health_damage, hit_position)
 
-	# USP and Glock have original GoldSrc shoot_empty sequences for the final round.
-	var empty_magazine_animation := current_weapon in ["usp", "glock18"] and int(magazine[current_weapon]) == 1
 	magazine[current_weapon] = maxi(0, int(magazine[current_weapon]) - 1)
 	if current_weapon in AUTO_ACCURACY_WEAPONS and not (current_weapon == "famas" and is_burst_round):
 		_m_b_delay_fire = true
@@ -928,7 +926,7 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 			pow(float(shots), float(data.get("accuracy_power", 3))) / float(data.accuracy_divisor) + float(data.accuracy_base),
 			float(data.accuracy_max)
 		)
-	_viewmodel.play_fire(empty_magazine_animation)
+	_viewmodel.play_fire(false)
 	_begin_scope_resume(now)
 	_apply_recoil(float(data.recoil_degrees), is_burst_round)
 	_play_fire_sound()

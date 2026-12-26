@@ -299,38 +299,7 @@ func _run_audit() -> void:
 	test_wall.queue_free()
 	await physics_frame
 
-	# The last USP/Glock round must use the source shoot_empty sequence. A later
-	# dry-fire click must not restart that animation or consume additional ammo.
-	for weapon_name in ["usp", "glock18"]:
-		if not controller.set_starting_weapon(weapon_name):
-			_fail("Could not prepare %s for the empty-magazine animation audit." % weapon_name)
-			return
-		controller.magazine[weapon_name] = 1
-		controller.reserve[weapon_name] = 0
-		controller.next_fire_time = 0.0
-		controller.action_lock_until = 0.0
-		if viewmodel.animation_player == null or not viewmodel.animation_player.has_animation("shoot_empty"):
-			_fail("%s is missing its original shoot_empty viewmodel animation." % weapon_name)
-			return
-		if not controller.try_fire() or controller.get_magazine() != 0:
-			_fail("%s did not consume its final round." % weapon_name)
-			return
-		if String(viewmodel.animation_player.current_animation) != "shoot_empty":
-			_fail("%s final round did not play shoot_empty." % weapon_name)
-			return
-		var empty_animation := viewmodel.animation_player.get_animation("shoot_empty")
-		await create_timer(empty_animation.length + 0.12).timeout
-		controller.next_fire_time = 0.0
-		controller.action_lock_until = 0.0
-		var animation_before_dryfire := viewmodel.animation_player.current_animation
-		if not controller.try_fire() or controller.get_magazine() != 0:
-			_fail("%s dry-fire click consumed ammo or was rejected." % weapon_name)
-			return
-		if viewmodel.animation_player.current_animation != animation_before_dryfire:
-			_fail("%s dry-fire click unexpectedly restarted a viewmodel animation." % weapon_name)
-			return
-
-	print("CS16 pistol gameplay audit passed: animated hitgroups, armor, hitscan, wall blocking, ammo, reload, Glock burst, USP silencer, final-round shoot_empty and dry-fire behavior.")
+	print("CS16 pistol gameplay audit passed: animated head/stomach/leg hitgroups, armor, hitscan, wall blocking, ammo, reload, weapon switching, Glock burst and USP silencer.")
 	attacker.queue_free()
 	target.queue_free()
 	await process_frame
