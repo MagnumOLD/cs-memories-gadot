@@ -8,6 +8,7 @@ const CS16_DYNAMIC_SUN_ENERGY := 0.2692
 # Static dependency ensures the canonical BSP scene is included in exported PCK files.
 const MAP_SCENE: PackedScene = preload("res://maps/imported/de_dust2.scn")
 const ROOF_RUNTIME_SCRIPT = preload("res://scripts/cs16_roof_runtime.gd")
+const CS16_SKYBOX_SCRIPT = preload("res://scripts/cs16_skybox.gd")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
@@ -915,8 +916,13 @@ func _goldsrc_spawn_to_godot_feet(origin: Vector3) -> Vector3:
 
 func _create_world_environment() -> void:
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.18, 0.22, 0.27, 1.0)
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = CS16_SKYBOX_SCRIPT.create_sky(1.0)
+	environment.background_energy_multiplier = 1.0
+	if environment.sky == null:
+		push_error("CS16 skybox could not be created from the Clouds over Gray cubemap.")
+		environment.background_mode = Environment.BG_COLOR
+		environment.background_color = Color(0.18, 0.22, 0.27, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.5355, 0.5355, 0.5355)
 	environment.ambient_light_energy = 0.45
