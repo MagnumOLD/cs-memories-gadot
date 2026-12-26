@@ -225,6 +225,15 @@ func _run_audit() -> void:
 		_fail("Gameplay initialization did not create the default key for a new input action.")
 		return
 	InputMap.erase_action(default_action)
+
+	var empty_action: StringName = &"cs16_audit_empty_binding"
+	InputMap.add_action(empty_action)
+	input_probe.call("_ensure_key_action", empty_action, KEY_E)
+	var empty_events := InputMap.action_get_events(empty_action)
+	if empty_events.size() != 1 or not (empty_events[0] is InputEventKey) or (empty_events[0] as InputEventKey).physical_keycode != KEY_E:
+		_fail("Gameplay initialization did not populate an existing but empty input action.")
+		return
+	InputMap.erase_action(empty_action)
 	input_probe.free()
 	menu.queue_free()
 	await process_frame
