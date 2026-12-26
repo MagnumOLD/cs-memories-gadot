@@ -10,5 +10,5 @@ void fragment() {
 	float wall_value = clamp((luminance - 0.08) * contrast + 0.04, 0.0, 1.0);
 	wall_value = smoothstep(0.12, 0.82, wall_value);
 	vec3 radar_color = mix(radar_dark, radar_light, wall_value);
-	COLOR = vec4(radar_color, source.a) * COLOR;
+	COLOR = vec4(radar_color, source.a);
 }
