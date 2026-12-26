@@ -760,23 +760,26 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var mouse_motion := event as InputEventMouseMotion
-		var mouse_delta: Vector2 = mouse_motion.relative
-		if main_menu != null and main_menu.get_mouse_filter_enabled():
-			_filtered_mouse_motion = _filtered_mouse_motion.lerp(mouse_delta, 0.5)
-			mouse_delta = _filtered_mouse_motion
-		else:
-			_filtered_mouse_motion = mouse_delta
-		var invert_y := -1.0 if main_menu != null and main_menu.get_invert_mouse() else 1.0
-		if debug_camera_active:
-			_rotate_debug_camera(mouse_delta, invert_y)
-		else:
-			var mouse_sensitivity := main_menu.get_mouse_sensitivity() if main_menu != null else 0.0025
-			if weapon_controller != null and weapon_controller.is_scope_enabled() and main_menu != null:
-				mouse_sensitivity *= main_menu.get_zoom_sensitivity_ratio()
-			player.rotation.y -= mouse_delta.x * mouse_sensitivity
-			player.pitch = clampf(player.pitch - mouse_delta.y * mouse_sensitivity * invert_y,
-					deg_to_rad(-89.0), deg_to_rad(89.0))
-			player_camera.rotation.x = player.pitch + (weapon_controller.get_recoil_pitch() if weapon_controller != null else 0.0)
+		_process_mouse_motion(mouse_motion.relative)
+
+
+func _process_mouse_motion(mouse_delta: Vector2) -> void:
+	if main_menu != null and main_menu.get_mouse_filter_enabled():
+		_filtered_mouse_motion = _filtered_mouse_motion.lerp(mouse_delta, 0.5)
+		mouse_delta = _filtered_mouse_motion
+	else:
+		_filtered_mouse_motion = mouse_delta
+	var invert_y := -1.0 if main_menu != null and main_menu.get_invert_mouse() else 1.0
+	if debug_camera_active:
+		_rotate_debug_camera(mouse_delta, invert_y)
+		return
+	var mouse_sensitivity := main_menu.get_mouse_sensitivity() if main_menu != null else 0.0025
+	if weapon_controller != null and weapon_controller.is_scope_enabled() and main_menu != null:
+		mouse_sensitivity *= main_menu.get_zoom_sensitivity_ratio()
+	player.rotation.y -= mouse_delta.x * mouse_sensitivity
+	player.pitch = clampf(player.pitch - mouse_delta.y * mouse_sensitivity * invert_y,
+			deg_to_rad(-89.0), deg_to_rad(89.0))
+	player_camera.rotation.x = player.pitch + (weapon_controller.get_recoil_pitch() if weapon_controller != null else 0.0)
 
 
 func _rotate_debug_camera(mouse_delta: Vector2, invert_y: float = 1.0) -> void:
