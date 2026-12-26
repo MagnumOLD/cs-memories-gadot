@@ -54,7 +54,15 @@ func _run_audit() -> void:
 	if bomb.begin_plant():
 		_fail("C4 was allowed to start planting outside a bombsite.")
 		return
-	# Exercise the same inventory-cycle path used by the mouse wheel.
+	# Verify the dedicated CS16 slot key and the same inventory-cycle path used by the mouse wheel.
+	var c4_slot_event := InputEventKey.new()
+	c4_slot_event.physical_keycode = KEY_5
+	c4_slot_event.pressed = true
+	preview.call("_unhandled_input", c4_slot_event)
+	if not bomb.has_selected_bomb():
+		_fail("Dedicated C4 slot key did not select the carried bomb.")
+		return
+	bomb.clear_selection()
 	var wheel_selected_c4 := false
 	for _step in range(12):
 		if not bool(preview.call("_cycle_inventory_selection", 1)):
