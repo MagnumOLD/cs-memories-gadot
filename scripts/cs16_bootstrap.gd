@@ -1,11 +1,14 @@
 extends Node
-## Owns the application flow: menu first, gameplay scene only after Start.
+## Owns application flow and presents the 3D match through an aspect-correct SubViewport.
 
 const MENU_SCRIPT := preload("res://scripts/cs16_main_menu.gd")
 const GAME_SCENE: PackedScene = preload("res://scenes/de_dust2_preview.tscn")
 
 var menu: CS16MainMenu
 var game_session: Node3D
+var _game_viewport_frame: Control
+var _game_viewport_container: SubViewportContainer
+var _game_subviewport: SubViewport
 
 
 func _ready() -> void:
@@ -15,6 +18,9 @@ func _ready() -> void:
 	add_child(menu)
 	menu.start_requested.connect(_start_game)
 	menu.disconnect_requested.connect(_disconnect_game)
+	menu.display_settings_changed.connect(_on_display_settings_changed)
+	menu.pause_state_changed.connect(_on_pause_state_changed)
+	get_window().size_changed.connect(_on_window_size_changed)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	print("CS Memories main menu ready; gameplay scene deferred until START.")
 	if OS.get_cmdline_user_args().has("--cs16-smoke-start-match"):
@@ -28,25 +34,102 @@ func _start_game(rules: Dictionary) -> void:
 		push_error("Only the authored de_dust2 map is currently available.")
 		menu.show_main_menu()
 		return
+	_create_game_viewport()
 	game_session = GAME_SCENE.instantiate() as Node3D
 	if game_session == null:
 		push_error("Could not instantiate the de_dust2 game scene.")
+		_destroy_game_viewport()
 		menu.show_main_menu()
 		return
 	game_session.name = "GameSession"
-	add_child(game_session)
+	_game_subviewport.add_child(game_session)
 	if not game_session.has_method("configure_menu"):
 		push_error("Game scene does not expose the menu integration point.")
 		game_session.queue_free()
 		game_session = null
+		_destroy_game_viewport()
 		menu.show_main_menu()
 		return
 	game_session.call("configure_menu", menu)
 	if game_session.has_method("_on_start_requested"):
 		game_session.call("_on_start_requested", rules)
+		_game_viewport_container.grab_focus()
 	else:
 		push_error("Game scene cannot begin a match.")
 		_disconnect_game()
+
+
+func _create_game_viewport() -> void:
+	_game_viewport_frame = Control.new()
+	_game_viewport_frame.name = "GameViewportFrame"
+	_game_viewport_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_game_viewport_frame)
+
+	var background := ColorRect.new()
+	background.name = "AspectRatioBackground"
+	background.color = Color.BLACK
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_game_viewport_frame.add_child(background)
+
+	_game_viewport_container = SubViewportContainer.new()
+	_game_viewport_container.name = "GameViewportContainer"
+	_game_viewport_container.stretch = true
+	_game_viewport_container.focus_mode = Control.FOCUS_ALL
+	_game_viewport_container.mouse_filter = Control.MOUSE_FILTER_STOP
+	_game_viewport_frame.add_child(_game_viewport_container)
+
+	_game_subviewport = SubViewport.new()
+	_game_subviewport.name = "GameSubViewport"
+	_game_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_game_subviewport.own_world_3d = true
+	_game_subviewport.gui_disable_input = false
+	_game_viewport_container.add_child(_game_subviewport)
+	_apply_game_viewport_settings()
+
+
+func _apply_game_viewport_settings() -> void:
+	if _game_viewport_container == null or menu == null:
+		return
+	var screen_size := get_viewport().get_visible_rect().size
+	if screen_size.x <= 0.0 or screen_size.y <= 0.0:
+		return
+	var target_aspect := 4.0 / 3.0 if menu.aspect_ratio == "4:3" else 16.0 / 9.0
+	var screen_aspect := screen_size.x / screen_size.y
+	var container_size := screen_size
+	if screen_aspect > target_aspect:
+		container_size.x = screen_size.y * target_aspect
+	else:
+		container_size.y = screen_size.x / target_aspect
+	_game_viewport_container.size = container_size
+	_game_viewport_container.position = (screen_size - container_size) * 0.5
+	if _game_subviewport != null:
+		_game_subviewport.size = menu.resolution
+
+
+func _on_display_settings_changed(_aspect_ratio: String, _resolution: Vector2i, _fullscreen: bool) -> void:
+	_apply_game_viewport_settings()
+
+
+func _on_window_size_changed() -> void:
+	_apply_game_viewport_settings()
+
+
+func _on_pause_state_changed(paused: bool) -> void:
+	if _game_viewport_container == null:
+		return
+	if paused:
+		_game_viewport_container.release_focus()
+	else:
+		_game_viewport_container.grab_focus()
+
+
+func _destroy_game_viewport() -> void:
+	if _game_viewport_frame != null and is_instance_valid(_game_viewport_frame):
+		_game_viewport_frame.queue_free()
+	_game_viewport_frame = null
+	_game_viewport_container = null
+	_game_subviewport = null
 
 
 func _disconnect_game() -> void:
@@ -54,4 +137,5 @@ func _disconnect_game() -> void:
 	if game_session != null and is_instance_valid(game_session):
 		game_session.queue_free()
 	game_session = null
+	_destroy_game_viewport()
 	menu.show_main_menu()
