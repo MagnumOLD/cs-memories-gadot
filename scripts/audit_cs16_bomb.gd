@@ -36,6 +36,18 @@ func _run_audit() -> void:
 	if site_a_brush.collision_layer != 0 or site_b_brush.collision_layer != 0:
 		_fail("Original func_bomb_target brushes must be non-solid so players can enter the bombsites.")
 		return
+	var illusionary_count := 0
+	for body in preview.find_children("*", "AnimatableBody3D", true, false):
+		var entity: Dictionary = body.get_meta("entity", {})
+		if String(entity.get("classname", "")) != "func_illusionary":
+			continue
+		illusionary_count += 1
+		if body.collision_layer != 0 or body.collision_mask != 0:
+			_fail("GoldSrc func_illusionary brush %s still blocks player movement." % body.name)
+			return
+	if illusionary_count == 0:
+		_fail("The imported de_dust2 map did not expose any func_illusionary brushes for collision validation.")
+		return
 	if not site_a.monitoring or not site_b.monitoring:
 		_fail("Original A/B bombsite trigger volumes were not enabled.")
 		return
