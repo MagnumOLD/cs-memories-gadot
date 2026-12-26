@@ -369,8 +369,14 @@ func _on_buy_zone_exited(body: Node3D, team_value: int) -> void:
 
 
 func _setup_bomb_zones(node: Node) -> void:
+	var entity: Dictionary = node.get_meta("entity", {})
+	if String(entity.get("classname", "")) == "func_illusionary":
+		# GoldSrc func_illusionary brushes are explicitly non-solid; imported AnimatableBody3D nodes otherwise default to collision layer 1.
+		var illusionary_brush := node as CollisionObject3D
+		if illusionary_brush != null:
+			illusionary_brush.collision_layer = 0
+			illusionary_brush.collision_mask = 0
 	if node.name.begins_with("func_bomb_target"):
-		var entity: Dictionary = node.get_meta("entity", {})
 		var target_name := str(entity.get("target", ""))
 		var site := "A" if target_name == "tgt_a" else "B" if target_name == "tgt_b" else ""
 		# GoldSrc func_bomb_target brushes are triggers, not solid world geometry.
