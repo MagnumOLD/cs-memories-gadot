@@ -313,8 +313,8 @@ func _build_ui() -> void:
 
 	buy_panel = PanelContainer.new()
 	buy_panel.custom_minimum_size = Vector2(430, 500)
-	buy_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	buy_panel.position = Vector2(-215, -250)
+	buy_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	buy_panel.position = Vector2(16, 86)
 	var buy_panel_style := StyleBoxFlat.new()
 	buy_panel_style.bg_color = Color(0.012, 0.017, 0.024, 0.94)
 	buy_panel_style.border_color = Color(0.52, 0.45, 0.33, 0.85)
