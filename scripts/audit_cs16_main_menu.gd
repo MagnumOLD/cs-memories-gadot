@@ -207,6 +207,15 @@ func _run_audit() -> void:
 		_fail("Mouse inversion and filtering options did not update their live settings.")
 		return
 	menu._on_fullscreen_toggled(true)
+	var resolution_control := menu.get("_resolution_selector") as OptionButton
+	if resolution_control == null or not resolution_control.disabled:
+		_fail("Windowed resolution selection must be disabled while fullscreen is active.")
+		return
+	menu._on_fullscreen_toggled(false)
+	if resolution_control.disabled:
+		_fail("Windowed resolution selection must be available again in windowed mode.")
+		return
+	menu._on_fullscreen_toggled(true)
 	menu._on_vsync_toggled(false)
 	menu._on_resolution_selected(0)
 	if not menu.fullscreen or menu.vsync_enabled or menu.resolution != Vector2i(1280, 720):
