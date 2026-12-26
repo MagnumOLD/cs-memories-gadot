@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://d2ur17ki3pjt1"
+path="res://.godot/imported/p_m4a1.mdl-5a0ac5a616678ca21bdacd34dc9b7393.scn"
+
+[deps]
+
+source_file="res://models/weapons/m4a1/p_m4a1.mdl"
+dest_files=["res://.godot/imported/p_m4a1.mdl-5a0ac5a616678ca21bdacd34dc9b7393.scn"]
+
+[params]
+
+scale_factor=0.025

@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://b6ya5ldy08usk"
+path="res://.godot/imported/w_knife.mdl-7ef12f741a15a9cd20f94a20d2f4caa3.scn"
+
+[deps]
+
+source_file="res://models/weapons/knife/w_knife.mdl"
+dest_files=["res://.godot/imported/w_knife.mdl-7ef12f741a15a9cd20f94a20d2f4caa3.scn"]
+
+[params]
+
+scale_factor=0.025

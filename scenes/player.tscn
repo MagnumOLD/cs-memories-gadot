@@ -1,0 +1,42 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://addons/pmove/pmove_character_3d.gd" id="1_pmove"]
+[ext_resource type="Script" path="res://scripts/cs16_player_visual.gd" id="2_player_visual"]
+[ext_resource type="Script" path="res://scripts/cs16_viewmodel.gd" id="3_viewmodel"]
+[ext_resource type="Script" path="res://scripts/cs16_weapon_controller.gd" id="4_weapon_controller"]
+[ext_resource type="Script" path="res://scripts/cs16_damageable.gd" id="5_damageable"]
+[ext_resource type="Script" path="res://scripts/cs16_player_audio.gd" id="6_player_audio"]
+[ext_resource type="Script" path="res://scripts/cs16_player_camera.gd" id="7_player_camera"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_player"]
+size = Vector3(0.8, 1.8, 0.8)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_pmove")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("BoxShape_player")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = false
+script = ExtResource("7_player_camera")
+
+[node name="CharacterVisual" type="Node3D" parent="."]
+script = ExtResource("2_player_visual")
+model_name = "urban"
+
+[node name="ViewModel" type="Node3D" parent="Camera3D"]
+script = ExtResource("3_viewmodel")
+weapon_name = "usp"
+
+[node name="WeaponController" type="Node" parent="."]
+script = ExtResource("4_weapon_controller")
+
+[node name="CS16Damageable" type="Node" parent="."]
+script = ExtResource("5_damageable")
+
+[node name="PlayerAudio" type="Node" parent="."]
+script = ExtResource("6_player_audio")

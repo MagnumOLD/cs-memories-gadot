@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://cnv2d8uxsl78p"
+path="res://.godot/imported/p_tmp.mdl-71b58dcffd3c5711c451f9aef79c13aa.scn"
+
+[deps]
+
+source_file="res://models/weapons/tmp/p_tmp.mdl"
+dest_files=["res://.godot/imported/p_tmp.mdl-71b58dcffd3c5711c451f9aef79c13aa.scn"]
+
+[params]
+
+scale_factor=0.025

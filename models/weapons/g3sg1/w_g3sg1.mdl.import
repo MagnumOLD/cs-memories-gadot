@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://dd07m50foqf0l"
+path="res://.godot/imported/w_g3sg1.mdl-1222c9c18849f7be06a103bbd0505266.scn"
+
+[deps]
+
+source_file="res://models/weapons/g3sg1/w_g3sg1.mdl"
+dest_files=["res://.godot/imported/w_g3sg1.mdl-1222c9c18849f7be06a103bbd0505266.scn"]
+
+[params]
+
+scale_factor=0.025

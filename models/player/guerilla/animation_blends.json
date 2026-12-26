@@ -1,0 +1,3758 @@
+{
+  "format_version": 1,
+  "model": "guerilla",
+  "blend_layout": "GoldSrc CS 3x3 yaw/pitch grid for nine-blend sequences; individual clips are stored in row-major source blend order.",
+  "source_sequence_count": 111,
+  "source_blend_count": 639,
+  "multi_blend_sequence_count": 66,
+  "expanded_sequence_count": 639,
+  "sequences": [
+    {
+      "index": 0,
+      "original_name": "dummy",
+      "blend_count": 1,
+      "fps": 24.0,
+      "frame_count": 61,
+      "looping": true,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "dummy"
+      ]
+    },
+    {
+      "index": 1,
+      "original_name": "idle1",
+      "blend_count": 1,
+      "fps": 15.0,
+      "frame_count": 61,
+      "looping": true,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "idle1"
+      ]
+    },
+    {
+      "index": 2,
+      "original_name": "crouch_idle",
+      "blend_count": 1,
+      "fps": 10.0,
+      "frame_count": 31,
+      "looping": true,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_idle"
+      ]
+    },
+    {
+      "index": 3,
+      "original_name": "walk",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 33,
+      "looping": true,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        64.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "walk"
+      ]
+    },
+    {
+      "index": 4,
+      "original_name": "run",
+      "blend_count": 1,
+      "fps": 60.0,
+      "frame_count": 37,
+      "looping": true,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        150.00001525878906,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "run"
+      ]
+    },
+    {
+      "index": 5,
+      "original_name": "crouchrun",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": true,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        75.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouchrun"
+      ]
+    },
+    {
+      "index": 6,
+      "original_name": "jump",
+      "blend_count": 1,
+      "fps": 36.0,
+      "frame_count": 61,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "jump"
+      ]
+    },
+    {
+      "index": 7,
+      "original_name": "longjump",
+      "blend_count": 1,
+      "fps": 36.0,
+      "frame_count": 61,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "longjump"
+      ]
+    },
+    {
+      "index": 8,
+      "original_name": "swim",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 51,
+      "looping": true,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "swim"
+      ]
+    },
+    {
+      "index": 9,
+      "original_name": "treadwater",
+      "blend_count": 1,
+      "fps": 24.0,
+      "frame_count": 61,
+      "looping": true,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "treadwater"
+      ]
+    },
+    {
+      "index": 10,
+      "original_name": "crouch_aim_carbine",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_carbine_s010_b00",
+        "crouch_aim_carbine_s010_b01",
+        "crouch_aim_carbine_s010_b02",
+        "crouch_aim_carbine_s010_b03",
+        "crouch_aim_carbine_s010_b04",
+        "crouch_aim_carbine_s010_b05",
+        "crouch_aim_carbine_s010_b06",
+        "crouch_aim_carbine_s010_b07",
+        "crouch_aim_carbine_s010_b08"
+      ]
+    },
+    {
+      "index": 11,
+      "original_name": "crouch_shoot_carbine",
+      "blend_count": 9,
+      "fps": 15.0,
+      "frame_count": 5,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_carbine_s011_b00",
+        "crouch_shoot_carbine_s011_b01",
+        "crouch_shoot_carbine_s011_b02",
+        "crouch_shoot_carbine_s011_b03",
+        "crouch_shoot_carbine_s011_b04",
+        "crouch_shoot_carbine_s011_b05",
+        "crouch_shoot_carbine_s011_b06",
+        "crouch_shoot_carbine_s011_b07",
+        "crouch_shoot_carbine_s011_b08"
+      ]
+    },
+    {
+      "index": 12,
+      "original_name": "crouch_reload_carbine",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 61,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_reload_carbine"
+      ]
+    },
+    {
+      "index": 13,
+      "original_name": "ref_aim_carbine",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_carbine_s013_b00",
+        "ref_aim_carbine_s013_b01",
+        "ref_aim_carbine_s013_b02",
+        "ref_aim_carbine_s013_b03",
+        "ref_aim_carbine_s013_b04",
+        "ref_aim_carbine_s013_b05",
+        "ref_aim_carbine_s013_b06",
+        "ref_aim_carbine_s013_b07",
+        "ref_aim_carbine_s013_b08"
+      ]
+    },
+    {
+      "index": 14,
+      "original_name": "ref_shoot_carbine",
+      "blend_count": 9,
+      "fps": 15.0,
+      "frame_count": 5,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_carbine_s014_b00",
+        "ref_shoot_carbine_s014_b01",
+        "ref_shoot_carbine_s014_b02",
+        "ref_shoot_carbine_s014_b03",
+        "ref_shoot_carbine_s014_b04",
+        "ref_shoot_carbine_s014_b05",
+        "ref_shoot_carbine_s014_b06",
+        "ref_shoot_carbine_s014_b07",
+        "ref_shoot_carbine_s014_b08"
+      ]
+    },
+    {
+      "index": 15,
+      "original_name": "ref_reload_carbine",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 61,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_carbine"
+      ]
+    },
+    {
+      "index": 16,
+      "original_name": "crouch_aim_onehanded",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_onehanded_s016_b00",
+        "crouch_aim_onehanded_s016_b01",
+        "crouch_aim_onehanded_s016_b02",
+        "crouch_aim_onehanded_s016_b03",
+        "crouch_aim_onehanded_s016_b04",
+        "crouch_aim_onehanded_s016_b05",
+        "crouch_aim_onehanded_s016_b06",
+        "crouch_aim_onehanded_s016_b07",
+        "crouch_aim_onehanded_s016_b08"
+      ]
+    },
+    {
+      "index": 17,
+      "original_name": "crouch_shoot_onehanded",
+      "blend_count": 9,
+      "fps": 15.0,
+      "frame_count": 7,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_onehanded_s017_b00",
+        "crouch_shoot_onehanded_s017_b01",
+        "crouch_shoot_onehanded_s017_b02",
+        "crouch_shoot_onehanded_s017_b03",
+        "crouch_shoot_onehanded_s017_b04",
+        "crouch_shoot_onehanded_s017_b05",
+        "crouch_shoot_onehanded_s017_b06",
+        "crouch_shoot_onehanded_s017_b07",
+        "crouch_shoot_onehanded_s017_b08"
+      ]
+    },
+    {
+      "index": 18,
+      "original_name": "crouch_reload_onehanded",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 61,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_reload_onehanded"
+      ]
+    },
+    {
+      "index": 19,
+      "original_name": "ref_aim_onehanded",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_onehanded_s019_b00",
+        "ref_aim_onehanded_s019_b01",
+        "ref_aim_onehanded_s019_b02",
+        "ref_aim_onehanded_s019_b03",
+        "ref_aim_onehanded_s019_b04",
+        "ref_aim_onehanded_s019_b05",
+        "ref_aim_onehanded_s019_b06",
+        "ref_aim_onehanded_s019_b07",
+        "ref_aim_onehanded_s019_b08"
+      ]
+    },
+    {
+      "index": 20,
+      "original_name": "ref_shoot_onehanded",
+      "blend_count": 9,
+      "fps": 15.0,
+      "frame_count": 7,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_onehanded_s020_b00",
+        "ref_shoot_onehanded_s020_b01",
+        "ref_shoot_onehanded_s020_b02",
+        "ref_shoot_onehanded_s020_b03",
+        "ref_shoot_onehanded_s020_b04",
+        "ref_shoot_onehanded_s020_b05",
+        "ref_shoot_onehanded_s020_b06",
+        "ref_shoot_onehanded_s020_b07",
+        "ref_shoot_onehanded_s020_b08"
+      ]
+    },
+    {
+      "index": 21,
+      "original_name": "ref_reload_onehanded",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 61,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_onehanded"
+      ]
+    },
+    {
+      "index": 22,
+      "original_name": "crouch_aim_dualpistols",
+      "blend_count": 9,
+      "fps": 10.0,
+      "frame_count": 31,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_dualpistols_s022_b00",
+        "crouch_aim_dualpistols_s022_b01",
+        "crouch_aim_dualpistols_s022_b02",
+        "crouch_aim_dualpistols_s022_b03",
+        "crouch_aim_dualpistols_s022_b04",
+        "crouch_aim_dualpistols_s022_b05",
+        "crouch_aim_dualpistols_s022_b06",
+        "crouch_aim_dualpistols_s022_b07",
+        "crouch_aim_dualpistols_s022_b08"
+      ]
+    },
+    {
+      "index": 23,
+      "original_name": "crouch_shoot_dualpistols",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_dualpisto_s023_b00",
+        "crouch_shoot_dualpisto_s023_b01",
+        "crouch_shoot_dualpisto_s023_b02",
+        "crouch_shoot_dualpisto_s023_b03",
+        "crouch_shoot_dualpisto_s023_b04",
+        "crouch_shoot_dualpisto_s023_b05",
+        "crouch_shoot_dualpisto_s023_b06",
+        "crouch_shoot_dualpisto_s023_b07",
+        "crouch_shoot_dualpisto_s023_b08"
+      ]
+    },
+    {
+      "index": 24,
+      "original_name": "crouch_shoot2_dualpistols",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot2_dualpist_s024_b00",
+        "crouch_shoot2_dualpist_s024_b01",
+        "crouch_shoot2_dualpist_s024_b02",
+        "crouch_shoot2_dualpist_s024_b03",
+        "crouch_shoot2_dualpist_s024_b04",
+        "crouch_shoot2_dualpist_s024_b05",
+        "crouch_shoot2_dualpist_s024_b06",
+        "crouch_shoot2_dualpist_s024_b07",
+        "crouch_shoot2_dualpist_s024_b08"
+      ]
+    },
+    {
+      "index": 25,
+      "original_name": "crouch_reload_dualpistols",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 71,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_reload_dualpistols_s025"
+      ]
+    },
+    {
+      "index": 26,
+      "original_name": "ref_aim_dualpistols",
+      "blend_count": 9,
+      "fps": 10.0,
+      "frame_count": 31,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_dualpistols_s026_b00",
+        "ref_aim_dualpistols_s026_b01",
+        "ref_aim_dualpistols_s026_b02",
+        "ref_aim_dualpistols_s026_b03",
+        "ref_aim_dualpistols_s026_b04",
+        "ref_aim_dualpistols_s026_b05",
+        "ref_aim_dualpistols_s026_b06",
+        "ref_aim_dualpistols_s026_b07",
+        "ref_aim_dualpistols_s026_b08"
+      ]
+    },
+    {
+      "index": 27,
+      "original_name": "ref_shoot_dualpistols",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_dualpistols_s027_b00",
+        "ref_shoot_dualpistols_s027_b01",
+        "ref_shoot_dualpistols_s027_b02",
+        "ref_shoot_dualpistols_s027_b03",
+        "ref_shoot_dualpistols_s027_b04",
+        "ref_shoot_dualpistols_s027_b05",
+        "ref_shoot_dualpistols_s027_b06",
+        "ref_shoot_dualpistols_s027_b07",
+        "ref_shoot_dualpistols_s027_b08"
+      ]
+    },
+    {
+      "index": 28,
+      "original_name": "ref_shoot2_dualpistols",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot2_dualpistols_s028_b00",
+        "ref_shoot2_dualpistols_s028_b01",
+        "ref_shoot2_dualpistols_s028_b02",
+        "ref_shoot2_dualpistols_s028_b03",
+        "ref_shoot2_dualpistols_s028_b04",
+        "ref_shoot2_dualpistols_s028_b05",
+        "ref_shoot2_dualpistols_s028_b06",
+        "ref_shoot2_dualpistols_s028_b07",
+        "ref_shoot2_dualpistols_s028_b08"
+      ]
+    },
+    {
+      "index": 29,
+      "original_name": "ref_reload_dualpistols",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 71,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_dualpistols_s029"
+      ]
+    },
+    {
+      "index": 30,
+      "original_name": "crouch_aim_rifle",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_rifle_s030_b00",
+        "crouch_aim_rifle_s030_b01",
+        "crouch_aim_rifle_s030_b02",
+        "crouch_aim_rifle_s030_b03",
+        "crouch_aim_rifle_s030_b04",
+        "crouch_aim_rifle_s030_b05",
+        "crouch_aim_rifle_s030_b06",
+        "crouch_aim_rifle_s030_b07",
+        "crouch_aim_rifle_s030_b08"
+      ]
+    },
+    {
+      "index": 31,
+      "original_name": "crouch_shoot_rifle",
+      "blend_count": 9,
+      "fps": 20.0,
+      "frame_count": 6,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_rifle_s031_b00",
+        "crouch_shoot_rifle_s031_b01",
+        "crouch_shoot_rifle_s031_b02",
+        "crouch_shoot_rifle_s031_b03",
+        "crouch_shoot_rifle_s031_b04",
+        "crouch_shoot_rifle_s031_b05",
+        "crouch_shoot_rifle_s031_b06",
+        "crouch_shoot_rifle_s031_b07",
+        "crouch_shoot_rifle_s031_b08"
+      ]
+    },
+    {
+      "index": 32,
+      "original_name": "crouch_reload_rifle",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 91,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_reload_rifle"
+      ]
+    },
+    {
+      "index": 33,
+      "original_name": "ref_aim_rifle",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_rifle_s033_b00",
+        "ref_aim_rifle_s033_b01",
+        "ref_aim_rifle_s033_b02",
+        "ref_aim_rifle_s033_b03",
+        "ref_aim_rifle_s033_b04",
+        "ref_aim_rifle_s033_b05",
+        "ref_aim_rifle_s033_b06",
+        "ref_aim_rifle_s033_b07",
+        "ref_aim_rifle_s033_b08"
+      ]
+    },
+    {
+      "index": 34,
+      "original_name": "ref_shoot_rifle",
+      "blend_count": 9,
+      "fps": 20.0,
+      "frame_count": 6,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_rifle_s034_b00",
+        "ref_shoot_rifle_s034_b01",
+        "ref_shoot_rifle_s034_b02",
+        "ref_shoot_rifle_s034_b03",
+        "ref_shoot_rifle_s034_b04",
+        "ref_shoot_rifle_s034_b05",
+        "ref_shoot_rifle_s034_b06",
+        "ref_shoot_rifle_s034_b07",
+        "ref_shoot_rifle_s034_b08"
+      ]
+    },
+    {
+      "index": 35,
+      "original_name": "ref_reload_rifle",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 91,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_rifle"
+      ]
+    },
+    {
+      "index": 36,
+      "original_name": "crouch_aim_mp5",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_mp5_s036_b00",
+        "crouch_aim_mp5_s036_b01",
+        "crouch_aim_mp5_s036_b02",
+        "crouch_aim_mp5_s036_b03",
+        "crouch_aim_mp5_s036_b04",
+        "crouch_aim_mp5_s036_b05",
+        "crouch_aim_mp5_s036_b06",
+        "crouch_aim_mp5_s036_b07",
+        "crouch_aim_mp5_s036_b08"
+      ]
+    },
+    {
+      "index": 37,
+      "original_name": "crouch_shoot_mp5",
+      "blend_count": 9,
+      "fps": 15.0,
+      "frame_count": 5,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_mp5_s037_b00",
+        "crouch_shoot_mp5_s037_b01",
+        "crouch_shoot_mp5_s037_b02",
+        "crouch_shoot_mp5_s037_b03",
+        "crouch_shoot_mp5_s037_b04",
+        "crouch_shoot_mp5_s037_b05",
+        "crouch_shoot_mp5_s037_b06",
+        "crouch_shoot_mp5_s037_b07",
+        "crouch_shoot_mp5_s037_b08"
+      ]
+    },
+    {
+      "index": 38,
+      "original_name": "crouch_reload_mp5",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 46,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_reload_mp5"
+      ]
+    },
+    {
+      "index": 39,
+      "original_name": "ref_aim_mp5",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_mp5_s039_b00",
+        "ref_aim_mp5_s039_b01",
+        "ref_aim_mp5_s039_b02",
+        "ref_aim_mp5_s039_b03",
+        "ref_aim_mp5_s039_b04",
+        "ref_aim_mp5_s039_b05",
+        "ref_aim_mp5_s039_b06",
+        "ref_aim_mp5_s039_b07",
+        "ref_aim_mp5_s039_b08"
+      ]
+    },
+    {
+      "index": 40,
+      "original_name": "ref_shoot_mp5",
+      "blend_count": 9,
+      "fps": 15.0,
+      "frame_count": 5,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_mp5_s040_b00",
+        "ref_shoot_mp5_s040_b01",
+        "ref_shoot_mp5_s040_b02",
+        "ref_shoot_mp5_s040_b03",
+        "ref_shoot_mp5_s040_b04",
+        "ref_shoot_mp5_s040_b05",
+        "ref_shoot_mp5_s040_b06",
+        "ref_shoot_mp5_s040_b07",
+        "ref_shoot_mp5_s040_b08"
+      ]
+    },
+    {
+      "index": 41,
+      "original_name": "ref_reload_mp5",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 46,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_mp5"
+      ]
+    },
+    {
+      "index": 42,
+      "original_name": "crouch_aim_shotgun",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_shotgun_s042_b00",
+        "crouch_aim_shotgun_s042_b01",
+        "crouch_aim_shotgun_s042_b02",
+        "crouch_aim_shotgun_s042_b03",
+        "crouch_aim_shotgun_s042_b04",
+        "crouch_aim_shotgun_s042_b05",
+        "crouch_aim_shotgun_s042_b06",
+        "crouch_aim_shotgun_s042_b07",
+        "crouch_aim_shotgun_s042_b08"
+      ]
+    },
+    {
+      "index": 43,
+      "original_name": "crouch_shoot_shotgun",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_shotgun_s043_b00",
+        "crouch_shoot_shotgun_s043_b01",
+        "crouch_shoot_shotgun_s043_b02",
+        "crouch_shoot_shotgun_s043_b03",
+        "crouch_shoot_shotgun_s043_b04",
+        "crouch_shoot_shotgun_s043_b05",
+        "crouch_shoot_shotgun_s043_b06",
+        "crouch_shoot_shotgun_s043_b07",
+        "crouch_shoot_shotgun_s043_b08"
+      ]
+    },
+    {
+      "index": 44,
+      "original_name": "crouch_reload_shotgun",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 76,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_reload_shotgun"
+      ]
+    },
+    {
+      "index": 45,
+      "original_name": "ref_aim_shotgun",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_shotgun_s045_b00",
+        "ref_aim_shotgun_s045_b01",
+        "ref_aim_shotgun_s045_b02",
+        "ref_aim_shotgun_s045_b03",
+        "ref_aim_shotgun_s045_b04",
+        "ref_aim_shotgun_s045_b05",
+        "ref_aim_shotgun_s045_b06",
+        "ref_aim_shotgun_s045_b07",
+        "ref_aim_shotgun_s045_b08"
+      ]
+    },
+    {
+      "index": 46,
+      "original_name": "ref_shoot_shotgun",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_shotgun_s046_b00",
+        "ref_shoot_shotgun_s046_b01",
+        "ref_shoot_shotgun_s046_b02",
+        "ref_shoot_shotgun_s046_b03",
+        "ref_shoot_shotgun_s046_b04",
+        "ref_shoot_shotgun_s046_b05",
+        "ref_shoot_shotgun_s046_b06",
+        "ref_shoot_shotgun_s046_b07",
+        "ref_shoot_shotgun_s046_b08"
+      ]
+    },
+    {
+      "index": 47,
+      "original_name": "ref_reload_shotgun",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 76,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_shotgun"
+      ]
+    },
+    {
+      "index": 48,
+      "original_name": "crouch_aim_m249",
+      "blend_count": 9,
+      "fps": 10.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_m249_s048_b00",
+        "crouch_aim_m249_s048_b01",
+        "crouch_aim_m249_s048_b02",
+        "crouch_aim_m249_s048_b03",
+        "crouch_aim_m249_s048_b04",
+        "crouch_aim_m249_s048_b05",
+        "crouch_aim_m249_s048_b06",
+        "crouch_aim_m249_s048_b07",
+        "crouch_aim_m249_s048_b08"
+      ]
+    },
+    {
+      "index": 49,
+      "original_name": "crouch_shoot_m249",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 6,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_m249_s049_b00",
+        "crouch_shoot_m249_s049_b01",
+        "crouch_shoot_m249_s049_b02",
+        "crouch_shoot_m249_s049_b03",
+        "crouch_shoot_m249_s049_b04",
+        "crouch_shoot_m249_s049_b05",
+        "crouch_shoot_m249_s049_b06",
+        "crouch_shoot_m249_s049_b07",
+        "crouch_shoot_m249_s049_b08"
+      ]
+    },
+    {
+      "index": 50,
+      "original_name": "crouch_reload_m249",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 71,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_reload_m249"
+      ]
+    },
+    {
+      "index": 51,
+      "original_name": "ref_aim_m249",
+      "blend_count": 9,
+      "fps": 10.0,
+      "frame_count": 11,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_m249_s051_b00",
+        "ref_aim_m249_s051_b01",
+        "ref_aim_m249_s051_b02",
+        "ref_aim_m249_s051_b03",
+        "ref_aim_m249_s051_b04",
+        "ref_aim_m249_s051_b05",
+        "ref_aim_m249_s051_b06",
+        "ref_aim_m249_s051_b07",
+        "ref_aim_m249_s051_b08"
+      ]
+    },
+    {
+      "index": 52,
+      "original_name": "ref_shoot_m249",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 6,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_m249_s052_b00",
+        "ref_shoot_m249_s052_b01",
+        "ref_shoot_m249_s052_b02",
+        "ref_shoot_m249_s052_b03",
+        "ref_shoot_m249_s052_b04",
+        "ref_shoot_m249_s052_b05",
+        "ref_shoot_m249_s052_b06",
+        "ref_shoot_m249_s052_b07",
+        "ref_shoot_m249_s052_b08"
+      ]
+    },
+    {
+      "index": 53,
+      "original_name": "ref_reload_m249",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 71,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_m249"
+      ]
+    },
+    {
+      "index": 54,
+      "original_name": "I_am_a_stupid_placeholder",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "I_am_a_stupid_placeholder"
+      ]
+    },
+    {
+      "index": 55,
+      "original_name": "so_am_I",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "so_am_I"
+      ]
+    },
+    {
+      "index": 56,
+      "original_name": "ref_aim_grenade",
+      "blend_count": 9,
+      "fps": 20.0,
+      "frame_count": 31,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_grenade_s056_b00",
+        "ref_aim_grenade_s056_b01",
+        "ref_aim_grenade_s056_b02",
+        "ref_aim_grenade_s056_b03",
+        "ref_aim_grenade_s056_b04",
+        "ref_aim_grenade_s056_b05",
+        "ref_aim_grenade_s056_b06",
+        "ref_aim_grenade_s056_b07",
+        "ref_aim_grenade_s056_b08"
+      ]
+    },
+    {
+      "index": 57,
+      "original_name": "ref_shoot_grenade",
+      "blend_count": 9,
+      "fps": 45.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_grenade_s057_b00",
+        "ref_shoot_grenade_s057_b01",
+        "ref_shoot_grenade_s057_b02",
+        "ref_shoot_grenade_s057_b03",
+        "ref_shoot_grenade_s057_b04",
+        "ref_shoot_grenade_s057_b05",
+        "ref_shoot_grenade_s057_b06",
+        "ref_shoot_grenade_s057_b07",
+        "ref_shoot_grenade_s057_b08"
+      ]
+    },
+    {
+      "index": 58,
+      "original_name": "crouch_aim_grenade",
+      "blend_count": 9,
+      "fps": 20.0,
+      "frame_count": 31,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_grenade_s058_b00",
+        "crouch_aim_grenade_s058_b01",
+        "crouch_aim_grenade_s058_b02",
+        "crouch_aim_grenade_s058_b03",
+        "crouch_aim_grenade_s058_b04",
+        "crouch_aim_grenade_s058_b05",
+        "crouch_aim_grenade_s058_b06",
+        "crouch_aim_grenade_s058_b07",
+        "crouch_aim_grenade_s058_b08"
+      ]
+    },
+    {
+      "index": 59,
+      "original_name": "crouch_shoot_grenade",
+      "blend_count": 9,
+      "fps": 45.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_grenade_s059_b00",
+        "crouch_shoot_grenade_s059_b01",
+        "crouch_shoot_grenade_s059_b02",
+        "crouch_shoot_grenade_s059_b03",
+        "crouch_shoot_grenade_s059_b04",
+        "crouch_shoot_grenade_s059_b05",
+        "crouch_shoot_grenade_s059_b06",
+        "crouch_shoot_grenade_s059_b07",
+        "crouch_shoot_grenade_s059_b08"
+      ]
+    },
+    {
+      "index": 60,
+      "original_name": "crouch_aim_c4",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_c4_s060_b00",
+        "crouch_aim_c4_s060_b01",
+        "crouch_aim_c4_s060_b02",
+        "crouch_aim_c4_s060_b03",
+        "crouch_aim_c4_s060_b04",
+        "crouch_aim_c4_s060_b05",
+        "crouch_aim_c4_s060_b06",
+        "crouch_aim_c4_s060_b07",
+        "crouch_aim_c4_s060_b08"
+      ]
+    },
+    {
+      "index": 61,
+      "original_name": "crouch_shoot_c4",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 121,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_c4"
+      ]
+    },
+    {
+      "index": 62,
+      "original_name": "ref_aim_c4",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_c4_s062_b00",
+        "ref_aim_c4_s062_b01",
+        "ref_aim_c4_s062_b02",
+        "ref_aim_c4_s062_b03",
+        "ref_aim_c4_s062_b04",
+        "ref_aim_c4_s062_b05",
+        "ref_aim_c4_s062_b06",
+        "ref_aim_c4_s062_b07",
+        "ref_aim_c4_s062_b08"
+      ]
+    },
+    {
+      "index": 63,
+      "original_name": "ref_shoot_c4",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 151,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_c4"
+      ]
+    },
+    {
+      "index": 64,
+      "original_name": "ref_reload_c4",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_c4"
+      ]
+    },
+    {
+      "index": 65,
+      "original_name": "crouch_aim_dualpistols",
+      "blend_count": 9,
+      "fps": 10.0,
+      "frame_count": 31,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_dualpistols_s065_b00",
+        "crouch_aim_dualpistols_s065_b01",
+        "crouch_aim_dualpistols_s065_b02",
+        "crouch_aim_dualpistols_s065_b03",
+        "crouch_aim_dualpistols_s065_b04",
+        "crouch_aim_dualpistols_s065_b05",
+        "crouch_aim_dualpistols_s065_b06",
+        "crouch_aim_dualpistols_s065_b07",
+        "crouch_aim_dualpistols_s065_b08"
+      ]
+    },
+    {
+      "index": 66,
+      "original_name": "crouch_shoot_dualpistols",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_dualpisto_s066_b00",
+        "crouch_shoot_dualpisto_s066_b01",
+        "crouch_shoot_dualpisto_s066_b02",
+        "crouch_shoot_dualpisto_s066_b03",
+        "crouch_shoot_dualpisto_s066_b04",
+        "crouch_shoot_dualpisto_s066_b05",
+        "crouch_shoot_dualpisto_s066_b06",
+        "crouch_shoot_dualpisto_s066_b07",
+        "crouch_shoot_dualpisto_s066_b08"
+      ]
+    },
+    {
+      "index": 67,
+      "original_name": "crouch_shoot2_dualpistols",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot2_dualpist_s067_b00",
+        "crouch_shoot2_dualpist_s067_b01",
+        "crouch_shoot2_dualpist_s067_b02",
+        "crouch_shoot2_dualpist_s067_b03",
+        "crouch_shoot2_dualpist_s067_b04",
+        "crouch_shoot2_dualpist_s067_b05",
+        "crouch_shoot2_dualpist_s067_b06",
+        "crouch_shoot2_dualpist_s067_b07",
+        "crouch_shoot2_dualpist_s067_b08"
+      ]
+    },
+    {
+      "index": 68,
+      "original_name": "crouch_reload_dualpistols",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 71,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_reload_dualpistols_s068"
+      ]
+    },
+    {
+      "index": 69,
+      "original_name": "ref_aim_dualpistols",
+      "blend_count": 9,
+      "fps": 10.0,
+      "frame_count": 31,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_dualpistols_s069_b00",
+        "ref_aim_dualpistols_s069_b01",
+        "ref_aim_dualpistols_s069_b02",
+        "ref_aim_dualpistols_s069_b03",
+        "ref_aim_dualpistols_s069_b04",
+        "ref_aim_dualpistols_s069_b05",
+        "ref_aim_dualpistols_s069_b06",
+        "ref_aim_dualpistols_s069_b07",
+        "ref_aim_dualpistols_s069_b08"
+      ]
+    },
+    {
+      "index": 70,
+      "original_name": "ref_shoot_dualpistols",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_dualpistols_s070_b00",
+        "ref_shoot_dualpistols_s070_b01",
+        "ref_shoot_dualpistols_s070_b02",
+        "ref_shoot_dualpistols_s070_b03",
+        "ref_shoot_dualpistols_s070_b04",
+        "ref_shoot_dualpistols_s070_b05",
+        "ref_shoot_dualpistols_s070_b06",
+        "ref_shoot_dualpistols_s070_b07",
+        "ref_shoot_dualpistols_s070_b08"
+      ]
+    },
+    {
+      "index": 71,
+      "original_name": "ref_shoot2_dualpistols",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot2_dualpistols_s071_b00",
+        "ref_shoot2_dualpistols_s071_b01",
+        "ref_shoot2_dualpistols_s071_b02",
+        "ref_shoot2_dualpistols_s071_b03",
+        "ref_shoot2_dualpistols_s071_b04",
+        "ref_shoot2_dualpistols_s071_b05",
+        "ref_shoot2_dualpistols_s071_b06",
+        "ref_shoot2_dualpistols_s071_b07",
+        "ref_shoot2_dualpistols_s071_b08"
+      ]
+    },
+    {
+      "index": 72,
+      "original_name": "ref_reload_dualpistols",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 71,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_dualpistols_s072"
+      ]
+    },
+    {
+      "index": 73,
+      "original_name": "crouch_aim_knife",
+      "blend_count": 9,
+      "fps": 12.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_knife_s073_b00",
+        "crouch_aim_knife_s073_b01",
+        "crouch_aim_knife_s073_b02",
+        "crouch_aim_knife_s073_b03",
+        "crouch_aim_knife_s073_b04",
+        "crouch_aim_knife_s073_b05",
+        "crouch_aim_knife_s073_b06",
+        "crouch_aim_knife_s073_b07",
+        "crouch_aim_knife_s073_b08"
+      ]
+    },
+    {
+      "index": 74,
+      "original_name": "crouch_shoot_knife",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 41,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_knife_s074_b00",
+        "crouch_shoot_knife_s074_b01",
+        "crouch_shoot_knife_s074_b02",
+        "crouch_shoot_knife_s074_b03",
+        "crouch_shoot_knife_s074_b04",
+        "crouch_shoot_knife_s074_b05",
+        "crouch_shoot_knife_s074_b06",
+        "crouch_shoot_knife_s074_b07",
+        "crouch_shoot_knife_s074_b08"
+      ]
+    },
+    {
+      "index": 75,
+      "original_name": "ref_aim_knife",
+      "blend_count": 9,
+      "fps": 12.0,
+      "frame_count": 31,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_knife_s075_b00",
+        "ref_aim_knife_s075_b01",
+        "ref_aim_knife_s075_b02",
+        "ref_aim_knife_s075_b03",
+        "ref_aim_knife_s075_b04",
+        "ref_aim_knife_s075_b05",
+        "ref_aim_knife_s075_b06",
+        "ref_aim_knife_s075_b07",
+        "ref_aim_knife_s075_b08"
+      ]
+    },
+    {
+      "index": 76,
+      "original_name": "ref_shoot_knife",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 41,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_knife_s076_b00",
+        "ref_shoot_knife_s076_b01",
+        "ref_shoot_knife_s076_b02",
+        "ref_shoot_knife_s076_b03",
+        "ref_shoot_knife_s076_b04",
+        "ref_shoot_knife_s076_b05",
+        "ref_shoot_knife_s076_b06",
+        "ref_shoot_knife_s076_b07",
+        "ref_shoot_knife_s076_b08"
+      ]
+    },
+    {
+      "index": 77,
+      "original_name": "crouch_aim_ak47",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_ak47_s077_b00",
+        "crouch_aim_ak47_s077_b01",
+        "crouch_aim_ak47_s077_b02",
+        "crouch_aim_ak47_s077_b03",
+        "crouch_aim_ak47_s077_b04",
+        "crouch_aim_ak47_s077_b05",
+        "crouch_aim_ak47_s077_b06",
+        "crouch_aim_ak47_s077_b07",
+        "crouch_aim_ak47_s077_b08"
+      ]
+    },
+    {
+      "index": 78,
+      "original_name": "crouch_shoot_ak47",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 5,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_ak47_s078_b00",
+        "crouch_shoot_ak47_s078_b01",
+        "crouch_shoot_ak47_s078_b02",
+        "crouch_shoot_ak47_s078_b03",
+        "crouch_shoot_ak47_s078_b04",
+        "crouch_shoot_ak47_s078_b05",
+        "crouch_shoot_ak47_s078_b06",
+        "crouch_shoot_ak47_s078_b07",
+        "crouch_shoot_ak47_s078_b08"
+      ]
+    },
+    {
+      "index": 79,
+      "original_name": "crouch_reload_ak47",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 91,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_reload_ak47"
+      ]
+    },
+    {
+      "index": 80,
+      "original_name": "ref_aim_ak47",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_ak47_s080_b00",
+        "ref_aim_ak47_s080_b01",
+        "ref_aim_ak47_s080_b02",
+        "ref_aim_ak47_s080_b03",
+        "ref_aim_ak47_s080_b04",
+        "ref_aim_ak47_s080_b05",
+        "ref_aim_ak47_s080_b06",
+        "ref_aim_ak47_s080_b07",
+        "ref_aim_ak47_s080_b08"
+      ]
+    },
+    {
+      "index": 81,
+      "original_name": "ref_shoot_ak47",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 6,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_ak47_s081_b00",
+        "ref_shoot_ak47_s081_b01",
+        "ref_shoot_ak47_s081_b02",
+        "ref_shoot_ak47_s081_b03",
+        "ref_shoot_ak47_s081_b04",
+        "ref_shoot_ak47_s081_b05",
+        "ref_shoot_ak47_s081_b06",
+        "ref_shoot_ak47_s081_b07",
+        "ref_shoot_ak47_s081_b08"
+      ]
+    },
+    {
+      "index": 82,
+      "original_name": "ref_reload_ak47",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 91,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_ak47"
+      ]
+    },
+    {
+      "index": 83,
+      "original_name": "crouch_aim_shieldgren",
+      "blend_count": 9,
+      "fps": 20.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_shieldgren_s083_b00",
+        "crouch_aim_shieldgren_s083_b01",
+        "crouch_aim_shieldgren_s083_b02",
+        "crouch_aim_shieldgren_s083_b03",
+        "crouch_aim_shieldgren_s083_b04",
+        "crouch_aim_shieldgren_s083_b05",
+        "crouch_aim_shieldgren_s083_b06",
+        "crouch_aim_shieldgren_s083_b07",
+        "crouch_aim_shieldgren_s083_b08"
+      ]
+    },
+    {
+      "index": 84,
+      "original_name": "crouch_shoot_shieldgren",
+      "blend_count": 9,
+      "fps": 45.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_shieldgre_s084_b00",
+        "crouch_shoot_shieldgre_s084_b01",
+        "crouch_shoot_shieldgre_s084_b02",
+        "crouch_shoot_shieldgre_s084_b03",
+        "crouch_shoot_shieldgre_s084_b04",
+        "crouch_shoot_shieldgre_s084_b05",
+        "crouch_shoot_shieldgre_s084_b06",
+        "crouch_shoot_shieldgre_s084_b07",
+        "crouch_shoot_shieldgre_s084_b08"
+      ]
+    },
+    {
+      "index": 85,
+      "original_name": "ref_aim_shieldgren",
+      "blend_count": 9,
+      "fps": 20.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_shieldgren_s085_b00",
+        "ref_aim_shieldgren_s085_b01",
+        "ref_aim_shieldgren_s085_b02",
+        "ref_aim_shieldgren_s085_b03",
+        "ref_aim_shieldgren_s085_b04",
+        "ref_aim_shieldgren_s085_b05",
+        "ref_aim_shieldgren_s085_b06",
+        "ref_aim_shieldgren_s085_b07",
+        "ref_aim_shieldgren_s085_b08"
+      ]
+    },
+    {
+      "index": 86,
+      "original_name": "ref_shoot_shieldgren",
+      "blend_count": 9,
+      "fps": 45.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_shieldgren_s086_b00",
+        "ref_shoot_shieldgren_s086_b01",
+        "ref_shoot_shieldgren_s086_b02",
+        "ref_shoot_shieldgren_s086_b03",
+        "ref_shoot_shieldgren_s086_b04",
+        "ref_shoot_shieldgren_s086_b05",
+        "ref_shoot_shieldgren_s086_b06",
+        "ref_shoot_shieldgren_s086_b07",
+        "ref_shoot_shieldgren_s086_b08"
+      ]
+    },
+    {
+      "index": 87,
+      "original_name": "crouch_aim_shieldknife",
+      "blend_count": 9,
+      "fps": 12.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_shieldknife_s087_b00",
+        "crouch_aim_shieldknife_s087_b01",
+        "crouch_aim_shieldknife_s087_b02",
+        "crouch_aim_shieldknife_s087_b03",
+        "crouch_aim_shieldknife_s087_b04",
+        "crouch_aim_shieldknife_s087_b05",
+        "crouch_aim_shieldknife_s087_b06",
+        "crouch_aim_shieldknife_s087_b07",
+        "crouch_aim_shieldknife_s087_b08"
+      ]
+    },
+    {
+      "index": 88,
+      "original_name": "crouch_shoot_shieldknife",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 41,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_shieldkni_s088_b00",
+        "crouch_shoot_shieldkni_s088_b01",
+        "crouch_shoot_shieldkni_s088_b02",
+        "crouch_shoot_shieldkni_s088_b03",
+        "crouch_shoot_shieldkni_s088_b04",
+        "crouch_shoot_shieldkni_s088_b05",
+        "crouch_shoot_shieldkni_s088_b06",
+        "crouch_shoot_shieldkni_s088_b07",
+        "crouch_shoot_shieldkni_s088_b08"
+      ]
+    },
+    {
+      "index": 89,
+      "original_name": "ref_aim_shieldknife",
+      "blend_count": 9,
+      "fps": 12.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_shieldknife_s089_b00",
+        "ref_aim_shieldknife_s089_b01",
+        "ref_aim_shieldknife_s089_b02",
+        "ref_aim_shieldknife_s089_b03",
+        "ref_aim_shieldknife_s089_b04",
+        "ref_aim_shieldknife_s089_b05",
+        "ref_aim_shieldknife_s089_b06",
+        "ref_aim_shieldknife_s089_b07",
+        "ref_aim_shieldknife_s089_b08"
+      ]
+    },
+    {
+      "index": 90,
+      "original_name": "ref_shoot_shieldknife",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 41,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_shieldknife_s090_b00",
+        "ref_shoot_shieldknife_s090_b01",
+        "ref_shoot_shieldknife_s090_b02",
+        "ref_shoot_shieldknife_s090_b03",
+        "ref_shoot_shieldknife_s090_b04",
+        "ref_shoot_shieldknife_s090_b05",
+        "ref_shoot_shieldknife_s090_b06",
+        "ref_shoot_shieldknife_s090_b07",
+        "ref_shoot_shieldknife_s090_b08"
+      ]
+    },
+    {
+      "index": 91,
+      "original_name": "crouch_aim_shieldgun",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_shieldgun_s091_b00",
+        "crouch_aim_shieldgun_s091_b01",
+        "crouch_aim_shieldgun_s091_b02",
+        "crouch_aim_shieldgun_s091_b03",
+        "crouch_aim_shieldgun_s091_b04",
+        "crouch_aim_shieldgun_s091_b05",
+        "crouch_aim_shieldgun_s091_b06",
+        "crouch_aim_shieldgun_s091_b07",
+        "crouch_aim_shieldgun_s091_b08"
+      ]
+    },
+    {
+      "index": 92,
+      "original_name": "crouch_shoot_shieldgun",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 16,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_shoot_shieldgun_s092_b00",
+        "crouch_shoot_shieldgun_s092_b01",
+        "crouch_shoot_shieldgun_s092_b02",
+        "crouch_shoot_shieldgun_s092_b03",
+        "crouch_shoot_shieldgun_s092_b04",
+        "crouch_shoot_shieldgun_s092_b05",
+        "crouch_shoot_shieldgun_s092_b06",
+        "crouch_shoot_shieldgun_s092_b07",
+        "crouch_shoot_shieldgun_s092_b08"
+      ]
+    },
+    {
+      "index": 93,
+      "original_name": "crouch_reload_shieldgun",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 61,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_reload_shieldgun"
+      ]
+    },
+    {
+      "index": 94,
+      "original_name": "ref_aim_shieldgun",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_shieldgun_s094_b00",
+        "ref_aim_shieldgun_s094_b01",
+        "ref_aim_shieldgun_s094_b02",
+        "ref_aim_shieldgun_s094_b03",
+        "ref_aim_shieldgun_s094_b04",
+        "ref_aim_shieldgun_s094_b05",
+        "ref_aim_shieldgun_s094_b06",
+        "ref_aim_shieldgun_s094_b07",
+        "ref_aim_shieldgun_s094_b08"
+      ]
+    },
+    {
+      "index": 95,
+      "original_name": "ref_shoot_shieldgun",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 16,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_shoot_shieldgun_s095_b00",
+        "ref_shoot_shieldgun_s095_b01",
+        "ref_shoot_shieldgun_s095_b02",
+        "ref_shoot_shieldgun_s095_b03",
+        "ref_shoot_shieldgun_s095_b04",
+        "ref_shoot_shieldgun_s095_b05",
+        "ref_shoot_shieldgun_s095_b06",
+        "ref_shoot_shieldgun_s095_b07",
+        "ref_shoot_shieldgun_s095_b08"
+      ]
+    },
+    {
+      "index": 96,
+      "original_name": "ref_reload_shieldgun",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 61,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_reload_shieldgun"
+      ]
+    },
+    {
+      "index": 97,
+      "original_name": "crouch_aim_shielded",
+      "blend_count": 9,
+      "fps": 20.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_aim_shielded_s097_b00",
+        "crouch_aim_shielded_s097_b01",
+        "crouch_aim_shielded_s097_b02",
+        "crouch_aim_shielded_s097_b03",
+        "crouch_aim_shielded_s097_b04",
+        "crouch_aim_shielded_s097_b05",
+        "crouch_aim_shielded_s097_b06",
+        "crouch_aim_shielded_s097_b07",
+        "crouch_aim_shielded_s097_b08"
+      ]
+    },
+    {
+      "index": 98,
+      "original_name": "ref_aim_shielded",
+      "blend_count": 9,
+      "fps": 20.0,
+      "frame_count": 2,
+      "looping": true,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "ref_aim_shielded_s098_b00",
+        "ref_aim_shielded_s098_b01",
+        "ref_aim_shielded_s098_b02",
+        "ref_aim_shielded_s098_b03",
+        "ref_aim_shielded_s098_b04",
+        "ref_aim_shielded_s098_b05",
+        "ref_aim_shielded_s098_b06",
+        "ref_aim_shielded_s098_b07",
+        "ref_aim_shielded_s098_b08"
+      ]
+    },
+    {
+      "index": 99,
+      "original_name": "gut_flinch",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "gut_flinch_s099_b00",
+        "gut_flinch_s099_b01",
+        "gut_flinch_s099_b02",
+        "gut_flinch_s099_b03",
+        "gut_flinch_s099_b04",
+        "gut_flinch_s099_b05",
+        "gut_flinch_s099_b06",
+        "gut_flinch_s099_b07",
+        "gut_flinch_s099_b08"
+      ]
+    },
+    {
+      "index": 100,
+      "original_name": "head_flinch",
+      "blend_count": 9,
+      "fps": 30.0,
+      "frame_count": 2,
+      "looping": false,
+      "blend_type": [
+        8,
+        0
+      ],
+      "blend_start": [
+        -90.0,
+        0.0
+      ],
+      "blend_end": [
+        90.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "head_flinch_s100_b00",
+        "head_flinch_s100_b01",
+        "head_flinch_s100_b02",
+        "head_flinch_s100_b03",
+        "head_flinch_s100_b04",
+        "head_flinch_s100_b05",
+        "head_flinch_s100_b06",
+        "head_flinch_s100_b07",
+        "head_flinch_s100_b08"
+      ]
+    },
+    {
+      "index": 101,
+      "original_name": "death1",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 36,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "death1"
+      ]
+    },
+    {
+      "index": 102,
+      "original_name": "death2",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 41,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "death2"
+      ]
+    },
+    {
+      "index": 103,
+      "original_name": "death3",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 106,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "death3"
+      ]
+    },
+    {
+      "index": 104,
+      "original_name": "head",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 56,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "head"
+      ]
+    },
+    {
+      "index": 105,
+      "original_name": "gutshot",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 54,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "gutshot"
+      ]
+    },
+    {
+      "index": 106,
+      "original_name": "left",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 66,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "left"
+      ]
+    },
+    {
+      "index": 107,
+      "original_name": "back",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 56,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "back"
+      ]
+    },
+    {
+      "index": 108,
+      "original_name": "right",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 66,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "right"
+      ]
+    },
+    {
+      "index": 109,
+      "original_name": "forward",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 37,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "forward"
+      ]
+    },
+    {
+      "index": 110,
+      "original_name": "crouch_die",
+      "blend_count": 1,
+      "fps": 30.0,
+      "frame_count": 31,
+      "looping": false,
+      "blend_type": [
+        0,
+        0
+      ],
+      "blend_start": [
+        0.0,
+        0.0
+      ],
+      "blend_end": [
+        1.0,
+        0.0
+      ],
+      "blend_parent": 0,
+      "linear_movement": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "imported_names": [
+        "crouch_die"
+      ]
+    }
+  ]
+}

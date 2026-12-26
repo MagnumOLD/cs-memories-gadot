@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://dqs1q0rgv5fy6"
+path="res://.godot/imported/w_ump45.mdl-288a2e3b9b5ab53d3b3598fefbcf67ae.scn"
+
+[deps]
+
+source_file="res://models/weapons/ump45/w_ump45.mdl"
+dest_files=["res://.godot/imported/w_ump45.mdl-288a2e3b9b5ab53d3b3598fefbcf67ae.scn"]
+
+[params]
+
+scale_factor=0.025

@@ -1,0 +1,174 @@
+name: Import original CS16 rifle assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-cs16-rifle-assets.yml"
+      - "scripts/import_cs16_rifle_assets.py"
+      - "scripts/export_cs16_rifle_scenes.gd"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: cs16-rifle-asset-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: 4.8-stable
+      SOURCE_RUN_ID: "51454959166"
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download the user's licensed CS 1.6 archive artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p incoming
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name dropmefiles-cs16-original --dir incoming
+          test -s incoming/hl.zip
+
+      - name: Extract and validate original rifle, knife, effects, decals and sound resources
+        run: |
+          set -euo pipefail
+          python scripts/import_cs16_rifle_assets.py incoming/hl.zip
+
+      - name: Back up and temporarily disambiguate duplicate MDL sequence names
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cs16-rifle-mdl-backup
+          for weapon in glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 m249; do
+            cp "models/weapons/$weapon/v_$weapon.mdl" "/tmp/cs16-rifle-mdl-backup/v_$weapon.mdl"
+          done
+          python scripts/patch_cs16_rifle_sequences.py models/weapons --backup-dir /tmp/cs16-rifle-mdl-backup/patcher-backup --manifest data/cs16_weapon_animation_manifest.json
+
+      - name: Download pinned GoldSrc MDL importer and Godot 4.8
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  godot.zip" | sha256sum --check
+          unzip -q godot.zip -d .godot-bin
+          chmod +x .godot-bin/Godot_v4.8-stable_linux.x86_64
+          curl --fail --location --retry 3 --output goldsrc-godot.zip "https://github.com/alanfischer/goldsrc-godot/releases/download/v0.4.0/goldsrc-godot-v0.4.0.zip"
+          mkdir -p /tmp/goldsrc-importer
+          unzip -q goldsrc-godot.zip -d /tmp/goldsrc-importer
+          importer_cfg="$(find /tmp/goldsrc-importer -path '*/addons/goldsrc/plugin.cfg' -print -quit)"
+          if [[ -z "$importer_cfg" ]]; then
+            echo "Pinned GoldSrc importer release does not contain its editor plugin."
+            exit 1
+          fi
+          importer_addon="${importer_cfg%/plugin.cfg}"
+          mkdir -p addons
+          cp -R "$importer_addon" addons/goldsrc
+          test -s addons/goldsrc/goldsrc.gdextension
+          test -s addons/goldsrc/plugin.cfg
+          test -s addons/goldsrc/bin/libgoldsrc.linux.template_release.x86_64.so
+          # The pinned release ships the release binary only; editor import loads the debug config.
+          cp addons/goldsrc/bin/libgoldsrc.linux.template_release.x86_64.so addons/goldsrc/bin/libgoldsrc.linux.template_debug.x86_64.so
+
+      - name: Enable the importer temporarily and import all original rifle MDLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp project.godot /tmp/cs16-project.godot
+          printf '\n[editor_plugins]\nenabled=PackedStringArray("res://addons/goldsrc/plugin.cfg")\n' >> project.godot
+          set +e
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit 2>&1 | tee rifle-mdl-import.log
+          godot_status=${PIPESTATUS[0]}
+          set -e
+          # goldsrc-godot v0.4.0 can segfault while unloading its editor plugin after a completed import.
+          if [[ "$godot_status" -ne 0 && "$godot_status" -ne 139 ]]; then
+            exit "$godot_status"
+          fi
+          if grep -Eq 'SCRIPT ERROR|Parse Error|MDL Importer: Failed|Failed to import' rifle-mdl-import.log; then
+            echo "Godot reported an MDL import failure."
+            exit 1
+          fi
+          grep -q 'Finalizing Asset Import' rifle-mdl-import.log
+          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 m249 knife; do
+            find .godot/imported -type f -name "v_${weapon}.mdl-*.scn" -print -quit | grep -q .
+            find .godot/imported -type f -name "p_${weapon}.mdl-*.scn" -print -quit | grep -q .
+            find .godot/imported -type f -name "w_${weapon}.mdl-*.scn" -print -quit | grep -q .
+          done
+
+      - name: Pack native viewmodel, playermodel and worldmodel scenes
+        run: |
+          set -euo pipefail
+          set +e
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_cs16_rifle_scenes.gd 2>&1 | tee rifle-scene-export.log
+          godot_status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$godot_status" -ne 0 && "$godot_status" -ne 139 ]]; then
+            exit "$godot_status"
+          fi
+          grep -q 'CS16 weapon model scene export passed' rifle-scene-export.log
+          for weapon in glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 m249 knife; do
+            test -s "models/weapons/$weapon/viewmodel.scn"
+            test -s "models/weapons/$weapon/playermodel.scn"
+            test -s "models/weapons/$weapon/worldmodel.scn"
+          done
+
+      - name: Restore byte-identical original MDLs and remove temporary importer
+        run: |
+          set -euo pipefail
+          for weapon in glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 m249; do
+            cp "/tmp/cs16-rifle-mdl-backup/v_$weapon.mdl" "models/weapons/$weapon/v_$weapon.mdl"
+          done
+          cp /tmp/cs16-project.godot project.godot
+          rm -rf addons/goldsrc
+          rm -f .godot/extension_list.cfg
+          test ! -d addons/goldsrc
+          test ! -e .godot/extension_list.cfg
+
+      - name: Verify the original rifle MDLs were restored
+        run: |
+          set -euo pipefail
+          python scripts/import_cs16_rifle_assets.py incoming/hl.zip --root /tmp/cs16-rifle-source-check
+          for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 m249 knife; do
+            for role in v p w; do
+              cmp "models/weapons/$weapon/${role}_$weapon.mdl" "/tmp/cs16-rifle-source-check/models/weapons/$weapon/${role}_$weapon.mdl"
+            done
+          done
+
+      - name: Commit imported original rifle resources to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          # Asset import is deterministic and writes only the selected source assets.
+          # Rebase the generated working tree onto the latest main without force-pushing.
+          git reset --mixed origin/main
+          git add models/weapons sound/weapons data/cs16_materials.txt data/cs16_rifle_source_audit.json data/cs16_weapon_animation_manifest.json
+          for sound_dir in player radio items; do
+            if [[ -d "sound/$sound_dir" ]]; then
+              git add "sound/$sound_dir"
+            fi
+          done
+          for sprite_dir in original_scope original_effects; do
+            if [[ -d "sprites/$sprite_dir" ]]; then
+              git add "sprites/$sprite_dir"
+            fi
+          done
+          if [[ -d textures/decals ]]; then
+            git add textures/decals
+          fi
+          if git diff --cached --quiet; then
+            echo "Original rifle resources are already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "assets: import original CS16 rifle models and player audio"
+          git push origin HEAD:main

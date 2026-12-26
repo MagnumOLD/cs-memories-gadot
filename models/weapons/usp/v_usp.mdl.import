@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://vaf2721h7mbc"
+path="res://.godot/imported/v_usp.mdl-ab3cc4546538b6385b847fc1569923d0.scn"
+
+[deps]
+
+source_file="res://models/weapons/usp/v_usp.mdl"
+dest_files=["res://.godot/imported/v_usp.mdl-ab3cc4546538b6385b847fc1569923d0.scn"]
+
+[params]
+
+scale_factor=0.025

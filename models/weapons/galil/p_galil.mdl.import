@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://bmxf2om8uw73s"
+path="res://.godot/imported/p_galil.mdl-8ebf152437a5d1149fb0ee8a52c630e3.scn"
+
+[deps]
+
+source_file="res://models/weapons/galil/p_galil.mdl"
+dest_files=["res://.godot/imported/p_galil.mdl-8ebf152437a5d1149fb0ee8a52c630e3.scn"]
+
+[params]
+
+scale_factor=0.025

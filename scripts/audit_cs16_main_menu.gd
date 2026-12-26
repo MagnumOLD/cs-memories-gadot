@@ -1,0 +1,381 @@
+extends SceneTree
+## Verifies the standalone CS 1.6-style menu, options, pause and disconnect flow.
+
+const MENU_SCRIPT := preload("res://scripts/cs16_main_menu.gd")
+const PREVIEW_INPUT_SCRIPT := preload("res://scripts/map_preview.gd")
+
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+
+func _run_audit() -> void:
+	await process_frame
+	var menu := MENU_SCRIPT.new() as CS16MainMenu
+	root.add_child(menu)
+	await process_frame
+	var original_settings := {
+		"crosshair_color_index": menu.crosshair_color_index,
+		"crosshair_size_index": menu.crosshair_size_index,
+		"crosshair_translucent": menu.crosshair_translucent,
+		"show_fps": menu.show_fps,
+		"sfx_volume": menu.sfx_volume,
+		"voice_volume": menu.voice_volume,
+		"master_volume": menu.master_volume,
+		"invert_mouse": menu.invert_mouse,
+		"mouse_filter_enabled": menu.mouse_filter_enabled,
+		"fullscreen": menu.fullscreen,
+		"vsync_enabled": menu.vsync_enabled,
+		"resolution": menu.resolution,
+		"mouse_sensitivity": menu.mouse_sensitivity,
+		"zoom_sensitivity_ratio": menu.zoom_sensitivity_ratio,
+		"player_name": menu.player_name,
+		"forward_key": int(menu.call("_get_key_binding", &"cs_move_forward")),
+		"jump_key": int(menu.call("_get_key_binding", &"cs_jump")),
+	}
+	if not menu.is_menu_visible():
+		_fail("Dedicated main menu is not visible at startup.")
+		return
+	if menu.find_child("StartButton", true, false) == null:
+		_fail("Main menu is missing NEW GAME.")
+		return
+	var backdrop := menu.get("_backdrop") as ColorRect
+	if backdrop == null or not (backdrop.material is ShaderMaterial) or (backdrop.material as ShaderMaterial).shader == null:
+		_fail("Main menu is missing its lightweight procedural background composition.")
+		return
+	var main_panel := menu.find_child("MainPanel", true, false) as PanelContainer
+	var main_content := menu.find_child("MainMenuContent", true, false) as VBoxContainer
+	if main_panel == null or main_content == null or main_panel.anchor_left != 0.0 or main_panel.anchor_bottom != 1.0:
+		_fail("Main menu entries are not anchored to the original lower-left layout.")
+		return
+	var original_viewport_size := root.size
+	for viewport_size in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
+		root.size = viewport_size
+		await process_frame
+		var menu_rect := main_panel.get_global_rect()
+		if absf(menu_rect.position.x - 28.0) > 1.0 or absf(menu_rect.position.y - (float(viewport_size.y) - 322.0)) > 1.0 or menu_rect.end.x > float(viewport_size.x) or menu_rect.end.y > float(viewport_size.y):
+			_fail("Main menu lower-left anchoring or safe bounds failed at %d × %d." % [viewport_size.x, viewport_size.y])
+			return
+	root.size = original_viewport_size
+	await process_frame
+	if main_content.get_child_count() < 6:
+		_fail("Main menu is missing its three entries or Counter-Strike logo.")
+		return
+	var expected_main_entries := ["NEW GAME", "OPTIONS", "QUIT"]
+	for entry_index in range(expected_main_entries.size()):
+		var entry := main_content.get_child(entry_index) as Button
+		if entry == null or entry.text != expected_main_entries[entry_index] or entry.alignment != HORIZONTAL_ALIGNMENT_LEFT:
+			_fail("Main menu entry order or left alignment differs from the approved CS16 layout.")
+			return
+	var first_menu_button := main_content.get_child(0) as Button
+	var normal_style := first_menu_button.get_theme_stylebox("normal") as StyleBoxFlat
+	var hover_style := first_menu_button.get_theme_stylebox("hover") as StyleBoxFlat
+	var pressed_style := first_menu_button.get_theme_stylebox("pressed") as StyleBoxFlat
+	var focus_style := first_menu_button.get_theme_stylebox("focus") as StyleBoxFlat
+	if normal_style == null or hover_style == null or pressed_style == null or focus_style == null:
+		_fail("Main menu buttons must define normal, hover, pressed and focus visual states.")
+		return
+	if normal_style.bg_color == hover_style.bg_color:
+		_fail("Main menu hover state must visibly differ from its normal state.")
+		return
+	for child in main_content.get_children():
+		if child is Button and (child as Button).text.to_lower().contains("find"):
+			_fail("Find Servers must remain absent until server browsing is implemented.")
+			return
+	if main_content.get_child(3).name != "MainMenuLogo":
+		_fail("Counter-Strike logo text must follow the main menu entries.")
+		return
+	var options_tabs := menu.find_child("OptionsTabs", true, false) as TabContainer
+	if options_tabs == null or options_tabs.get_tab_count() != 6:
+		_fail("Options must expose the six original CS16 settings tabs.")
+		return
+	var expected_tabs := ["Multiplayer", "Keyboard", "Mouse", "Audio", "Video", "Voice"]
+	for tab_index in range(expected_tabs.size()):
+		if options_tabs.get_child(tab_index).name != expected_tabs[tab_index]:
+			_fail("Options tab order differs from the expected CS16 settings layout.")
+			return
+	if menu.get("_mode_panel") == null:
+		_fail("Create Server panel was not built.")
+		return
+	var new_game_tabs := menu.find_child("NewGameTabs", true, false) as TabContainer
+	if new_game_tabs == null or new_game_tabs.get_tab_count() != 3:
+		_fail("New Game must expose Server, Game and CPU Player Options tabs.")
+		return
+	var expected_new_game_tabs := ["Server", "Game", "CPU Player Options"]
+	for tab_index in range(expected_new_game_tabs.size()):
+		if new_game_tabs.get_child(tab_index).name != expected_new_game_tabs[tab_index]:
+			_fail("New Game tab order differs from the original CS16 Create Server layout.")
+			return
+	if new_game_tabs.get_child(1).find_child("RuleSlider_starting_money", true, false) == null:
+		_fail("Game tab is missing its functional match-rule sliders.")
+		return
+	var expected_rule_ranges := {
+		"starting_money": Vector3(800, 16000, 800),
+		"max_money": Vector3(16000, 65000, 1000),
+		"round_time": Vector3(30, 180, 15),
+		"buy_time": Vector3(5, 60, 5),
+		"round_win_reward": Vector3(1000, 5000, 250),
+		"rounds_to_win": Vector3(1, 16, 1),
+		"max_rounds": Vector3(1, 30, 1),
+	}
+	for rule_key in expected_rule_ranges:
+		var rule_slider := new_game_tabs.get_child(1).find_child("RuleSlider_%s" % rule_key, true, false) as HSlider
+		var expected_range: Vector3 = expected_rule_ranges[rule_key]
+		if rule_slider == null or rule_slider.min_value != expected_range.x or rule_slider.max_value != expected_range.y or rule_slider.step != expected_range.z:
+			_fail("Game tab is missing a correctly configured slider for " + rule_key + ".")
+			return
+	var map_selector := menu.get("_map_selector") as OptionButton
+	if map_selector == null or map_selector.item_count != 1 or map_selector.get_item_text(0) != "de_dust2":
+		_fail("New Game must expose only the currently implemented de_dust2 map.")
+		return
+	var cpu_page := new_game_tabs.get_child(2)
+	var cpu_text := ""
+	for child in cpu_page.find_children("*", "Label", true, false):
+		cpu_text += (child as Label).text + " "
+	if cpu_text.is_empty() or not cpu_text.contains("Боты пока не реализованы"):
+		_fail("CPU Player Options must clearly disclose that bot setup is not implemented rather than imply fake bot support.")
+		return
+	menu._open_settings_from_main()
+	if not menu.get("_settings_panel").visible:
+		_fail("Options did not open.")
+		return
+	var crosshair_color_selector := menu.find_child("CrosshairColorSelector", true, false) as OptionButton
+	var crosshair_size_selector := menu.find_child("CrosshairSizeSelector", true, false) as OptionButton
+	var crosshair_translucent_toggle := menu.find_child("CrosshairTranslucentToggle", true, false) as CheckButton
+	if crosshair_color_selector == null or crosshair_color_selector.item_count != 6 or crosshair_size_selector == null or crosshair_size_selector.item_count != 3 or crosshair_translucent_toggle == null:
+		_fail("Multiplayer Options is missing the original-style crosshair color, size and translucency controls.")
+		return
+	var crosshair_changes: Array[Dictionary] = []
+	menu.crosshair_settings_changed.connect(func(color: Color, size_scale: float, translucent: bool) -> void:
+		crosshair_changes.append({"color": color, "size_scale": size_scale, "translucent": translucent})
+	)
+	menu._on_crosshair_color_selected(1)
+	menu._on_crosshair_size_selected(2)
+	menu._on_crosshair_translucent_toggled(false)
+	var crosshair_settings: Dictionary = menu.get_crosshair_settings()
+	if crosshair_settings.get("color") != Color(1.0, 0.18, 0.12) or float(crosshair_settings.get("size_scale", 0.0)) != 1.25 or bool(crosshair_settings.get("translucent", true)):
+		_fail("Multiplayer crosshair options did not apply their selected appearance.")
+		return
+	if crosshair_changes.size() != 3 or int(menu.get("_config").get_value("multiplayer", "crosshair_color_index", -1)) != 1 or int(menu.get("_config").get_value("multiplayer", "crosshair_size_index", -1)) != 2 or bool(menu.get("_config").get_value("multiplayer", "crosshair_translucent", true)):
+		_fail("Crosshair appearance changes did not emit and persist all three settings.")
+		return
+	menu._on_crosshair_color_selected(0)
+	menu._on_crosshair_size_selected(1)
+	menu._on_crosshair_translucent_toggled(true)
+	var fps_changes: Array[bool] = []
+	menu.fps_visibility_changed.connect(func(enabled: bool) -> void:
+		fps_changes.append(enabled)
+	)
+	menu._on_fps_toggled(false)
+	if menu.show_fps or fps_changes != [false] or bool(menu.get("_config").get_value("graphics", "show_fps", true)):
+		_fail("FPS visibility did not disable and persist through Options.")
+		return
+	menu._on_fps_toggled(true)
+	if not menu.show_fps or fps_changes != [false, true] or not bool(menu.get("_config").get_value("graphics", "show_fps", false)):
+		_fail("FPS visibility did not enable and persist through Options.")
+		return
+	menu._on_sfx_volume_changed(0.42)
+	var sfx_bus := AudioServer.get_bus_index("SFX")
+	if sfx_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(sfx_bus)) - 0.42) > 0.001:
+		_fail("SFX volume did not reach the Godot audio bus.")
+		return
+	var voice_page := options_tabs.get_child(5).get_child(0) as VBoxContainer
+	var voice_slider: HSlider
+	for child in voice_page.get_children():
+		if child is HBoxContainer:
+			for control in child.get_children():
+				if control is HSlider and absf((control as HSlider).min_value) < 0.000001 and absf((control as HSlider).max_value - 1.0) < 0.000001:
+					voice_slider = control as HSlider
+					break
+	if voice_slider == null:
+		_fail("Voice tab is missing its radio command volume slider.")
+		return
+	voice_slider.value = 0.35
+	var voice_bus := AudioServer.get_bus_index("Voice")
+	if voice_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(voice_bus)) - 0.35) > 0.001 or absf(float(menu.get("_config").get_value("audio", "voice_volume", 1.0)) - 0.35) > 0.001:
+		_fail("Radio voice volume did not reach its dedicated audio bus and persist.")
+		return
+	menu._on_master_volume_changed(0.63)
+	var master_bus := AudioServer.get_bus_index("Master")
+	if master_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(master_bus)) - 0.63) > 0.001:
+		_fail("Master volume did not reach the Master audio bus.")
+		return
+	menu._on_invert_mouse_toggled(true)
+	menu._on_mouse_filter_toggled(true)
+	if not menu.invert_mouse or not menu.mouse_filter_enabled:
+		_fail("Mouse inversion and filtering options did not update their live settings.")
+		return
+	menu._on_fullscreen_toggled(true)
+	menu._on_vsync_toggled(false)
+	menu._on_resolution_selected(0)
+	if not menu.fullscreen or menu.vsync_enabled or menu.resolution != Vector2i(1280, 720):
+		_fail("Fullscreen, VSync and resolution options did not update their selected settings.")
+		return
+	if not bool(menu.get("_config").get_value("graphics", "fullscreen", false)) or bool(menu.get("_config").get_value("graphics", "vsync", true)) or menu.get("_config").get_value("graphics", "resolution", Vector2i.ZERO) != Vector2i(1280, 720):
+		_fail("Video settings were not persisted to the settings file.")
+		return
+	var mouse_page := options_tabs.get_child(2).get_child(0) as VBoxContainer
+	var sensitivity_slider: HSlider
+	for child in mouse_page.get_children():
+		if child is HBoxContainer:
+			for control in child.get_children():
+				if control is HSlider and absf((control as HSlider).min_value - 0.0005) < 0.000001:
+					sensitivity_slider = control as HSlider
+					break
+	if sensitivity_slider == null:
+		_fail("Mouse sensitivity slider is missing from the Mouse tab.")
+		return
+	sensitivity_slider.value = 0.0031
+	var sensitivity_value_label := sensitivity_slider.get_parent().get_child(2) as Label
+	if sensitivity_value_label == null or sensitivity_value_label.text != "0.0031":
+		_fail("Mouse sensitivity value label must preserve four decimal places.")
+		return
+	if absf(menu.get_mouse_sensitivity() - 0.0031) > 0.00001:
+		_fail("Mouse sensitivity did not update.")
+		return
+	menu._on_zoom_sensitivity_changed(0.65)
+	if absf(menu.get_zoom_sensitivity_ratio() - 0.65) > 0.00001 or absf(float(menu.get("_config").get_value("mouse", "zoom_sensitivity_ratio", 1.0)) - 0.65) > 0.00001:
+		_fail("Zoom sensitivity ratio did not update and persist.")
+		return
+	menu._close_settings()
+	var new_game_button := menu.find_child("StartButton", true, false) as Button
+	if new_game_button == null:
+		_fail("NEW GAME button disappeared before interaction.")
+		return
+	new_game_button.pressed.emit()
+	if not menu.get("_mode_panel").visible:
+		_fail("Activating NEW GAME did not open Create Server.")
+		return
+	var start_count := [0]
+	var rules := [{}]
+	menu.start_requested.connect(func(value: Dictionary) -> void:
+		start_count[0] += 1
+		rules[0] = value.duplicate(true)
+	)
+	menu._on_player_name_changed("CSPlayer")
+	menu._start_classic_match()
+	if start_count[0] != 1 or rules[0].get("map") != "de_dust2" or rules[0].get("mode") != "custom" or rules[0].get("player_name") != "CSPlayer":
+		_fail("Create Server did not emit the selected map, custom rules and player name.")
+		return
+	for rule_key in menu.custom_rules:
+		if rules[0].get(rule_key) != menu.custom_rules[rule_key]:
+			_fail("Create Server did not pass the configured " + rule_key + " setting into the match.")
+			return
+	menu.begin_match_setup()
+	menu.mark_game_started()
+	menu.toggle_pause()
+	if not menu.is_game_paused() or not paused:
+		_fail("Pause did not pause the SceneTree.")
+		return
+	var disconnect_button := menu.find_child("PauseMainMenuButton", true, false) as Button
+	if disconnect_button == null or disconnect_button.text != "DISCONNECT":
+		_fail("Pause menu is missing DISCONNECT.")
+		return
+	menu._open_settings_from_pause()
+	menu._close_settings()
+	if not menu.get("_pause_panel").visible or not paused:
+		_fail("Closing pause options did not preserve the paused state.")
+		return
+	menu.toggle_pause()
+	if paused or menu.is_game_paused():
+		_fail("RESUME GAME did not unpause the SceneTree.")
+		return
+	var disconnect_count := [0]
+	menu.disconnect_requested.connect(func() -> void:
+		disconnect_count[0] += 1
+		menu.show_main_menu()
+	)
+	menu.return_to_main_menu()
+	if disconnect_count[0] != 1 or menu.game_started or not menu.is_menu_visible():
+		_fail("DISCONNECT did not request a return to the standalone main menu.")
+		return
+	var old_forward_key := int(menu.call("_get_key_binding", &"cs_move_forward"))
+	var old_jump_key := int(menu.call("_get_key_binding", &"cs_jump"))
+	menu.call("_set_key_binding", &"cs_jump", old_forward_key)
+	if int(menu.call("_get_key_binding", &"cs_jump")) != old_forward_key or int(menu.call("_get_key_binding", &"cs_move_forward")) != old_jump_key:
+		_fail("Rebinding a key already in use must swap the conflicting action to the previous key.")
+		return
+
+	# Gameplay initialization must preserve an existing user binding instead of
+	# silently adding the default key back as a second active binding.
+	var input_probe := PREVIEW_INPUT_SCRIPT.new()
+	var custom_action: StringName = &"cs16_audit_custom_binding"
+	InputMap.add_action(custom_action)
+	var custom_key := InputEventKey.new()
+	custom_key.physical_keycode = KEY_Q
+	InputMap.action_add_event(custom_action, custom_key)
+	input_probe.call("_ensure_key_action", custom_action, KEY_W)
+	var custom_events := InputMap.action_get_events(custom_action)
+	if custom_events.size() != 1 or not (custom_events[0] is InputEventKey) or (custom_events[0] as InputEventKey).physical_keycode != KEY_Q:
+		_fail("Gameplay initialization re-added the default key and broke the user's custom binding.")
+		return
+	InputMap.erase_action(custom_action)
+
+	var default_action: StringName = &"cs16_audit_default_binding"
+	input_probe.call("_ensure_key_action", default_action, KEY_W)
+	var default_events := InputMap.action_get_events(default_action)
+	if default_events.size() != 1 or not (default_events[0] is InputEventKey) or (default_events[0] as InputEventKey).physical_keycode != KEY_W:
+		_fail("Gameplay initialization did not create the default key for a new input action.")
+		return
+	InputMap.erase_action(default_action)
+
+	var empty_action: StringName = &"cs16_audit_empty_binding"
+	InputMap.add_action(empty_action)
+	input_probe.call("_ensure_key_action", empty_action, KEY_E)
+	var empty_events := InputMap.action_get_events(empty_action)
+	if empty_events.size() != 1 or not (empty_events[0] is InputEventKey) or (empty_events[0] as InputEventKey).physical_keycode != KEY_E:
+		_fail("Gameplay initialization did not populate an existing but empty input action.")
+		return
+	InputMap.erase_action(empty_action)
+	input_probe.free()
+
+	# The audit runs before visual capture in CI; restore the user's settings so
+	# the test does not leave a modified profile for later tools or game runs.
+	menu._on_crosshair_color_selected(int(original_settings["crosshair_color_index"]))
+	menu._on_crosshair_size_selected(int(original_settings["crosshair_size_index"]))
+	menu._on_crosshair_translucent_toggled(bool(original_settings["crosshair_translucent"]))
+	menu._on_fps_toggled(bool(original_settings["show_fps"]))
+	menu._on_sfx_volume_changed(float(original_settings["sfx_volume"]))
+	menu._on_voice_volume_changed(float(original_settings["voice_volume"]))
+	menu._on_master_volume_changed(float(original_settings["master_volume"]))
+	menu._on_invert_mouse_toggled(bool(original_settings["invert_mouse"]))
+	menu._on_mouse_filter_toggled(bool(original_settings["mouse_filter_enabled"]))
+	menu._on_fullscreen_toggled(bool(original_settings["fullscreen"]))
+	menu._on_vsync_toggled(bool(original_settings["vsync_enabled"]))
+	var original_resolution: Vector2i = original_settings["resolution"]
+	menu._on_resolution_selected([Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)].find(original_resolution))
+	menu._on_mouse_sensitivity_changed(float(original_settings["mouse_sensitivity"]))
+	menu._on_zoom_sensitivity_changed(float(original_settings["zoom_sensitivity_ratio"]))
+	menu._on_player_name_changed(str(original_settings["player_name"]))
+	menu.call("_set_key_binding", &"cs_move_forward", int(original_settings["forward_key"]))
+	menu.call("_set_key_binding", &"cs_jump", int(original_settings["jump_key"]))
+	menu.call("_save_settings")
+	var reloaded_menu := MENU_SCRIPT.new() as CS16MainMenu
+	root.add_child(reloaded_menu)
+	await process_frame
+	if reloaded_menu.master_volume != float(original_settings["master_volume"]) or reloaded_menu.sfx_volume != float(original_settings["sfx_volume"]) or reloaded_menu.voice_volume != float(original_settings["voice_volume"]):
+		_fail("Audio settings did not survive reloading the menu from the saved profile.")
+		return
+	if reloaded_menu.mouse_sensitivity != float(original_settings["mouse_sensitivity"]) or reloaded_menu.zoom_sensitivity_ratio != float(original_settings["zoom_sensitivity_ratio"]) or reloaded_menu.invert_mouse != bool(original_settings["invert_mouse"]) or reloaded_menu.mouse_filter_enabled != bool(original_settings["mouse_filter_enabled"]):
+		_fail("Mouse settings did not survive reloading the menu from the saved profile.")
+		return
+	if reloaded_menu.fullscreen != bool(original_settings["fullscreen"]) or reloaded_menu.vsync_enabled != bool(original_settings["vsync_enabled"]) or reloaded_menu.resolution != original_resolution:
+		_fail("Video settings did not survive reloading the menu from the saved profile.")
+		return
+	if reloaded_menu.crosshair_color_index != int(original_settings["crosshair_color_index"]) or reloaded_menu.crosshair_size_index != int(original_settings["crosshair_size_index"]) or reloaded_menu.crosshair_translucent != bool(original_settings["crosshair_translucent"]) or reloaded_menu.show_fps != bool(original_settings["show_fps"]):
+		_fail("Crosshair and FPS settings did not survive reloading the menu from the saved profile.")
+		return
+	if reloaded_menu.player_name != str(original_settings["player_name"]) or int(reloaded_menu.call("_get_key_binding", &"cs_move_forward")) != int(original_settings["forward_key"]) or int(reloaded_menu.call("_get_key_binding", &"cs_jump")) != int(original_settings["jump_key"]):
+		_fail("Player identity and keyboard bindings did not survive reloading the menu from the saved profile.")
+		return
+	reloaded_menu.queue_free()
+	menu.queue_free()
+	await process_frame
+	print("CS16 main menu audit passed: startup, Create Server, options, pause/resume, keyboard binding swaps, saved-profile reload and disconnect signal.")
+	quit(0)
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	paused = false
+	quit(1)

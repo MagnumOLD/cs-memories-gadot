@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://5mdr2tmyxdv1"
+path="res://.godot/imported/p_elite.mdl-839b0e3a82a8d8c917e5e02b9327a7bc.scn"
+
+[deps]
+
+source_file="res://models/weapons/elite/p_elite.mdl"
+dest_files=["res://.godot/imported/p_elite.mdl-839b0e3a82a8d8c917e5e02b9327a7bc.scn"]
+
+[params]
+
+scale_factor=0.025

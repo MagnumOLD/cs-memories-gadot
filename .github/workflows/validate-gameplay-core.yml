@@ -1,0 +1,94 @@
+name: Validate CS16 gameplay core
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "project.godot"
+      - "scenes/**"
+      - "scripts/**"
+      - "data/**"
+      - "sound/**"
+      - "sprites/**"
+      - "maps/imported/**"
+      - "materials/**"
+      - "models/**"
+      - ".github/workflows/validate-gameplay-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cs16-gameplay-core
+  cancel-in-progress: true
+
+jobs:
+  gameplay-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download pinned Godot 4.8
+        run: |
+          curl --fail --location --retry 3 --output godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  godot.zip" | sha256sum --check
+          unzip -q godot.zip -d .godot-bin
+          chmod +x .godot-bin/Godot_v4.8-stable_linux.x86_64
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --version
+
+      - name: Remove temporary importer and stale extension cache
+        run: |
+          rm -rf addons/goldsrc
+          rm -f .godot/extension_list.cfg
+
+      - name: Import project resources
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit
+
+      - name: Export authoritative authored map as binary de_dust2.scn
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
+
+      - name: Audit live grenade slot selection, inventory and effects
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_grenades.gd 2>&1 | tee grenade-audit.log
+          grep -q 'CS16 grenade audit passed' grenade-audit.log
+
+      - name: Audit last-round and empty-magazine weapon behavior
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_empty_magazine.gd 2>&1 | tee empty-magazine-audit.log
+          grep -q 'CS16 empty-magazine audit passed' empty-magazine-audit.log
+
+      - name: Audit C4 slot key, wheel selection and bombsite physics
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_bomb.gd 2>&1 | tee bomb-audit.log
+          grep -q 'CS16 C4 audit passed' bomb-audit.log
+
+      - name: Audit live match grenade input and real bombsite entry
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_launch.gd 2>&1 | tee match-launch-audit.log
+          grep -q 'CS16 match launch audit passed' match-launch-audit.log
+
+      - name: Audit original HUD, radar, buy menu and CT/T item order
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_buy_menu.gd 2>&1 | tee buy-menu-audit.log
+          grep -q 'CS16 buy-menu integration audit passed' buy-menu-audit.log
+
+      - name: Render live HUD, radar, scoreboard, buy menu and radio diagnostics
+        run: |
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_gameplay_ui.gd 2>&1 | tee gameplay-ui-visual-render.log
+          grep -q 'CS16 gameplay UI visual captures completed.' gameplay-ui-visual-render.log
+          for image in hud-radar.png scoreboard.png buy-menu.png buy-menu-pistols.png radio-menu.png; do
+            test -s "cs16-gameplay-ui-captures/$image"
+          done
+
+      - name: Upload gameplay UI visual diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs16-gameplay-ui-visual-diagnostics
+          path: cs16-gameplay-ui-captures/*.png
+          if-no-files-found: error
+          retention-days: 14

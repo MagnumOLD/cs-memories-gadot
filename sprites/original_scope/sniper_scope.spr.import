@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.spr"
+type="PackedScene"
+uid="uid://dv40cjayhi4kq"
+path="res://.godot/imported/sniper_scope.spr-e5833da9b56acc1952c4b3a545e0b2f1.scn"
+
+[deps]
+
+source_file="res://sprites/original_scope/sniper_scope.spr"
+dest_files=["res://.godot/imported/sniper_scope.spr-e5833da9b56acc1952c4b3a545e0b2f1.scn"]
+
+[params]
+
+animation_fps=10.0
+loop=true

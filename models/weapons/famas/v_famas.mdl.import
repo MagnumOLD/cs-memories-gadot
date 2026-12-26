@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://cgy7281qxda4v"
+path="res://.godot/imported/v_famas.mdl-8edf7ba4d89d64d6e116626898aeca47.scn"
+
+[deps]
+
+source_file="res://models/weapons/famas/v_famas.mdl"
+dest_files=["res://.godot/imported/v_famas.mdl-8edf7ba4d89d64d6e116626898aeca47.scn"]
+
+[params]
+
+scale_factor=0.025

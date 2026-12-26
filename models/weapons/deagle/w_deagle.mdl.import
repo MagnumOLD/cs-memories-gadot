@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://dku0igcmffwqv"
+path="res://.godot/imported/w_deagle.mdl-9659082001873589b699c7788d82d02d.scn"
+
+[deps]
+
+source_file="res://models/weapons/deagle/w_deagle.mdl"
+dest_files=["res://.godot/imported/w_deagle.mdl-9659082001873589b699c7788d82d02d.scn"]
+
+[params]
+
+scale_factor=0.025

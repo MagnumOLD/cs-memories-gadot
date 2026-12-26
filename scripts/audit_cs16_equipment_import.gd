@@ -1,0 +1,152 @@
+extends SceneTree
+## Verifies native scenes generated from the original CS16 grenade and C4 world MDLs.
+
+const ITEM_SCENES := {
+	"hegrenade": "res://models/items/hegrenade/worldmodel.scn",
+	"flashbang": "res://models/items/flashbang/worldmodel.scn",
+	"smokegrenade": "res://models/items/smokegrenade/worldmodel.scn",
+	"c4_backpack": "res://models/items/c4_backpack/worldmodel.scn",
+	"c4_planted": "res://models/items/c4_planted/worldmodel.scn",
+}
+
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+
+func _run_audit() -> void:
+	await process_frame
+	var source := _load_json("res://data/cs16_equipment_source_audit.json")
+	if source.is_empty() or not source.has("models"):
+		_fail("Original CS16 equipment source audit is missing or invalid.")
+		return
+	var report := {"models": {}}
+	for item_name in ITEM_SCENES:
+		if not source.models.has(item_name):
+			_fail("Original equipment source metadata is missing: " + item_name)
+			return
+		var packed := load(ITEM_SCENES[item_name]) as PackedScene
+		if packed == null:
+			_fail("Could not load imported equipment scene: " + ITEM_SCENES[item_name])
+			return
+		var instance := packed.instantiate() as Node3D
+		if instance == null:
+			_fail("Imported equipment root is not Node3D: " + item_name)
+			return
+		root.add_child(instance)
+		await process_frame
+		var skeleton := _find_skeleton(instance)
+		var animation_player := _find_animation_player(instance)
+		var mesh_count := _count_meshes(instance)
+		var expected: Dictionary = source.models[item_name]
+		if skeleton == null or animation_player == null:
+			_fail("Imported equipment scene lost its Skeleton3D or AnimationPlayer: " + item_name)
+			return
+		if skeleton.get_bone_count() != int(expected.bones):
+			_fail("%s bone count mismatch: expected %d, got %d" % [item_name, int(expected.bones), skeleton.get_bone_count()])
+			return
+		var animation_names := animation_player.get_animation_list()
+		if animation_names.size() != expected.sequences.size():
+			_fail("%s animation count mismatch: expected %d, got %d" % [item_name, expected.sequences.size(), animation_names.size()])
+			return
+		for sequence in expected.sequences:
+			if not animation_player.has_animation(StringName(sequence.name)):
+				_fail("%s lost original animation sequence: %s" % [item_name, sequence.name])
+				return
+		if mesh_count < 1:
+			_fail("Imported equipment model has no mesh geometry: " + item_name)
+			return
+		report.models[item_name] = {
+			"scene": ITEM_SCENES[item_name],
+			"source_sha256": expected.sha256,
+			"bone_count": skeleton.get_bone_count(),
+			"animation_count": animation_names.size(),
+			"animation_names": animation_names,
+			"mesh_count": mesh_count,
+			"bounds": _measure_bounds(instance),
+		}
+		instance.free()
+		await process_frame
+
+	var file := FileAccess.open("res://cs16-equipment-import-audit.json", FileAccess.WRITE)
+	if file == null:
+		_fail("Could not write cs16-equipment-import-audit.json.")
+		return
+	file.store_string(JSON.stringify(report, "\t") + "\n")
+	file.close()
+	print("CS16 equipment import audit passed: original grenade, dropped C4 backpack and planted C4 world models.")
+	quit(0)
+
+
+func _load_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {}
+	var value: Variant = JSON.parse_string(file.get_as_text())
+	return value if value is Dictionary else {}
+
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
+func _count_meshes(node: Node) -> int:
+	var count := 1 if node is MeshInstance3D and (node as MeshInstance3D).mesh != null else 0
+	for child in node.get_children():
+		count += _count_meshes(child)
+	return count
+
+
+func _measure_bounds(root_node: Node3D) -> Dictionary:
+	var state := {"has_bounds": false, "min": Vector3(INF, INF, INF), "max": Vector3(-INF, -INF, -INF)}
+	_collect_bounds(root_node, root_node.global_transform.affine_inverse(), state)
+	if not state.has_bounds:
+		return {}
+	var minimum: Vector3 = state.min
+	var maximum: Vector3 = state.max
+	return {"min": _vector_to_array(minimum), "max": _vector_to_array(maximum), "size": _vector_to_array(maximum - minimum)}
+
+
+func _collect_bounds(node: Node, root_inverse: Transform3D, state: Dictionary) -> void:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mesh_node := node as MeshInstance3D
+		var transform := root_inverse * mesh_node.global_transform
+		var aabb := mesh_node.get_aabb()
+		for x in [aabb.position.x, aabb.end.x]:
+			for y in [aabb.position.y, aabb.end.y]:
+				for z in [aabb.position.z, aabb.end.z]:
+					var point := transform * Vector3(x, y, z)
+					var current_min: Vector3 = state["min"]
+					state["min"] = current_min.min(point)
+					var current_max: Vector3 = state["max"]
+					state["max"] = current_max.max(point)
+					state.has_bounds = true
+	for child in node.get_children():
+		_collect_bounds(child, root_inverse, state)
+
+
+func _vector_to_array(value: Vector3) -> Array[float]:
+	return [snappedf(value.x, 0.0001), snappedf(value.y, 0.0001), snappedf(value.z, 0.0001)]
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)

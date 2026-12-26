@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://5x67tv0iugi5"
+path="res://.godot/imported/v_awp.mdl-64675a91178dbbe3f07f13e7d96b806f.scn"
+
+[deps]
+
+source_file="res://models/weapons/awp/v_awp.mdl"
+dest_files=["res://.godot/imported/v_awp.mdl-64675a91178dbbe3f07f13e7d96b806f.scn"]
+
+[params]
+
+scale_factor=0.025
