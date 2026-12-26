@@ -36,6 +36,9 @@ func _initialize() -> void:
 	_check(simulation.get_wish_speed(state, command) / UNIT, 120.0, "walk forward command")
 	command.move_input = Vector2(1.0, 1.0)
 	_check(simulation.get_wish_speed(state, command) / UNIT, 120.0, "diagonal walk command matches forward speed")
+	command.move_input = Vector2(0.5, 0.5)
+	_check(simulation.get_wish_speed(state, command) / UNIT, 60.0, "partial diagonal walk uses the strongest command axis")
+	command.move_input = Vector2(1.0, 1.0)
 	command.walk = false
 	_check(simulation.get_wish_speed(state, command) / UNIT, 240.0, "diagonal run command matches forward speed")
 
@@ -43,6 +46,9 @@ func _initialize() -> void:
 	state.duck_command_active = true
 	_check(simulation.get_max_speed(state, command) / UNIT, 240.0, "crouch keeps weapon maxspeed")
 	_check(simulation.get_wish_speed(state, command) / UNIT, 39.96, "crouched diagonal walk matches forward speed")
+	command.move_input = Vector2(0.5, 0.5)
+	_check(simulation.get_wish_speed(state, command) / UNIT, 19.98, "partial crouched diagonal walk uses the strongest command axis")
+	command.move_input = Vector2(1.0, 1.0)
 	command.walk = false
 	_check(simulation.get_wish_speed(state, command) / UNIT, 133.2, "crouched diagonal run matches forward speed")
 	command.move_input = Vector2(1.0, 0.0)
