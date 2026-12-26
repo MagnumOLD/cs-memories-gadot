@@ -307,9 +307,13 @@ func _run_audit() -> void:
 	var hud_health_digits := menu.find_child("HUDHealthDigits", true, false) as HBoxContainer
 	var hud_timer_icon := menu.find_child("HUDTimerIcon", true, false) as TextureRect
 	var hud_timer_digits := menu.find_child("HUDTimerDigits", true, false) as HBoxContainer
+	var hud_timer_panel := menu.get("hud_top_panel") as Control
 	var expected_health_digit_count := str(int(round(damageable.health))).length()
-	if hud_health_icon == null or hud_health_digits == null or hud_timer_icon == null or hud_timer_digits == null or hud_health_digits.get_child_count() != expected_health_digit_count or hud_timer_digits.get_child_count() == 0:
+	if hud_health_icon == null or hud_health_digits == null or hud_timer_icon == null or hud_timer_digits == null or hud_timer_panel == null or hud_health_digits.get_child_count() != expected_health_digit_count or hud_timer_digits.get_child_count() == 0:
 		_fail("Original CS16 sprite-based health and timer HUD elements were not created.")
+		return
+	if not hud_timer_panel.visible or not hud_timer_icon.visible or hud_timer_icon.get_global_rect().position.y < menu.size.y - 100.0:
+		_fail("Original CS16 round timer is not visible at the bottom-center HUD position.")
 		return
 	var radar_viewport := radar.get("_subviewport") as SubViewport
 	var radar_camera := radar.get("_camera") as Camera3D
