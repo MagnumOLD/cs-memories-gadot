@@ -497,7 +497,6 @@ func _build_ui() -> void:
 	item_info_panel.visible = false
 	buy_panel.visible = false
 	_update_fps_label()
-_update_fps_label()
 
 
 func _build_classic_hud(parent: Control) -> void:
@@ -1086,7 +1085,7 @@ func _run_autobuy() -> void:
 	if purchased.is_empty():
 		status_label.text = "Автозакупка не выполнена: нет доступных покупок."
 	else:
-		status_label.text = "Автозакупка: " + ", ".join(purchased)
+		status_label.text = "Автозакупка: " + PackedStringArray(purchased).join(", ")
 		_play_item_purchase_sound(purchased[purchased.size() - 1])
 	_update_buy_status()
 
