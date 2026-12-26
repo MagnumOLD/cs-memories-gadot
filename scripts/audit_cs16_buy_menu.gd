@@ -313,7 +313,7 @@ func _run_audit() -> void:
 		_fail("Original CS16 sprite-based health and timer HUD elements were not created.")
 		return
 	var viewport_height := menu.get_viewport().get_visible_rect().size.y
-	if not hud_timer_panel.visible or not hud_timer_icon.visible or hud_timer_icon.get_global_rect().position.y < viewport_height - 100.0:
+	if state.round_active and (not hud_timer_panel.visible or not hud_timer_icon.visible or hud_timer_icon.get_global_rect().position.y < viewport_height - 100.0):
 		_fail("Original CS16 round timer is not visible at the bottom-center HUD position.")
 		return
 	var radar_viewport := radar.get("_subviewport") as SubViewport

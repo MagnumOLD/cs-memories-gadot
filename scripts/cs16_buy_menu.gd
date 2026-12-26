@@ -618,7 +618,7 @@ func set_gameplay_overlay_visible(enabled: bool) -> void:
 	if hud_right_panel != null:
 		hud_right_panel.visible = enabled and playable_team
 	if hud_top_panel != null:
-		hud_top_panel.visible = enabled and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE
+		hud_top_panel.visible = enabled and match_state != null and match_state.round_active
 	if hud_round_label != null:
 		hud_round_label.visible = enabled and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR
 	if hud_objective_label != null:
@@ -649,9 +649,9 @@ func _process(_delta: float) -> void:
 		hud_label.text = "SPECTATING" if match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR else ""
 		hud_left_panel.visible = false
 		hud_right_panel.visible = false
-		hud_top_panel.visible = gameplay_overlay_enabled and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR
-		hud_round_label.text = "SPECTATING" if match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR else ""
-		hud_round_label.visible = gameplay_overlay_enabled and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR
+		hud_top_panel.visible = false
+		hud_round_label.text = ""
+		hud_round_label.visible = false
 		hud_objective_label.visible = false
 	else:
 		var team_name := "CT" if match_state.team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "T"
@@ -671,7 +671,7 @@ func _process(_delta: float) -> void:
 
 		hud_left_panel.visible = gameplay_overlay_enabled
 		hud_right_panel.visible = gameplay_overlay_enabled
-		hud_top_panel.visible = gameplay_overlay_enabled
+		hud_top_panel.visible = gameplay_overlay_enabled and match_state.round_active
 		hud_health_label.text = "HEALTH %d" % health
 		hud_armor_label.text = "ARMOR %d" % armor
 		hud_money_label.text = "$%d" % match_state.money
@@ -687,20 +687,12 @@ func _process(_delta: float) -> void:
 		if match_state.round_active:
 			var seconds_left := maxi(0, int(ceil(match_state.get_round_time_remaining())))
 			_set_hud_digits(hud_timer_digits, "%d:%02d" % [int(seconds_left / 60), seconds_left % 60])
-			hud_round_label.text = ""
-			hud_round_label.visible = false
 		else:
 			_set_hud_digits(hud_timer_digits, "")
-			hud_round_label.text = round_controller.get_hud_text() if round_controller != null else match_state.get_score_text()
-			hud_round_label.visible = gameplay_overlay_enabled
-
-		var objective_text: String = str(bomb_controller.get_hud_text()) if bomb_controller != null else ""
-		if grenade_controller != null and grenade_controller.has_selected_grenade():
-			var selected_grenade: String = grenade_controller.selected_grenade
-			var grenade_text := selected_grenade.to_upper() + " x" + str(grenade_controller.get_grenade_count(selected_grenade))
-			objective_text = grenade_text if objective_text.is_empty() else objective_text + "  ·  " + grenade_text
-		hud_objective_label.text = objective_text
-		hud_objective_label.visible = gameplay_overlay_enabled and not objective_text.is_empty()
+		hud_round_label.text = ""
+		hud_round_label.visible = false
+		hud_objective_label.text = ""
+		hud_objective_label.visible = false
 	if visible_menu:
 		money_label.text = "$%d" % match_state.money
 		var time_left := match_state.get_buy_time_remaining()
