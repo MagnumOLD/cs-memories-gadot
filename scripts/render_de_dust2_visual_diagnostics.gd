@@ -31,6 +31,28 @@ func _render_diagnostics() -> void:
 		await process_frame
 	_emit_capture("B_SITE", root.get_texture().get_image())
 
+	# Controlled A/B captures isolate the baked sky share from the dynamic sun.
+	var sun := preview.find_child("SunLight", true, false) as DirectionalLight3D
+	if sun != null:
+		var original_sun_energy := sun.light_energy
+		sun.light_energy = 0.0
+		for _frame in range(12):
+			await process_frame
+		_emit_capture("B_SITE_NO_DYNAMIC_SUN", root.get_texture().get_image())
+		sun.light_energy = original_sun_energy
+
+	for node in preview.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			var material := mesh_instance.mesh.surface_get_material(surface_index) as ShaderMaterial
+			if material != null and material.shader != null and material.shader.code.contains("cs16_sun_hook.gdshaderinc"):
+				material.set_shader_parameter("cs16_baked_sky_light", Vector3.ZERO)
+	for _frame in range(12):
+		await process_frame
+	_emit_capture("B_SITE_NO_BAKED_SKY", root.get_texture().get_image())
+
 	camera.position = Vector3(40.0, 1.6, 68.0)
 	camera.look_at(Vector3(40.0, 30.0, 68.0), Vector3.FORWARD)
 	camera.make_current()
