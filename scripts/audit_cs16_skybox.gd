@@ -26,6 +26,9 @@ func _run() -> void:
 	if material.get_shader_parameter("sun_direction") != Vector3(0.365677, 0.866025, -0.340999):
 		_fail("The procedural sun direction no longer matches the original Dust2 sunlight.")
 		return
+	if absf(float(material.get_shader_parameter("cloud_coverage")) - 0.47) > 0.001 or absf(float(material.get_shader_parameter("cloud_scale")) - 3.5) > 0.001:
+		_fail("The procedural cloud coverage and scale overrides do not match the tuned desert sky.")
+		return
 	print("CS16 procedural sky audit passed: generated desert atmosphere, animated cloud noise and GoldSrc sun direction.")
 	quit(0)
 
