@@ -16,6 +16,7 @@ on:
       - "docs/**"
       - "sound/**"
       - "sprites/**"
+      - "assets/sky/**"
       - "scenes/**"
       - "project.godot"
       - ".github/workflows/build-godot-project.yml"
