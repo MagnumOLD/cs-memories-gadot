@@ -484,7 +484,7 @@ func _configure_sun_light() -> void:
 	var sun_ray_direction := goldsrc_sun_ray_direction(43.0, -60.0)
 	sun.global_basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
 	var configured_surfaces := _configure_goldsrc_sun_materials(map_instance)
-	print("CS16 dynamic sun separation: ", configured_surfaces, " world surfaces retain the fitted ambient-sky share (53.55%); fitted direct sun energy 0.2692 is supplied dynamically with shadows; linear output=", linear_output, " renderer=", RenderingServer.get_current_rendering_method())
+	print("CS16 dynamic sun separation: ", configured_surfaces, " world surfaces retain the fitted ambient-sky share (53.55%); fitted direct sun energy 0.2692 is supplied dynamically with shadows; renderer=", RenderingServer.get_current_rendering_method())
 	if configured_surfaces == 0:
 		push_error("Sun-aware de_dust2 scene is missing its baked-sky hook or sun-share textures.")
 
