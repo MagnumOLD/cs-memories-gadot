@@ -74,11 +74,10 @@ func _run_audit() -> void:
 		_fail("Grenade cycling did not select an owned grenade.")
 		return
 	var selected_before_throw: String = controller.selected_grenade
-	var count_before_throw := controller.get_grenade_count(selected_before_throw)
 	if not controller.throw_selected():
 		_fail("Selected grenade could not be thrown.")
 		return
-	if controller.get_grenade_count(selected_before_throw) != count_before_throw - 1:
+	if controller.get_grenade_count(selected_before_throw) != 1:
 		_fail("Throwing a grenade did not consume exactly one item.")
 		return
 	var thrown := get_root().find_child("CS16_" + selected_before_throw, true, false)

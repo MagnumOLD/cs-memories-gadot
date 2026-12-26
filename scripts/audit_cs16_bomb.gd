@@ -26,9 +26,17 @@ func _run_audit() -> void:
 	movement_state.on_floor = true
 	var original_speed_scale := float(player.get("game_speed_scale"))
 
+	var site_a_brush := preview.get_node_or_null("de_dust2/func_bomb_target_42") as CollisionObject3D
+	var site_b_brush := preview.get_node_or_null("de_dust2/func_bomb_target_16") as CollisionObject3D
 	var site_a := preview.get_node_or_null("de_dust2/func_bomb_target_42/Volume") as Area3D
 	var site_b := preview.get_node_or_null("de_dust2/func_bomb_target_16/Volume") as Area3D
-	if site_a == null or site_b == null or not site_a.monitoring or not site_b.monitoring:
+	if site_a_brush == null or site_b_brush == null or site_a == null or site_b == null:
+		_fail("Original A/B bombsite brush and trigger nodes were not found.")
+		return
+	if site_a_brush.collision_layer != 0 or site_b_brush.collision_layer != 0:
+		_fail("Original func_bomb_target brushes must be non-solid so players can enter the bombsites.")
+		return
+	if not site_a.monitoring or not site_b.monitoring:
 		_fail("Original A/B bombsite trigger volumes were not enabled.")
 		return
 	if match_state.select_team(MATCH_STATE.Team.TERRORISTS):
