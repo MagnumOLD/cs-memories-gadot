@@ -298,7 +298,13 @@ func _play_action(animation_name: String, action: String) -> bool:
 		return false
 	_current_action = action
 	_current_action_animation = animation_name
-	animation_player.play(animation_name, 0.08, 1.0, false)
+	if action == "fire":
+		# Rapid shots must restart the authored recoil clip cleanly; blending
+		# successive fire clips leaves the viewmodel between incompatible poses.
+		animation_player.stop()
+		animation_player.play(animation_name, 0.0, 1.0, false)
+	else:
+		animation_player.play(animation_name, 0.08, 1.0, false)
 	return true
 
 
