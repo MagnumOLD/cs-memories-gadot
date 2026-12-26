@@ -375,7 +375,7 @@ func _run_audit() -> void:
 	var original_aspect_ratio := str(original_settings["aspect_ratio"])
 	menu._on_aspect_ratio_selected(0 if original_aspect_ratio == "16:9" else 1)
 	var original_resolution: Vector2i = original_settings["resolution"]
-	var original_sizes: Array[Vector2i] = (
+	var original_sizes: Array = (
 		[Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 		if original_aspect_ratio == "16:9"
 		else [Vector2i(800, 600), Vector2i(1024, 768), Vector2i(1280, 960), Vector2i(1600, 1200)]
