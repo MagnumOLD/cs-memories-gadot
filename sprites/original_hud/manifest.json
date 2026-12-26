@@ -1,0 +1,48 @@
+{
+  "source_archive_member": "hl/cstrike/sprites/",
+  "source_hud_txt_sha256": "50b24f3579c9dd173c411105d1379388f24043a5d392f3c6415a42c1c81a0767",
+  "sprites": {
+    "640hud1": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "1909f7c3b34484d4e8e59c780e527d5c1b2e051a13043f375a7dc6cad5a0e8ed"
+    },
+    "640hud2": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "465187f66fa38d4fcc93a2026968af85baff09887255843126e428c02aca61d4"
+    },
+    "640hud7": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "cf8ee32657eddad86b23dd1ef3c71221fc7901f0e3cb3c2a5a52ce845e18c092"
+    }
+  }
+}
