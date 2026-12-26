@@ -164,6 +164,9 @@ func _render() -> void:
 	if radar.bomb_marker.visible:
 		_fail("The C4 marker remained visible after the bomb state returned to NONE.")
 		return
+	var timer_panel := buy_menu.get("hud_top_panel") as Control
+	var timer_digits := buy_menu.find_child("HUDTimerDigits", true, false) as HBoxContainer
+	print("CS16 HUD timer diagnostic: round_active=", match_state.round_active, " visible=", timer_panel.visible, " rect=", timer_panel.get_global_rect(), " digits=", timer_digits.get_child_count() if timer_digits != null else -1, " value=", str(timer_digits.get_meta("last_value", "")) if timer_digits != null else "missing")
 	_capture("hud-radar")
 
 	buy_menu.set_scoreboard_visible(true)
