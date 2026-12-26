@@ -609,16 +609,23 @@ func _ensure_key_action(action: StringName, keycode: int) -> void:
 	InputMap.action_add_event(action, event)
 
 
+func _event_keycode(event: InputEvent) -> int:
+	if not (event is InputEventKey):
+		return KEY_NONE
+	var key_event := event as InputEventKey
+	return int(key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
+
+
 func _is_action_pressed(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
 	if InputMap.has_action(action_name):
 		return event.is_action_pressed(action_name)
-	return event is InputEventKey and event.keycode == default_keycode and event.pressed
+	return event is InputEventKey and _event_keycode(event) == default_keycode and event.pressed
 
 
 func _is_action_released(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
 	if InputMap.has_action(action_name):
 		return event.is_action_released(action_name)
-	return event is InputEventKey and event.keycode == default_keycode and not event.pressed
+	return event is InputEventKey and _event_keycode(event) == default_keycode and not event.pressed
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -642,9 +649,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif _is_action_pressed(event, "cs_radio_menu3", KEY_C):
 				radio_controller.open_menu(3)
 			else:
-				radio_controller.handle_menu_key(event.keycode)
+				radio_controller.handle_menu_key(_event_keycode(event))
 			return
-		if buy_menu != null and buy_menu.handle_selection_key(event.keycode):
+		if buy_menu != null and buy_menu.handle_selection_key(_event_keycode(event)):
 			return
 		if not debug_camera_active and _is_player_alive() and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu) and radio_controller != null:
 			if _is_action_pressed(event, "cs_radio_menu1", KEY_Z):
@@ -656,7 +663,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _is_action_pressed(event, "cs_radio_menu3", KEY_C):
 				radio_controller.open_menu(3)
 				return
-		if event.keycode == KEY_ESCAPE:
+		if _event_keycode(event) == KEY_ESCAPE:
 			if buy_menu != null and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
 				buy_menu.hide_team_selection_without_choice()
 			elif buy_menu != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
@@ -685,13 +692,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			buy_menu.toggle_buy_menu()
 			return
 		if match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and buy_menu != null:
-			if event.keycode == KEY_1:
+			if _event_keycode(event) == KEY_1:
 				buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
 				return
-			if event.keycode == KEY_2:
+			if _event_keycode(event) == KEY_2:
 				buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.TERRORISTS)
 				return
-		if event.keycode == KEY_F1:
+		if _event_keycode(event) == KEY_F1:
 			_toggle_debug_camera()
 			return
 		if not debug_camera_active and _is_player_alive() and weapon_controller != null and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu):
