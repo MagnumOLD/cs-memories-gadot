@@ -301,8 +301,12 @@ func _run_audit() -> void:
 	var radar_viewport := radar.get("_subviewport") as SubViewport
 	var radar_camera := radar.get("_camera") as Camera3D
 	var radar_texture := radar.find_child("RadarMapTexture", true, false) as TextureRect
-	if radar_texture == null or not (radar_texture.material is ShaderMaterial) or (radar_texture.material as ShaderMaterial).shader == null:
-		_fail("The CS16 radar map is missing its monochrome presentation filter.")
+	var radar_filter := radar.get("_radar_filter_material") as ShaderMaterial
+	if radar_texture == null or radar_filter == null or radar_filter.shader == null:
+		_fail("The CS16 radar map is missing its monochrome presentation filter resource.")
+		return
+	if RenderingServer.get_current_rendering_method() != &"dummy" and radar_texture.material != radar_filter:
+		_fail("The CS16 radar map did not apply its monochrome filter in a rendered session.")
 		return
 	if radar_viewport == null or radar_viewport.own_world_3d:
 		_fail("The radar SubViewport must inherit the active map World3D.")
