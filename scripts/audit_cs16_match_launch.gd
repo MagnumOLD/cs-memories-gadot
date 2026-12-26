@@ -241,7 +241,7 @@ func _run_audit() -> void:
 	var site_b_shape := site_b.get_node("ConvexShape_0") as CollisionShape3D
 	var site_b_local_bounds := site_b_shape.shape.get_debug_mesh().get_aabb()
 	var site_b_trigger_center := site_b_local_bounds.get_center()
-	var site_b_floor_position := site_b_shape.global_transform * Vector3(site_b_trigger_center.x, site_b_local_bounds.position.y + 0.08, site_b_trigger_center.z)
+	var site_b_floor_position := site_b_shape.global_transform * Vector3(site_b_trigger_center.x, site_b_local_bounds.position.y + 0.9, site_b_trigger_center.z)
 	player.global_position = site_b_floor_position
 	movement_state.on_floor = true
 	# Wait for the real Area3D overlap rather than manually emitting body_entered.
