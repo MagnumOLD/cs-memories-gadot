@@ -468,8 +468,6 @@ func _run_audit() -> void:
 		return
 	menu.hide_menu()
 	var grenade_controller = preview.get("grenade_controller")
-	preview.queue_free()
-	await process_frame
 
 	# Verify the original autobuy.txt priority and rebuy.txt loadout restoration.
 	controller.set_starting_weapon("usp")
@@ -500,6 +498,8 @@ func _run_audit() -> void:
 		_fail("Rebuy did not restore the previously purchased loadout from the original rebuy order.")
 		return
 	menu.hide_menu()
+	preview.queue_free()
+	await process_frame
 
 	var t_preview := PREVIEW_SCENE.instantiate() as Node3D
 	if t_preview == null:
