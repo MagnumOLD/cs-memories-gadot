@@ -1,60 +1,20 @@
 extends RefCounted
-## Builds the original CS16 Clouds over Gray six-face sky as a native Godot Cubemap.
-
-const ATLAS_PATH := "res://assets/sky/clouds_over_gray/cubemap_atlas.webp"
-const FACE_SIZE := 256
-# Godot Cubemap order: +X, -X, +Y, -Y, +Z, -Z.
-# Atlas source layout: left/right/up on row 1; down/back/front on row 2.
-const FACE_ORIGINS: Array[Vector2i] = [
-	Vector2i(256, 0), Vector2i(0, 0), Vector2i(512, 0),
-	Vector2i(0, 256), Vector2i(256, 256), Vector2i(512, 256),
-]
-
-const SKY_SHADER_CODE := """
-shader_type sky;
-
-uniform samplerCube source_panorama : source_color, filter_linear_mipmap;
-uniform float exposure = 1.0;
-
-void sky() {
-	// GoldSrc sky faces use the opposite horizontal handedness from Godot.
-	vec3 eye_direction = vec3(-EYEDIR.x, EYEDIR.y, EYEDIR.z);
-	COLOR = texture(source_panorama, eye_direction).rgb * exposure;
-}
-"""
-
+## Builds a warm desert daytime sky using Godot's native procedural atmosphere.
 
 static func create_sky(exposure: float = 1.0) -> Sky:
-	var atlas_texture := load(ATLAS_PATH) as Texture2D
-	if atlas_texture == null:
-		push_error("CS16 skybox atlas is missing: " + ATLAS_PATH)
-		return null
-
-	var atlas := atlas_texture.get_image()
-	if atlas == null or atlas.is_empty() or atlas.get_size() != Vector2i(FACE_SIZE * 3, FACE_SIZE * 2):
-		push_error("CS16 skybox atlas must be a 768x512 image.")
-		return null
-
-	var faces: Array[Image] = []
-	for origin in FACE_ORIGINS:
-		var face := atlas.get_region(Rect2i(origin, Vector2i(FACE_SIZE, FACE_SIZE)))
-		face.convert(Image.FORMAT_RGBA8)
-		face.generate_mipmaps()
-		faces.append(face)
-
-	var cubemap := Cubemap.new()
-	var error := cubemap.create_from_images(faces)
-	if error != OK:
-		push_error("Godot could not create the CS16 Cubemap. Error: " + str(error))
-		return null
-
-	var shader := Shader.new()
-	shader.code = SKY_SHADER_CODE
-	var material := ShaderMaterial.new()
-	material.shader = shader
-	material.set_shader_parameter("source_panorama", cubemap)
-	material.set_shader_parameter("exposure", exposure)
+	var material := ProceduralSkyMaterial.new()
+	material.sky_top_color = Color(0.24, 0.48, 0.69)
+	material.sky_horizon_color = Color(0.82, 0.68, 0.53)
+	material.sky_curve = 0.18
+	material.sky_energy_multiplier = exposure
+	material.ground_bottom_color = Color(0.22, 0.20, 0.17)
+	material.ground_horizon_color = Color(0.53, 0.45, 0.36)
+	material.ground_curve = 0.12
+	material.sun_angle_max = 18.0
+	material.sun_curve = 0.12
+	material.use_debanding = true
 
 	var sky := Sky.new()
 	sky.sky_material = material
+	sky.process_mode = Sky.PROCESS_MODE_REALTIME
 	return sky
