@@ -1,6 +1,7 @@
 name: Import original Clouds over Gray skybox
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -40,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p textures/skybox
-          curl --fail --location --retry 3 --output clouds-over-gray.zip "https://cs16forge.com/dl/skies/clouds/clouds-over-gray.zip"
+          curl --fail --location --retry 3 --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36" --header "Referer: https://cs16forge.com/skies/clouds/clouds-over-gray/" --header "Accept: application/zip" --output clouds-over-gray.zip "https://cs16forge.com/dl/skies/clouds/clouds-over-gray.zip"
           for face in desbk desdn desft deslf desrt desup; do
             unzip -p clouds-over-gray.zip "cstrike/gfx/env/${face}.tga" > "textures/skybox/${face}.tga"
             test -s "textures/skybox/${face}.tga"
