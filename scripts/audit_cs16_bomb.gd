@@ -54,8 +54,19 @@ func _run_audit() -> void:
 	if bomb.begin_plant():
 		_fail("C4 was allowed to start planting outside a bombsite.")
 		return
-	if not bomb.toggle_selection():
-		_fail("C4 could not be selected.")
+	# Exercise the same inventory-cycle path used by the mouse wheel.
+	var wheel_selected_c4 := false
+	for _step in range(12):
+		if not bool(preview.call("_cycle_inventory_selection", 1)):
+			continue
+		if bomb.has_selected_bomb():
+			wheel_selected_c4 = true
+			break
+	if not wheel_selected_c4:
+		_fail("Mouse-wheel inventory cycling could not select the carried C4.")
+		return
+	if not bomb.select_bomb() or not bomb.has_selected_bomb():
+		_fail("Dedicated C4 slot selection was not idempotent.")
 		return
 
 	player.global_position = site_b.global_position
