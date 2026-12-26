@@ -10,6 +10,7 @@ signal crosshair_settings_changed(color: Color, size_scale: float, translucent: 
 signal change_team_requested
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
+const MENU_BACKDROP_SHADER := preload("res://shaders/cs16_menu_backdrop.gdshader")
 const CROSSHAIR_COLOR_NAMES := ["Green", "Red", "Blue", "Yellow", "Cyan", "White"]
 const CROSSHAIR_COLOR_VALUES := [
 	Color(0.0, 1.0, 0.0), Color(1.0, 0.18, 0.12), Color(0.2, 0.55, 1.0),
@@ -241,7 +242,10 @@ func _input(event: InputEvent) -> void:
 func _build_ui() -> void:
 	_backdrop = ColorRect.new()
 	_backdrop.name = "MenuBackdrop"
-	_backdrop.color = Color(0.015, 0.02, 0.03, 1.0)
+	_backdrop.color = Color.WHITE
+	var backdrop_material := ShaderMaterial.new()
+	backdrop_material.shader = MENU_BACKDROP_SHADER
+	_backdrop.material = backdrop_material
 	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_backdrop)
 
