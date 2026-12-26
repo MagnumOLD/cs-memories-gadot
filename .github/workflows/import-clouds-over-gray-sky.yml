@@ -1,0 +1,83 @@
+name: Import original Clouds over Gray skybox
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-clouds-over-gray-sky.yml"
+      - "scripts/build_clouds_over_gray_sky.gd"
+      - "shaders/cs16_cubemap_sky.gdshader"
+      - "scripts/map_preview.gd"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clouds-over-gray-sky-import
+  cancel-in-progress: true
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download Godot 4.8
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  godot.zip" | sha256sum --check
+          unzip -q godot.zip -d .godot-bin
+          chmod +x .godot-bin/Godot_v4.8-stable_linux.x86_64
+
+      - name: Download and validate the original six-face skybox
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p textures/skybox
+          curl --fail --location --retry 3 --output clouds-over-gray.zip "https://cs16forge.com/dl/skies/clouds/clouds-over-gray.zip"
+          for face in desbk desdn desft deslf desrt desup; do
+            unzip -p clouds-over-gray.zip "cstrike/gfx/env/${face}.tga" > "textures/skybox/${face}.tga"
+            test -s "textures/skybox/${face}.tga"
+          done
+          python - <<'PY'
+          from pathlib import Path
+          for name in ("desbk", "desdn", "desft", "deslf", "desrt", "desup"):
+              data = (Path("textures/skybox") / f"{name}.tga").read_bytes()
+              if len(data) < 18:
+                  raise SystemExit(f"{name}.tga is truncated")
+              width = int.from_bytes(data[12:14], "little")
+              height = int.from_bytes(data[14:16], "little")
+              depth = data[16]
+              if (width, height, depth) != (256, 256, 24):
+                  raise SystemExit(f"{name}.tga expected 256x256 RGB24, got {width}x{height}x{depth}")
+          print("Validated all six original Clouds over Gray TGA faces (256x256 RGB24).")
+          PY
+
+      - name: Import faces and build native Godot Cubemap and Sky resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT="$PWD/.godot-bin/Godot_v4.8-stable_linux.x86_64"
+          "$GODOT" --headless --editor --path . --import --quit
+          "$GODOT" --headless --path . --script res://scripts/build_clouds_over_gray_sky.gd
+
+      - name: Commit the original skybox and generated Godot resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add textures/skybox/*.tga textures/skybox/*.tres
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "main advanced during skybox import; refusing to publish a stale resource set."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add original Clouds over Gray cubemap skybox"
+          git push origin HEAD:main
