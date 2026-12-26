@@ -234,7 +234,8 @@ func rebuy(team_value: int, match_state: CS16MatchState,
 			"hegrenade", "flashbang", "smokegrenade":
 				if grenade_controller != null:
 					var target_count := int(snapshot.get("grenades", {}).get(category, 0))
-					while grenade_controller.get_grenade_count(category) < target_count:
+					var missing_count := maxi(0, target_count - grenade_controller.get_grenade_count(category))
+					for _grenade_index in range(missing_count):
 						if not purchase(category, team_value, match_state, weapon_controller, damageable, grenade_controller):
 							break
 						purchased.append(category)

@@ -478,7 +478,9 @@ func _run_audit() -> void:
 	if autobuy_button.disabled:
 		_fail("Autobuy should be enabled in the CT buyzone during buy time.")
 		return
+	print("CS16 buy-menu audit: starting Autobuy")
 	autobuy_button.pressed.emit()
+	print("CS16 buy-menu audit: Autobuy returned")
 	if controller.current_weapon != "m4a1" or not purchases.defuse_kit_owned or not damageable.has_helmet or damageable.armor != 100.0 or controller.reserve["usp"] != 100 or state.money != 11680 or rebuy_button.disabled:
 		_fail("Autobuy did not follow the original priority file and purchase the CT loadout.")
 		return
@@ -487,7 +489,9 @@ func _run_audit() -> void:
 	damageable.has_helmet = false
 	purchases.defuse_kit_owned = false
 	state.money = 16000
+	print("CS16 buy-menu audit: starting Rebuy")
 	rebuy_button.pressed.emit()
+	print("CS16 buy-menu audit: Rebuy returned")
 	if controller.current_weapon != "m4a1" or not purchases.defuse_kit_owned or not damageable.has_helmet or damageable.armor != 100.0 or controller.reserve["usp"] != 100 or state.money != 11680:
 		_fail("Rebuy did not restore the previously purchased loadout from the original rebuy order.")
 		return
