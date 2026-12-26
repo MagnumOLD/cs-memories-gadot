@@ -930,11 +930,15 @@ func _populate_resolution_selector() -> void:
 		if aspect_ratio == "16:9"
 		else [Vector2i(800, 600), Vector2i(1024, 768), Vector2i(1280, 960), Vector2i(1600, 1200)]
 	)
-	for size in sizes:
+	var matching_index := -1
+	for index in range(sizes.size()):
+		var size: Vector2i = sizes[index]
 		_resolution_selector.add_item("%d × %d" % [size.x, size.y])
 		if size == resolution:
-			_resolution_selector.select(_resolution_selector.item_count - 1)
-	if _resolution_selector.selected < 0:
+			matching_index = index
+	if matching_index >= 0:
+		_resolution_selector.select(matching_index)
+	else:
 		var default_index := 2 if aspect_ratio == "16:9" else 1
 		_resolution_selector.select(default_index)
 		resolution = sizes[default_index]
