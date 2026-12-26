@@ -53,6 +53,11 @@ func _render() -> void:
 	if match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS:
 		_fail("Could not start the CT match for gameplay UI capture.")
 		return
+	if not match_state.round_active and not match_state.start_round():
+		_fail("Could not start a live round for gameplay HUD capture.")
+		return
+	for _frame in range(3):
+		await process_frame
 	var radar := buy_menu.get("radar") as CS16Radar
 	if radar == null or not radar.visible:
 		_fail("The live CT HUD did not show the de_dust2 radar.")
