@@ -244,7 +244,11 @@ func _run_audit() -> void:
 	for _frame in range(3):
 		await physics_frame
 	if not site_b.get_overlapping_bodies().has(player) or bomb.current_bomb_site != "B":
-		_fail("T player did not enter the original B bombsite trigger through real physics overlap.")
+		var shape_diagnostics: Array[String] = []
+		for shape_node in site_b.find_children("*", "CollisionShape3D", true, false):
+			var collision_shape := shape_node as CollisionShape3D
+			shape_diagnostics.append("%s pos=%s disabled=%s shape=%s" % [str(collision_shape.get_path()), str(collision_shape.global_position), str(collision_shape.disabled), str(collision_shape.shape)])
+		_fail("T player did not enter the original B bombsite trigger through real physics overlap. player=%s layer=%d mask=%d area=%s layer=%d mask=%d monitoring=%s overlaps=%s shapes=%s" % [str(player.global_position), player.collision_layer, player.collision_mask, str(site_b.global_position), site_b.collision_layer, site_b.collision_mask, str(site_b.monitoring), str(site_b.get_overlapping_bodies().map(func(body): return body.name)), str(shape_diagnostics)])
 		return
 	if not bomb.begin_plant():
 		_fail("T player could not begin planting C4 at the original B bombsite.")
