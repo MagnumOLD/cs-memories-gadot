@@ -373,14 +373,6 @@ func _setup_bomb_zones(node: Node) -> void:
 		var entity: Dictionary = node.get_meta("entity", {})
 		var target_name := str(entity.get("target", ""))
 		var site := "A" if target_name == "tgt_a" else "B" if target_name == "tgt_b" else ""
-		# GoldSrc func_bomb_target brushes are triggers, not solid world geometry.
-		# The imported BSP scene contains a solid AnimatableBody3D collision shape
-		# as well as the separate Area3D volume; leaving its default layer enabled
-		# blocks the player from entering the bombsite.
-		var bomb_brush := node as CollisionObject3D
-		if bomb_brush != null:
-			bomb_brush.collision_layer = 0
-			bomb_brush.collision_mask = 0
 		var volume := node.get_node_or_null("Volume") as Area3D
 		if volume != null and not site.is_empty():
 			volume.collision_layer = 0
