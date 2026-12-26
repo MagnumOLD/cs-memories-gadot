@@ -14,6 +14,19 @@ func _run_audit() -> void:
 	var menu := MENU_SCRIPT.new() as CS16MainMenu
 	root.add_child(menu)
 	await process_frame
+	var original_settings := {
+		"crosshair_color_index": menu.crosshair_color_index,
+		"crosshair_size_index": menu.crosshair_size_index,
+		"crosshair_translucent": menu.crosshair_translucent,
+		"show_fps": menu.show_fps,
+		"sfx_volume": menu.sfx_volume,
+		"voice_volume": menu.voice_volume,
+		"mouse_sensitivity": menu.mouse_sensitivity,
+		"zoom_sensitivity_ratio": menu.zoom_sensitivity_ratio,
+		"player_name": menu.player_name,
+		"forward_key": int(menu.call("_get_key_binding", &"cs_move_forward")),
+		"jump_key": int(menu.call("_get_key_binding", &"cs_jump")),
+	}
 	if not menu.is_menu_visible():
 		_fail("Dedicated main menu is not visible at startup.")
 		return
@@ -271,6 +284,21 @@ func _run_audit() -> void:
 		return
 	InputMap.erase_action(empty_action)
 	input_probe.free()
+
+	# The audit runs before visual capture in CI; restore the user's settings so
+	# the test does not leave a modified profile for later tools or game runs.
+	menu._on_crosshair_color_selected(int(original_settings["crosshair_color_index"]))
+	menu._on_crosshair_size_selected(int(original_settings["crosshair_size_index"]))
+	menu._on_crosshair_translucent_toggled(bool(original_settings["crosshair_translucent"]))
+	menu._on_fps_toggled(bool(original_settings["show_fps"]))
+	menu._on_sfx_volume_changed(float(original_settings["sfx_volume"]))
+	menu._on_voice_volume_changed(float(original_settings["voice_volume"]))
+	menu._on_mouse_sensitivity_changed(float(original_settings["mouse_sensitivity"]))
+	menu._on_zoom_sensitivity_changed(float(original_settings["zoom_sensitivity_ratio"]))
+	menu._on_player_name_changed(str(original_settings["player_name"]))
+	menu.call("_set_key_binding", &"cs_move_forward", int(original_settings["forward_key"]))
+	menu.call("_set_key_binding", &"cs_jump", int(original_settings["jump_key"]))
+	menu.call("_save_settings")
 	menu.queue_free()
 	await process_frame
 	print("CS16 main menu audit passed: startup, Create Server, options, pause/resume, keyboard binding swaps and disconnect signal.")
