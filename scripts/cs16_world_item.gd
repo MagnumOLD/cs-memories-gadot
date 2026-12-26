@@ -12,6 +12,7 @@ const WORLD_MODEL_SCENES := {
 @export_enum("hegrenade", "flashbang", "smokegrenade", "c4") var item_type := "hegrenade"
 
 var model_ready := false
+var load_visual_model := true
 var _nearby_players: Array[Node3D] = []
 var _model_instance: Node3D
 
@@ -52,6 +53,9 @@ func _ready() -> void:
 	var scene_path: String = WORLD_MODEL_SCENES.get(item_type, "")
 	if scene_path.is_empty():
 		push_error("Unsupported CS16 world item: " + item_type)
+		return
+	if not load_visual_model:
+		model_ready = true
 		return
 	var packed := load(scene_path) as PackedScene
 	if packed == null:
