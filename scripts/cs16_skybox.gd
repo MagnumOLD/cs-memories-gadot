@@ -6,8 +6,8 @@ shader_type sky;
 
 uniform float exposure = 1.0;
 uniform vec3 sun_direction = vec3(0.365677, 0.866025, -0.340999);
-uniform float cloud_coverage = 0.53;
-uniform float cloud_scale = 3.0;
+uniform float cloud_coverage = 0.47;
+uniform float cloud_scale = 3.5;
 uniform float cloud_speed = 0.006;
 
 float hash_value(vec3 p) {
@@ -57,13 +57,13 @@ void sky() {
 	vec3 cloud_coordinates = direction * cloud_scale;
 	cloud_coordinates += vec3(TIME * cloud_speed, TIME * cloud_speed * 0.08, TIME * cloud_speed * 0.3);
 	float cloud_density = cloud_noise(cloud_coordinates);
-	float cloud_mask = smoothstep(cloud_coverage, cloud_coverage + 0.13, cloud_density);
+	float cloud_mask = smoothstep(cloud_coverage, cloud_coverage + 0.12, cloud_density);
 	cloud_mask *= smoothstep(-0.04, 0.18, direction.y);
 
 	float sun_amount = max(dot(direction, normalize(sun_direction)), 0.0);
 	float sun_lighting = smoothstep(0.0, 0.9, sun_amount);
-	vec3 cloud_shadow = vec3(0.48, 0.52, 0.56);
-	vec3 cloud_highlight = mix(vec3(0.88, 0.86, 0.82), vec3(1.0, 0.86, 0.68), sun_lighting);
+	vec3 cloud_shadow = vec3(0.43, 0.50, 0.58);
+	vec3 cloud_highlight = mix(vec3(0.91, 0.91, 0.89), vec3(1.0, 0.88, 0.73), sun_lighting);
 	vec3 cloud_color = mix(cloud_shadow, cloud_highlight, 0.68 + sun_lighting * 0.32);
 	sky_color = mix(sky_color, cloud_color, cloud_mask * 0.88);
 
