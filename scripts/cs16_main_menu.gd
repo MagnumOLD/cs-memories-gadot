@@ -925,7 +925,7 @@ func _populate_resolution_selector() -> void:
 	if _resolution_selector == null:
 		return
 	_resolution_selector.clear()
-	var sizes: Array[Vector2i] = (
+	var sizes: Array = (
 		[Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 		if aspect_ratio == "16:9"
 		else [Vector2i(800, 600), Vector2i(1024, 768), Vector2i(1280, 960), Vector2i(1600, 1200)]
@@ -948,7 +948,7 @@ func _on_aspect_ratio_selected(index: int) -> void:
 
 
 func _on_resolution_selected(index: int) -> void:
-	var sizes: Array[Vector2i] = (
+	var sizes: Array = (
 		[Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 		if aspect_ratio == "16:9"
 		else [Vector2i(800, 600), Vector2i(1024, 768), Vector2i(1280, 960), Vector2i(1600, 1200)]
