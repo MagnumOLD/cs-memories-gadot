@@ -600,9 +600,10 @@ func _create_input_actions() -> void:
 
 
 func _ensure_key_action(action: StringName, keycode: int) -> void:
-	if InputMap.has_action(action):
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	elif not InputMap.action_get_events(action).is_empty():
 		return
-	InputMap.add_action(action)
 	var event := InputEventKey.new()
 	event.physical_keycode = keycode
 	InputMap.action_add_event(action, event)
