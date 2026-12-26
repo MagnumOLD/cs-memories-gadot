@@ -129,7 +129,7 @@ func _refresh() -> void:
 		var wins_text := "  —  %d WINS" % wins if team != CS16MatchState.Team.SPECTATOR else ""
 		_team_headers[team].text = "%s  (%d)%s" % [team_name, count, wins_text]
 		var row: Array = _player_rows[team]
-		var has_players := match_state.team == team
+		var has_players: bool = match_state.team == team
 		_team_grids[team].visible = has_players
 		if has_players:
 			row[0].text = match_state.player_name
