@@ -238,7 +238,7 @@ jobs:
         run: |
           xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_gameplay_ui.gd 2>&1 | tee gameplay-ui-visual-render.log
           grep -q 'CS16 gameplay UI visual captures completed.' gameplay-ui-visual-render.log
-          for image in hud-radar.png scoreboard.png buy-menu.png radio-menu.png; do
+          for image in hud-radar.png scoreboard.png buy-menu.png buy-menu-pistols.png radio-menu.png; do
             test -s "cs16-gameplay-ui-captures/$image"
           done
 
