@@ -107,6 +107,17 @@ func try_pickup_bomb(carrier: CharacterBody3D) -> bool:
 	return assign_bomb(carrier)
 
 
+func select_bomb() -> bool:
+	if not has_bomb or bomb_state != BombState.CARRIED:
+		return false
+	bomb_selected = true
+	return true
+
+
+func clear_selection() -> void:
+	bomb_selected = false
+
+
 func toggle_selection() -> bool:
 	if not has_bomb or bomb_state != BombState.CARRIED:
 		return false

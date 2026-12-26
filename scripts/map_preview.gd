@@ -628,6 +628,53 @@ func _is_action_released(event: InputEvent, action_name: StringName, default_key
 	return event is InputEventKey and _event_keycode(event) == default_keycode and not event.pressed
 
 
+
+func _clear_special_item_selection() -> void:
+	if grenade_controller != null:
+		grenade_controller.clear_selection()
+	if bomb_controller != null:
+		bomb_controller.clear_selection()
+
+
+func _cycle_inventory_selection(direction: int) -> bool:
+	if direction == 0 or weapon_controller == null:
+		return false
+	var candidates: Array[String] = []
+	for weapon_name in CS16WeaponController.PRIMARY_WEAPONS:
+		if weapon_controller.owned_weapons.has(weapon_name):
+			candidates.append(weapon_name)
+	for weapon_name in CS16WeaponController.PISTOL_WEAPONS:
+		if weapon_controller.owned_weapons.has(weapon_name):
+			candidates.append(weapon_name)
+	candidates.append("knife")
+	if grenade_controller != null:
+		for grenade_name in CS16GrenadeController.GRENADE_ORDER:
+			if grenade_controller.get_grenade_count(grenade_name) > 0:
+				candidates.append("grenade:" + grenade_name)
+	if bomb_controller != null and bomb_controller.has_bomb:
+		candidates.append("c4")
+	if candidates.size() < 2:
+		return false
+
+	var current_selection := weapon_controller.current_weapon
+	if bomb_controller != null and bomb_controller.has_selected_bomb():
+		current_selection = "c4"
+	elif grenade_controller != null and grenade_controller.has_selected_grenade():
+		current_selection = "grenade:" + grenade_controller.selected_grenade
+	var current_index := candidates.find(current_selection)
+	var next_index := posmod((current_index if current_index >= 0 else -1) + signi(direction), candidates.size())
+	var next_selection := candidates[next_index]
+	if next_selection == "c4":
+		_clear_special_item_selection()
+		return bomb_controller != null and bomb_controller.select_bomb()
+	if next_selection.begins_with("grenade:"):
+		if bomb_controller != null:
+			bomb_controller.clear_selection()
+		return grenade_controller != null and grenade_controller.select_grenade(next_selection.trim_prefix("grenade:"))
+	_clear_special_item_selection()
+	return weapon_controller.switch_weapon(next_selection)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and _is_action_pressed(event, "cs_scoreboard", KEY_TAB):
 		if radio_controller == null or not radio_controller.is_menu_open():
@@ -713,10 +760,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				weapon_controller.drop_current_weapon()
 				return
 			if (_is_action_pressed(event, "cs_cycle_grenade", KEY_V) or _is_action_pressed(event, "cs_slot4", KEY_4)) and grenade_controller != null:
+				if bomb_controller != null:
+					bomb_controller.clear_selection()
 				if not grenade_controller.cycle_grenade():
 					print("No grenades in inventory.")
 				return
 			if _is_action_pressed(event, "cs_toggle_c4", KEY_5) and bomb_controller != null:
+				if grenade_controller != null:
+					grenade_controller.clear_selection()
 				if not bomb_controller.toggle_selection():
 					print("C4 is not in your inventory.")
 				return
@@ -724,17 +775,20 @@ func _unhandled_input(event: InputEvent) -> void:
 				weapon_controller.try_reload()
 				return
 			if _is_action_pressed(event, "cs_slot1", KEY_1):
-				weapon_controller.switch_to_slot(1)
+				if weapon_controller.switch_to_slot(1):
+					_clear_special_item_selection()
 				return
 			if _is_action_pressed(event, "cs_slot2", KEY_2):
-				weapon_controller.switch_to_slot(2)
+				if weapon_controller.switch_to_slot(2):
+					_clear_special_item_selection()
 				return
 			if _is_action_pressed(event, "cs_slot3", KEY_3):
-				weapon_controller.switch_to_slot(3)
+				if weapon_controller.switch_to_slot(3):
+					_clear_special_item_selection()
 				return
 
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not debug_camera_active and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null:
-		weapon_controller.cycle_owned_weapon(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+		_cycle_inventory_selection(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
 		return
 
 	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

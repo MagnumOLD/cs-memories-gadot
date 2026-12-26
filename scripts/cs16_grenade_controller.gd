@@ -35,9 +35,6 @@ func add_grenade(grenade_type: String) -> bool:
 	if not can_add_grenade(grenade_type):
 		return false
 	inventory[grenade_type] = int(inventory[grenade_type]) + 1
-	if selected_grenade.is_empty():
-		selected_grenade = grenade_type
-		selected_grenade_changed.emit(selected_grenade)
 	inventory_changed.emit(grenade_type, int(inventory[grenade_type]))
 	return true
 
@@ -84,6 +81,21 @@ func drop_all() -> int:
 	selected_grenade = ""
 	selected_grenade_changed.emit(selected_grenade)
 	return dropped_count
+
+
+func select_grenade(grenade_type: String) -> bool:
+	if int(inventory.get(grenade_type, 0)) <= 0:
+		return false
+	selected_grenade = grenade_type
+	selected_grenade_changed.emit(selected_grenade)
+	return true
+
+
+func clear_selection() -> void:
+	if selected_grenade.is_empty():
+		return
+	selected_grenade = ""
+	selected_grenade_changed.emit(selected_grenade)
 
 
 func cycle_grenade() -> bool:

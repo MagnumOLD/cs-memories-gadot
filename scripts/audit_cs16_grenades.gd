@@ -60,6 +60,16 @@ func _run_audit() -> void:
 		_fail("Grenade purchases did not deduct the exact $1000 total.")
 		return
 
+	if controller.has_selected_grenade():
+		_fail("Purchasing a grenade must not silently equip it; the player must select slot 4 or cycle to it.")
+		return
+	if not controller.select_grenade("hegrenade") or not controller.has_selected_grenade():
+		_fail("Selecting an owned HE grenade did not equip it.")
+		return
+	controller.clear_selection()
+	if controller.has_selected_grenade():
+		_fail("Clearing the grenade selection left a grenade equipped.")
+		return
 	if not controller.cycle_grenade() or not controller.has_selected_grenade():
 		_fail("Grenade cycling did not select an owned grenade.")
 		return
