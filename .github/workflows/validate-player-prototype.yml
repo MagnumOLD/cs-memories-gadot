@@ -218,6 +218,22 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_main_menu.gd 2>&1 | tee main-menu-audit.log
           grep -q 'CS16 main menu audit passed' main-menu-audit.log
 
+      - name: Render main menu, New Game and Options visual diagnostics
+        run: |
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_main_menu.gd 2>&1 | tee main-menu-visual-render.log
+          grep -q 'CS16 main menu visual captures completed.' main-menu-visual-render.log
+          for image in main-1280x720.png main-1920x1080.png new-game-server.png new-game-1.png new-game-2.png options-multiplayer.png options-keyboard.png options-mouse.png options-audio.png options-video.png options-voice.png; do
+            test -s "cs16-main-menu-captures/$image"
+          done
+
+      - name: Upload main menu visual diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs16-main-menu-visual-diagnostics
+          path: cs16-main-menu-captures/*.png
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Audit end-to-end classic match launch on de_dust2
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_launch.gd 2>&1 | tee match-launch-audit.log
