@@ -869,7 +869,7 @@ func _process(_delta: float) -> void:
 
 func set_crosshair_settings(color: Color, size_scale: float, translucent: bool, dynamic: bool) -> void:
 	crosshair_color = color
-	crosshair_size_scale = clampf(size_scale, 0.75, 1.5)
+	crosshair_size_scale = clampf(size_scale, 0.5, 8.0)
 	crosshair_translucent = translucent
 	crosshair_dynamic = dynamic
 	var display_color := crosshair_color
@@ -922,22 +922,26 @@ func _update_crosshair() -> void:
 	if not crosshair_root.visible:
 		return
 	var gap := 4.0
-	if crosshair_dynamic:
-		if weapon_controller != null:
-			gap += (1.0 - clampf(float(weapon_controller.accuracy), 0.0, 1.0)) * 4.0
-		if player != null:
-			var speed := Vector2(player.velocity.x, player.velocity.z).length()
-			gap += speed * 0.8
-			if not player.is_on_floor():
-				gap += 4.0
-			var movement_state: Variant = player.get("state")
-			if movement_state != null and bool(movement_state.is_crouched):
-				gap = maxf(2.5, gap - 2.0)
 	var scale := crosshair_size_scale
-	gap = clampf(gap * scale, 2.25, 30.0)
+	# GoldSrc keeps firing expansion even when cl_dynamiccrosshair is disabled.
+	if weapon_controller != null:
+		var last_fire_time := float(weapon_controller.last_fire_time)
+		if last_fire_time >= 0.0:
+			var shot_age := maxf(0.0, float(Time.get_ticks_msec()) / 1000.0 - last_fire_time)
+			var last_shot_spread := float(weapon_controller.get("_last_shot_spread"))
+			gap += clampf(last_shot_spread * 30.0, 0.0, 8.0) * clampf(1.0 - shot_age / 0.2, 0.0, 1.0)
+	if crosshair_dynamic and player != null:
+		var speed := Vector2(player.velocity.x, player.velocity.z).length()
+		gap += speed * 0.8
+		if not player.is_on_floor():
+			gap += 4.0
+		var movement_state: Variant = player.get("state")
+		if movement_state != null and bool(movement_state.is_crouched):
+			gap = maxf(2.5, gap - 2.0)
+	gap = clampf(gap * scale, 2.25, 80.0)
 	var center := Vector2(16.0, 16.0)
 	var length := 5.0 * scale
-	var thickness := 1.0 * scale
+	var thickness := 1.0
 	crosshair_segments[0].position = Vector2(center.x - thickness * 0.5, center.y - gap - length)
 	crosshair_segments[0].size = Vector2(thickness, length)
 	crosshair_segments[1].position = Vector2(center.x - thickness * 0.5, center.y + gap)
