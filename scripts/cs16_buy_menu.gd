@@ -896,7 +896,7 @@ func show_weapon_selection(slot: int, items: Array[String], selected_index: int)
 	var slot_names := {1: "PRIMARY WEAPON", 2: "PISTOL", 3: "KNIFE", 4: "GRENADES", 5: "C4"}
 	var lines := [String(slot_names.get(slot, "WEAPON SELECTION"))]
 	for index in range(weapon_selection_items.size()):
-		var item_name := weapon_selection_items[index].replace("_", " ").to_upper()
+		var item_name := weapon_selection_items[index].trim_prefix("grenade:").replace("_", " ").to_upper()
 		lines.append(("> " if index == selected_index else "  ") + item_name)
 	weapon_selection_label.text = "\n".join(lines)
 	weapon_selection_panel.visible = true
