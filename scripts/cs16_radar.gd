@@ -18,6 +18,8 @@ var _radar_content: Control
 var _subviewport: SubViewport
 var _camera: Camera3D
 var _radar_filter_material: ShaderMaterial
+var _radar_panel_style: StyleBoxFlat
+var solid_background := false
 
 
 func _ready() -> void:
@@ -37,6 +39,15 @@ func configure(world_root: Node3D, controlled_player: Node3D, bomb: CS16BombCont
 	map_bounds = _compute_map_bounds(map_root)
 	_configure_camera()
 	update_marker()
+	set_solid_background(solid_background)
+
+
+func set_solid_background(enabled: bool) -> void:
+	solid_background = enabled
+	if _radar_panel_style == null:
+		return
+	_radar_panel_style.bg_color = Color(0.025, 0.035, 0.045, 0.94 if solid_background else 0.36)
+	_radar_panel_style.border_color = Color(0.48, 0.52, 0.56, 0.85 if solid_background else 0.45)
 
 
 func update_marker() -> void:
@@ -113,12 +124,12 @@ func _build_layout() -> void:
 	panel.name = "RadarPanel"
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.025, 0.035, 0.045, 0.94)
-	panel_style.border_color = Color(0.48, 0.52, 0.56, 0.85)
-	panel_style.set_border_width_all(1)
-	panel_style.set_content_margin_all(0.0)
-	panel.add_theme_stylebox_override("panel", panel_style)
+	_radar_panel_style = StyleBoxFlat.new()
+	_radar_panel_style.bg_color = Color(0.025, 0.035, 0.045, 0.36)
+	_radar_panel_style.border_color = Color(0.48, 0.52, 0.56, 0.45)
+	_radar_panel_style.set_border_width_all(1)
+	_radar_panel_style.set_content_margin_all(0.0)
+	panel.add_theme_stylebox_override("panel", _radar_panel_style)
 	add_child(panel)
 
 	var content := Control.new()
