@@ -37,12 +37,14 @@ static func _apply_role_data(root: Node, model_name: String, role: String, role_
 		normalized_mesh_map[String(mesh_name).to_lower()] = mesh_texture_map[mesh_name]
 
 	var texture_files: Dictionary = {}
+	var texture_flags: Dictionary = {}
 	for texture_info in role_data.get("texture_files", []):
 		var texture_name := String(texture_info.get("name", "")).to_lower()
 		texture_files[texture_name] = String(texture_info.get("file", ""))
+		texture_flags[texture_name] = int(texture_info.get("flags", 0))
 
 	var state := {"applied": 0, "errors": []}
-	_apply_recursive(root, model_name, role, normalized_mesh_map, texture_files, state)
+	_apply_recursive(root, model_name, role, normalized_mesh_map, texture_files, texture_flags, state)
 	for error_text in state.errors:
 		push_error(String(error_text))
 	if int(state.applied) == 0:
@@ -93,6 +95,7 @@ static func _apply_recursive(
 	role: String,
 	mesh_texture_map: Dictionary,
 	texture_files: Dictionary,
+	texture_flags: Dictionary,
 	state: Dictionary
 ) -> void:
 	if node is MeshInstance3D:
@@ -135,4 +138,4 @@ static func _apply_recursive(
 					mesh_node.set_surface_override_material(surface_index, material)
 					state.applied = int(state.applied) + 1
 	for child in node.get_children():
-		_apply_recursive(child, weapon_name, role, mesh_texture_map, texture_files, state)
+		_apply_recursive(child, weapon_name, role, mesh_texture_map, texture_files, texture_flags, state)
