@@ -35,6 +35,7 @@ func _run_audit() -> void:
 		"resolution": menu.resolution,
 		"aspect_ratio": menu.aspect_ratio,
 		"brightness": menu.brightness,
+		"gamma": menu.gamma,
 		"mouse_sensitivity": menu.mouse_sensitivity,
 		"zoom_sensitivity_ratio": menu.zoom_sensitivity_ratio,
 		"player_name": menu.player_name,
