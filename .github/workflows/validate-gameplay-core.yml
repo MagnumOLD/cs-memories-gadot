@@ -54,6 +54,9 @@ jobs:
       - name: Export authoritative authored map as binary de_dust2.scn
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tools/godot/export_de_dust2_binary.gd
 
+      - name: Audit runtime dependency graph
+        run: python tests/audits/audit_runtime_dependency_graph.py
+
       - name: Audit typed player command boundary
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_player_commands.gd 2>&1 | tee player-command-audit.log

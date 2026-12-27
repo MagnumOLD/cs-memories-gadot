@@ -253,3 +253,14 @@ The processor still receives typed local-system dependencies through `CS16GameIn
 - `tools/python/` — asset import, model patching, BSP inspection and sharing utilities.
 
 GitHub Actions invoke tests and tools from these locations. Runtime scenes and scripts do not depend on test folders.
+
+
+## Public command and data APIs
+
+- `CS16PlayerCommand`: intent DTO with `Action`, `MovementButton`, `move_input`, `buttons` and radian `look_delta`. It carries no input event or scene reference.
+- `CS16PlayerCommandProcessor.configure(context)` binds the session's typed dependencies; `submit(command)` validates and applies one intent. Local and future host transports use the same entry point.
+- `CS16LocalPlayerInputAdapter.configure(player, processor)` is the only GameSession movement adapter that samples InputMap. It submits movement axes and jump/crouch/walk flags before PMove's physics tick.
+- `CS16WeaponData.to_dictionary()` and `CS16BuyItemData.to_dictionary()` expose compatibility dictionaries for existing gameplay APIs; the `.tres` resources remain the editable source of truth.
+- `CS16ItemCatalog.get_weapon_resource(id)` and `get_buy_item_resource(id)` expose typed definitions when callers need Resource data instead of a compatibility dictionary.
+
+Static preload-cycle and stale scene-script checks are run by `tests/audits/audit_runtime_dependency_graph.py` in the gameplay-core workflow.
