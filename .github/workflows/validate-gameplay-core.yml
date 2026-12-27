@@ -62,6 +62,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_runtime.gd 2>&1 | tee viewmodel-audit.log
           grep -q 'CS16 first-person viewmodel audit passed' viewmodel-audit.log
 
+      - name: Audit original firearm and knife animation gameplay
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_gameplay.gd 2>&1 | tee weapon-gameplay-audit.log
+          grep -q 'CS16 pistol gameplay audit passed' weapon-gameplay-audit.log
+
       - name: Audit GoldSrc diagonal and crouch movement scaling
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-audit.log
