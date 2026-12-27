@@ -250,6 +250,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if key_code == KEY_ESCAPE:
+		# During a live match Escape is owned by the application root, which
+		# can reliably receive it while the game SubViewport has keyboard focus.
+		if game_started:
+			return
 		if _settings_panel != null and _settings_panel.visible:
 			_close_settings()
 			get_viewport().set_input_as_handled()
