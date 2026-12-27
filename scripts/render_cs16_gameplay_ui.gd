@@ -179,6 +179,25 @@ func _render() -> void:
 		_fail("The live round timer did not render in the bottom-center CS16 HUD position. round_active=%s team=%s panel_visible=%s panel_rect=%s overlay=%s digits=%s value=%s" % [str(match_state.round_active), str(match_state.team), str(timer_panel.visible if timer_panel != null else false), str(timer_panel.get_global_rect() if timer_panel != null else Rect2()), str(buy_menu.get("gameplay_overlay_enabled")), str(timer_digits.get_child_count() if timer_digits != null else -1), str(timer_digits.get_meta("last_value", "") if timer_digits != null else "missing")])
 		return
 	print("CS16 HUD timer diagnostic: round_active=", match_state.round_active, " visible=", timer_panel.visible, " rect=", timer_panel.get_global_rect(), " digits=", timer_digits.get_child_count(), " value=", str(timer_digits.get_meta("last_value", "")))
+	var money_panel := buy_menu.get("hud_money_panel") as Control
+	var ammo_panel := buy_menu.get("hud_right_panel") as Control
+	if money_panel == null or ammo_panel == null:
+		_fail("The classic HUD money or ammo panel is missing.")
+		return
+	var money_rect := money_panel.get_global_rect()
+	var ammo_rect := ammo_panel.get_global_rect()
+	if money_rect.position.y >= ammo_rect.position.y or money_rect.end.y > ammo_rect.position.y:
+		_fail("The money counter must sit directly above the ammo counter in the bottom-right HUD.")
+		return
+	if absf(money_rect.end.x - ammo_rect.end.x) > 1.0:
+		_fail("The money counter and ammo counter must share the same right alignment.")
+		return
+	var money_icon := money_panel.get_node_or_null("HUDMoneyIcon") as TextureRect
+	var money_digits := money_panel.get_node_or_null("HUDMoneyDigits") as HBoxContainer
+	if money_icon == null or money_digits == null:
+		_fail("The original dollar icon or money digits are missing from the HUD.")
+		return
+	print("CS16 HUD money diagnostic: rect=", money_rect, " ammo_rect=", ammo_rect)
 	_capture("hud-radar")
 
 	buy_menu.set_scoreboard_visible(true)
