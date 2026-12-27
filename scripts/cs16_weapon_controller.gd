@@ -16,6 +16,7 @@ const RECOIL_SCRIPT := preload("res://scripts/cs16_weapon_recoil.gd")
 const RELOAD_SCRIPT := preload("res://scripts/cs16_weapon_reload.gd")
 const FIRE_SCRIPT := preload("res://scripts/cs16_weapon_fire.gd")
 const MODE_SCRIPT := preload("res://scripts/cs16_weapon_mode_controller.gd")
+const INVENTORY_SCRIPT := preload("res://scripts/cs16_weapon_inventory_controller.gd")
 const AUTO_ACCURACY_WEAPONS := ITEM_CATALOG.AUTO_ACCURACY_WEAPONS
 const SCOPED_WEAPONS := ITEM_CATALOG.SCOPED_WEAPONS
 const WEAPONS := ITEM_CATALOG.WEAPONS
@@ -31,6 +32,7 @@ var surface_query: CS16SurfaceQuery
 var magazine := {"usp": 12, "glock18": 20, "p228": 13, "deagle": 7, "fiveseven": 20, "elite": 30, "m3": 8, "xm1014": 7, "mac10": 30, "tmp": 30, "mp5": 30, "ump45": 25, "p90": 50, "m249": 100, "ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30, "sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30, "knife": 0}
 var reserve := {"usp": 24, "glock18": 40, "p228": 52, "deagle": 35, "fiveseven": 100, "elite": 120, "m3": 32, "xm1014": 32, "mac10": 100, "tmp": 120, "mp5": 120, "ump45": 100, "p90": 100, "m249": 200, "ak47": 90, "m4a1": 90, "galil": 90, "famas": 90, "aug": 90, "sg552": 90, "awp": 30, "scout": 90, "g3sg1": 90, "sg550": 90, "knife": 0}
 var _mode_controller: CS16WeaponModeController
+var _inventory_controller: CS16WeaponInventoryController
 var burst_mode: bool:
 	get:
 		return _mode_controller.burst_mode if _mode_controller != null else false
@@ -147,6 +149,8 @@ func _ready() -> void:
 	overlay_layer.add_child(_scope_overlay)
 	_mode_controller = MODE_SCRIPT.new() as CS16WeaponModeController
 	_mode_controller.configure(self)
+	_inventory_controller = INVENTORY_SCRIPT.new() as CS16WeaponInventoryController
+	_inventory_controller.configure(self)
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
 	_default_camera_fov = _camera.fov
 	_emit_ammo()
@@ -186,231 +190,34 @@ func try_reload() -> bool:
 	return _reload_controller.try_reload() if _reload_controller != null else false
 
 func switch_weapon(value: String) -> bool:
-	if not WEAPONS.has(value) or (not owned_weapons.has(value) and value != "knife") or value == current_weapon:
-		return false
-	_primary_attack_held = false
-	var now := _now()
-	if reload_finishes_at >= 0.0:
-		if current_weapon in ["m3", "xm1014"]:
-			reload_finishes_at = -1.0
-			action_lock_until = 0.0
-			_shotgun_reload_stage = ""
-		else:
-			return false
-	# Weapon selection remains responsive during the short draw/deploy lock.
-	# The lock still prevents firing through _ready_for_action().
-	_audio_controller.cancel_reload_audio_events()
-	_primary_attack_held = false
-	_m_b_delay_fire = false
-	burst_shots_remaining = 0
-	var old_weapon := current_weapon
-	if old_weapon in AUTO_ACCURACY_WEAPONS:
-		_rifle_shots_fired[old_weapon] = 0
-	_m_b_delay_fire = false
-	_shots_decrease_at = 0.0
-	_scope_enabled = false
-	_scope_level = 0
-	_scope_resume_at = -1.0
-	_scope_resume_fov = 0.0
-	_camera.fov = _default_camera_fov
-	_update_scope_overlay()
-	if old_weapon == "glock18":
-		_viewmodel.play_holster()
-	current_weapon = value
-	burst_mode = false
-	accuracy = float(WEAPONS[current_weapon].accuracy_start)
-	last_fire_time = float(_last_fire_times.get(current_weapon, -1.0))
-	_m_b_delay_fire = false
-	_shots_decrease_at = 0.0
-	if _rifle_shots_fired.has(current_weapon):
-		_rifle_shots_fired[current_weapon] = 0
-	if not _viewmodel.set_weapon(current_weapon):
-		current_weapon = old_weapon
-		last_fire_time = float(_last_fire_times.get(old_weapon, -1.0))
-		_viewmodel.set_weapon(old_weapon)
-		return false
-	last_weapon = old_weapon
-	silenced = _viewmodel.silenced
-	_player.game_speed_scale = float(WEAPONS[current_weapon].get("max_speed", 240.0)) / 320.0
-	_viewmodel.play_draw()
-	_audio_controller.play_deploy(current_weapon)
-	action_lock_until = now + 0.45
-	next_fire_time = action_lock_until
-	weapon_changed.emit(current_weapon)
-	_emit_ammo()
-	return true
-
+	return _inventory_controller.switch_weapon(value) if _inventory_controller != null else false
 
 func switch_to_slot(slot: int) -> bool:
-	var candidates: Array[String] = []
-	if slot == 1:
-		for owned in owned_weapons:
-			if owned in PRIMARY_WEAPONS:
-				candidates.append(owned)
-	elif slot == 2:
-		for owned in owned_weapons:
-			if owned in PISTOL_WEAPONS:
-				candidates.append(owned)
-	elif slot == 3:
-		return switch_weapon("knife")
-	else:
-		return false
-	if candidates.is_empty():
-		return false
-	for candidate_index in range(candidates.size() - 1, -1, -1):
-		var candidate: String = candidates[candidate_index]
-		if candidate != current_weapon:
-			return switch_weapon(candidate)
-	return true
-
+	return _inventory_controller.switch_to_slot(slot) if _inventory_controller != null else false
 
 func cycle_owned_weapon(direction: int) -> bool:
-	if direction == 0:
-		return false
-	var cycle_candidates := owned_weapons.duplicate()
-	if not cycle_candidates.has("knife"):
-		cycle_candidates.append("knife")
-	if cycle_candidates.size() < 2:
-		return false
-	var current_index := cycle_candidates.find(current_weapon)
-	if current_index < 0:
-		return false
-	var next_index := posmod(current_index + signi(direction), cycle_candidates.size())
-	return switch_weapon(cycle_candidates[next_index])
-
+	return _inventory_controller.cycle_owned_weapon(direction) if _inventory_controller != null else false
 
 func switch_to_last_weapon() -> bool:
-	if last_weapon.is_empty() or last_weapon == current_weapon:
-		return false
-	if last_weapon != "knife" and not owned_weapons.has(last_weapon):
-		return false
-	return switch_weapon(last_weapon)
-
+	return _inventory_controller.switch_to_last_weapon() if _inventory_controller != null else false
 
 func set_starting_weapon(weapon_name: String) -> bool:
-	if not WEAPONS.has(weapon_name) or _viewmodel == null:
-		return false
-	var stats: Dictionary = WEAPONS[weapon_name]
-	var previous_weapon := current_weapon
-	last_weapon = ""
-	_primary_attack_held = false
-	_audio_controller.cancel_reload_audio_events()
-	# A new round must restore the source model as well as gameplay flags. Reloading
-	# the same viewmodel also clears an attached USP/M4A1 silencer left by the last round.
-	if not _viewmodel.set_weapon(weapon_name, true):
-		return false
-	current_weapon = weapon_name
-	owned_weapons = [weapon_name]
-	for weapon in WEAPONS:
-		magazine[weapon] = 0
-		reserve[weapon] = 0
-	magazine[weapon_name] = int(stats.magazine_size)
-	reserve[weapon_name] = int(stats.starting_reserve)
-	burst_mode = false
-	silenced = _viewmodel.silenced
-	accuracy = float(stats.accuracy_start)
-	for weapon_name_to_reset in _last_fire_times:
-		_last_fire_times[weapon_name_to_reset] = -1.0
-	last_fire_time = -1.0
-	_m_b_delay_fire = false
-	_shots_decrease_at = 0.0
-	next_fire_time = 0.0
-	action_lock_until = 0.0
-	reload_finishes_at = -1.0
-	burst_shots_remaining = 0
-	burst_next_shot_at = 0.0
-	_burst_spread = 0.0
-	_recoil_pitch = 0.0
-	_recoil_yaw_degrees = 0.0
-	if _recoil_state != null:
-		_recoil_state.reset()
-	for rifle in _rifle_shots_fired:
-		_rifle_shots_fired[rifle] = 0
-		_rifle_recoil_direction[rifle] = 1
-	_scope_enabled = false
-	_scope_level = 0
-	_scope_resume_at = -1.0
-	_scope_resume_fov = 0.0
-	if _camera != null:
-		_camera.fov = _default_camera_fov
-	if _player != null:
-		_player.game_speed_scale = float(stats.get("max_speed", 240.0)) / 320.0
-	_update_scope_overlay()
-	if previous_weapon != current_weapon:
-		weapon_changed.emit(current_weapon)
-	_emit_ammo()
-	return true
-
+	return _inventory_controller.set_starting_weapon(weapon_name) if _inventory_controller != null else false
 
 func purchase_weapon(weapon_name: String) -> bool:
-	if not WEAPONS.has(weapon_name):
-		return false
-	var is_primary := weapon_name in PRIMARY_WEAPONS
-	var slot_weapons: Array[String] = PRIMARY_WEAPONS if is_primary else PISTOL_WEAPONS
-	var replaced: Array[String] = []
-	for owned in owned_weapons:
-		if owned in slot_weapons:
-			replaced.append(owned)
-	for old_weapon in replaced:
-		owned_weapons.erase(old_weapon)
-	if not owned_weapons.has(weapon_name):
-		owned_weapons.append(weapon_name)
-	var stats: Dictionary = WEAPONS[weapon_name]
-	magazine[weapon_name] = int(stats.magazine_size)
-	reserve[weapon_name] = int(stats.starting_reserve)
-	if current_weapon == weapon_name:
-		_emit_ammo()
-		return true
-	var previous_action_lock := action_lock_until
-	var previous_next_fire := next_fire_time
-	action_lock_until = 0.0
-	next_fire_time = 0.0
-	if not switch_weapon(weapon_name):
-		action_lock_until = previous_action_lock
-		next_fire_time = previous_next_fire
-		for old_weapon in replaced:
-			if not owned_weapons.has(old_weapon):
-				owned_weapons.append(old_weapon)
-		return false
-	return true
-
+	return _inventory_controller.purchase_weapon(weapon_name) if _inventory_controller != null else false
 
 func _get_ammo_weapon_for_slot(slot: String) -> String:
-	var slot_weapons: Array[String] = PRIMARY_WEAPONS if slot == "primary" else PISTOL_WEAPONS if slot == "secondary" else []
-	if slot_weapons.is_empty():
-		return ""
-	if current_weapon in slot_weapons:
-		return current_weapon
-	for weapon_name in owned_weapons:
-		if weapon_name in slot_weapons:
-			return weapon_name
-	return ""
-
+	return _inventory_controller.get_ammo_weapon_for_slot(slot) if _inventory_controller != null else ""
 
 func can_buy_ammo_for_slot(slot: String) -> bool:
-	var weapon_name := _get_ammo_weapon_for_slot(slot)
-	if weapon_name.is_empty():
-		return false
-	var stats: Dictionary = WEAPONS[weapon_name]
-	return int(reserve[weapon_name]) < int(stats.max_reserve)
-
+	return _inventory_controller.can_buy_ammo_for_slot(slot) if _inventory_controller != null else false
 
 func buy_ammo_for_slot(slot: String) -> int:
-	var weapon_name := _get_ammo_weapon_for_slot(slot)
-	if weapon_name.is_empty():
-		return 0
-	var stats: Dictionary = WEAPONS[weapon_name]
-	_ensure_ammo_state()
-	var added: int = _ammo_state.fill_reserve(weapon_name, int(stats.max_reserve))
-	if added > 0 and current_weapon == weapon_name:
-		_emit_ammo()
-	return added
-
+	return _inventory_controller.buy_ammo_for_slot(slot) if _inventory_controller != null else 0
 
 func buy_ammo() -> int:
-	var slot := "secondary" if current_weapon in PISTOL_WEAPONS else "primary"
-	return buy_ammo_for_slot(slot)
-
+	return _inventory_controller.buy_ammo() if _inventory_controller != null else 0
 
 func try_secondary() -> bool:
 	return _mode_controller.try_secondary() if _mode_controller != null else false
@@ -433,127 +240,16 @@ func set_surface_query(value: CS16SurfaceQuery) -> void:
 
 
 func drop_current_weapon() -> bool:
-	var now := _now()
-	if not _ready_for_action(now) or owned_weapons.size() <= 1:
-		return false
-	var dropped_name := current_weapon
-	var fallback := ""
-	if dropped_name != "usp" and owned_weapons.has("usp"):
-		fallback = "usp"
-	else:
-		for candidate in owned_weapons:
-			if candidate != dropped_name:
-				fallback = candidate
-				break
-	if fallback.is_empty():
-		return false
-
-	var dropped := WORLD_WEAPON_SCENE.instantiate()
-	if dropped == null:
-		return false
-	dropped.call("configure", dropped_name, get_magazine(), get_reserve())
-	if not switch_weapon(fallback):
-		dropped.free()
-		return false
-	owned_weapons.erase(dropped_name)
-	var world := _player.get_parent()
-	if world == null:
-		dropped.free()
-		return false
-	world.add_child(dropped)
-	var forward := -_player.global_basis.z
-	dropped.global_position = _player.global_position + forward * 0.8 + Vector3.UP * 0.3
-	dropped.global_rotation.y = _player.global_rotation.y
-	dropped.apply_central_impulse(forward * 0.12 + Vector3.UP * 0.04)
-	return true
-
+	return _inventory_controller.drop_current_weapon() if _inventory_controller != null else false
 
 func drop_primary_on_death() -> bool:
-	var dropped_name := ""
-	if current_weapon in PRIMARY_WEAPONS:
-		dropped_name = current_weapon
-	else:
-		for owned in owned_weapons:
-			if owned in PRIMARY_WEAPONS:
-				dropped_name = owned
-				break
-	if dropped_name.is_empty() or _player == null:
-		return false
-	var world := _player.get_parent()
-	if world == null:
-		return false
-	var dropped := WORLD_WEAPON_SCENE.instantiate() as CS16WorldWeapon
-	if dropped == null:
-		return false
-	dropped.configure(dropped_name, int(magazine[dropped_name]), int(reserve[dropped_name]))
-	world.add_child(dropped)
-	var forward := -_player.global_basis.z
-	dropped.global_position = _player.global_position + forward * 0.8 + Vector3.UP * 0.3
-	dropped.global_rotation.y = _player.global_rotation.y
-	dropped.apply_central_impulse(forward * 0.12 + Vector3.UP * 0.04)
-	owned_weapons.erase(dropped_name)
-	if current_weapon == dropped_name:
-		var fallback := ""
-		for owned in owned_weapons:
-			if owned in PISTOL_WEAPONS:
-				fallback = owned
-				break
-		if not fallback.is_empty() and _viewmodel != null and _viewmodel.set_weapon(fallback, true):
-			current_weapon = fallback
-			silenced = _viewmodel.silenced
-			accuracy = float(WEAPONS[current_weapon].accuracy_start)
-			_scope_enabled = false
-			_scope_level = 0
-			_scope_resume_at = -1.0
-			_scope_resume_fov = 0.0
-			if _camera != null:
-				_camera.fov = _default_camera_fov
-			_update_scope_overlay()
-			weapon_changed.emit(current_weapon)
-			_emit_ammo()
-	return true
-
+	return _inventory_controller.drop_primary_on_death() if _inventory_controller != null else false
 
 func pickup_weapon(value: String, magazine_ammo: int, reserve_ammo: int, auto_switch: bool = true) -> bool:
-	if not WEAPONS.has(value) or owned_weapons.has(value):
-		return false
-	# CS 1.6 permits one primary and one pistol. A pickup never silently
-	# replaces an occupied weapon slot.
-	var slot_weapons: Array[String] = PRIMARY_WEAPONS if value in PRIMARY_WEAPONS else PISTOL_WEAPONS
-	for owned in owned_weapons:
-		if owned in slot_weapons:
-			return false
-	owned_weapons.append(value)
-	var stats: Dictionary = WEAPONS[value]
-	magazine[value] = clampi(magazine_ammo, 0, int(stats.magazine_size))
-	reserve[value] = clampi(reserve_ammo, 0, int(stats.max_reserve))
-	var should_switch := auto_switch and (
-		(value in PRIMARY_WEAPONS and current_weapon not in PRIMARY_WEAPONS)
-		or (value in PISTOL_WEAPONS and current_weapon == "knife"))
-	# Picking up a more useful slot must not be lost just because the previous
-	# draw animation is still inside its short action lock.
-	if should_switch and reload_finishes_at < 0.0:
-		var previous_action_lock := action_lock_until
-		var previous_next_fire := next_fire_time
-		action_lock_until = 0.0
-		next_fire_time = 0.0
-		if not switch_weapon(value):
-			action_lock_until = previous_action_lock
-			next_fire_time = previous_next_fire
-			owned_weapons.erase(value)
-			return false
-	return true
-
+	return _inventory_controller.pickup_weapon(value, magazine_ammo, reserve_ammo, auto_switch) if _inventory_controller != null else false
 
 func try_pickup_nearby() -> bool:
-	if _player == null:
-		return false
-	for candidate in get_tree().get_nodes_in_group("cs16_world_weapons"):
-		if is_instance_valid(candidate) and candidate.has_method("try_pickup"):
-			if bool(candidate.call("try_pickup", _player)):
-				return true
-	return false
-
+	return _inventory_controller.try_pickup_nearby() if _inventory_controller != null else false
 
 func get_magazine() -> int:
 	_ensure_ammo_state()
