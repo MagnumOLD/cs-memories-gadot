@@ -17,6 +17,7 @@ const PLAYER_TEAM_CONTROLLER_SCRIPT := preload("res://scripts/cs16_player_team_c
 const PLAYER_FACTORY_SCRIPT := preload("res://scripts/cs16_player_factory.gd")
 const GAME_INPUT_ROUTER_SCRIPT := preload("res://scripts/cs16_game_input_router.gd")
 const GAME_INPUT_CONTEXT_SCRIPT := preload("res://scripts/cs16_game_input_context.gd")
+const PLAYER_COMMAND_PROCESSOR_SCRIPT := preload("res://scripts/cs16_player_command_processor.gd")
 const WEAPON_SELECTION_CONTROLLER_SCRIPT := preload("res://scripts/cs16_weapon_selection_controller.gd")
 const DEBUG_CAMERA_CONTROLLER_SCRIPT := preload("res://scripts/cs16_debug_camera_controller.gd")
 const WORLD_ITEM_MANAGER_SCRIPT := preload("res://scripts/cs16_world_item_manager.gd")
@@ -51,6 +52,7 @@ var round_controller: CS16RoundController
 var player_team_controller: CS16PlayerTeamController
 var input_router: CS16GameInputRouter
 var input_context: CS16GameInputContext
+var player_command_processor: CS16PlayerCommandProcessor
 var radio_controller: CS16RadioController
 var _main_menu: CS16MainMenu
 var main_menu: CS16MainMenu:
@@ -136,6 +138,9 @@ func _ready() -> void:
 
 	_create_world_environment()
 	input_router = GAME_INPUT_ROUTER_SCRIPT.new()
+	player_command_processor = PLAYER_COMMAND_PROCESSOR_SCRIPT.new() as CS16PlayerCommandProcessor
+	player_command_processor.name = "CS16PlayerCommandProcessor"
+	add_child(player_command_processor)
 	_create_input_actions()
 	_configure_audio_buses()
 	_create_player()
@@ -395,6 +400,7 @@ func _configure_input_router() -> void:
 	input_context.player_team_controller = player_team_controller
 	input_context.inventory_controller = weapon_selection_controller
 	input_context.debug_camera_controller = debug_camera_controller
+	input_context.command_processor = player_command_processor
 	input_context.world_item_manager = world_item_manager
 	input_context.escape_handler = Callable(self, "handle_gameplay_escape")
 	input_context.nightvision_refresh = Callable(self, "_update_nightvision_overlay")

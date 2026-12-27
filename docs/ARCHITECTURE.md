@@ -233,3 +233,12 @@ res://
 - тесты и CI покрывают ключевые границы;
 - de_dust2 и существующие игровые механики проходят регрессионную проверку;
 - будущая сетевая авторитетность может быть добавлена без переписывания всех игровых систем.
+
+
+## Player command boundary (implemented)
+
+Local input is translated into a typed `CS16PlayerCommand` intent. `CS16GameInputRouter` owns event interpretation and submits intents to `CS16PlayerCommandProcessor`; the processor executes the same intent contract without knowing whether it originated from keyboard/mouse input or a future host transport.
+
+The initial command set covers interaction, dropping, grenade cycling, reload, primary/secondary attack, night-vision toggle, debug-camera toggle and mouse-look. UI navigation and menu presentation remain local. The command DTO contains only an enum action and a Vector2 payload for look input; it deliberately contains no InputEvent, device identity, NodePath or scene reference.
+
+The processor still receives typed local-system dependencies through `CS16GameInputContext`. This is an application boundary, not a network protocol: authority validation, player identity, sequencing, rate limits, serialization/versioning, authoritative match snapshots and replication remain future work. Player movement still uses the existing PMove/InputMap path and is not yet a transportable movement-command stream.

@@ -18,3 +18,5 @@ var debug_camera_controller: CS16DebugCameraController
 var world_item_manager: CS16WorldItemManager
 var escape_handler: Callable
 var nightvision_refresh: Callable
+
+var command_processor: CS16PlayerCommandProcessor

@@ -52,6 +52,11 @@ jobs:
       - name: Export authoritative authored map as binary de_dust2.scn
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
 
+      - name: Audit typed player command boundary
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_player_commands.gd 2>&1 | tee player-command-audit.log
+          grep -q 'CS16 player command audit passed' player-command-audit.log
+
       - name: Audit native Godot procedural sky
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_skybox.gd 2>&1 | tee skybox-audit.log

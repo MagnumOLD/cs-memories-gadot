@@ -91,8 +91,7 @@ func handle_unhandled_input(event: InputEvent) -> void:
 		if buy_menu != null and buy_menu.handle_selection_key(event_keycode(event)): return
 		if inventory != null and inventory.handle_weapon_selection_key(event): return
 		if event_keycode(event) == KEY_N and not _is_debug_camera_active() and _is_player_alive() and purchases != null and purchases.nightvision_owned and (buy_menu == null or not buy_menu.visible_menu):
-			purchases.toggle_night_vision()
-			_refresh_nightvision()
+			_submit_player_command(CS16PlayerCommand.Action.TOGGLE_NIGHTVISION)
 			return
 		if not _is_debug_camera_active() and _is_player_alive() and state != null and state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu) and radio != null:
 			if is_action_pressed(event, "cs_radio_menu1", KEY_Z): radio.toggle_menu(); return
@@ -100,7 +99,7 @@ func handle_unhandled_input(event: InputEvent) -> void:
 			if is_action_pressed(event, "cs_radio_menu3", KEY_C): radio.open_menu(3); return
 		if is_action_pressed(event, "cs_team_menu", KEY_M) and buy_menu != null and state != null:
 			_hide_weapon_selection()
-			if weapons != null: weapons.set_primary_attack_held(false)
+			_submit_player_command(CS16PlayerCommand.Action.PRIMARY_ATTACK_RELEASE)
 			buy_menu.show_team_selection()
 			return
 		if is_action_pressed(event, "cs_buy_menu", KEY_B) and not _is_debug_camera_active() and buy_menu != null:
@@ -112,26 +111,21 @@ func handle_unhandled_input(event: InputEvent) -> void:
 			if event_keycode(event) == KEY_1: buy_menu.select_team(MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS); return
 			if event_keycode(event) == KEY_2: buy_menu.select_team(MATCH_STATE_SCRIPT.Team.TERRORISTS); return
 		if event_keycode(event) == KEY_F1:
-			if debug_camera != null: debug_camera.toggle()
+			_submit_player_command(CS16PlayerCommand.Action.TOGGLE_DEBUG_CAMERA)
 			return
 		if not _is_debug_camera_active() and _is_player_alive() and weapons != null and state != null and state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu):
 			if is_action_pressed(event, "cs_use", KEY_E):
-				if bomb != null and bomb.try_interact(): return
-				if weapons.try_pickup_nearby(): return
-				if _context.world_item_manager != null: _context.world_item_manager.try_pickup_world_items()
+				_submit_player_command(CS16PlayerCommand.Action.USE)
 				return
 			if is_action_pressed(event, "cs_drop", KEY_G):
-				if bomb != null and bomb.has_selected_bomb(): bomb.drop_carried_bomb()
-				else: weapons.drop_current_weapon()
+				_submit_player_command(CS16PlayerCommand.Action.DROP)
 				return
-			if is_action_pressed(event, "cs_cycle_grenade", KEY_V) and grenades != null:
-				if bomb != null: bomb.clear_selection()
-				if grenades.cycle_grenade():
-					var vm := _get_viewmodel()
-					if vm != null: vm.set_equipment(grenades.selected_grenade)
-				else: print("No grenades in inventory.")
+			if is_action_pressed(event, "cs_cycle_grenade", KEY_V):
+				_submit_player_command(CS16PlayerCommand.Action.CYCLE_GRENADE)
 				return
-			if is_action_pressed(event, "cs_reload", KEY_R): weapons.try_reload(); return
+			if is_action_pressed(event, "cs_reload", KEY_R):
+				_submit_player_command(CS16PlayerCommand.Action.RELOAD)
+				return
 
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not _is_debug_camera_active() and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapons != null:
 		var direction := 1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1
@@ -141,14 +135,14 @@ func handle_unhandled_input(event: InputEvent) -> void:
 			inventory.cycle_weapon_selection(direction)
 		return
 	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if weapons != null: weapons.set_primary_attack_held(false)
+		_submit_player_command(CS16PlayerCommand.Action.PRIMARY_ATTACK_RELEASE)
 		if bomb != null: bomb.release_plant_input()
 	if event is InputEventMouseButton and event.pressed and not _is_debug_camera_active() and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapons != null and state != null and state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			if inventory != null: inventory.handle_primary_attack()
+			_submit_player_command(CS16PlayerCommand.Action.PRIMARY_ATTACK)
 			return
 		if event.button_index == MOUSE_BUTTON_RIGHT:
-			weapons.try_secondary()
+			_submit_player_command(CS16PlayerCommand.Action.SECONDARY_ATTACK)
 			return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		process_mouse_motion((event as InputEventMouseMotion).relative)
@@ -156,20 +150,9 @@ func handle_unhandled_input(event: InputEvent) -> void:
 func process_mouse_motion(mouse_delta: Vector2) -> void:
 	if _context == null or _context.player == null or _context.player_camera == null: return
 	var settings := _context.main_menu
-	var player := _context.player
-	var camera := _context.player_camera
-	var weapons := _context.weapon_controller
 	if settings != null and settings.get_mouse_filter_enabled(): _filtered_mouse_motion = _filtered_mouse_motion.lerp(mouse_delta, 0.5)
 	else: _filtered_mouse_motion = mouse_delta
-	var invert_y := -1.0 if settings != null and settings.get_invert_mouse() else 1.0
-	if _is_debug_camera_active():
-		if _context.debug_camera_controller != null: _context.debug_camera_controller.rotate_camera(_filtered_mouse_motion, invert_y)
-		return
-	var sensitivity := settings.get_mouse_sensitivity() if settings != null else 0.0025
-	if weapons != null and weapons.is_scope_enabled() and settings != null: sensitivity *= settings.get_zoom_sensitivity_ratio()
-	player.rotation.y -= _filtered_mouse_motion.x * sensitivity
-	player.pitch = clampf(player.pitch - _filtered_mouse_motion.y * sensitivity * invert_y, deg_to_rad(-89.0), deg_to_rad(89.0))
-	camera.rotation.x = player.pitch + (weapons.get_recoil_pitch() if weapons != null else 0.0)
+	_submit_player_command(CS16PlayerCommand.Action.LOOK, _filtered_mouse_motion)
 
 func get_filtered_mouse_motion() -> Vector2:
 	return _filtered_mouse_motion
@@ -192,6 +175,12 @@ func _hide_weapon_selection() -> void:
 
 func _get_viewmodel() -> CS16ViewModel:
 	return _context.player_camera.get_node_or_null("ViewModel") as CS16ViewModel if _context != null and _context.player_camera != null else null
+
+func _submit_player_command(action: CS16PlayerCommand.Action, look_delta: Vector2 = Vector2.ZERO) -> bool:
+	if _context == null or _context.command_processor == null:
+		return false
+	return _context.command_processor.submit(CS16PlayerCommand.new(action, look_delta))
+
 
 func _refresh_nightvision() -> void:
 	if _context != null and _context.nightvision_refresh.is_valid(): _context.nightvision_refresh.call()
