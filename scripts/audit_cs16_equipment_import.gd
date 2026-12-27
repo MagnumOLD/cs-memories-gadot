@@ -116,8 +116,9 @@ func _run_audit() -> void:
 			return
 		var bound_texture_surfaces := MODEL_TEXTURE_BINDER.apply_equipment(viewmodel_instance, item_name)
 		var expected_texture_surfaces := _count_mesh_surfaces(viewmodel_instance)
-		if bound_texture_surfaces != expected_texture_surfaces or expected_texture_surfaces < 1:
-			_fail("%s viewmodel texture binding mismatch: bound %d of %d mesh surfaces." % [item_name, bound_texture_surfaces, expected_texture_surfaces])
+		var actual_textured_surfaces := _count_textured_surfaces(viewmodel_instance)
+		if bound_texture_surfaces != expected_texture_surfaces or actual_textured_surfaces != expected_texture_surfaces or expected_texture_surfaces < 1:
+			_fail("%s viewmodel texture binding mismatch: bound %d, actually textured %d of %d mesh surfaces." % [item_name, bound_texture_surfaces, actual_textured_surfaces, expected_texture_surfaces])
 			return
 		report["viewmodels"][item_name] = {
 			"scene": VIEWMODEL_SCENES[item_name],
@@ -127,6 +128,7 @@ func _run_audit() -> void:
 			"animation_names": viewmodel_animation_names,
 			"mesh_count": viewmodel_mesh_count,
 			"bound_texture_surfaces": bound_texture_surfaces,
+			"actual_textured_surfaces": actual_textured_surfaces,
 			"bounds": _measure_bounds(viewmodel_instance),
 		}
 		viewmodel_instance.free()
@@ -170,6 +172,19 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 		if found != null:
 			return found
 	return null
+
+
+func _count_textured_surfaces(node: Node) -> int:
+	var count := 0
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mesh_node := node as MeshInstance3D
+		for surface_index in range(mesh_node.mesh.get_surface_count()):
+			var material := mesh_node.get_active_material(surface_index)
+			if material is BaseMaterial3D and (material as BaseMaterial3D).albedo_texture != null:
+				count += 1
+	for child in node.get_children():
+		count += _count_textured_surfaces(child)
+	return count
 
 
 func _count_mesh_surfaces(node: Node) -> int:
