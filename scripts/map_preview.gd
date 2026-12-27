@@ -168,7 +168,7 @@ func _on_crosshair_settings_changed(color: Color, size_scale: float, translucent
 		buy_menu.set_crosshair_settings(color, size_scale, translucent, dynamic)
 
 
-func _on_gameplay_options_changed(fast_switch: bool, auto_weapon_switch: bool, radar_solid: bool, hud_enabled: bool) -> void:
+func _on_gameplay_options_changed(_fast_switch: bool, auto_weapon_switch: bool, radar_solid: bool, hud_enabled: bool) -> void:
 	if player != null:
 		player.set_meta("cs16_auto_weapon_switch", auto_weapon_switch)
 	if buy_menu != null:
