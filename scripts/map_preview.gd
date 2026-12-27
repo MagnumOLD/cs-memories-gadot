@@ -1144,7 +1144,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				_try_pickup_world_items()
 				return
 			if _is_action_pressed(event, "cs_drop", KEY_G):
-				weapon_controller.drop_current_weapon()
+				if bomb_controller != null and bomb_controller.has_selected_bomb():
+					bomb_controller.drop_carried_bomb()
+				else:
+					weapon_controller.drop_current_weapon()
 				return
 			if _is_action_pressed(event, "cs_cycle_grenade", KEY_V) and grenade_controller != null:
 				if bomb_controller != null:
