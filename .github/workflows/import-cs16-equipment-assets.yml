@@ -11,6 +11,8 @@ on:
       - "scripts/export_cs16_equipment_scenes.gd"
       - "scripts/audit_cs16_equipment_import.gd"
       - "scripts/cs16_bomb_controller.gd"
+      - "scripts/map_preview.gd"
+      - "scripts/cs16_viewmodel.gd"
   workflow_dispatch:
 
 permissions:
