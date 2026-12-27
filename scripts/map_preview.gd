@@ -37,7 +37,7 @@ var main_menu: CS16MainMenu
 var map_definition: CS16MapDefinition
 var map_manager: CS16MapManager
 var _world_environment: WorldEnvironment
-var buy_zone_areas: Array[Area3D] = []
+var map_gameplay_zones: CS16MapGameplayZones
 var _filtered_mouse_motion := Vector2.ZERO
 var weapon_selection_slot := 0
 var weapon_selection_candidates: Array[String] = []
@@ -82,10 +82,9 @@ func _ready() -> void:
 	_configure_audio_buses()
 	_create_player()
 	_create_preview_camera()
-	_setup_buy_zones(map_instance)
 	_create_match_and_buy_ui()
+	_create_map_gameplay_zones()
 	_create_gamma_overlay()
-	_setup_bomb_zones(map_instance)
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	print("CS Memories: ", map_definition.display_name, " ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw/plant, RMB secondary, R reload, 4/V selects grenades, 5 selects C4, E defuses/picks up, G drops, F1 free-fly.")
@@ -299,6 +298,14 @@ func _create_match_and_buy_ui() -> void:
 	radio_controller.configure(player, match_state)
 
 
+func _create_map_gameplay_zones() -> void:
+	map_gameplay_zones = CS16MapGameplayZones.new()
+	map_gameplay_zones.name = "CS16MapGameplayZones"
+	add_child(map_gameplay_zones)
+	map_gameplay_zones.configure(player, map_definition, buy_system, buy_menu, bomb_controller)
+	map_gameplay_zones.configure_map_zones(map_instance)
+
+
 func _on_team_selected(team_value: int) -> void:
 	if weapon_controller != null:
 		weapon_controller.set_primary_attack_held(false)
@@ -337,7 +344,8 @@ func _on_team_selected(team_value: int) -> void:
 	_register_player_team(team_value)
 	if player_camera != null:
 		player_camera.make_current()
-	call_deferred("_sync_player_buy_zone_membership")
+	if map_gameplay_zones != null:
+		map_gameplay_zones.call_deferred("sync_player_buy_zone_membership")
 	if bomb_controller != null:
 		if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS:
 			bomb_controller.assign_bomb(player)
@@ -429,101 +437,6 @@ func _find_entity_by_class(node: Node, entity_class: String) -> Node:
 func _get_spawn_data(team_value: int) -> Dictionary:
 	var spawn_class := String(map_definition.ct_spawn_class if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else map_definition.t_spawn_class)
 	return map_manager.get_spawn_data(spawn_class)
-
-
-func _setup_buy_zones(node: Node) -> void:
-	if node.name.begins_with(map_definition.buy_zone_node_prefix):
-		var entity: Dictionary = node.get_meta("entity", {})
-		var team_value := int(entity.get("team", "0"))
-		var volume := node.get_node_or_null("Volume") as Area3D
-		if volume != null and team_value in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
-			volume.collision_layer = 0
-			volume.collision_mask = player.collision_layer if player != null else 0
-			volume.monitoring = true
-			volume.monitorable = true
-			volume.body_entered.connect(_on_buy_zone_entered.bind(team_value))
-			volume.body_exited.connect(_on_buy_zone_exited.bind(team_value))
-			buy_zone_areas.append(volume)
-			print("Enabled original buy zone: ", node.name, " team=", team_value, " player_layer=", player.collision_layer if player != null else 0)
-	for child in node.get_children():
-		_setup_buy_zones(child)
-
-
-func _sync_player_buy_zone_membership() -> void:
-	if player == null or buy_system == null:
-		return
-	await get_tree().physics_frame
-	for volume in buy_zone_areas:
-		if not is_instance_valid(volume) or not volume.monitoring:
-			continue
-		if volume.get_overlapping_bodies().has(player):
-			var entity: Dictionary = volume.get_parent().get_meta("entity", {})
-			var team_value := int(entity.get("team", "0"))
-			if team_value in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
-				buy_system.set_buy_zone(team_value, true)
-				if buy_menu != null and buy_menu.visible_menu:
-					buy_menu.call("_refresh_items")
-				return
-	buy_system.set_buy_zone(0, false)
-	if buy_menu != null and buy_menu.visible_menu:
-		buy_menu.call("_refresh_items")
-
-
-func _on_buy_zone_entered(body: Node3D, team_value: int) -> void:
-	if body == player and buy_system != null:
-		buy_system.set_buy_zone(team_value, true)
-		if buy_menu != null and buy_menu.visible_menu:
-			buy_menu.call("_refresh_items")
-
-
-func _on_buy_zone_exited(body: Node3D, team_value: int) -> void:
-	if body == player and buy_system != null and buy_system.buy_zone_team == team_value:
-		buy_system.set_buy_zone(team_value, false)
-		if buy_menu != null and buy_menu.visible_menu:
-			buy_menu.call("_refresh_items")
-
-
-
-func _setup_bomb_zones(node: Node) -> void:
-	var entity: Dictionary = node.get_meta("entity", {})
-	if String(entity.get("classname", "")) == "func_illusionary":
-		# GoldSrc func_illusionary brushes are explicitly non-solid; imported AnimatableBody3D nodes otherwise default to collision layer 1.
-		var illusionary_brush := node as CollisionObject3D
-		if illusionary_brush != null:
-			illusionary_brush.collision_layer = 0
-			illusionary_brush.collision_mask = 0
-	if node.name.begins_with(map_definition.bomb_target_node_prefix):
-		var target_name := str(entity.get("target", ""))
-		var site := str(map_definition.bomb_target_sites.get(target_name, ""))
-		# GoldSrc func_bomb_target brushes are triggers, not solid world geometry.
-		# The imported BSP scene contains a solid AnimatableBody3D collision shape
-		# as well as the separate Area3D volume; leaving its default layer enabled
-		# blocks the player from entering the bombsite.
-		var bomb_brush := node as CollisionObject3D
-		if bomb_brush != null:
-			bomb_brush.collision_layer = 0
-			bomb_brush.collision_mask = 0
-		var volume := node.get_node_or_null("Volume") as Area3D
-		if volume != null and not site.is_empty():
-			volume.collision_layer = 0
-			volume.collision_mask = 2
-			volume.monitoring = true
-			volume.monitorable = true
-			volume.body_entered.connect(_on_bomb_zone_entered.bind(site))
-			volume.body_exited.connect(_on_bomb_zone_exited.bind(site))
-			print("Enabled original C4 bombsite ", site, ": ", node.name)
-	for child in node.get_children():
-		_setup_bomb_zones(child)
-
-
-func _on_bomb_zone_entered(body: Node3D, site: String) -> void:
-	if body == player and bomb_controller != null:
-		bomb_controller.set_bomb_zone(site, true)
-
-
-func _on_bomb_zone_exited(body: Node3D, site: String) -> void:
-	if body == player and bomb_controller != null:
-		bomb_controller.set_bomb_zone(site, false)
 
 
 static func goldsrc_sun_ray_direction(yaw_degrees: float, pitch_degrees: float) -> Vector3:
