@@ -136,7 +136,7 @@ func _build_settings_content() -> void:
 	max_fps_spin_box.allow_lesser = false
 	max_fps_spin_box.value = main_menu.max_fps
 	max_fps_spin_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	max_fps_spin_box.disabled = main_menu.vsync_enabled
+	_set_max_fps_control_enabled(max_fps_spin_box, not main_menu.vsync_enabled)
 	max_fps_spin_box.value_changed.connect(_on_max_fps_changed)
 	max_fps_row.add_child(max_fps_spin_box)
 	var fps_toggle := CheckButton.new()
@@ -488,9 +488,20 @@ func _on_vsync_toggled(enabled: bool) -> void:
 	main_menu.vsync_enabled = enabled
 	var max_fps_spin_box := main_menu.find_child("MaxFpsSpinBox", true, false) as SpinBox
 	if max_fps_spin_box != null:
-		max_fps_spin_box.disabled = enabled
+		_set_max_fps_control_enabled(max_fps_spin_box, not enabled)
 	_apply_display_settings()
 	_save_settings()
+
+
+func _set_max_fps_control_enabled(spin_box: SpinBox, enabled: bool) -> void:
+	spin_box.editable = enabled
+	spin_box.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+	var line_edit := spin_box.get_line_edit()
+	line_edit.editable = enabled
+	line_edit.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+	for child in spin_box.find_children("*", "Button", true, false):
+		(child as Button).disabled = not enabled
+	spin_box.modulate = Color.WHITE if enabled else Color(0.62, 0.62, 0.62, 1.0)
 
 
 func _on_max_fps_changed(value: float) -> void:

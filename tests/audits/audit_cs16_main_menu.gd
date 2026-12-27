@@ -113,7 +113,7 @@ func _run_audit() -> void:
 		_fail("Video Options must expose the persistent CS-style brightness slider.")
 		return
 	var max_fps_spin_box := menu.find_child("MaxFpsSpinBox", true, false) as SpinBox
-	if max_fps_spin_box == null or max_fps_spin_box.min_value != 0.0 or max_fps_spin_box.max_value != 2147483647.0 or max_fps_spin_box.value != float(original_settings["max_fps"]) or not max_fps_spin_box.disabled:
+	if max_fps_spin_box == null or max_fps_spin_box.min_value != 0.0 or max_fps_spin_box.max_value != 2147483647.0 or max_fps_spin_box.value != float(original_settings["max_fps"]) or max_fps_spin_box.editable:
 		_fail("Manual FPS limit must allow an arbitrary non-negative integer and stay disabled while V-Sync is enabled.")
 		return
 	menu._on_max_fps_changed(165.0)
@@ -121,7 +121,7 @@ func _run_audit() -> void:
 		_fail("Manual FPS limit was not stored independently while V-Sync was enabled.")
 		return
 	menu._on_vsync_toggled(false)
-	if max_fps_spin_box.disabled or Engine.max_fps != 165:
+	if not max_fps_spin_box.editable or Engine.max_fps != 165:
 		_fail("Disabling V-Sync did not activate the saved manual FPS limit.")
 		return
 	menu._on_max_fps_changed(0.0)
@@ -130,11 +130,11 @@ func _run_audit() -> void:
 		return
 	menu._on_max_fps_changed(165.0)
 	menu._on_vsync_toggled(true)
-	if not max_fps_spin_box.disabled or Engine.max_fps != 0 or menu.max_fps != 165:
+	if max_fps_spin_box.editable or Engine.max_fps != 0 or menu.max_fps != 165:
 		_fail("Enabling V-Sync did not disable manual limiting while preserving its selected value.")
 		return
 	menu._on_vsync_toggled(false)
-	if max_fps_spin_box.disabled or Engine.max_fps != 165:
+	if not max_fps_spin_box.editable or Engine.max_fps != 165:
 		_fail("Disabling V-Sync again did not restore the previously selected manual FPS limit.")
 		return
 	var expected_tabs := ["Multiplayer", "Keyboard", "Mouse", "Audio", "Video", "Advanced", "Voice"]
