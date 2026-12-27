@@ -9,6 +9,8 @@ const ITEM_SCENES := {
 	"c4_planted": "res://models/items/c4_planted/worldmodel.scn",
 }
 
+const MODEL_TEXTURE_BINDER := preload("res://scripts/cs16_model_texture_binder.gd")
+
 const VIEWMODEL_SCENES := {
 	"hegrenade": "res://models/items/hegrenade/viewmodel.scn",
 	"flashbang": "res://models/items/flashbang/viewmodel.scn",
@@ -112,6 +114,11 @@ func _run_audit() -> void:
 		if viewmodel_mesh_count < 1:
 			_fail("Imported first-person equipment model has no mesh geometry: " + item_name)
 			return
+		var bound_texture_surfaces := MODEL_TEXTURE_BINDER.apply_equipment(viewmodel_instance, item_name)
+		var expected_texture_surfaces := _count_mesh_surfaces(viewmodel_instance)
+		if bound_texture_surfaces != expected_texture_surfaces or expected_texture_surfaces < 1:
+			_fail("%s viewmodel texture binding mismatch: bound %d of %d mesh surfaces." % [item_name, bound_texture_surfaces, expected_texture_surfaces])
+			return
 		report["viewmodels"][item_name] = {
 			"scene": VIEWMODEL_SCENES[item_name],
 			"source_sha256": viewmodel_expected.sha256,
@@ -119,6 +126,7 @@ func _run_audit() -> void:
 			"animation_count": viewmodel_animation_names.size(),
 			"animation_names": viewmodel_animation_names,
 			"mesh_count": viewmodel_mesh_count,
+			"bound_texture_surfaces": bound_texture_surfaces,
 			"bounds": _measure_bounds(viewmodel_instance),
 		}
 		viewmodel_instance.free()
@@ -162,6 +170,15 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 		if found != null:
 			return found
 	return null
+
+
+func _count_mesh_surfaces(node: Node) -> int:
+	var count := 0
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		count += (node as MeshInstance3D).mesh.get_surface_count()
+	for child in node.get_children():
+		count += _count_mesh_surfaces(child)
+	return count
 
 
 func _count_meshes(node: Node) -> int:
