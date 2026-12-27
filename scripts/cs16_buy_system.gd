@@ -11,7 +11,7 @@ const CATEGORY_ITEM_ORDER_BY_TEAM := {
 		"machine_guns": ["m249"],
 		"primary_ammo": ["primary_ammo"],
 		"secondary_ammo": ["secondary_ammo"],
-		"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade"],
+		"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "nightvision"],
 	},
 	2: {
 		"pistols": ["glock18", "usp", "p228", "deagle", "fiveseven"],
@@ -21,13 +21,13 @@ const CATEGORY_ITEM_ORDER_BY_TEAM := {
 		"machine_guns": ["m249"],
 		"primary_ammo": ["primary_ammo"],
 		"secondary_ammo": ["secondary_ammo"],
-		"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "defuser"],
+		"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "defuser", "nightvision"],
 	},
 }
 const AUTOBUY_ITEM_MAP := {
 	"m4a1": "m4a1", "ak47": "ak47", "famas": "famas", "galil": "galil", "p90": "p90", "mp5": "mp5",
 	"primammo": "primary_ammo", "secammo": "secondary_ammo", "defuser": "defuser",
-	"vesthelm": "vesthelm", "vest": "kevlar",
+	"vesthelm": "vesthelm", "vest": "kevlar", "nightvision": "nightvision",
 }
 const REBUY_ORDER := ["primaryweapon", "primaryammo", "defuser", "armor", "hegrenade", "flashbang", "smokegrenade", "secondaryweapon", "secondaryammo", "nightvision"]
 
@@ -62,11 +62,14 @@ const ITEMS := {
 	"hegrenade": {"name": "HE Grenade", "price": 300, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
 	"flashbang": {"name": "Flashbang", "price": 200, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
 	"smokegrenade": {"name": "Smoke Grenade", "price": 300, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
+	"nightvision": {"name": "Night Vision", "price": 1250, "category": "equipment", "teams": [1, 2], "kind": "nightvision"},
 	"primary_ammo": {"name": "Primary Ammo", "price": 60, "category": "primary_ammo", "teams": [1, 2], "kind": "primary_ammo"},
 	"secondary_ammo": {"name": "Secondary Ammo", "price": 20, "category": "secondary_ammo", "teams": [1, 2], "kind": "secondary_ammo"}
 }
 
 var defuse_kit_owned := false
+var nightvision_owned := false
+var nightvision_active := false
 var in_buy_zone := false
 var buy_zone_team := 0
 var _rebuy_snapshot: Dictionary = {}
@@ -112,6 +115,9 @@ func can_purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 		"defuser":
 			if defuse_kit_owned:
 				return false
+		"nightvision":
+			if nightvision_owned:
+				return false
 		"primary_ammo":
 			if not weapon_controller.can_buy_ammo_for_slot("primary"):
 				return false
@@ -144,6 +150,10 @@ func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 		"defuser":
 			defuse_kit_owned = true
 			succeeded = true
+		"nightvision":
+			nightvision_owned = true
+			nightvision_active = false
+			succeeded = true
 		"primary_ammo":
 			succeeded = weapon_controller.buy_ammo_for_slot("primary") > 0
 		"secondary_ammo":
@@ -157,8 +167,17 @@ func purchase(item_id: String, team_value: int, match_state: CS16MatchState,
 	_capture_rebuy_snapshot(weapon_controller, damageable, grenade_controller)
 	return true
 
+func toggle_night_vision() -> bool:
+	if not nightvision_owned:
+		return false
+	nightvision_active = not nightvision_active
+	return nightvision_active
+
+
 func reset_for_new_round() -> void:
 	defuse_kit_owned = false
+	nightvision_owned = false
+	nightvision_active = false
 	set_buy_zone(0, false)
 
 
@@ -249,7 +268,10 @@ func rebuy(team_value: int, match_state: CS16MatchState,
 				if not secondary_weapon.is_empty() and int(weapon_controller.reserve.get(secondary_weapon, 0)) < int(snapshot.get("secondary_reserve", 0)):
 					if purchase("secondary_ammo", team_value, match_state, weapon_controller, damageable, grenade_controller):
 						purchased.append("secondary_ammo")
-			# NightVision is intentionally skipped until that equipment exists in the project.
+			"nightvision":
+				if bool(snapshot.get("nightvision", false)) and not nightvision_owned:
+					if purchase("nightvision", team_value, match_state, weapon_controller, damageable, grenade_controller):
+						purchased.append("nightvision")
 	return purchased
 
 
@@ -267,6 +289,7 @@ func _capture_rebuy_snapshot(weapon_controller: CS16WeaponController,
 		"secondary_weapon": secondary,
 		"secondary_reserve": int(weapon_controller.reserve.get(secondary, 0)),
 		"defuser": defuse_kit_owned,
+		"nightvision": nightvision_owned,
 		"armor": armor_item,
 		"grenades": grenade_counts,
 	}
