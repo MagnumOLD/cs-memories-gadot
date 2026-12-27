@@ -335,8 +335,13 @@ func _run_audit() -> void:
 	var radar_viewport := radar.get("_subviewport") as SubViewport
 	var radar_camera := radar.get("_camera") as Camera3D
 	var radar_content := radar.get("_radar_content") as Control
-	if radar.size != Vector2(192.0, 192.0) or radar_content == null or radar_content.size != Vector2(192.0, 192.0):
-		_fail("The CS16 radar must use the enlarged 192px outer footprint and matching 192px map texture.")
+	if radar.size != Vector2(240.0, 240.0) or radar_content == null or radar_content.size != Vector2(240.0, 240.0):
+		_fail("The CS16 radar must use the enlarged 240px outer footprint and matching 240px map texture.")
+		return
+	var money_digits := menu.find_child("HUDMoneyDigits", true, false) as HBoxContainer
+	var money_group := money_digits.get_parent() as Control if money_digits != null else null
+	if money_group == null or money_group.anchor_left != 0.0 or money_group.anchor_top != 0.0 or absf(money_group.offset_left - 14.0) > 0.01 or absf(money_group.offset_top - 262.0) > 0.01:
+		_fail("The money counter must sit below the top-left radar, separate from the bottom-left health and armor HUD.")
 		return
 	var radar_texture := radar.find_child("RadarMapTexture", true, false) as TextureRect
 	var radar_filter := radar.get("_radar_filter_material") as ShaderMaterial
