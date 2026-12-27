@@ -105,7 +105,8 @@ func _run_audit() -> void:
 	if buy_menu == null:
 		_fail("Original weapon selection HUD was not initialized.")
 		return
-	buy_menu.show_weapon_selection(2, ["mp5"], 0)
+	var mp5_items: Array[String] = ["mp5"]
+	buy_menu.show_weapon_selection(2, mp5_items, 0)
 	if not buy_menu.weapon_selection_panel.visible or buy_menu.weapon_selection_bucket_icons.size() != 5 or buy_menu.weapon_selection_rows.get_child_count() != 1:
 		_fail("Original GoldSrc weapon selection bucket and MP5 row were not rendered.")
 		return
