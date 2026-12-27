@@ -31,7 +31,7 @@ func _ensure_key_action(action: StringName, keycode: int) -> void:
 	InputMap.action_add_event(action, event)
 
 
-func _event_keycode(event: InputEvent) -> int:
+func event_keycode(event: InputEvent) -> int:
 	if not (event is InputEventKey):
 		return KEY_NONE
 	var key_event := event as InputEventKey
@@ -50,7 +50,7 @@ func _matches_bound_key(event: InputEventKey, action_name: StringName) -> bool:
 	return false
 
 
-func _is_action_pressed(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
+func is_action_pressed(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
 	if not (event is InputEventKey):
 		return false
 	var key_event := event as InputEventKey

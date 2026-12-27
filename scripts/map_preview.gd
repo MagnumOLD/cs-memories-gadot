@@ -638,6 +638,18 @@ func _cycle_weapon_selection(direction: int) -> bool:
 	return true
 
 
+func _event_keycode(event: InputEvent) -> int:
+	if input_router == null:
+		return KEY_NONE
+	return input_router.event_keycode(event)
+
+
+func _is_action_pressed(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
+	if input_router == null:
+		return false
+	return input_router.is_action_pressed(event, action_name, default_keycode)
+
+
 func _handle_weapon_selection_key(event: InputEventKey) -> bool:
 	if match_state == null or match_state.team not in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] or not _is_player_alive():
 		return false
