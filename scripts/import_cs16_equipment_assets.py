@@ -76,10 +76,10 @@ def _png_chunk(kind: bytes, payload: bytes) -> bytes:
 
 def _write_png(path: Path, width: int, height: int, rgba: bytes) -> None:
     rows = b"".join(
-        b"\\x00" + rgba[y * width * 4:(y + 1) * width * 4]
+        b"\x00" + rgba[y * width * 4:(y + 1) * width * 4]
         for y in range(height)
     )
-    png = b"\\x89PNG\\r\\n\\x1a\\n"
+    png = b"\x89PNG\r\n\x1a\n"
     png += _png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
     png += _png_chunk(b"IDAT", zlib.compress(rows, 9))
     png += _png_chunk(b"IEND", b"")
@@ -88,7 +88,7 @@ def _write_png(path: Path, width: int, height: int, rgba: bytes) -> None:
 
 
 def _read_mdl_name(data: bytes, offset: int, length: int) -> str:
-    return data[offset:offset + length].split(b"\\0", 1)[0].decode("latin-1", errors="replace")
+    return data[offset:offset + length].split(b"\0", 1)[0].decode("latin-1", errors="replace")
 
 
 def extract_embedded_textures(data: bytes, label: str, output_dir: Path) -> dict:
