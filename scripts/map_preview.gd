@@ -854,7 +854,7 @@ func _open_weapon_slot(slot: int) -> bool:
 	var current_index := candidates.find(_current_inventory_selection())
 	if current_index < 0:
 		current_index = 0
-	if main_menu != null and main_menu.fast_weapon_switch:
+	if main_menu != null and main_menu.weapon_switch_mode > 0:
 		_select_inventory_item(candidates[current_index])
 		_hide_weapon_selection()
 	else:
@@ -1073,7 +1073,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not debug_camera_active and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null:
 		var wheel_direction := 1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1
-		if main_menu != null and main_menu.fast_weapon_switch:
+		if main_menu != null and main_menu.weapon_switch_mode == 1:
 			_cycle_inventory_selection(wheel_direction)
 		else:
 			_cycle_weapon_selection(wheel_direction)
