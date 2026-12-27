@@ -59,3 +59,14 @@
 - `R` — перезарядка; `F1` — свободная камера для осмотра карты.
 
 Онлайн-режим ещё не реализован. Визуальную и полноценную игровую проверку на целевом ПК пользователя ещё предстоит выполнить.
+
+
+## Development layout
+
+- Runtime and gameplay systems: `scripts/`
+- Automated audits: `tests/audits/`
+- Visual diagnostics: `tests/visual/`
+- Godot helpers: `tools/godot/`
+- Python asset and repository utilities: `tools/python/`
+
+See [Architecture](docs/ARCHITECTURE.md) and [Refactor plan](docs/ARCHITECTURE_REFACTOR_PLAN.md).

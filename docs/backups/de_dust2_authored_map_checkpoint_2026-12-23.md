@@ -23,7 +23,7 @@
 
 - The playable preview loads the canonical binary scene `res://maps/imported/de_dust2.scn`.
 - The original imported binary scene is preserved as `maps/imported/de_dust2_original_import.scn` for reference-only bounds/material audits.
-- The canonical playable binary scene is `maps/imported/de_dust2.scn`, generated from the authoritative working scene by `scripts/export_de_dust2_binary.gd`.
+- The canonical playable binary scene is `maps/imported/de_dust2.scn`, generated from the authoritative working scene by `tools/godot/export_de_dust2_binary.gd`.
 - The editable source and rollback copy remains `maps/imported/de_dust_2_roof_work.tscn`; it is never overwritten by the export.
 - The portable build workflow validates the authored scene, runs the roof audit, and packages the project. It does not download, import, inspect, or rebuild from the original BSP.
 

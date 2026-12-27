@@ -43,7 +43,7 @@ The original installation archive supplies the three WAD files declared by the B
 
 ## Legacy sky geometry
 
-GoldSrc sky-texture faces are not used as visible enclosure geometry in the Godot preview. After the pinned importer creates the native scene, the build runs `scripts/strip_legacy_sky.gd` to remove only MeshInstance3D nodes marked `is_sky_surface` and the importer's dedicated `WorldSkyCollision` body. The source BSP, ordinary map meshes, `WorldCollision`, and all other brush/entity collision are left untouched. The preview sky is generated entirely with Godot's built-in `PhysicalSkyMaterial`; there is no custom sky shader, cloud geometry, cloud movement, or cloud-shadow system.
+GoldSrc sky-texture faces are not used as visible enclosure geometry in the Godot preview. After the pinned importer creates the native scene, the build runs `tools/godot/strip_legacy_sky.gd` to remove only MeshInstance3D nodes marked `is_sky_surface` and the importer's dedicated `WorldSkyCollision` body. The source BSP, ordinary map meshes, `WorldCollision`, and all other brush/entity collision are left untouched. The preview sky is generated entirely with Godot's built-in `PhysicalSkyMaterial`; there is no custom sky shader, cloud geometry, cloud movement, or cloud-shadow system.
 
 ## Third-party component
 

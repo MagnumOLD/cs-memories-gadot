@@ -126,7 +126,7 @@ CS-specific значения сверены с `regamedll/pm_shared/pm_shared.h`
 - `scenes/player.tscn` подключает новый контроллер камеры.
 - `scripts/map_preview.gd` больше не перезаписывает позицию камеры каждый кадр и не дублирует её FOV-настройку.
 - `scripts/cs16_viewmodel.gd` убрал произвольные повороты и screen-space offset; сохранил MDL root yaw90 и добавил camera-space mirror для `cl_righthand 1`.
-- `scripts/audit_cs16_viewmodel_runtime.gd` проверяет тип камеры, FOV, eye-height/bob placement, MDL root yaw90 и праворукое camera-space mirror.
+- `tests/audits/audit_cs16_viewmodel_runtime.gd` проверяет тип камеры, FOV, eye-height/bob placement, MDL root yaw90 и праворукое camera-space mirror.
 
 ## 8. Что осталось проверить
 

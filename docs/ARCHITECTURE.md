@@ -242,3 +242,14 @@ Local input is translated into a typed `CS16PlayerCommand` intent. `CS16GameInpu
 The initial command set covers interaction, dropping, grenade cycling, reload, primary/secondary attack, primary-attack release, night-vision toggle and normalized view-angle deltas. Mouse sensitivity, inversion, filtering and debug-camera movement remain local input/presentation concerns; the processor receives look deltas already converted to radians. The command DTO contains only an enum action and a Vector2 payload for look input; it deliberately contains no InputEvent, device identity, NodePath or scene reference.
 
 The processor still receives typed local-system dependencies through `CS16GameInputContext`. This is an application boundary, not a network protocol: authority validation, player identity, sequencing, rate limits, serialization/versioning, authoritative match snapshots and replication remain future work. PMove now runs with `read_input = false` for the GameSession player. `CS16LocalPlayerInputAdapter` samples the configured InputMap before the player physics tick and submits movement axes plus jump/crouch/walk flags through the same command processor; the processor writes those values to PMove's existing public command properties. The movement kernel itself remains unchanged.
+
+
+## Repository layout
+
+- `scripts/` — runtime classes and gameplay systems only.
+- `tests/audits/` — headless gameplay, data, map, import and model audits.
+- `tests/visual/` — screenshot/render diagnostics and isolated visual experiments.
+- `tools/godot/` — Godot editor/export/rebuild helpers.
+- `tools/python/` — asset import, model patching, BSP inspection and sharing utilities.
+
+GitHub Actions invoke tests and tools from these locations. Runtime scenes and scripts do not depend on test folders.

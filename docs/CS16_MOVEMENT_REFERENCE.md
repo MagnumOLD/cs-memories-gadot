@@ -147,7 +147,7 @@ GoldSrc player origin находится в центре standing hull, а `Pmov
 
 ## Проверка скорости для каждого оружия
 
-`scripts/audit_cs16_weapon_movement.gd` проверяет все 24 игровых оружия по значениям GoldSrc maxspeed, подтверждает применение скорости к живому контроллеру игрока, проверяет ходьбу, диагональное движение и приседание, а также scoped maxspeed и возврат к обычной скорости после выхода из прицела. Этот аудит запускается в validation workflow отдельно от конфигурационных PMove-тестов.
+`tests/audits/audit_cs16_weapon_movement.gd` проверяет все 24 игровых оружия по значениям GoldSrc maxspeed, подтверждает применение скорости к живому контроллеру игрока, проверяет ходьбу, диагональное движение и приседание, а также scoped maxspeed и возврат к обычной скорости после выхода из прицела. Этот аудит запускается в validation workflow отдельно от конфигурационных PMove-тестов.
 
 
 ## Vanilla GoldSrc jump and bunnyhop parity
@@ -165,7 +165,7 @@ Implementation commits: `3e9c647`, `4ca2ddb`, `f55aaa7`, `1c2501b`, `becfc1a`, `
 
 ## Expanded PMove regression coverage — 24 December 2026
 
-`scripts/audit_cs16_movement_config.gd` now checks the movement formulas directly against the pinned GoldSrc parameters:
+`tests/audits/audit_cs16_movement_config.gd` now checks the movement formulas directly against the pinned GoldSrc parameters:
 
 - Ground acceleration rate and the wishspeed ceiling.
 - Air acceleration's 30-Unit addspeed cap while retaining the uncapped wishspeed in the acceleration term.
