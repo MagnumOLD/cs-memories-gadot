@@ -103,7 +103,7 @@ func _load_reload_event_manifest() -> void:
 
 
 func schedule_reload_audio_events(weapon_name: String, animation_name: String, started_at: float) -> void:
-	_cancel_reload_audio_events()
+	cancel_reload_audio_events()
 	var weapon_data: Dictionary = _reload_event_schedules.get(weapon_name, {})
 	var sequences: Dictionary = weapon_data.get("sequences", {})
 	var sequence: Dictionary = sequences.get(animation_name, {})
@@ -124,7 +124,7 @@ func process_reload_audio_events(now: float) -> void:
 		play_sound(String(event.get("sound", "")))
 		_reload_event_index += 1
 	if _reload_event_index >= _reload_event_schedule.size():
-		_cancel_reload_audio_events()
+		cancel_reload_audio_events()
 
 
 func cancel_reload_audio_events() -> void:
