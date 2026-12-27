@@ -91,6 +91,18 @@ func _run_audit() -> void:
 	if options_tabs == null or options_tabs.get_tab_count() != 6:
 		_fail("Options must expose the six original CS16 settings tabs.")
 		return
+	var graphics_page := options_tabs.get_child(4).get_child(0) as VBoxContainer
+	var brightness_slider: HSlider
+	for row in graphics_page.get_children():
+		if row is HBoxContainer and row.get_child_count() >= 2:
+			var row_label := row.get_child(0) as Label
+			var row_slider := row.get_child(1) as HSlider
+			if row_label != null and row_label.text == "Яркость":
+				brightness_slider = row_slider
+				break
+	if brightness_slider == null or absf(brightness_slider.min_value - 0.6) > 0.001 or absf(brightness_slider.max_value - 1.6) > 0.001:
+		_fail("Video Options must expose the persistent CS-style brightness slider.")
+		return
 	var expected_tabs := ["Multiplayer", "Keyboard", "Mouse", "Audio", "Video", "Voice"]
 	for tab_index in range(expected_tabs.size()):
 		if options_tabs.get_child(tab_index).name != expected_tabs[tab_index]:
