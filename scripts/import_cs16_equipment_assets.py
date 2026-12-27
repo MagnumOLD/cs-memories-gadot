@@ -205,9 +205,12 @@ def main() -> int:
         destination.write_bytes(data)
         info["source_path"] = source_path
         info["imported_path"] = destination.relative_to(root).as_posix()
-        texture_source_path = source_path[:-4] + "T.mdl"
-        texture_data = source.read(texture_source_path) if texture_source_path in names else data
-        if texture_source_path in names:
+        texture_source_candidate = source_path[:-4] + "T.mdl"
+        casefold_names = {name.lower(): name for name in names}
+        texture_source_path = casefold_names.get(texture_source_candidate.lower(), "")
+        texture_data = source.read(texture_source_path) if texture_source_path else data
+        print("CS16 equipment texture source:", source_path, "=>", texture_source_path or "embedded model", "header:", struct.unpack_from("<ii", texture_data, 176))
+        if texture_source_path:
             texture_companion = destination.parent / (destination.stem + "T.mdl")
             texture_companion.write_bytes(texture_data)
             info["texture_source_path"] = texture_source_path
@@ -215,6 +218,9 @@ def main() -> int:
             info["texture_companion_sha256"] = hashlib.sha256(texture_data).hexdigest()
         else:
             info["texture_source_path"] = source_path
+            if struct.unpack_from("<i", texture_data, 176)[0] <= 0:
+                matches = sorted(name for name in names if item_name in name.lower() and name.lower().endswith(".mdl"))
+                raise ValueError(f"{source_path}: no embedded textures or T.mdl companion; related archive models: {matches}")
         info.update(extract_embedded_textures(data, texture_data, source_path, root / "models" / "items" / item_name))
         report["viewmodels"][item_name] = info
 
