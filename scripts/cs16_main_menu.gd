@@ -241,7 +241,12 @@ func _input(event: InputEvent) -> void:
 			_back_to_main()
 			get_viewport().set_input_as_handled()
 		elif game_started:
-			toggle_pause()
+			# Let the match close an open buy/radio/team overlay first. Only use
+			# the menu fallback when no gameplay input bridge is connected.
+			if gameplay_input_event.get_connections().is_empty():
+				toggle_pause()
+			else:
+				gameplay_input_event.emit(event)
 			get_viewport().set_input_as_handled()
 		return
 	if game_started and not paused:
