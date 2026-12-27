@@ -327,6 +327,13 @@ func _run_audit() -> void:
 	if forwarded_keys != [KEY_1]:
 		_fail("Root viewport did not forward gameplay slot input to the active SubViewport match.")
 		return
+	var slot_key_release := InputEventKey.new()
+	slot_key_release.pressed = false
+	slot_key_release.physical_keycode = KEY_1
+	menu._input(slot_key_release)
+	if forwarded_keys != [KEY_1, KEY_1]:
+		_fail("Root viewport did not forward gameplay key-release events to the active SubViewport match.")
+		return
 	var escape_key := InputEventKey.new()
 	escape_key.pressed = true
 	escape_key.physical_keycode = KEY_ESCAPE
