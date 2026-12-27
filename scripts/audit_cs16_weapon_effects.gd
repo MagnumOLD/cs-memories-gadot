@@ -28,7 +28,6 @@ func _run() -> void:
 		"position": Vector3(0.0, 1.0, -1.5),
 		"normal": Vector3.FORWARD,
 	}])
-	await process_frame
 	var muzzle_flash := camera.get_node_or_null("CS16MuzzleFlash") as Sprite3D
 	if muzzle_flash == null or muzzle_flash.texture == null or camera.get_node_or_null("CS16MuzzleLight") == null:
 		_fail("Original muzzle flash sprite or flash light was not created.")
@@ -40,6 +39,7 @@ func _run() -> void:
 	if not flash_material.emission_enabled or flash_material.emission_texture != muzzle_flash.texture:
 		_fail("Muzzle flash emission must use the original sprite texture as its alpha/shape mask.")
 		return
+	await process_frame
 	var world := player.get_parent()
 	if world.get_node_or_null("CS16ShellCasing") == null:
 		_fail("Fired weapon did not eject a shell casing.")
