@@ -230,6 +230,20 @@ func _run_audit() -> void:
 	if not bomb.select_bomb() or not bomb.has_selected_bomb():
 		_fail("Dedicated C4 slot selection was not idempotent.")
 		return
+	# G must drop the selected C4 as a world item, not try to drop a firearm.
+	if not bomb.drop_carried_bomb() or bomb.has_bomb or bomb.bomb_state != CS16BombController.BombState.DROPPED:
+		_fail("Dropping selected C4 did not create the dropped-bomb state.")
+		return
+	var dropped_c4_items := get_root().get_nodes_in_group("cs16_world_items")
+	if dropped_c4_items.is_empty():
+		_fail("Dropping selected C4 did not create a pickup in the world.")
+		return
+	for dropped_item in dropped_c4_items:
+		if is_instance_valid(dropped_item) and dropped_item.has_method("get_item_name") and String(dropped_item.call("get_item_name")) == "c4":
+			dropped_item.queue_free()
+	if not bomb.assign_bomb(player):
+		_fail("Could not restore the carried C4 after the drop audit.")
+		return
 	bomb.clear_selection()
 	weapon_controller.action_lock_until = 0.0
 	weapon_controller.next_fire_time = 0.0
