@@ -121,6 +121,24 @@ func _build_settings_content() -> void:
 	vsync_toggle.button_pressed = main_menu.vsync_enabled
 	vsync_toggle.toggled.connect(_on_vsync_toggled)
 	main_menu._settings_body.add_child(vsync_toggle)
+	var max_fps_row := HBoxContainer.new()
+	main_menu._settings_body.add_child(max_fps_row)
+	var max_fps_label := Label.new()
+	max_fps_label.text = "Максимальный FPS (0 — без ограничения)"
+	max_fps_label.custom_minimum_size = Vector2(260.0, 0.0)
+	max_fps_row.add_child(max_fps_label)
+	var max_fps_spin_box := SpinBox.new()
+	max_fps_spin_box.name = "MaxFpsSpinBox"
+	max_fps_spin_box.min_value = 0
+	max_fps_spin_box.max_value = 2147483647
+	max_fps_spin_box.step = 1
+	max_fps_spin_box.allow_greater = false
+	max_fps_spin_box.allow_lesser = false
+	max_fps_spin_box.value = main_menu.max_fps
+	max_fps_spin_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	max_fps_spin_box.disabled = main_menu.vsync_enabled
+	max_fps_spin_box.value_changed.connect(_on_max_fps_changed)
+	max_fps_row.add_child(max_fps_spin_box)
 	var fps_toggle := CheckButton.new()
 	fps_toggle.text = "Показывать FPS"
 	fps_toggle.button_pressed = main_menu.show_fps
@@ -468,7 +486,17 @@ func _on_gamma_changed(value: float) -> void:
 
 func _on_vsync_toggled(enabled: bool) -> void:
 	main_menu.vsync_enabled = enabled
+	var max_fps_spin_box := main_menu.find_child("MaxFpsSpinBox", true, false) as SpinBox
+	if max_fps_spin_box != null:
+		max_fps_spin_box.disabled = enabled
 	_apply_display_settings()
+	_save_settings()
+
+
+func _on_max_fps_changed(value: float) -> void:
+	main_menu.max_fps = clampi(int(round(value)), 0, 2147483647)
+	if not main_menu.vsync_enabled:
+		Engine.max_fps = main_menu.max_fps
 	_save_settings()
 
 
@@ -533,6 +561,7 @@ func _apply_display_settings() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if main_menu.vsync_enabled else DisplayServer.VSYNC_DISABLED)
 		if not main_menu.fullscreen:
 			DisplayServer.window_set_size(main_menu.resolution)
+	Engine.max_fps = 0 if main_menu.vsync_enabled else main_menu.max_fps
 	main_menu.display_settings_changed.emit(main_menu.aspect_ratio, main_menu.resolution, main_menu.fullscreen)
 
 
@@ -596,6 +625,7 @@ func _load_settings() -> void:
 	main_menu.voice_volume = clampf(float(main_menu._config.get_value("audio", "voice_volume", 1.0)), 0.0, 1.0)
 	main_menu.fullscreen = bool(main_menu._config.get_value("graphics", "fullscreen", false))
 	main_menu.vsync_enabled = bool(main_menu._config.get_value("graphics", "vsync", true))
+	main_menu.max_fps = clampi(int(main_menu._config.get_value("graphics", "max_fps", 0)), 0, 2147483647)
 	main_menu.brightness = clampf(float(main_menu._config.get_value("graphics", "brightness", 1.15)), 0.6, 1.6)
 	main_menu.gamma = clampf(float(main_menu._config.get_value("graphics", "gamma", 1.0)), 0.5, 2.0)
 	main_menu.show_fps = bool(main_menu._config.get_value("graphics", "show_fps", true))
@@ -641,6 +671,7 @@ func _save_settings() -> void:
 	main_menu._config.set_value("audio", "voice_volume", main_menu.voice_volume)
 	main_menu._config.set_value("graphics", "fullscreen", main_menu.fullscreen)
 	main_menu._config.set_value("graphics", "vsync", main_menu.vsync_enabled)
+	main_menu._config.set_value("graphics", "max_fps", main_menu.max_fps)
 	main_menu._config.set_value("graphics", "brightness", main_menu.brightness)
 	main_menu._config.set_value("graphics", "gamma", main_menu.gamma)
 	main_menu._config.set_value("graphics", "show_fps", main_menu.show_fps)

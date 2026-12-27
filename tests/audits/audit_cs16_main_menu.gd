@@ -33,6 +33,7 @@ func _run_audit() -> void:
 		"mouse_filter_enabled": menu.mouse_filter_enabled,
 		"fullscreen": menu.fullscreen,
 		"vsync_enabled": menu.vsync_enabled,
+		"max_fps": menu.max_fps,
 		"resolution": menu.resolution,
 		"aspect_ratio": menu.aspect_ratio,
 		"brightness": menu.brightness,
@@ -110,6 +111,31 @@ func _run_audit() -> void:
 				break
 	if brightness_slider == null or absf(brightness_slider.min_value - 0.6) > 0.001 or absf(brightness_slider.max_value - 1.6) > 0.001:
 		_fail("Video Options must expose the persistent CS-style brightness slider.")
+		return
+	var max_fps_spin_box := menu.find_child("MaxFpsSpinBox", true, false) as SpinBox
+	if max_fps_spin_box == null or max_fps_spin_box.min_value != 0.0 or max_fps_spin_box.max_value != 2147483647.0 or max_fps_spin_box.value != float(original_settings["max_fps"]) or not max_fps_spin_box.disabled:
+		_fail("Manual FPS limit must allow an arbitrary non-negative integer and stay disabled while V-Sync is enabled.")
+		return
+	menu._on_max_fps_changed(165.0)
+	if menu.max_fps != 165 or Engine.max_fps != 0 or int(menu.get("_config").get_value("graphics", "max_fps", -1)) != 165:
+		_fail("Manual FPS limit was not stored independently while V-Sync was enabled.")
+		return
+	menu._on_vsync_toggled(false)
+	if max_fps_spin_box.disabled or Engine.max_fps != 165:
+		_fail("Disabling V-Sync did not activate the saved manual FPS limit.")
+		return
+	menu._on_max_fps_changed(0.0)
+	if Engine.max_fps != 0:
+		_fail("A zero manual FPS limit must mean unlimited FPS.")
+		return
+	menu._on_max_fps_changed(165.0)
+	menu._on_vsync_toggled(true)
+	if not max_fps_spin_box.disabled or Engine.max_fps != 0 or menu.max_fps != 165:
+		_fail("Enabling V-Sync did not disable manual limiting while preserving its selected value.")
+		return
+	menu._on_vsync_toggled(false)
+	if max_fps_spin_box.disabled or Engine.max_fps != 165:
+		_fail("Disabling V-Sync again did not restore the previously selected manual FPS limit.")
 		return
 	var expected_tabs := ["Multiplayer", "Keyboard", "Mouse", "Audio", "Video", "Advanced", "Voice"]
 	for tab_index in range(expected_tabs.size()):
@@ -540,6 +566,7 @@ func _run_audit() -> void:
 	menu._on_mouse_filter_toggled(bool(original_settings["mouse_filter_enabled"]))
 	menu._on_fullscreen_toggled(bool(original_settings["fullscreen"]))
 	menu._on_vsync_toggled(bool(original_settings["vsync_enabled"]))
+	menu._on_max_fps_changed(int(original_settings["max_fps"]))
 	var original_aspect_ratio := str(original_settings["aspect_ratio"])
 	menu._on_aspect_ratio_selected(0 if original_aspect_ratio == "16:9" else 1)
 	var original_resolution: Vector2i = original_settings["resolution"]
@@ -564,7 +591,7 @@ func _run_audit() -> void:
 	if reloaded_menu.mouse_sensitivity != float(original_settings["mouse_sensitivity"]) or reloaded_menu.zoom_sensitivity_ratio != float(original_settings["zoom_sensitivity_ratio"]) or reloaded_menu.invert_mouse != bool(original_settings["invert_mouse"]) or reloaded_menu.mouse_filter_enabled != bool(original_settings["mouse_filter_enabled"]):
 		_fail("Mouse settings did not survive reloading the menu from the saved profile.")
 		return
-	if reloaded_menu.fullscreen != bool(original_settings["fullscreen"]) or reloaded_menu.vsync_enabled != bool(original_settings["vsync_enabled"]) or reloaded_menu.resolution != original_resolution or reloaded_menu.aspect_ratio != original_aspect_ratio or absf(reloaded_menu.brightness - float(original_settings["brightness"])) > 0.001:
+	if reloaded_menu.fullscreen != bool(original_settings["fullscreen"]) or reloaded_menu.vsync_enabled != bool(original_settings["vsync_enabled"]) or reloaded_menu.max_fps != int(original_settings["max_fps"]) or reloaded_menu.resolution != original_resolution or reloaded_menu.aspect_ratio != original_aspect_ratio or absf(reloaded_menu.brightness - float(original_settings["brightness"])) > 0.001:
 		_fail("Video settings did not survive reloading the menu from the saved profile.")
 		return
 	if reloaded_menu.crosshair_color_index != int(original_settings["crosshair_color_index"]) or reloaded_menu.crosshair_size_index != int(original_settings["crosshair_size_index"]) or reloaded_menu.crosshair_translucent != bool(original_settings["crosshair_translucent"]) or reloaded_menu.crosshair_dynamic != bool(original_settings["crosshair_dynamic"]) or reloaded_menu.show_fps != bool(original_settings["show_fps"]):

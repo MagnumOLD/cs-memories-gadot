@@ -76,6 +76,7 @@ var sfx_volume := 1.0
 var voice_volume := 1.0
 var fullscreen := false
 var vsync_enabled := true
+var max_fps := 0
 var show_fps := true
 var resolution := Vector2i(1920, 1080)
 var aspect_ratio := "16:9"

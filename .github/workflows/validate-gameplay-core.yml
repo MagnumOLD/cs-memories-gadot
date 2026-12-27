@@ -57,6 +57,11 @@ jobs:
       - name: Audit runtime dependency graph
         run: python tests/audits/audit_runtime_dependency_graph.py
 
+      - name: Audit main menu and persistent graphics settings
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_main_menu.gd 2>&1 | tee main-menu-audit.log
+          grep -q 'CS16 main menu audit passed' main-menu-audit.log
+
       - name: Audit typed player command boundary
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_player_commands.gd 2>&1 | tee player-command-audit.log
