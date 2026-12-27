@@ -45,6 +45,7 @@ var bomb_controller
 var round_controller
 var radio_controller: CS16RadioController
 var main_menu: CS16MainMenu
+var _world_environment: WorldEnvironment
 var buy_zone_areas: Array[Area3D] = []
 var _filtered_mouse_motion := Vector2.ZERO
 
@@ -105,6 +106,9 @@ func configure_menu(menu: CS16MainMenu) -> void:
 			main_menu.change_team_requested.connect(_on_change_team_requested)
 		_on_fps_visibility_changed(main_menu.show_fps)
 		_on_pause_state_changed(main_menu.is_game_paused())
+		if not main_menu.brightness_changed.is_connected(_on_brightness_changed):
+			main_menu.brightness_changed.connect(_on_brightness_changed)
+		_on_brightness_changed(main_menu.brightness)
 		if not main_menu.crosshair_settings_changed.is_connected(_on_crosshair_settings_changed):
 			main_menu.crosshair_settings_changed.connect(_on_crosshair_settings_changed)
 		var crosshair_settings: Dictionary = main_menu.get_crosshair_settings()
@@ -112,6 +116,14 @@ func configure_menu(menu: CS16MainMenu) -> void:
 			crosshair_settings.get("color", Color(0.0, 1.0, 0.0)),
 			float(crosshair_settings.get("size_scale", 1.0)),
 			bool(crosshair_settings.get("translucent", true)))
+
+
+
+func _on_brightness_changed(value: float) -> void:
+	if _world_environment == null or _world_environment.environment == null:
+		return
+	_world_environment.environment.adjustment_enabled = true
+	_world_environment.environment.adjustment_brightness = clampf(value, 0.6, 1.6)
 
 
 func _on_fps_visibility_changed(enabled: bool) -> void:
@@ -956,4 +968,7 @@ func _create_world_environment() -> void:
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "WorldEnvironment"
 	world_environment.environment = environment
+	_world_environment = world_environment
+	_world_environment.environment.adjustment_enabled = true
+	_world_environment.environment.adjustment_brightness = main_menu.brightness if main_menu != null else 1.0
 	add_child(world_environment)
