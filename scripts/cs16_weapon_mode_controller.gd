@@ -77,7 +77,7 @@ func resume_scope_after_shot() -> void:
 func update_scope_overlay() -> void:
 	if weapon_controller._scope_overlay == null:
 		return
-	weapon_controller._scope_overlay.set_scope_enabled(scope_enabled, weapon_controller._camera.fov, scope_level)
+	weapon_controller._scope_overlay.set_scope(scope_enabled, weapon_controller.current_weapon, scope_level)
 
 
 func cancel_scope_for_reload() -> void:
