@@ -1032,12 +1032,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		if radio_controller == null or not radio_controller.is_menu_open():
 			if buy_menu != null:
 				buy_menu.set_scoreboard_visible(true)
-		get_viewport().set_input_as_handled()
+		var input_viewport := get_viewport()
+		if input_viewport != null:
+			input_viewport.set_input_as_handled()
 		return
 	if event is InputEventKey and _is_action_released(event, "cs_scoreboard", KEY_TAB):
 		if buy_menu != null:
 			buy_menu.set_scoreboard_visible(false)
-		get_viewport().set_input_as_handled()
+		var input_viewport := get_viewport()
+		if input_viewport != null:
+			input_viewport.set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if radio_controller != null and radio_controller.is_menu_open():
