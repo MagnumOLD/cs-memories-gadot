@@ -10,6 +10,8 @@ on:
       - "maps/imported/csg_polygon_3d_7.gd"
       - "materials/roofs/**"
       - "scripts/**"
+      - "tests/**"
+      - "tools/**"
       - "shaders/**"
       - "models/items/**"
       - "data/**"
@@ -105,7 +107,7 @@ jobs:
               print("Sun-aware authored map derivative is present and will be used for binary export.")
           else:
               print("Sun-aware derivative is not generated yet; export script will use the preserved source scene.")
-          if not Path("scripts/export_de_dust2_binary.gd").is_file():
+          if not Path("tools/godot/export_de_dust2_binary.gd").is_file():
               raise SystemExit("The authored-map binary export script is missing")
 
           print(f"Authored map scene verified: {len(roof_names)} roof nodes; 14 completed polygons; 3 unfinished user roofs preserved.")
@@ -125,19 +127,19 @@ jobs:
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit
 
       - name: Export authoritative authored map as binary de_dust2.scn
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tools/godot/export_de_dust2_binary.gd
 
       - name: Test shadows-only roof mode on an isolated scene copy
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/test_roof_shadows_only_isolated.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/visual/test_roof_shadows_only_isolated.gd
 
       - name: Audit authored roof geometry and visibility
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_roof_visibility.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_roof_visibility.gd
 
       - name: Audit de_dust2 B-site surface placement and export
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_de_dust2_b_site.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_de_dust2_b_site.gd
 
       - name: Sample baked sun contribution on B-site UV2 coordinates
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_de_dust2_b_site_lighting.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_de_dust2_b_site_lighting.gd
 
       - name: Validate menu-only application startup
         shell: bash
@@ -151,10 +153,10 @@ jobs:
           fi
 
       - name: Audit main menu, options and pause flow
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_main_menu.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_main_menu.gd
 
       - name: Audit local de_dust2 match creation and disconnect cleanup
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_launch.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_match_launch.gd
 
       - name: Prepare software Vulkan for Forward+ visual diagnostics
         run: |
@@ -165,14 +167,14 @@ jobs:
       - name: Render visual diagnostics for B-site and sky with Forward+
         run: |
           command -v xvfb-run
-          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --rendering-method forward_plus --rendering-driver vulkan --path . --script res://scripts/render_de_dust2_visual_diagnostics.gd --resolution 800x450 --windowed 2>&1 | tee visual-diagnostics.log
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --rendering-method forward_plus --rendering-driver vulkan --path . --script res://tests/visual/render_de_dust2_visual_diagnostics.gd --resolution 800x450 --windowed 2>&1 | tee visual-diagnostics.log
           grep -q 'VISUAL_CAPTURE_B_SITE_BASE64_BEGIN' visual-diagnostics.log
           grep -q 'VISUAL_CAPTURE_SKY_FROM_B_BASE64_BEGIN' visual-diagnostics.log
 
       - name: Render actual CT first-person spawn view
         run: |
           set +e
-          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --rendering-method gl_compatibility --rendering-driver opengl3 --path . --script res://scripts/render_cs16_player_spawn_diagnostic.gd --resolution 1280x720 --windowed 2>&1 | tee player-spawn-visual.log
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --rendering-method gl_compatibility --rendering-driver opengl3 --path . --script res://tests/visual/render_cs16_player_spawn_diagnostic.gd --resolution 1280x720 --windowed 2>&1 | tee player-spawn-visual.log
           render_status=${PIPESTATUS[0]}
           set -e
           grep -q 'VISUAL_CAPTURE_CT_SPAWN_YAW_0_BASE64_BEGIN' player-spawn-visual.log

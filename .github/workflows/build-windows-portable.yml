@@ -8,6 +8,8 @@ on:
       - "export_presets.cfg"
       - "scenes/**"
       - "scripts/**"
+      - "tests/**"
+      - "tools/**"
       - "shaders/**"
       - "maps/**"
       - "models/**"
@@ -68,9 +70,9 @@ jobs:
       - name: Audit the actual de_dust2 match launch and pause menu
         shell: pwsh
         run: |
-          & $env:GODOT_EXE --headless --path . --script res://scripts/audit_cs16_match_launch.gd
+          & $env:GODOT_EXE --headless --path . --script res://tests/audits/audit_cs16_match_launch.gd
           if ($LASTEXITCODE -ne 0) { throw "The de_dust2 match-launch audit failed." }
-          & $env:GODOT_EXE --headless --path . --script res://scripts/audit_cs16_main_menu.gd
+          & $env:GODOT_EXE --headless --path . --script res://tests/audits/audit_cs16_main_menu.gd
           if ($LASTEXITCODE -ne 0) { throw "The pause/menu audit failed." }
 
       - name: Verify the canonical map is present

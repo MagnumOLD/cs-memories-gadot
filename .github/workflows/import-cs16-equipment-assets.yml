@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/import_cs16_equipment_assets.py"
-      - "scripts/import_cs16_hud_sprites.py"
-      - "scripts/audit_cs16_hud_sprites.gd"
-      - "scripts/export_cs16_equipment_scenes.gd"
-      - "scripts/audit_cs16_equipment_import.gd"
+      - "tools/python/import_cs16_equipment_assets.py"
+      - "tools/python/import_cs16_hud_sprites.py"
+      - "tests/audits/audit_cs16_hud_sprites.gd"
+      - "tools/godot/export_cs16_equipment_scenes.gd"
+      - "tests/audits/audit_cs16_equipment_import.gd"
   workflow_dispatch:
 
 permissions:
@@ -43,13 +43,13 @@ jobs:
       - name: Extract original CS16 HUD sprite atlases
         run: |
           set -euo pipefail
-          python scripts/import_cs16_hud_sprites.py incoming/hl.zip
+          python tools/python/import_cs16_hud_sprites.py incoming/hl.zip
           python -m json.tool sprites/original_hud/manifest.json > /dev/null
 
       - name: Extract and validate original grenade and C4 world models
         run: |
           set -euo pipefail
-          python scripts/import_cs16_equipment_assets.py incoming/hl.zip
+          python tools/python/import_cs16_equipment_assets.py incoming/hl.zip
           python -m json.tool data/cs16_equipment_source_audit.json > /dev/null
 
       - name: Download pinned GoldSrc MDL importer and Godot 4.8
@@ -106,7 +106,7 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_cs16_equipment_scenes.gd 2>&1 | tee equipment-scene-export.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tools/godot/export_cs16_equipment_scenes.gd 2>&1 | tee equipment-scene-export.log
           godot_status=${PIPESTATUS[0]}
           set -e
           if [[ "$godot_status" -ne 0 && "$godot_status" -ne 139 ]]; then
@@ -122,7 +122,7 @@ jobs:
 
       - name: Audit imported original equipment scenes
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_equipment_import.gd 2>&1 | tee equipment-import-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_equipment_import.gd 2>&1 | tee equipment-import-audit.log
           grep -q 'CS16 equipment import audit passed' equipment-import-audit.log
           python -m json.tool cs16-equipment-import-audit.json > /dev/null
 
@@ -138,13 +138,13 @@ jobs:
       - name: Audit original HUD sprite atlas resources
         run: |
           set -euo pipefail
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_hud_sprites.gd 2>&1 | tee hud-sprite-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_hud_sprites.gd 2>&1 | tee hud-sprite-audit.log
           grep -q 'CS16 original HUD and UI resource audit passed' hud-sprite-audit.log
 
       - name: Verify original equipment MDLs remain byte-identical
         run: |
           set -euo pipefail
-          python scripts/import_cs16_equipment_assets.py incoming/hl.zip --root /tmp/cs16-equipment-source-check
+          python tools/python/import_cs16_equipment_assets.py incoming/hl.zip --root /tmp/cs16-equipment-source-check
           for item in hegrenade flashbang smokegrenade c4_backpack c4_planted; do
             filename="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["models"][sys.argv[2]]["imported_path"].split("/")[-1])' data/cs16_equipment_source_audit.json "$item")"
             cmp "models/items/$item/$filename" "/tmp/cs16-equipment-source-check/models/items/$item/$filename"

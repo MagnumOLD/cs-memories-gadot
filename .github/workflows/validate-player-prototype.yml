@@ -7,6 +7,8 @@ on:
       - "project.godot"
       - "scenes/**"
       - "scripts/**"
+      - "tests/**"
+      - "tools/**"
       - "data/**"
       - "sound/**"
       - "sprites/**"
@@ -59,17 +61,17 @@ jobs:
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit
 
       - name: Audit native Godot procedural Dust2 sky
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_skybox.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_skybox.gd
 
       - name: Audit original CS16 HUD sprite atlases and UI resources
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_hud_sprites.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_hud_sprites.gd
 
       - name: Export authoritative authored map as binary de_dust2.scn
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tools/godot/export_de_dust2_binary.gd
 
       - name: Audit original and playable de_dust2 materials and UV coordinates
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_imported_map_materials.gd 2>&1 | tee map-material-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_imported_map_materials.gd 2>&1 | tee map-material-audit.log
           grep -q 'de_dust2 material audit' map-material-audit.log
           python -m json.tool de-dust2-imported-material-audit.json > /dev/null
 
@@ -85,7 +87,7 @@ jobs:
 
       - name: Render de_dust2 surface and roof visual diagnostics
         run: |
-          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_de_dust2_visual_diagnostics.gd 2>&1 | tee de-dust2-visual-render.log
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://tests/visual/render_de_dust2_visual_diagnostics.gd 2>&1 | tee de-dust2-visual-render.log
           grep -q 'Visual diagnostic captures completed.' de-dust2-visual-render.log
           for image in b_site.png sky_from_b.png roof_underside.png; do
             test -s "de_dust2-visual-captures/$image"
@@ -101,17 +103,17 @@ jobs:
 
       - name: Audit original CS16 Glock-18 and USP MDL resources
         run: |
-          python scripts/audit_cs16_weapon_mdls.py models/weapons --report cs16-weapon-source-audit.json
+          python tests/audits/audit_cs16_weapon_mdls.py models/weapons --report cs16-weapon-source-audit.json
           python -m json.tool cs16-weapon-source-audit.json > /dev/null
 
       - name: Audit authored roof geometry and visibility
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_roof_visibility.gd
+        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_roof_visibility.gd
 
       - name: Audit classic player hitbox dimensions against original MDL
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_model_bounds.gd 2>&1 | tee player-model-bounds-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_player_model_bounds.gd 2>&1 | tee player-model-bounds-audit.log
           grep -q 'Player model bounds audit saved' player-model-bounds-audit.log
-          python scripts/audit_mdl_hitbox_scale.py models/player player-model-bounds-audit.json --report player-hitbox-scale-audit.json
+          python tests/audits/audit_mdl_hitbox_scale.py models/player player-model-bounds-audit.json --report player-hitbox-scale-audit.json
           python -m json.tool player-hitbox-scale-audit.json > /dev/null
 
       - name: Upload classic player hitbox scale audit
@@ -124,7 +126,7 @@ jobs:
 
       - name: Audit imported classic player visual bounds against original MDL vertices
         run: |
-          python scripts/audit_mdl_visual_bounds.py models/player player-model-bounds-audit.json --report player-visual-bounds-audit.json --strict
+          python tests/audits/audit_mdl_visual_bounds.py models/player player-model-bounds-audit.json --report player-visual-bounds-audit.json --strict
           python -m json.tool player-visual-bounds-audit.json > /dev/null
 
       - name: Upload classic player visual bounds audit
@@ -137,10 +139,10 @@ jobs:
 
       - name: Audit classic player skeletons and animation metadata against MDL
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_model_bounds.gd 2>&1 | tee player-model-bounds-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_player_model_bounds.gd 2>&1 | tee player-model-bounds-audit.log
           grep -q 'Player model bounds audit saved' player-model-bounds-audit.log
-          python scripts/audit_mdl_hitbox_scale.py models/player player-model-bounds-audit.json --report player-hitbox-scale-audit.json
-          python scripts/audit_mdl_animation_import.py models/player player-model-bounds-audit.json --report player-animation-import-audit.json --strict
+          python tests/audits/audit_mdl_hitbox_scale.py models/player player-model-bounds-audit.json --report player-hitbox-scale-audit.json
+          python tests/audits/audit_mdl_animation_import.py models/player player-model-bounds-audit.json --report player-animation-import-audit.json --strict
           python -m json.tool player-animation-import-audit.json > /dev/null
 
       - name: Upload classic player animation import audit
@@ -153,7 +155,7 @@ jobs:
 
       - name: Audit every classic player animation frame against source MDL
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_animation_frames.gd 2>&1 | tee player-animation-frame-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_player_animation_frames.gd 2>&1 | tee player-animation-frame-audit.log
           grep -q 'Classic player animation frame audit passed' player-animation-frame-audit.log
           python -m json.tool player-animation-frame-audit.json > /dev/null
 
@@ -167,7 +169,7 @@ jobs:
 
       - name: Audit animated player hitbox attachments on all classic models
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_player_animated_hitboxes.gd 2>&1 | tee animated-player-hitbox-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_player_animated_hitboxes.gd 2>&1 | tee animated-player-hitbox-audit.log
           grep -q 'Animated player hitbox audit passed' animated-player-hitbox-audit.log
           python -m json.tool animated-player-hitbox-audit.json > /dev/null
 
@@ -182,7 +184,7 @@ jobs:
       - name: Audit CS16 runtime animation blending on all classic models
         run: |
           for model in arctic gign gsg9 guerilla leet sas terror urban; do
-            .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_animation_blend_runtime.gd -- "$model" 2>&1 | tee "cs16-animation-blend-runtime-$model.log"
+            .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_animation_blend_runtime.gd -- "$model" 2>&1 | tee "cs16-animation-blend-runtime-$model.log"
             grep -q 'CS16 animation blend runtime audit passed' "cs16-animation-blend-runtime-$model.log"
             python -m json.tool "cs16-animation-blend-runtime-audit-$model.json" > /dev/null
           done
@@ -197,37 +199,37 @@ jobs:
 
       - name: Audit live CS16 player model and animation integration
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_player_actor.gd 2>&1 | tee player-actor-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_player_actor.gd 2>&1 | tee player-actor-audit.log
           grep -q 'CS16 player actor audit passed' player-actor-audit.log
 
       - name: Inspect animated CS16 hitbox runtime hierarchy
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_hitbox_runtime.gd 2>&1 | tee hitbox-runtime-inspection.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_hitbox_runtime.gd 2>&1 | tee hitbox-runtime-inspection.log
           grep -q 'CS16 animated hitbox hierarchy inspection passed' hitbox-runtime-inspection.log
 
       - name: Audit classic CT/T selection and match economy
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_state.gd 2>&1 | tee match-state-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_match_state.gd 2>&1 | tee match-state-audit.log
           grep -q 'CS16 match economy audit passed' match-state-audit.log
 
       - name: Audit CS16 team-specific buy system
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_buy_system.gd 2>&1 | tee buy-system-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_buy_system.gd 2>&1 | tee buy-system-audit.log
           grep -q 'CS16 buy-system audit passed' buy-system-audit.log
 
       - name: Audit CS16 team selection and buy menu integration
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_buy_menu.gd 2>&1 | tee buy-menu-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_buy_menu.gd 2>&1 | tee buy-menu-audit.log
           grep -q 'CS16 buy-menu integration audit passed' buy-menu-audit.log
 
       - name: Audit CS16 main menu, pause and persistent settings
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_main_menu.gd 2>&1 | tee main-menu-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_main_menu.gd 2>&1 | tee main-menu-audit.log
           grep -q 'CS16 main menu audit passed' main-menu-audit.log
 
       - name: Render main menu, New Game and Options visual diagnostics
         run: |
-          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_main_menu.gd 2>&1 | tee main-menu-visual-render.log
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://tests/visual/render_cs16_main_menu.gd 2>&1 | tee main-menu-visual-render.log
           grep -q 'CS16 main menu visual captures completed.' main-menu-visual-render.log
           for image in main-1280x720.png main-1920x1080.png new-game-server.png new-game-1.png new-game-2.png options-multiplayer.png options-keyboard.png options-mouse.png options-audio.png options-video.png options-voice.png; do
             test -s "cs16-main-menu-captures/$image"
@@ -243,7 +245,7 @@ jobs:
 
       - name: Render live HUD, radar, scoreboard, buy menu and radio diagnostics
         run: |
-          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_gameplay_ui.gd 2>&1 | tee gameplay-ui-visual-render.log
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://tests/visual/render_cs16_gameplay_ui.gd 2>&1 | tee gameplay-ui-visual-render.log
           grep -q 'CS16 gameplay UI visual captures completed.' gameplay-ui-visual-render.log
           for image in hud-radar.png scoreboard.png buy-menu.png buy-menu-pistols.png radio-menu.png; do
             test -s "cs16-gameplay-ui-captures/$image"
@@ -259,54 +261,54 @@ jobs:
 
       - name: Audit end-to-end classic match launch on de_dust2
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_launch.gd 2>&1 | tee match-launch-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_match_launch.gd 2>&1 | tee match-launch-audit.log
           grep -q 'CS16 match launch audit passed' match-launch-audit.log
 
       - name: Audit original CS16 radio menus and team voice resources
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_radio.gd 2>&1 | tee radio-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_radio.gd 2>&1 | tee radio-audit.log
           grep -q 'CS16 radio audit passed' radio-audit.log
 
       - name: Audit CS16 grenade purchases and gameplay
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_grenades.gd 2>&1 | tee grenade-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_grenades.gd 2>&1 | tee grenade-audit.log
           grep -q 'CS16 grenade audit passed' grenade-audit.log
 
       - name: Audit original CS16 grenade and C4 world model imports
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_equipment_import.gd 2>&1 | tee equipment-import-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_equipment_import.gd 2>&1 | tee equipment-import-audit.log
           grep -q 'CS16 equipment import audit passed' equipment-import-audit.log
           python -m json.tool cs16-equipment-import-audit.json > /dev/null
 
       - name: Audit CS16 C4 planting, defusing and round outcomes
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_bomb.gd 2>&1 | tee bomb-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_bomb.gd 2>&1 | tee bomb-audit.log
           grep -q 'CS16 C4 audit passed' bomb-audit.log
 
       - name: Audit CS16 round timer, scores and respawns
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_rounds.gd 2>&1 | tee rounds-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_rounds.gd 2>&1 | tee rounds-audit.log
           grep -q 'CS16 round audit passed' rounds-audit.log
 
       - name: Audit CS16 hitgroup and armor calculations
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_damage_rules.gd 2>&1 | tee damage-rules-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_damage_rules.gd 2>&1 | tee damage-rules-audit.log
           grep -q 'CS16 hitgroup and armor audit passed' damage-rules-audit.log
 
       # Full weapon asset, audio and armory inventories are paused until the separate arsenal audit is scheduled.
       - name: Audit live CS16 pistol gameplay
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_gameplay.gd 2>&1 | tee weapon-gameplay-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_weapon_gameplay.gd 2>&1 | tee weapon-gameplay-audit.log
           grep -q 'CS16 pistol gameplay audit passed' weapon-gameplay-audit.log
 
       - name: Audit live CS16 AK-47 and M4A1 gameplay and penetration
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_rifle_gameplay.gd 2>&1 | tee rifle-gameplay-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_rifle_gameplay.gd 2>&1 | tee rifle-gameplay-audit.log
           grep -q 'CS16 rifle gameplay audit passed' rifle-gameplay-audit.log
 
       - name: Render live CS16 optic overlays
         run: |
-          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://scripts/render_cs16_scope_overlay.gd 2>&1 | tee optic-overlay-render.log
+          xvfb-run -a .godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --script res://tests/visual/render_cs16_scope_overlay.gd 2>&1 | tee optic-overlay-render.log
           grep -q 'CS16 optic overlay captures completed' optic-overlay-render.log
           for image in awp-scope.png aug-scope.png; do
             test -s "cs16-optic-captures/$image"
@@ -322,42 +324,42 @@ jobs:
 
       - name: Audit CS16 optical scope overlays
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_scope_overlay.gd 2>&1 | tee scope-overlay-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_scope_overlay.gd 2>&1 | tee scope-overlay-audit.log
           grep -q 'CS16 optic overlay audit passed' scope-overlay-audit.log
 
       - name: Audit CS16 muzzle flash, shell casing and impact effects
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_effects.gd 2>&1 | tee weapon-effects-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_weapon_effects.gd 2>&1 | tee weapon-effects-audit.log
           grep -q 'CS16 weapon effects audit passed' weapon-effects-audit.log
 
       - name: Audit original CS16 world weapon pickup and drop
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_pickup.gd 2>&1 | tee world-weapon-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_weapon_pickup.gd 2>&1 | tee world-weapon-audit.log
           grep -q 'CS16 world weapon pickup/drop audit passed' world-weapon-audit.log
 
       - name: Audit CS16 death drops, grenade pickups and C4 transfer
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_world_pickups.gd 2>&1 | tee world-pickups-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_world_pickups.gd 2>&1 | tee world-pickups-audit.log
           grep -q 'CS16 world pickup audit passed' world-pickups-audit.log
 
       - name: Audit original CS16 player movement audio
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_player_audio.gd 2>&1 | tee player-audio-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_player_audio.gd 2>&1 | tee player-audio-audit.log
           grep -q 'CS16 player audio audit passed' player-audio-audit.log
 
       - name: Audit all playable CS16 weapon movement speeds
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_movement.gd 2>&1 | tee weapon-movement-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_weapon_movement.gd 2>&1 | tee weapon-movement-audit.log
           grep -q 'CS16 weapon movement audit passed' weapon-movement-audit.log
 
       - name: Audit CS movement constants and crouch transitions
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_movement_config.gd 2>&1 | tee movement-config-audit.log
           grep -q 'CS16 movement config audit passed' movement-config-audit.log
 
       - name: Audit GoldSrc shared random float
         run: |
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 2 --script res://scripts/audit_cs16_shared_random.gd 2>&1 | tee shared-random-audit.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 2 --script res://tests/audits/audit_cs16_shared_random.gd 2>&1 | tee shared-random-audit.log
           grep -q 'GoldSrc shared random audit passed' shared-random-audit.log
 
       - name: Exercise movement on synthetic floor, step, edge, ramp and ladder geometry

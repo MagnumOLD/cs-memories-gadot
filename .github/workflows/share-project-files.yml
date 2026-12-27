@@ -62,7 +62,7 @@ jobs:
               escaped = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
               print(f"::add-mask::{escaped}")
           PY
-          python scripts/download_dropmefiles.py
+          python tools/python/download_dropmefiles.py
 
       - name: Upload downloaded files as artifact
         uses: actions/upload-artifact@v4

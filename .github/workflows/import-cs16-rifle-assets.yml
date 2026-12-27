@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/import_cs16_rifle_assets.py"
-      - "scripts/export_cs16_rifle_scenes.gd"
-      - "scripts/audit_cs16_viewmodel_import.gd"
+      - "tools/python/import_cs16_rifle_assets.py"
+      - "tools/godot/export_cs16_rifle_scenes.gd"
+      - "tests/audits/audit_cs16_viewmodel_import.gd"
   workflow_dispatch:
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
       - name: Extract and validate original rifle, knife, effects, decals and sound resources
         run: |
           set -euo pipefail
-          python scripts/import_cs16_rifle_assets.py incoming/hl.zip
+          python tools/python/import_cs16_rifle_assets.py incoming/hl.zip
 
       - name: Back up and temporarily disambiguate duplicate MDL sequence names
         run: |
@@ -51,7 +51,7 @@ jobs:
           for weapon in glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 m249; do
             cp "models/weapons/$weapon/v_$weapon.mdl" "/tmp/cs16-rifle-mdl-backup/v_$weapon.mdl"
           done
-          python scripts/patch_cs16_rifle_sequences.py models/weapons --backup-dir /tmp/cs16-rifle-mdl-backup/patcher-backup --manifest data/cs16_weapon_animation_manifest.json
+          python tools/python/patch_cs16_rifle_sequences.py models/weapons --backup-dir /tmp/cs16-rifle-mdl-backup/patcher-backup --manifest data/cs16_weapon_animation_manifest.json
 
       - name: Download pinned GoldSrc MDL importer and Godot 4.8
         shell: bash
@@ -107,7 +107,7 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_cs16_rifle_scenes.gd 2>&1 | tee rifle-scene-export.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tools/godot/export_cs16_rifle_scenes.gd 2>&1 | tee rifle-scene-export.log
           godot_status=${PIPESTATUS[0]}
           set -e
           if [[ "$godot_status" -ne 0 && "$godot_status" -ne 139 ]]; then
@@ -135,7 +135,7 @@ jobs:
       - name: Verify the original rifle MDLs were restored
         run: |
           set -euo pipefail
-          python scripts/import_cs16_rifle_assets.py incoming/hl.zip --root /tmp/cs16-rifle-source-check
+          python tools/python/import_cs16_rifle_assets.py incoming/hl.zip --root /tmp/cs16-rifle-source-check
           for weapon in ak47 m4a1 galil famas aug sg552 awp scout g3sg1 sg550 glock18 usp p228 deagle fiveseven elite m3 xm1014 mac10 tmp mp5 ump45 p90 m249 knife; do
             for role in v p w; do
               cmp "models/weapons/$weapon/${role}_$weapon.mdl" "/tmp/cs16-rifle-source-check/models/weapons/$weapon/${role}_$weapon.mdl"

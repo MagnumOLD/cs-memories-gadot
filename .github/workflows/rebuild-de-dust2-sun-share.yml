@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/rebuild_de_dust2_sun_import.gd"
+      - "tools/godot/rebuild_de_dust2_sun_import.gd"
       - "shaders/cs16_sun_hook.gdshaderinc"
       - ".github/workflows/rebuild-de-dust2-sun-share.yml"
   workflow_dispatch:
@@ -113,7 +113,7 @@ jobs:
             exit 1
           fi
           set +e
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/rebuild_de_dust2_sun_import.gd 2>&1 | tee sun-share-rebuild.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tools/godot/rebuild_de_dust2_sun_import.gd 2>&1 | tee sun-share-rebuild.log
           rebuild_status=${PIPESTATUS[0]}
           set -e
           if [[ "$rebuild_status" -ne 0 && "$rebuild_status" -ne 139 ]]; then
@@ -126,7 +126,7 @@ jobs:
             exit 1
           fi
           set +e
-          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd 2>&1 | tee map-export.log
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tools/godot/export_de_dust2_binary.gd 2>&1 | tee map-export.log
           export_status=${PIPESTATUS[0]}
           set -e
           if [[ "$export_status" -ne 0 && "$export_status" -ne 139 ]]; then
