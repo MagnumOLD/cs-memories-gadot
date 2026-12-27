@@ -123,6 +123,10 @@ func _run() -> void:
 		await process_frame
 	var viewmodel_camera := viewmodel_player.get_node("Camera3D") as Camera3D
 	var viewmodel := viewmodel_camera.get_node("ViewModel") as CS16ViewModel
+	var source_attachments: Array = viewmodel.get("_source_attachments")
+	if source_attachments.size() < 2:
+		_fail("Original GoldSrc muzzle and casing attachment metadata was not loaded for the active viewmodel.")
+		return
 	var attached_effects := CS16WeaponEffects.new()
 	viewmodel_player.add_child(attached_effects)
 	var casings_before := get_root().find_children("CS16ShellCasing", "RigidBody3D", true, false).size()
@@ -130,7 +134,7 @@ func _run() -> void:
 	var attached_flash := viewmodel_camera.get_node_or_null("CS16MuzzleFlash") as Sprite3D
 	var expected_muzzle := viewmodel.get_muzzle_global_position()
 	if attached_flash == null or attached_flash.global_position.distance_to(expected_muzzle) > 0.002:
-		_fail("Muzzle flash was not placed at the active viewmodel's barrel bound.")
+		_fail("Muzzle flash was not placed at the original GoldSrc muzzle attachment.")
 		return
 	var all_casings := get_root().find_children("CS16ShellCasing", "RigidBody3D", true, false)
 	if all_casings.size() <= casings_before:
