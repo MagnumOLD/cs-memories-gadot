@@ -264,8 +264,12 @@ func _run_audit() -> void:
 	grenade_slot_key.physical_keycode = KEY_4
 	grenade_slot_key.pressed = true
 	game.call("_unhandled_input", grenade_slot_key)
+	if grenade_controller.has_selected_grenade() or game.weapon_selection_candidates.size() != 1 or game.weapon_selection_candidates[0] != "grenade:hegrenade":
+		_fail("Default hud_fastswitch=0 did not open the owned grenade selection menu in slot 4.")
+		return
+	game.call("_unhandled_input", grenade_slot_key)
 	if not grenade_controller.has_selected_grenade():
-		_fail("Slot 4 did not select the owned grenade in the live match.")
+		_fail("Confirming slot 4 did not select the owned grenade in the live match.")
 		return
 	game.call("_handle_primary_attack")
 	if grenade_controller.get_grenade_count("hegrenade") != grenade_count_before - 1:
