@@ -89,6 +89,7 @@ var scoreboard: CS16Scoreboard
 var radar: CS16Radar
 var crosshair_root: Control
 var crosshair_segments: Array[ColorRect] = []
+var crosshair_material: CanvasItemMaterial
 var crosshair_color := Color(0.0, 1.0, 0.0)
 var crosshair_size_scale := 1.0
 var crosshair_translucent := true
@@ -256,9 +257,12 @@ func _build_ui() -> void:
 	crosshair_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	crosshair_root.visible = false
 	full_rect.add_child(crosshair_root)
+	crosshair_material = CanvasItemMaterial.new()
+	crosshair_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	for _index in range(4):
 		var segment := ColorRect.new()
-		segment.color = Color(0.0, 1.0, 0.0, 0.88)
+		segment.color = Color(50.0 / 255.0, 250.0 / 255.0, 50.0 / 255.0, 1.0)
+		segment.material = crosshair_material
 		segment.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		crosshair_root.add_child(segment)
 		crosshair_segments.append(segment)
@@ -872,8 +876,10 @@ func set_crosshair_settings(color: Color, size_scale: float, translucent: bool, 
 	crosshair_size_scale = clampf(size_scale, 0.5, 8.0)
 	crosshair_translucent = translucent
 	crosshair_dynamic = dynamic
+	if crosshair_material != null:
+		crosshair_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD if crosshair_translucent else CanvasItemMaterial.BLEND_MODE_MIX
 	var display_color := crosshair_color
-	display_color.a = 0.55 if crosshair_translucent else 1.0
+	display_color.a = 1.0
 	for segment in crosshair_segments:
 		segment.color = display_color
 	_update_crosshair()
