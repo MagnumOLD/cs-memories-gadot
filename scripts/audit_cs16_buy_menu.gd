@@ -165,6 +165,14 @@ func _run_audit() -> void:
 	if not crosshair.visible or not hud_left.visible or not hud_money.visible or not hud_right.visible:
 		_fail("Crosshair and all HUD panels must return after closing the buy menu.")
 		return
+	# The live frame loop must pass delta so recoil gap and alpha recover after firing.
+	menu.set("_crosshair_distance", 15.0)
+	menu.set("_crosshair_alpha", 120.0)
+	menu.set("_crosshair_last_fire_time", float(controller.last_fire_time))
+	menu.call("_update_crosshair", 1.0 / 60.0)
+	if float(menu.get("_crosshair_distance")) >= 15.0 or float(menu.get("_crosshair_alpha")) <= 120.0:
+		_fail("Dynamic crosshair recoil gap and alpha did not recover when supplied with frame delta.")
+		return
 	await physics_frame
 	var buyzone := preview.get_node_or_null("de_dust2/func_buyzone_29/Volume") as Area3D
 	if buyzone == null or not buyzone.monitoring or (buyzone.collision_mask & player.collision_layer) == 0:
