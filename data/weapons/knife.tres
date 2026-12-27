@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CS16WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cs16_weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"knife"
+display_name = "Knife"
+magazine_size = 0
+max_reserve = 0
+starting_reserve = 0
+damage = 20
+stab_damage = 65
+weapon_range = 48
+stab_range = 32
+fire_interval = 0.4
+stab_interval = 1.1
+reload_time = 0
+empty_interval = 0.4
+accuracy_start = 1
+accuracy_min = 1
+recoil_degrees = 0
+max_speed = 250
+automatic = false
+melee = true

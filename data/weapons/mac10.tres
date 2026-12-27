@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CS16WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cs16_weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mac10"
+display_name = "MAC-10"
+magazine_size = 30
+max_reserve = 100
+starting_reserve = 100
+damage = 29
+weapon_range = 8192
+range_modifier = 0.82
+fire_interval = 0.07
+reload_time = 3.15
+empty_interval = 0.2
+accuracy_start = 0.15
+accuracy_min = 0
+accuracy_recovery_interval = 0.3
+accuracy_recovery_rate = 0.3
+accuracy_divisor = 200
+accuracy_base = 0.6
+accuracy_max = 1.65
+penetration_count = 1
+bullet_type = &"45acp"
+max_speed = 250
+automatic = true

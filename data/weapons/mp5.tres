@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CS16WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cs16_weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mp5"
+display_name = "MP5 Navy"
+magazine_size = 30
+max_reserve = 120
+starting_reserve = 120
+damage = 26
+weapon_range = 8192
+range_modifier = 0.84
+fire_interval = 0.075
+reload_time = 2.63
+empty_interval = 0.2
+accuracy_start = 0
+accuracy_min = 0
+accuracy_recovery_interval = 0.3
+accuracy_recovery_rate = 0.3
+accuracy_divisor = 220.1
+accuracy_base = 0.45
+accuracy_max = 0.75
+penetration_count = 1
+bullet_type = &"9mm"
+max_speed = 250
+automatic = true

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CS16WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cs16_weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"xm1014"
+display_name = "XM1014"
+magazine_size = 7
+max_reserve = 32
+starting_reserve = 32
+damage = 20
+weapon_range = 3048
+range_modifier = 1
+fire_interval = 0.25
+reload_time = 4.5
+empty_interval = 0.2
+accuracy_start = 1
+accuracy_min = 1
+accuracy_recovery_interval = 0.325
+accuracy_recovery_rate = 0.3
+recoil_degrees = 2
+penetration_count = 1
+bullet_type = &"buckshot"
+pellet_count = 6
+pellet_spread = 0.0725
+max_speed = 240
+shotgun = true

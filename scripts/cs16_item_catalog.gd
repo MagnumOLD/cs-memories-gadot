@@ -5,145 +5,34 @@ class_name CS16ItemCatalog
 const AUTO_ACCURACY_WEAPONS := ["ak47", "m4a1", "galil", "famas", "aug", "sg552", "mac10", "tmp", "mp5", "ump45", "p90", "m249"]
 const SCOPED_WEAPONS := ["awp", "scout", "g3sg1", "sg550", "aug", "sg552"]
 
-const WEAPONS := {
-	"usp": {
-		"magazine_size": 12, "max_reserve": 100, "starting_reserve": 24,
-		"damage": 34.0, "silenced_damage": 30.0, "range": 4096.0,
-		"range_modifier": 0.79, "fire_interval": 0.15, "reload_time": 2.7,
-		"empty_interval": 0.2, "accuracy_start": 0.92, "accuracy_min": 0.6,
-		"accuracy_recovery_interval": 0.3, "accuracy_recovery_rate": 0.275,
-		"silencer_time": 3.13, "recoil_degrees": 2.0,
-		"penetration_count": 1, "bullet_type": "45acp", "max_speed": 250.0,
-	},
-	"glock18": {
-		"magazine_size": 20, "max_reserve": 120, "starting_reserve": 40,
-		"damage": 25.0, "range": 8192.0, "range_modifier": 0.75,
-		"fire_interval": 0.15, "reload_time": 2.2, "empty_interval": 0.2,
-		"accuracy_start": 0.9, "accuracy_min": 0.6,
-		"accuracy_recovery_interval": 0.325, "accuracy_recovery_rate": 0.275,
-		"recoil_degrees": 0.0, "penetration_count": 1, "bullet_type": "9mm", "max_speed": 250.0, "burst_capable": true, "burst_cycle_time": 0.5, "burst_shot_interval": 0.1,
-	},
-	"ak47": {
-		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
-		"damage": 36.0, "range": 8192.0, "range_modifier": 0.98,
-		"fire_interval": 0.0955, "reload_time": 2.45, "empty_interval": 0.2,
-		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 200.0,
-		"accuracy_base": 0.35, "accuracy_max": 1.25,
-		"penetration_count": 2, "bullet_type": "762mm",
-		"penetration_power": 39, "penetration_distance": 5000.0,
-		"recoil_degrees": 0.0, "max_speed": 221.0, "automatic": true,
-	},
-	"m4a1": {
-		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
-		"damage": 32.0, "silenced_damage": 33.0, "range": 8192.0,
-		"range_modifier": 0.97, "silenced_range_modifier": 0.95,
-		"fire_interval": 0.0875, "reload_time": 3.05, "empty_interval": 0.2,
-		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 220.0,
-		"accuracy_base": 0.3, "accuracy_max": 1.0,
-		"penetration_count": 2, "bullet_type": "556mm",
-		"penetration_power": 35, "penetration_distance": 4000.0,
-		"recoil_degrees": 0.0, "max_speed": 230.0, "automatic": true,
-	},
-	"galil": {
-		"magazine_size": 35, "max_reserve": 90, "starting_reserve": 90,
-		"damage": 30.0, "range": 8192.0, "range_modifier": 0.98,
-		"fire_interval": 0.0875, "reload_time": 2.45, "empty_interval": 0.2,
-		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 200.0,
-		"accuracy_base": 0.35, "accuracy_max": 1.25,
-		"penetration_count": 2, "bullet_type": "556mm",
-		"penetration_power": 35, "penetration_distance": 4000.0,
-		"recoil_degrees": 0.0, "max_speed": 240.0, "automatic": true,
-	},
-	"famas": {
-		"magazine_size": 25, "max_reserve": 90, "starting_reserve": 90,
-		"damage": 30.0, "burst_damage": 34.0, "range": 8192.0, "range_modifier": 0.96,
-		"fire_interval": 0.0825, "reload_time": 3.3, "empty_interval": 0.2,
-		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 215.0,
-		"accuracy_base": 0.3, "accuracy_max": 1.0,
-		"penetration_count": 2, "bullet_type": "556mm",
-		"penetration_power": 35, "penetration_distance": 4000.0,
-		"recoil_degrees": 0.0, "max_speed": 240.0, "automatic": true, "burst_capable": true, "burst_cycle_time": 0.55, "burst_shot_interval": 0.1,
-	},
-	"aug": {
-		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
-		"damage": 32.0, "range": 8192.0, "range_modifier": 0.96,
-		"fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.3, "empty_interval": 0.2,
-		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 215.0,
-		"accuracy_base": 0.3, "accuracy_max": 1.0,
-		"penetration_count": 2, "bullet_type": "556mm",
-		"penetration_power": 35, "penetration_distance": 4000.0,
-		"recoil_degrees": 0.0, "max_speed": 240.0, "automatic": true, "scoped": true,
-	},
-	"sg552": {
-		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
-		"damage": 33.0, "range": 8192.0, "range_modifier": 0.955,
-		"fire_interval": 0.0825, "scoped_fire_interval": 0.135, "reload_time": 3.0, "empty_interval": 0.2,
-		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 220.0,
-		"accuracy_base": 0.3, "accuracy_max": 1.0,
-		"penetration_count": 2, "bullet_type": "556mm",
-		"penetration_power": 35, "penetration_distance": 4000.0,
-		"recoil_degrees": 0.0, "max_speed": 235.0, "max_speed_scoped": 200.0, "automatic": true, "scoped": true,
-	},
-	"awp": {
-		"magazine_size": 10, "max_reserve": 30, "starting_reserve": 30,
-		"damage": 115.0, "range": 8192.0, "range_modifier": 0.99,
-		"fire_interval": 1.45, "reload_time": 2.5, "empty_interval": 0.2,
-		"accuracy_start": 1.0, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
-		"accuracy_base": 0.0, "accuracy_max": 1.0,
-		"penetration_count": 3, "bullet_type": "338magnum",
-		"penetration_power": 45, "penetration_distance": 8000.0,
-		"recoil_degrees": 0.0, "max_speed": 210.0, "max_speed_scoped": 150.0, "scoped": true,
-	},
-	"scout": {
-		"magazine_size": 10, "max_reserve": 90, "starting_reserve": 90,
-		"damage": 75.0, "range": 8192.0, "range_modifier": 0.98,
-		"fire_interval": 1.25, "reload_time": 2.0, "empty_interval": 0.2,
-		"accuracy_start": 0.2, "accuracy_min": 0.2, "accuracy_divisor": 1.0,
-		"accuracy_base": 0.0, "accuracy_max": 0.98,
-		"penetration_count": 3, "bullet_type": "762mm",
-		"penetration_power": 39, "penetration_distance": 5000.0,
-		"recoil_degrees": 0.0, "max_speed": 260.0, "max_speed_scoped": 220.0, "scoped": true,
-	},
-	"g3sg1": {
-		"magazine_size": 20, "max_reserve": 90, "starting_reserve": 90,
-		"damage": 80.0, "range": 8192.0, "range_modifier": 0.98,
-		"fire_interval": 0.25, "reload_time": 3.5, "empty_interval": 0.2,
-		"accuracy_start": 0.2, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
-		"accuracy_base": 0.0, "accuracy_max": 0.98,
-		"penetration_count": 3, "bullet_type": "762mm",
-		"penetration_power": 39, "penetration_distance": 5000.0,
-		"recoil_degrees": 0.0, "max_speed": 210.0, "max_speed_scoped": 150.0, "automatic": true, "scoped": true,
-	},
-	"sg550": {
-		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
-		"damage": 70.0, "range": 8192.0, "range_modifier": 0.98,
-		"fire_interval": 0.25, "reload_time": 3.35, "empty_interval": 0.2,
-		"accuracy_start": 0.9, "accuracy_min": 0.0, "accuracy_divisor": 1.0,
-		"accuracy_base": 0.0, "accuracy_max": 0.98,
-		"penetration_count": 2, "bullet_type": "556mm",
-		"penetration_power": 35, "penetration_distance": 4000.0,
-		"recoil_degrees": 0.0, "max_speed": 210.0, "max_speed_scoped": 150.0, "automatic": true, "scoped": true,
-	},
-	"p228": {"magazine_size":13,"max_reserve":52,"starting_reserve":52,"damage":32.0,"range":4096.0,"range_modifier":0.8,"fire_interval":0.2,"reload_time":2.7,"empty_interval":0.2,"accuracy_start":0.9,"accuracy_min":0.6,"accuracy_recovery_interval":0.325,"accuracy_recovery_rate":0.3,"recoil_degrees":0.0,"penetration_count":1,"bullet_type":"357sig","max_speed":250.0},
-	"deagle": {"magazine_size":7,"max_reserve":35,"starting_reserve":35,"damage":54.0,"range":4096.0,"range_modifier":0.81,"fire_interval":0.3,"reload_time":2.2,"empty_interval":0.2,"accuracy_start":0.9,"accuracy_min":0.55,"accuracy_recovery_interval":0.4,"accuracy_recovery_rate":0.35,"recoil_degrees":2.0,"penetration_count":2,"bullet_type":"50ae","max_speed":250.0},
-	"fiveseven": {"magazine_size":20,"max_reserve":100,"starting_reserve":100,"damage":20.0,"range":4096.0,"range_modifier":0.885,"fire_interval":0.2,"reload_time":2.7,"empty_interval":0.2,"accuracy_start":0.92,"accuracy_min":0.725,"accuracy_recovery_interval":0.275,"accuracy_recovery_rate":0.25,"recoil_degrees":0.0,"penetration_count":1,"bullet_type":"57mm","max_speed":250.0},
-	"elite": {"magazine_size":30,"max_reserve":120,"starting_reserve":120,"damage":36.0,"range":8192.0,"range_modifier":0.75,"fire_interval":0.2,"reload_time":4.5,"empty_interval":0.2,"accuracy_start":0.88,"accuracy_min":0.55,"accuracy_recovery_interval":0.325,"accuracy_recovery_rate":0.275,"recoil_degrees":0.0,"penetration_count":1,"bullet_type":"9mm","max_speed":250.0},
-	"m3": {"magazine_size":8,"max_reserve":32,"starting_reserve":32,"damage":20.0,"range":3000.0,"range_modifier":1.0,"fire_interval":0.875,"reload_time":4.5,"empty_interval":0.2,"accuracy_start":1.0,"accuracy_min":1.0,"accuracy_recovery_interval":0.325,"accuracy_recovery_rate":0.3,"recoil_degrees":2.5,"penetration_count":1,"bullet_type":"buckshot","pellet_count":9,"pellet_spread":0.0675,"max_speed":230.0,"shotgun":true},
-	"xm1014": {"magazine_size":7,"max_reserve":32,"starting_reserve":32,"damage":20.0,"range":3048.0,"range_modifier":1.0,"fire_interval":0.25,"reload_time":4.5,"empty_interval":0.2,"accuracy_start":1.0,"accuracy_min":1.0,"accuracy_recovery_interval":0.325,"accuracy_recovery_rate":0.3,"recoil_degrees":2.0,"penetration_count":1,"bullet_type":"buckshot","pellet_count":6,"pellet_spread":0.0725,"max_speed":240.0,"shotgun":true},
-	"mac10": {"magazine_size":30,"max_reserve":100,"starting_reserve":100,"damage":29.0,"range":8192.0,"range_modifier":0.82,"fire_interval":0.07,"reload_time":3.15,"empty_interval":0.2,"accuracy_start":0.15,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":200.0,"accuracy_base":0.6,"accuracy_max":1.65,"penetration_count":1,"bullet_type":"45acp","max_speed":250.0,"automatic":true},
-	"tmp": {"magazine_size":30,"max_reserve":120,"starting_reserve":120,"damage":20.0,"range":8192.0,"range_modifier":0.85,"fire_interval":0.07,"reload_time":2.12,"empty_interval":0.2,"accuracy_start":0.2,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":200.0,"accuracy_base":0.55,"accuracy_max":1.4,"penetration_count":1,"bullet_type":"9mm","max_speed":250.0,"automatic":true},
-	"mp5": {"magazine_size":30,"max_reserve":120,"starting_reserve":120,"damage":26.0,"range":8192.0,"range_modifier":0.84,"fire_interval":0.075,"reload_time":2.63,"empty_interval":0.2,"accuracy_start":0.0,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":220.1,"accuracy_base":0.45,"accuracy_max":0.75,"penetration_count":1,"bullet_type":"9mm","max_speed":250.0,"automatic":true},
-	"ump45": {"magazine_size":25,"max_reserve":100,"starting_reserve":100,"damage":30.0,"range":8192.0,"range_modifier":0.82,"fire_interval":0.1,"reload_time":3.5,"empty_interval":0.2,"accuracy_start":0.0,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":210.0,"accuracy_base":0.5,"accuracy_max":1.0,"penetration_count":1,"bullet_type":"45acp","max_speed":250.0,"automatic":true},
-	"p90": {"magazine_size":50,"max_reserve":100,"starting_reserve":100,"damage":21.0,"range":8192.0,"range_modifier":0.885,"fire_interval":0.066,"reload_time":3.4,"empty_interval":0.2,"accuracy_start":0.2,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":175.0,"accuracy_base":0.45,"accuracy_max":1.0,"penetration_count":1,"bullet_type":"57mm","max_speed":245.0,"automatic":true},
-	"m249": {"magazine_size":100,"max_reserve":200,"starting_reserve":200,"damage":32.0,"range":8192.0,"range_modifier":0.97,"fire_interval":0.1,"reload_time":4.7,"empty_interval":0.2,"accuracy_start":0.2,"accuracy_min":0.0,"accuracy_recovery_interval":0.3,"accuracy_recovery_rate":0.3,"accuracy_divisor":175.0,"accuracy_base":0.4,"accuracy_max":0.9,"penetration_count":2,"bullet_type":"556mm","max_speed":220.0,"automatic":true},
-	"knife": {
-		"magazine_size": 0, "max_reserve": 0, "starting_reserve": 0,
-		"damage": 20.0, "stab_damage": 65.0, "range": 48.0, "stab_range": 32.0,
-		"fire_interval": 0.4, "stab_interval": 1.1, "reload_time": 0.0,
-		"empty_interval": 0.4, "accuracy_start": 1.0, "accuracy_min": 1.0,
-		"recoil_degrees": 0.0, "max_speed": 250.0, "automatic": false, "melee": true,
-	},
-}
+const WEAPON_RESOURCES := [
+	preload("res://data/weapons/usp.tres"),
+	preload("res://data/weapons/glock18.tres"),
+	preload("res://data/weapons/ak47.tres"),
+	preload("res://data/weapons/m4a1.tres"),
+	preload("res://data/weapons/galil.tres"),
+	preload("res://data/weapons/famas.tres"),
+	preload("res://data/weapons/aug.tres"),
+	preload("res://data/weapons/sg552.tres"),
+	preload("res://data/weapons/awp.tres"),
+	preload("res://data/weapons/scout.tres"),
+	preload("res://data/weapons/g3sg1.tres"),
+	preload("res://data/weapons/sg550.tres"),
+	preload("res://data/weapons/p228.tres"),
+	preload("res://data/weapons/deagle.tres"),
+	preload("res://data/weapons/fiveseven.tres"),
+	preload("res://data/weapons/elite.tres"),
+	preload("res://data/weapons/m3.tres"),
+	preload("res://data/weapons/xm1014.tres"),
+	preload("res://data/weapons/mac10.tres"),
+	preload("res://data/weapons/tmp.tres"),
+	preload("res://data/weapons/mp5.tres"),
+	preload("res://data/weapons/ump45.tres"),
+	preload("res://data/weapons/p90.tres"),
+	preload("res://data/weapons/m249.tres"),
+	preload("res://data/weapons/knife.tres")
+]
+static var WEAPONS: Dictionary = _build_weapon_dictionary()
 const PRIMARY_WEAPONS: Array[String] = ["m3", "xm1014", "mac10", "tmp", "mp5", "ump45", "p90", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550", "m249"]
 const PISTOL_WEAPONS: Array[String] = ["usp", "glock18", "p228", "deagle", "fiveseven", "elite"]
 
@@ -164,38 +53,73 @@ const AUTOBUY_ITEM_MAP := {
 }
 const REBUY_ORDER := ["primaryweapon", "primaryammo", "defuser", "armor", "hegrenade", "flashbang", "smokegrenade", "secondaryweapon", "secondaryammo", "nightvision"]
 
-const ITEMS := {
-	"p228": {"name": "P228", "price": 600, "category": "pistols", "teams": [1, 2], "kind": "weapon"},
-	"deagle": {"name": "Desert Eagle", "price": 650, "category": "pistols", "teams": [1, 2], "kind": "weapon"},
-	"fiveseven": {"name": "Five-SeveN", "price": 750, "category": "pistols", "teams": [2], "kind": "weapon"},
-	"elite": {"name": "Dual Berettas", "price": 800, "category": "pistols", "teams": [1], "kind": "weapon"},
-	"m3": {"name": "M3", "price": 1700, "category": "shotguns", "teams": [1, 2], "kind": "weapon"},
-	"xm1014": {"name": "XM1014", "price": 3000, "category": "shotguns", "teams": [1, 2], "kind": "weapon"},
-	"mac10": {"name": "MAC-10", "price": 1400, "category": "smgs", "teams": [1], "kind": "weapon"},
-	"tmp": {"name": "TMP", "price": 1250, "category": "smgs", "teams": [2], "kind": "weapon"},
-	"mp5": {"name": "MP5 Navy", "price": 1500, "category": "smgs", "teams": [1, 2], "kind": "weapon"},
-	"ump45": {"name": "UMP-45", "price": 1700, "category": "smgs", "teams": [1, 2], "kind": "weapon"},
-	"p90": {"name": "P90", "price": 2350, "category": "smgs", "teams": [1, 2], "kind": "weapon"},
-	"m249": {"name": "M249", "price": 5750, "category": "machine_guns", "teams": [1, 2], "kind": "weapon"},
-	"usp": {"name": "USP", "price": 500, "category": "pistols", "teams": [2], "kind": "weapon"},
-	"glock18": {"name": "Glock-18", "price": 400, "category": "pistols", "teams": [1], "kind": "weapon"},
-	"ak47": {"name": "AK-47", "price": 2500, "category": "rifles", "teams": [1], "kind": "weapon"},
-	"m4a1": {"name": "M4A1", "price": 3100, "category": "rifles", "teams": [2], "kind": "weapon"},
-	"galil": {"name": "Galil", "price": 2000, "category": "rifles", "teams": [1], "kind": "weapon"},
-	"famas": {"name": "FAMAS", "price": 2250, "category": "rifles", "teams": [2], "kind": "weapon"},
-	"aug": {"name": "AUG", "price": 3500, "category": "rifles", "teams": [2], "kind": "weapon"},
-	"sg552": {"name": "SG 552", "price": 3500, "category": "rifles", "teams": [1], "kind": "weapon"},
-	"awp": {"name": "AWP", "price": 4750, "category": "rifles", "teams": [1, 2], "kind": "weapon"},
-	"scout": {"name": "Scout", "price": 2750, "category": "rifles", "teams": [1, 2], "kind": "weapon"},
-	"g3sg1": {"name": "G3SG1", "price": 5000, "category": "rifles", "teams": [1], "kind": "weapon"},
-	"sg550": {"name": "SG 550", "price": 4200, "category": "rifles", "teams": [2], "kind": "weapon"},
-	"kevlar": {"name": "Kevlar", "price": 650, "category": "equipment", "teams": [1, 2], "kind": "armor"},
-	"vesthelm": {"name": "Kevlar + Helmet", "price": 1000, "category": "equipment", "teams": [1, 2], "kind": "helmet"},
-	"defuser": {"name": "Defuse Kit", "price": 200, "category": "equipment", "teams": [2], "kind": "defuser"},
-	"hegrenade": {"name": "HE Grenade", "price": 300, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
-	"flashbang": {"name": "Flashbang", "price": 200, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
-	"smokegrenade": {"name": "Smoke Grenade", "price": 300, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
-	"nightvision": {"name": "Night Vision", "price": 1250, "category": "equipment", "teams": [1, 2], "kind": "nightvision"},
-	"primary_ammo": {"name": "Primary Ammo", "price": 60, "category": "primary_ammo", "teams": [1, 2], "kind": "primary_ammo"},
-	"secondary_ammo": {"name": "Secondary Ammo", "price": 20, "category": "secondary_ammo", "teams": [1, 2], "kind": "secondary_ammo"}
-}
+const BUY_ITEM_RESOURCES := [
+	preload("res://data/buy_items/p228.tres"),
+	preload("res://data/buy_items/deagle.tres"),
+	preload("res://data/buy_items/fiveseven.tres"),
+	preload("res://data/buy_items/elite.tres"),
+	preload("res://data/buy_items/m3.tres"),
+	preload("res://data/buy_items/xm1014.tres"),
+	preload("res://data/buy_items/mac10.tres"),
+	preload("res://data/buy_items/tmp.tres"),
+	preload("res://data/buy_items/mp5.tres"),
+	preload("res://data/buy_items/ump45.tres"),
+	preload("res://data/buy_items/p90.tres"),
+	preload("res://data/buy_items/m249.tres"),
+	preload("res://data/buy_items/usp.tres"),
+	preload("res://data/buy_items/glock18.tres"),
+	preload("res://data/buy_items/ak47.tres"),
+	preload("res://data/buy_items/m4a1.tres"),
+	preload("res://data/buy_items/galil.tres"),
+	preload("res://data/buy_items/famas.tres"),
+	preload("res://data/buy_items/aug.tres"),
+	preload("res://data/buy_items/sg552.tres"),
+	preload("res://data/buy_items/awp.tres"),
+	preload("res://data/buy_items/scout.tres"),
+	preload("res://data/buy_items/g3sg1.tres"),
+	preload("res://data/buy_items/sg550.tres"),
+	preload("res://data/buy_items/kevlar.tres"),
+	preload("res://data/buy_items/vesthelm.tres"),
+	preload("res://data/buy_items/defuser.tres"),
+	preload("res://data/buy_items/hegrenade.tres"),
+	preload("res://data/buy_items/flashbang.tres"),
+	preload("res://data/buy_items/smokegrenade.tres"),
+	preload("res://data/buy_items/nightvision.tres"),
+	preload("res://data/buy_items/primary_ammo.tres"),
+	preload("res://data/buy_items/secondary_ammo.tres")
+]
+static var ITEMS: Dictionary = _build_item_dictionary()
+
+
+static func _build_weapon_dictionary() -> Dictionary:
+	var result: Dictionary = {}
+	for resource_value in WEAPON_RESOURCES:
+		var weapon_data := resource_value as CS16WeaponData
+		if weapon_data != null:
+			result[String(weapon_data.id)] = weapon_data.to_dictionary()
+	return result
+
+
+static func _build_item_dictionary() -> Dictionary:
+	var result: Dictionary = {}
+	for resource_value in BUY_ITEM_RESOURCES:
+		var item_data := resource_value as CS16BuyItemData
+		if item_data != null:
+			result[String(item_data.id)] = item_data.to_dictionary()
+	return result
+
+
+static func get_weapon_resource(weapon_name: StringName) -> CS16WeaponData:
+	for resource_value in WEAPON_RESOURCES:
+		var weapon_data := resource_value as CS16WeaponData
+		if weapon_data != null and weapon_data.id == weapon_name:
+			return weapon_data
+	return null
+
+
+static func get_buy_item_resource(item_name: StringName) -> CS16BuyItemData:
+	for resource_value in BUY_ITEM_RESOURCES:
+		var item_data := resource_value as CS16BuyItemData
+		if item_data != null and item_data.id == item_name:
+			return item_data
+	return null

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CS16WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cs16_weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ump45"
+display_name = "UMP-45"
+magazine_size = 25
+max_reserve = 100
+starting_reserve = 100
+damage = 30
+weapon_range = 8192
+range_modifier = 0.82
+fire_interval = 0.1
+reload_time = 3.5
+empty_interval = 0.2
+accuracy_start = 0
+accuracy_min = 0
+accuracy_recovery_interval = 0.3
+accuracy_recovery_rate = 0.3
+accuracy_divisor = 210
+accuracy_base = 0.5
+accuracy_max = 1
+penetration_count = 1
+bullet_type = &"45acp"
+max_speed = 250
+automatic = true

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CS16WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cs16_weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"p228"
+display_name = "P228"
+magazine_size = 13
+max_reserve = 52
+starting_reserve = 52
+damage = 32
+weapon_range = 4096
+range_modifier = 0.8
+fire_interval = 0.2
+reload_time = 2.7
+empty_interval = 0.2
+accuracy_start = 0.9
+accuracy_min = 0.6
+accuracy_recovery_interval = 0.325
+accuracy_recovery_rate = 0.3
+recoil_degrees = 0
+penetration_count = 1
+bullet_type = &"357sig"
+max_speed = 250

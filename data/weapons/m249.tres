@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CS16WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cs16_weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"m249"
+display_name = "M249"
+magazine_size = 100
+max_reserve = 200
+starting_reserve = 200
+damage = 32
+weapon_range = 8192
+range_modifier = 0.97
+fire_interval = 0.1
+reload_time = 4.7
+empty_interval = 0.2
+accuracy_start = 0.2
+accuracy_min = 0
+accuracy_recovery_interval = 0.3
+accuracy_recovery_rate = 0.3
+accuracy_divisor = 175
+accuracy_base = 0.4
+accuracy_max = 0.9
+penetration_count = 2
+bullet_type = &"556mm"
+max_speed = 220
+automatic = true

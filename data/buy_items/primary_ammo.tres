@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CS16BuyItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cs16_buy_item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"primary_ammo"
+name = "Primary Ammo"
+price = 60
+category = &"primary_ammo"
+teams = Array[int]([1, 2])
+kind = &"primary_ammo"

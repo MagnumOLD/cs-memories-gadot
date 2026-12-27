@@ -10,7 +10,6 @@ var scope_level := 0
 var scope_resume_at := -1.0
 var scope_resume_fov := 0.0
 var default_camera_fov := 90.0
-const SCOPE_LEVEL_COUNTS := {"aug": 2, "sg552": 2, "awp": 3, "scout": 3, "g3sg1": 3, "sg550": 3}
 
 
 func configure(controller: CS16WeaponController) -> void:
@@ -38,7 +37,7 @@ func try_secondary() -> bool:
 		weapon.next_fire_time = weapon.action_lock_until
 		return true
 	if weapon.current_weapon in weapon.SCOPED_WEAPONS:
-		var scope_cycle_length := int(SCOPE_LEVEL_COUNTS.get(weapon.current_weapon, 3))
+		var scope_cycle_length := int(weapon_data.get("scope_level_count", 3))
 		scope_level = posmod(scope_level + 1, scope_cycle_length)
 		scope_enabled = scope_level > 0
 		var fov_by_level := [default_camera_fov, 40.0, 15.0]

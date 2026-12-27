@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CS16WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cs16_weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"g3sg1"
+display_name = "G3SG1"
+magazine_size = 20
+max_reserve = 90
+starting_reserve = 90
+damage = 80
+weapon_range = 8192
+range_modifier = 0.98
+fire_interval = 0.25
+reload_time = 3.5
+empty_interval = 0.2
+accuracy_start = 0.2
+accuracy_min = 0
+accuracy_divisor = 1
+accuracy_base = 0
+accuracy_max = 0.98
+penetration_count = 3
+bullet_type = &"762mm"
+penetration_power = 39
+penetration_distance = 5000
+recoil_degrees = 0
+max_speed = 210
+max_speed_scoped = 150
+automatic = true
+scoped = true
+scope_level_count = 3

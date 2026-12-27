@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CS16WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cs16_weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"awp"
+display_name = "AWP"
+magazine_size = 10
+max_reserve = 30
+starting_reserve = 30
+damage = 115
+weapon_range = 8192
+range_modifier = 0.99
+fire_interval = 1.45
+reload_time = 2.5
+empty_interval = 0.2
+accuracy_start = 1
+accuracy_min = 0
+accuracy_divisor = 1
+accuracy_base = 0
+accuracy_max = 1
+penetration_count = 3
+bullet_type = &"338magnum"
+penetration_power = 45
+penetration_distance = 8000
+recoil_degrees = 0
+max_speed = 210
+max_speed_scoped = 150
+scoped = true
+scope_level_count = 3
