@@ -234,7 +234,7 @@ func _run_audit() -> void:
 	if not bomb.drop_carried_bomb() or bomb.has_bomb or bomb.bomb_state != CS16BombController.BombState.DROPPED:
 		_fail("Dropping selected C4 did not create the dropped-bomb state.")
 		return
-	var dropped_c4_items := get_root().get_nodes_in_group("cs16_world_items")
+	var dropped_c4_items: Array[Node] = get_tree().get_nodes_in_group("cs16_world_items")
 	if dropped_c4_items.is_empty():
 		_fail("Dropping selected C4 did not create a pickup in the world.")
 		return
