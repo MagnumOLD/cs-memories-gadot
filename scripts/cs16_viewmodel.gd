@@ -126,7 +126,7 @@ func get_muzzle_global_position() -> Vector3:
 					if depth > best_depth:
 						best_depth = depth
 						best_position = world_corner
-			for child in node.get_children():
+		for child in node.get_children():
 			pending.append(child)
 	return best_position + forward * 0.015
 
