@@ -19,6 +19,7 @@ var _subviewport: SubViewport
 var _camera: Camera3D
 var _radar_filter_material: ShaderMaterial
 var _radar_panel_style: StyleBoxFlat
+var _radar_texture: TextureRect
 var solid_background := false
 
 
@@ -48,6 +49,8 @@ func set_solid_background(enabled: bool) -> void:
 		return
 	_radar_panel_style.bg_color = Color(0.025, 0.035, 0.045, 0.94 if solid_background else 0.36)
 	_radar_panel_style.border_color = Color(0.48, 0.52, 0.56, 0.85 if solid_background else 0.45)
+	if _radar_texture != null:
+		_radar_texture.modulate.a = 1.0 if solid_background else 0.72
 
 
 func update_marker() -> void:
@@ -146,6 +149,7 @@ func _build_layout() -> void:
 	content.add_child(_subviewport)
 
 	var radar_texture := TextureRect.new()
+	_radar_texture = radar_texture
 	radar_texture.name = "RadarMapTexture"
 	radar_texture.set_anchors_preset(Control.PRESET_FULL_RECT)
 	radar_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
