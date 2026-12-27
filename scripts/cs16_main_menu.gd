@@ -58,6 +58,7 @@ var crosshair_size_index := 0
 var crosshair_translucent := true
 var crosshair_dynamic := true
 var fast_weapon_switch := false
+var weapon_switch_mode := 0
 var auto_weapon_switch := true
 var radar_solid := false
 var hud_enabled := true
@@ -699,12 +700,14 @@ func _build_settings_content() -> void:
 
 	_settings_body = _settings_pages[5]
 	_add_section_title("РАСШИРЕННЫЕ НАСТРОЙКИ")
-	var fast_switch_toggle := CheckButton.new()
-	fast_switch_toggle.name = "FastWeaponSwitchToggle"
-	fast_switch_toggle.text = "Быстрое переключение оружия"
-	fast_switch_toggle.button_pressed = fast_weapon_switch
-	fast_switch_toggle.toggled.connect(_on_fast_weapon_switch_toggled)
-	_settings_body.add_child(fast_switch_toggle)
+	var fast_switch_mode := OptionButton.new()
+	fast_switch_mode.name = "FastWeaponSwitchMode"
+	fast_switch_mode.add_item("0 — выбор с подтверждением", 0)
+	fast_switch_mode.add_item("1 — мгновенное переключение", 1)
+	fast_switch_mode.add_item("2 — быстро по цифрам, колесо с подтверждением", 2)
+	fast_switch_mode.select(clampi(weapon_switch_mode, 0, 2))
+	fast_switch_mode.item_selected.connect(_on_weapon_switch_mode_selected)
+	_settings_body.add_child(fast_switch_mode)
 	var auto_switch_toggle := CheckButton.new()
 	auto_switch_toggle.name = "AutoWeaponSwitchToggle"
 	auto_switch_toggle.text = "Автопереключение на подобранное оружие"
@@ -1010,7 +1013,12 @@ func _on_crosshair_dynamic_toggled(enabled: bool) -> void:
 
 
 func _on_fast_weapon_switch_toggled(enabled: bool) -> void:
-	fast_weapon_switch = enabled
+	_on_weapon_switch_mode_selected(1 if enabled else 0)
+
+
+func _on_weapon_switch_mode_selected(mode: int) -> void:
+	weapon_switch_mode = clampi(mode, 0, 2)
+	fast_weapon_switch = weapon_switch_mode == 1
 	_save_settings()
 	_emit_gameplay_options_changed()
 
@@ -1214,7 +1222,8 @@ func _load_settings() -> void:
 		crosshair_size_index = 0
 	crosshair_translucent = bool(_config.get_value("multiplayer", "crosshair_translucent", true))
 	crosshair_dynamic = bool(_config.get_value("multiplayer", "crosshair_dynamic", true))
-	fast_weapon_switch = bool(_config.get_value("advanced", "fast_weapon_switch", false))
+	weapon_switch_mode = clampi(int(_config.get_value("advanced", "weapon_switch_mode", 1 if bool(_config.get_value("advanced", "fast_weapon_switch", false)) else 0)), 0, 2)
+	fast_weapon_switch = weapon_switch_mode == 1
 	auto_weapon_switch = bool(_config.get_value("advanced", "auto_weapon_switch", true))
 	radar_solid = bool(_config.get_value("advanced", "radar_solid", false))
 	hud_enabled = bool(_config.get_value("advanced", "hud_enabled", true))
@@ -1261,6 +1270,7 @@ func _save_settings() -> void:
 	_config.set_value("multiplayer", "crosshair_translucent", crosshair_translucent)
 	_config.set_value("multiplayer", "crosshair_dynamic", crosshair_dynamic)
 	_config.set_value("advanced", "fast_weapon_switch", fast_weapon_switch)
+	_config.set_value("advanced", "weapon_switch_mode", weapon_switch_mode)
 	_config.set_value("advanced", "auto_weapon_switch", auto_weapon_switch)
 	_config.set_value("advanced", "radar_solid", radar_solid)
 	_config.set_value("advanced", "hud_enabled", hud_enabled)
