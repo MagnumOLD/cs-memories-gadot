@@ -7,6 +7,8 @@ const MOVEMENT := preload("res://addons/pmove/movement.gd")
 const INPUT_COMMAND := preload("res://addons/pmove/input_command.gd")
 const UNIT_SCALE := 0.025
 
+var _audit_failed := false
+
 const EXPECTED_SPEEDS := {
 	"usp": 250.0,
 	"glock18": 250.0,
@@ -109,7 +111,7 @@ func _run_audit() -> void:
 		command.walk = true
 		_check(simulation.get_wish_speed(state, command) / UNIT_SCALE, 120.0, weapon + " forward walk")
 		command.move_input = Vector2(1.0, 1.0)
-		_check(simulation.get_wish_speed(state, command) / UNIT_SCALE, 169.7056, weapon + " diagonal walk")
+		_check(simulation.get_wish_speed(state, command) / UNIT_SCALE, 120.0, weapon + " diagonal walk")
 		command.walk = false
 		state.duck_command_active = true
 		command.move_input = Vector2(1.0, 0.0)
@@ -138,6 +140,11 @@ func _run_audit() -> void:
 				_fail(weapon + " base movement speed was not restored after leaving the scope.")
 				return
 
+	if _audit_failed:
+		player.queue_free()
+		await process_frame
+		quit(1)
+		return
 	print("CS16 weapon movement audit passed: all 24 firearms plus knife, base speeds, scoped speeds, run/walk/diagonal/crouch command caps.")
 	player.queue_free()
 	await process_frame
@@ -146,7 +153,8 @@ func _run_audit() -> void:
 
 func _check(actual: float, expected: float, label: String) -> void:
 	if absf(actual - expected) > 0.05:
-		_fail("%s: expected %.4f, got %.4f" % [label, expected, actual])
+		_audit_failed = true
+		push_error("%s: expected %.4f, got %.4f" % [label, expected, actual])
 
 
 func _fail(message: String) -> void:

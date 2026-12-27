@@ -41,7 +41,10 @@ func try_secondary() -> bool:
 		scope_enabled = scope_level > 0
 		var fov_by_level := [default_camera_fov, 40.0, 15.0]
 		weapon._camera.fov = float(fov_by_level[scope_level])
-		weapon._player.game_speed_scale = 1.0
+		var weapon_data: Dictionary = weapon.WEAPONS[weapon.current_weapon]
+		var base_speed := float(weapon_data.get("max_speed", 320.0))
+		var scoped_speed := float(weapon_data.get("scope_speed", base_speed))
+		weapon._player.game_speed_scale = (scoped_speed if scope_enabled else base_speed) / 320.0
 		update_scope_overlay()
 		weapon.action_lock_until = now + 0.3
 		weapon.next_fire_time = weapon.action_lock_until
@@ -88,5 +91,6 @@ func cancel_scope_for_reload() -> void:
 	scope_resume_at = -1.0
 	scope_resume_fov = 0.0
 	weapon_controller._camera.fov = default_camera_fov
-	weapon_controller._player.game_speed_scale = 1.0
+	var weapon_data: Dictionary = weapon_controller.WEAPONS[weapon_controller.current_weapon]
+	weapon_controller._player.game_speed_scale = float(weapon_data.get("max_speed", 320.0)) / 320.0
 	update_scope_overlay()
