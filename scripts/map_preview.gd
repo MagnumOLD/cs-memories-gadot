@@ -896,7 +896,9 @@ func _select_inventory_item(item_name: String) -> bool:
 	if item_name == "c4":
 		if grenade_controller != null:
 			grenade_controller.clear_selection()
-		var selected_bomb := bomb_controller != null and bomb_controller.select_bomb()
+		var selected_bomb := false
+		if bomb_controller != null:
+			selected_bomb = bomb_controller.select_bomb()
 		if selected_bomb and viewmodel != null:
 			viewmodel.set_equipment("c4")
 		return selected_bomb
@@ -904,7 +906,9 @@ func _select_inventory_item(item_name: String) -> bool:
 		if bomb_controller != null:
 			bomb_controller.clear_selection()
 		var grenade_type := item_name.trim_prefix("grenade:")
-		var selected_grenade := grenade_controller != null and grenade_controller.select_grenade(grenade_type)
+		var selected_grenade := false
+		if grenade_controller != null:
+			selected_grenade = grenade_controller.select_grenade(grenade_type)
 		if selected_grenade and viewmodel != null:
 			viewmodel.set_equipment(grenade_type)
 		return selected_grenade
