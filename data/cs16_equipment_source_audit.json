@@ -217,7 +217,69 @@
         }
       ],
       "source_path": "hl/cstrike/models/v_hegrenade.mdl",
-      "imported_path": "models/items/hegrenade/v_hegrenade.mdl"
+      "imported_path": "models/items/hegrenade/v_hegrenade.mdl",
+      "texture_source_path": "hl/cstrike/models/v_hegrenade.mdl",
+      "mesh_texture_map": {
+        "rhand": [
+          "view_glove.bmp",
+          "view_skin.bmp",
+          "view_finger.bmp"
+        ],
+        "lhand": [
+          "view_glove.bmp",
+          "view_skin.bmp",
+          "view_finger.bmp"
+        ],
+        "weapon": [
+          "he_body.bmp",
+          "he_top.bmp",
+          "he_spoon.bmp"
+        ]
+      },
+      "texture_files": [
+        {
+          "name": "view_glove.bmp",
+          "file": "models/items/hegrenade/textures/viewmodel/00_view_glove_bmp.png",
+          "width": 256,
+          "height": 128,
+          "flags": 0
+        },
+        {
+          "name": "view_skin.bmp",
+          "file": "models/items/hegrenade/textures/viewmodel/01_view_skin_bmp.png",
+          "width": 256,
+          "height": 256,
+          "flags": 0
+        },
+        {
+          "name": "view_finger.bmp",
+          "file": "models/items/hegrenade/textures/viewmodel/02_view_finger_bmp.png",
+          "width": 128,
+          "height": 128,
+          "flags": 0
+        },
+        {
+          "name": "he_body.bmp",
+          "file": "models/items/hegrenade/textures/viewmodel/03_he_body_bmp.png",
+          "width": 256,
+          "height": 256,
+          "flags": 0
+        },
+        {
+          "name": "he_top.bmp",
+          "file": "models/items/hegrenade/textures/viewmodel/04_he_top_bmp.png",
+          "width": 128,
+          "height": 64,
+          "flags": 0
+        },
+        {
+          "name": "he_spoon.bmp",
+          "file": "models/items/hegrenade/textures/viewmodel/05_he_spoon_bmp.png",
+          "width": 128,
+          "height": 128,
+          "flags": 0
+        }
+      ]
     },
     "flashbang": {
       "bytes": 245788,
@@ -250,7 +312,69 @@
         }
       ],
       "source_path": "hl/cstrike/models/v_flashbang.mdl",
-      "imported_path": "models/items/flashbang/v_flashbang.mdl"
+      "imported_path": "models/items/flashbang/v_flashbang.mdl",
+      "texture_source_path": "hl/cstrike/models/v_flashbang.mdl",
+      "mesh_texture_map": {
+        "rhand": [
+          "view_glove.bmp",
+          "view_skin.bmp",
+          "view_finger.bmp"
+        ],
+        "lhand": [
+          "view_glove.bmp",
+          "view_skin.bmp",
+          "view_finger.bmp"
+        ],
+        "weapon": [
+          "flash_body.bmp",
+          "flash_top.bmp",
+          "flash_spoon.bmp"
+        ]
+      },
+      "texture_files": [
+        {
+          "name": "view_glove.bmp",
+          "file": "models/items/flashbang/textures/viewmodel/00_view_glove_bmp.png",
+          "width": 256,
+          "height": 128,
+          "flags": 0
+        },
+        {
+          "name": "view_skin.bmp",
+          "file": "models/items/flashbang/textures/viewmodel/01_view_skin_bmp.png",
+          "width": 256,
+          "height": 256,
+          "flags": 0
+        },
+        {
+          "name": "view_finger.bmp",
+          "file": "models/items/flashbang/textures/viewmodel/02_view_finger_bmp.png",
+          "width": 128,
+          "height": 128,
+          "flags": 0
+        },
+        {
+          "name": "flash_body.bmp",
+          "file": "models/items/flashbang/textures/viewmodel/03_flash_body_bmp.png",
+          "width": 256,
+          "height": 256,
+          "flags": 0
+        },
+        {
+          "name": "flash_top.bmp",
+          "file": "models/items/flashbang/textures/viewmodel/04_flash_top_bmp.png",
+          "width": 128,
+          "height": 64,
+          "flags": 0
+        },
+        {
+          "name": "flash_spoon.bmp",
+          "file": "models/items/flashbang/textures/viewmodel/05_flash_spoon_bmp.png",
+          "width": 128,
+          "height": 128,
+          "flags": 0
+        }
+      ]
     },
     "smokegrenade": {
       "bytes": 245788,
@@ -283,7 +407,69 @@
         }
       ],
       "source_path": "hl/cstrike/models/v_smokegrenade.mdl",
-      "imported_path": "models/items/smokegrenade/v_smokegrenade.mdl"
+      "imported_path": "models/items/smokegrenade/v_smokegrenade.mdl",
+      "texture_source_path": "hl/cstrike/models/v_smokegrenade.mdl",
+      "mesh_texture_map": {
+        "rhand": [
+          "view_glove.bmp",
+          "view_skin.bmp",
+          "view_finger.bmp"
+        ],
+        "lhand": [
+          "view_glove.bmp",
+          "view_skin.bmp",
+          "view_finger.bmp"
+        ],
+        "weapon": [
+          "smoke_body.bmp",
+          "smoke_top.bmp",
+          "smoke_spoon.bmp"
+        ]
+      },
+      "texture_files": [
+        {
+          "name": "view_glove.bmp",
+          "file": "models/items/smokegrenade/textures/viewmodel/00_view_glove_bmp.png",
+          "width": 256,
+          "height": 128,
+          "flags": 0
+        },
+        {
+          "name": "view_skin.bmp",
+          "file": "models/items/smokegrenade/textures/viewmodel/01_view_skin_bmp.png",
+          "width": 256,
+          "height": 256,
+          "flags": 0
+        },
+        {
+          "name": "view_finger.bmp",
+          "file": "models/items/smokegrenade/textures/viewmodel/02_view_finger_bmp.png",
+          "width": 128,
+          "height": 128,
+          "flags": 0
+        },
+        {
+          "name": "smoke_body.bmp",
+          "file": "models/items/smokegrenade/textures/viewmodel/03_smoke_body_bmp.png",
+          "width": 256,
+          "height": 256,
+          "flags": 0
+        },
+        {
+          "name": "smoke_top.bmp",
+          "file": "models/items/smokegrenade/textures/viewmodel/04_smoke_top_bmp.png",
+          "width": 128,
+          "height": 64,
+          "flags": 0
+        },
+        {
+          "name": "smoke_spoon.bmp",
+          "file": "models/items/smokegrenade/textures/viewmodel/05_smoke_spoon_bmp.png",
+          "width": 128,
+          "height": 128,
+          "flags": 0
+        }
+      ]
     },
     "c4": {
       "bytes": 193812,
@@ -316,7 +502,85 @@
         }
       ],
       "source_path": "hl/cstrike/models/v_c4.mdl",
-      "imported_path": "models/items/c4/v_c4.mdl"
+      "imported_path": "models/items/c4/v_c4.mdl",
+      "texture_source_path": "hl/cstrike/models/v_c4.mdl",
+      "mesh_texture_map": {
+        "rhand": [
+          "view_glove.bmp",
+          "view_skin.bmp",
+          "view_finger.bmp"
+        ],
+        "lhand": [
+          "view_glove.bmp",
+          "view_skin.bmp",
+          "view_finger.bmp"
+        ],
+        "studio": [
+          "cbase_front.bmp",
+          "c4base.bmp",
+          "c4timer.bmp",
+          "c4wires.bmp",
+          "c4buttons.bmp"
+        ]
+      },
+      "texture_files": [
+        {
+          "name": "view_glove.bmp",
+          "file": "models/items/c4/textures/viewmodel/00_view_glove_bmp.png",
+          "width": 256,
+          "height": 128,
+          "flags": 0
+        },
+        {
+          "name": "view_skin.bmp",
+          "file": "models/items/c4/textures/viewmodel/01_view_skin_bmp.png",
+          "width": 256,
+          "height": 256,
+          "flags": 0
+        },
+        {
+          "name": "view_finger.bmp",
+          "file": "models/items/c4/textures/viewmodel/02_view_finger_bmp.png",
+          "width": 128,
+          "height": 128,
+          "flags": 0
+        },
+        {
+          "name": "cbase_front.bmp",
+          "file": "models/items/c4/textures/viewmodel/03_cbase_front_bmp.png",
+          "width": 128,
+          "height": 64,
+          "flags": 0
+        },
+        {
+          "name": "c4base.bmp",
+          "file": "models/items/c4/textures/viewmodel/04_c4base_bmp.png",
+          "width": 256,
+          "height": 64,
+          "flags": 0
+        },
+        {
+          "name": "c4timer.bmp",
+          "file": "models/items/c4/textures/viewmodel/05_c4timer_bmp.png",
+          "width": 64,
+          "height": 64,
+          "flags": 0
+        },
+        {
+          "name": "c4wires.bmp",
+          "file": "models/items/c4/textures/viewmodel/06_c4wires_bmp.png",
+          "width": 32,
+          "height": 16,
+          "flags": 0
+        },
+        {
+          "name": "c4buttons.bmp",
+          "file": "models/items/c4/textures/viewmodel/07_c4buttons_bmp.png",
+          "width": 32,
+          "height": 32,
+          "flags": 0
+        }
+      ]
     }
   }
 }
