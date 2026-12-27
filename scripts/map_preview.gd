@@ -183,18 +183,33 @@ func _create_gamma_overlay() -> void:
 shader_type canvas_item;
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear;
 uniform float gamma_value : hint_range(0.5, 2.0) = 1.0;
+uniform bool nightvision_enabled = false;
 void fragment() {
 	vec4 screen_sample = texture(screen_texture, SCREEN_UV);
 	vec3 corrected = pow(max(screen_sample.rgb, vec3(0.0)), vec3(1.0 / max(gamma_value, 0.01)));
+	if (nightvision_enabled) {
+		float luminance = dot(corrected, vec3(0.299, 0.587, 0.114));
+		float amplified = clamp(pow(luminance, 0.72) * 1.65, 0.0, 1.0);
+		corrected = vec3(amplified * 0.48, amplified, amplified * 0.28);
+	}
 	COLOR = vec4(corrected, screen_sample.a);
 }
 """
 	_gamma_material = ShaderMaterial.new()
 	_gamma_material.shader = gamma_shader
 	_gamma_material.set_shader_parameter("gamma_value", 1.0)
+	_gamma_material.set_shader_parameter("nightvision_enabled", false)
 	_gamma_rect.material = _gamma_material
 	_gamma_rect.visible = false
 	_gamma_layer.add_child(_gamma_rect)
+
+
+func _update_nightvision_overlay() -> void:
+	if _gamma_material == null or _gamma_rect == null:
+		return
+	var enabled := buy_system != null and buy_system.nightvision_active
+	_gamma_material.set_shader_parameter("nightvision_enabled", enabled)
+	_gamma_rect.visible = enabled or not is_equal_approx(float(main_menu.gamma) if main_menu != null else 1.0, 1.0)
 
 
 func _on_gamma_changed(value: float) -> void:
@@ -202,7 +217,7 @@ func _on_gamma_changed(value: float) -> void:
 	if _gamma_material != null:
 		_gamma_material.set_shader_parameter("gamma_value", applied_gamma)
 	if _gamma_rect != null:
-		_gamma_rect.visible = not is_equal_approx(applied_gamma, 1.0)
+		_gamma_rect.visible = not is_equal_approx(applied_gamma, 1.0) or (buy_system != null and buy_system.nightvision_active)
 
 
 func _on_fps_visibility_changed(enabled: bool) -> void:
@@ -1063,6 +1078,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _handle_weapon_selection_key(event):
 			return
+		if _event_keycode(event) == KEY_N and not debug_camera_active and _is_player_alive() and buy_system != null and buy_system.nightvision_owned and (buy_menu == null or not buy_menu.visible_menu):
+			buy_system.toggle_night_vision()
+			_update_nightvision_overlay()
+			return
 		if not debug_camera_active and _is_player_alive() and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu) and radio_controller != null:
 			if _is_action_pressed(event, "cs_radio_menu1", KEY_Z):
 				radio_controller.toggle_menu()
@@ -1238,6 +1257,7 @@ func _toggle_debug_camera() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_nightvision_overlay()
 	if _weapon_selection_hide_at >= 0.0 and _now_seconds() >= _weapon_selection_hide_at:
 		_hide_weapon_selection()
 	if debug_camera_active:
