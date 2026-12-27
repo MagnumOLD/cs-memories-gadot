@@ -5,6 +5,8 @@ const SOURCE_AUDIT_PATH := "res://data/cs16_rifle_source_audit.json"
 
 static var _manifest: Dictionary = {}
 static var _manifest_loaded := false
+static var _equipment_manifest: Dictionary = {}
+static var _equipment_manifest_loaded := false
 
 
 static func apply(root: Node, weapon_name: String, role: String) -> int:
@@ -13,10 +15,21 @@ static func apply(root: Node, weapon_name: String, role: String) -> int:
 	_load_manifest()
 	var weapons: Dictionary = _manifest.get("weapons", {})
 	var weapon_data: Dictionary = weapons.get(weapon_name, {})
-	var role_data: Dictionary = weapon_data.get(role, {})
+	return _apply_role_data(root, weapon_name, role, weapon_data.get(role, {}))
+
+
+static func apply_equipment(root: Node, equipment_name: String) -> int:
+	if root == null:
+		return 0
+	_load_equipment_manifest()
+	var viewmodels: Dictionary = _equipment_manifest.get("viewmodels", {})
+	return _apply_role_data(root, equipment_name, "viewmodel", viewmodels.get(equipment_name, {}))
+
+
+static func _apply_role_data(root: Node, model_name: String, role: String, role_data: Dictionary) -> int:
 	var mesh_texture_map: Dictionary = role_data.get("mesh_texture_map", {})
 	if mesh_texture_map.is_empty():
-		push_error("CS16ModelTextureBinder: no mesh texture map for %s/%s." % [weapon_name, role])
+		push_error("CS16ModelTextureBinder: no mesh texture map for %s/%s." % [model_name, role])
 		return 0
 
 	var normalized_mesh_map: Dictionary = {}
@@ -29,11 +42,11 @@ static func apply(root: Node, weapon_name: String, role: String) -> int:
 		texture_files[texture_name] = String(texture_info.get("file", ""))
 
 	var state := {"applied": 0, "errors": []}
-	_apply_recursive(root, weapon_name, role, normalized_mesh_map, texture_files, state)
+	_apply_recursive(root, model_name, role, normalized_mesh_map, texture_files, state)
 	for error_text in state.errors:
 		push_error(String(error_text))
 	if int(state.applied) == 0:
-		push_error("CS16ModelTextureBinder: no surfaces textured for %s/%s." % [weapon_name, role])
+		push_error("CS16ModelTextureBinder: no surfaces textured for %s/%s." % [model_name, role])
 	return int(state.applied)
 
 
