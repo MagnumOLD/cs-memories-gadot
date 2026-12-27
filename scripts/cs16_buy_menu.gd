@@ -531,15 +531,16 @@ func _build_classic_hud(parent: Control) -> void:
 	hud_armor_digits = _make_hud_digits("HUDArmorDigits")
 	armor_group.add_child(hud_armor_digits)
 
-	# In the original CS 1.6 layout money sits below the top-left radar,
-	# separate from the health/armor group along the bottom edge.
+	# In the original CS 1.6 HUD, money is shown at the bottom-right,
+	# directly above the ammunition counter.
 	var money_group := HBoxContainer.new()
 	money_group.name = "HUDMoneyGroup"
-	money_group.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	money_group.offset_left = 14.0
-	money_group.offset_top = 262.0
-	money_group.offset_right = 160.0
-	money_group.offset_bottom = 290.0
+	money_group.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	money_group.offset_left = -170.0
+	money_group.offset_top = -64.0
+	money_group.offset_right = -14.0
+	money_group.offset_bottom = -38.0
+	money_group.alignment = BoxContainer.ALIGNMENT_END
 	money_group.add_theme_constant_override("separation", 1)
 	money_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(money_group)
