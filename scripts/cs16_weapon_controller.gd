@@ -11,6 +11,7 @@ signal hit_registered(target: Node, hitgroup: int, health_damage: float, hit_pos
 const UNIT_SCALE := 0.025
 const ITEM_CATALOG := preload("res://scripts/cs16_item_catalog.gd")
 const AMMO_STATE_SCRIPT := preload("res://scripts/cs16_weapon_ammo.gd")
+const SPREAD_SCRIPT := preload("res://scripts/cs16_weapon_spread.gd")
 const AUTO_ACCURACY_WEAPONS := ITEM_CATALOG.AUTO_ACCURACY_WEAPONS
 const SCOPED_WEAPONS := ITEM_CATALOG.SCOPED_WEAPONS
 const WEAPONS := ITEM_CATALOG.WEAPONS
@@ -54,6 +55,7 @@ var _scope_resume_at := -1.0
 var _scope_resume_fov := 0.0
 var _default_camera_fov := 90.0
 var _ammo_state
+var _spread_calculator
 var _audio_controller: CS16WeaponAudio
 var _effects: CS16WeaponEffects
 var _scope_overlay: CS16ScopeOverlay
@@ -68,6 +70,7 @@ var _bullet_solver := CS16BulletPenetration.new()
 
 func _ready() -> void:
 	_ensure_ammo_state()
+	_ensure_spread_calculator()
 	_player = get_parent() as CharacterBody3D
 	if _player == null:
 		push_error("CS16WeaponController must be a child of the player CharacterBody3D.")
@@ -818,136 +821,26 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 	shot_fired.emit(current_weapon, bool(trace_result.hit), dealt)
 
 func _calculate_spread() -> float:
+	_ensure_spread_calculator()
 	var horizontal_speed := Vector2(_player.velocity.x, _player.velocity.z).length() / UNIT_SCALE
 	var movement_state: Variant = _player.get("state")
 	var on_floor := bool(movement_state.on_floor) if movement_state != null else false
 	var crouched := bool(movement_state.is_crouched) if movement_state != null else false
-	var airborne := not on_floor
-	var moving := horizontal_speed > 140.0
-
-	if current_weapon in ["m3", "xm1014"]:
-		return float(WEAPONS[current_weapon].pellet_spread)
-	if current_weapon in ["p228", "deagle", "fiveseven", "elite"]:
-		var pistol_air := 1.5 if current_weapon != "elite" else 1.3
-		var pistol_move := 0.255 if current_weapon != "elite" else 0.175
-		var pistol_crouch := 0.075 if current_weapon != "elite" else 0.08
-		var pistol_stand := 0.15 if current_weapon != "elite" else 0.1
-		if airborne:
-			return pistol_air * (1.0 - accuracy)
-		if horizontal_speed > 0.0:
-			return pistol_move * (1.0 - accuracy)
-		if crouched:
-			return pistol_crouch * (1.0 - accuracy)
-		return pistol_stand * (1.0 - accuracy)
-	if current_weapon in ["mac10", "tmp", "mp5", "ump45", "p90", "m249"]:
-		if airborne:
-			return 0.04 + 0.3 * accuracy
-		if moving:
-			return 0.03 + 0.07 * accuracy
-		if crouched:
-			return 0.01 * accuracy
-		return 0.02 * accuracy
-	if current_weapon == "awp":
-		var awp_spread := 0.0
-		if airborne:
-			awp_spread = 0.85
-		elif horizontal_speed > 140.0:
-			awp_spread = 0.25
-		elif horizontal_speed > 10.0:
-			awp_spread = 0.1
-		elif crouched:
-			awp_spread = 0.0
-		else:
-			awp_spread = 0.001
-		return awp_spread + (0.0 if _scope_enabled else 0.08)
-	if current_weapon == "scout":
-		var scout_spread := 0.007
-		if airborne:
-			scout_spread = 0.2
-		elif horizontal_speed > 170.0:
-			scout_spread = 0.075
-		elif crouched:
-			scout_spread = 0.0
-		return scout_spread + (0.0 if _scope_enabled else 0.025)
-	if current_weapon == "g3sg1":
-		var g3_spread := 0.055
-		if airborne:
-			g3_spread = 0.45
-		elif horizontal_speed > 0.0:
-			g3_spread = 0.15
-		elif crouched:
-			g3_spread = 0.035
-		return (1.0 - accuracy) * g3_spread + (0.0 if _scope_enabled else 0.025)
-	if current_weapon == "sg550":
-		var unscoped_bonus := 0.0 if _scope_enabled else 0.025
-		if airborne:
-			return (1.0 - accuracy) * 0.45 + unscoped_bonus
-		if horizontal_speed > 0.0:
-			return 0.15 + unscoped_bonus
-		if crouched:
-			return (1.0 - accuracy) * 0.04 + unscoped_bonus
-		return (1.0 - accuracy) * 0.05 + unscoped_bonus
-	if current_weapon in ["galil", "famas", "aug", "sg552"]:
-		var weapon_spread := 0.0375
-		var air_spread := 0.3
-		var move_spread := 0.07
-		var burst_spread_bonus := 0.0 if current_weapon == "famas" and burst_mode else (0.01 if current_weapon == "famas" else 0.0)
-		if current_weapon == "famas":
-			weapon_spread = 0.02
-			air_spread = 0.3
-		elif current_weapon == "aug":
-			weapon_spread = 0.02
-			air_spread = 0.4
-		elif current_weapon == "sg552":
-			weapon_spread = 0.02
-			air_spread = 0.45
-			move_spread = 0.075
-		if airborne:
-			return (0.03 if current_weapon == "famas" else 0.035 if current_weapon in ["aug", "sg552"] else 0.04) + air_spread * accuracy + burst_spread_bonus
-		if moving:
-			return (0.03 if current_weapon == "famas" else 0.035 if current_weapon in ["aug", "sg552"] else 0.04) + move_spread * accuracy + burst_spread_bonus
-		return weapon_spread * accuracy + burst_spread_bonus
-	if current_weapon == "ak47":
-		if airborne:
-			return 0.04 + (0.4 * accuracy)
-		if moving:
-			return 0.04 + (0.07 * accuracy)
-		return 0.0275 * accuracy
-
-	if current_weapon == "m4a1":
-		if airborne:
-			return 0.035 + (0.4 * accuracy)
-		if moving:
-			return 0.035 + (0.07 * accuracy)
-		return (0.025 if silenced else 0.02) * accuracy
-
-	if current_weapon == "usp":
-		if airborne:
-			return (1.3 if silenced else 1.2) * (1.0 - accuracy)
-		if horizontal_speed > 0.0:
-			return (0.25 if silenced else 0.225) * (1.0 - accuracy)
-		if crouched:
-			return (0.125 if silenced else 0.08) * (1.0 - accuracy)
-		return (0.15 if silenced else 0.1) * (1.0 - accuracy)
-
-	if airborne:
-		return (1.2 if burst_mode else 1.0) * (1.0 - accuracy)
-	if horizontal_speed > 0.0:
-		return (0.185 if burst_mode else 0.165) * (1.0 - accuracy)
-	if crouched:
-		return (0.095 if burst_mode else 0.075) * (1.0 - accuracy)
-	return (0.3 if burst_mode else 0.1) * (1.0 - accuracy)
-
+	return _spread_calculator.calculate(
+		current_weapon,
+		horizontal_speed,
+		on_floor,
+		crouched,
+		accuracy,
+		burst_mode,
+		silenced,
+		_scope_enabled,
+		WEAPONS[current_weapon]
+	)
 
 func _spread_direction(spread: float) -> Vector3:
-	# FireBullets3 uses the sum of two uniform samples per axis (a triangular spread).
-	var horizontal := _rng.randf_range(-0.5, 0.5) + _rng.randf_range(-0.5, 0.5)
-	var vertical := _rng.randf_range(-0.5, 0.5) + _rng.randf_range(-0.5, 0.5)
-	var right := _camera.global_basis.x
-	var up := _camera.global_basis.y
-	# GoldSrc FireBullets3 adds the random spread axes without normalizing the result.
-	return -_camera.global_basis.z + right * horizontal * spread + up * vertical * spread
-
+	_ensure_spread_calculator()
+	return _spread_calculator.direction(_camera, _rng, spread)
 
 func _apply_recoil(degrees: float, is_burst_round: bool) -> void:
 	# ReGameDLL applies KickBack once when FAMAS starts a burst; FireRemaining's
@@ -1173,6 +1066,11 @@ func _decay_recoil(delta: float) -> void:
 	recoil = recoil.normalized() * length
 	_recoil_pitch = deg_to_rad(recoil.x)
 	_recoil_yaw_degrees = recoil.y
+
+
+func _ensure_spread_calculator() -> void:
+	if _spread_calculator == null:
+		_spread_calculator = SPREAD_SCRIPT.new()
 
 
 func _ensure_ammo_state() -> void:
