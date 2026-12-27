@@ -189,10 +189,50 @@ func _run_audit() -> void:
 		_fail("USP idle did not restore after weapon switching.")
 		return
 
-	print("CS16 first-person viewmodel audit passed: GoldSrc camera/FOV/bob placement, no guessed viewmodel rotation, default right-hand camera-space mirror, USP/Glock18 models and animation sequences.")
+	for equipment_name in ["hegrenade", "flashbang", "smokegrenade", "c4"]:
+		if not bool(viewmodel.call("set_equipment", equipment_name)):
+			_fail("Original %s first-person model did not load with its extracted GoldSrc textures." % equipment_name)
+			return
+		var equipment_model := viewmodel.get("model_instance") as Node3D
+		var surface_count := _count_mesh_surfaces(equipment_model)
+		var textured_count := _count_textured_surfaces(equipment_model)
+		if surface_count < 1 or textured_count != surface_count:
+			_fail("%s first-person model has %d textured surfaces out of %d." % [equipment_name, textured_count, surface_count])
+			return
+	if not bool(viewmodel.call("set_weapon", "usp")):
+		_fail("Could not restore the USP after equipment texture validation.")
+		return
+
+	print("CS16 first-person viewmodel audit passed: GoldSrc camera/FOV/bob placement, firearm animation sequences, and fully textured original grenade/C4 models.")
 	player.queue_free()
 	await process_frame
 	quit(0)
+
+
+func _count_mesh_surfaces(node: Node) -> int:
+	if node == null:
+		return 0
+	var count := 0
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		count += (node as MeshInstance3D).mesh.get_surface_count()
+	for child in node.get_children():
+		count += _count_mesh_surfaces(child)
+	return count
+
+
+func _count_textured_surfaces(node: Node) -> int:
+	if node == null:
+		return 0
+	var count := 0
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mesh_node := node as MeshInstance3D
+		for surface_index in range(mesh_node.mesh.get_surface_count()):
+			var material := mesh_node.get_active_material(surface_index)
+			if material is BaseMaterial3D and (material as BaseMaterial3D).albedo_texture != null:
+				count += 1
+	for child in node.get_children():
+		count += _count_textured_surfaces(child)
+	return count
 
 
 func _visual_layers_match(node: Node) -> bool:
