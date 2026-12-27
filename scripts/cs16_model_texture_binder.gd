@@ -26,6 +26,14 @@ static func apply_equipment(root: Node, equipment_name: String) -> int:
 	return _apply_role_data(root, equipment_name, "viewmodel", viewmodels.get(equipment_name, {}))
 
 
+static func apply_equipment_world(root: Node, equipment_name: String) -> int:
+	if root == null:
+		return 0
+	_load_equipment_manifest()
+	var models: Dictionary = _equipment_manifest.get("models", {})
+	return _apply_role_data(root, equipment_name, "worldmodel", models.get(equipment_name, {}))
+
+
 static func _apply_role_data(root: Node, model_name: String, role: String, role_data: Dictionary) -> int:
 	var mesh_texture_map: Dictionary = role_data.get("mesh_texture_map", {})
 	if mesh_texture_map.is_empty():
