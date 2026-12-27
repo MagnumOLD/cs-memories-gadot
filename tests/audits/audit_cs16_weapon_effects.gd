@@ -55,7 +55,7 @@ func _run() -> void:
 	if first_casing == null:
 		_fail("Fired weapon did not eject a shell casing.")
 		return
-	if first_casing.get_node_or_null("MeshInstance3D") == null:
+	if first_casing.get_node_or_null("ShellVisual") == null:
 		_fail("Ejected casing did not create its visual mesh.")
 		return
 	if world.get_node_or_null("CS16SurfaceImpact") == null:

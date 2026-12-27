@@ -148,6 +148,7 @@ func _create_procedural_shell_visual(casing: RigidBody3D, radius: float, height:
 	brass.roughness = 0.28
 	cylinder.material = brass
 	visual.mesh = cylinder
+	visual.name = "ShellVisual"
 	visual.rotation.z = PI * 0.5
 	casing.add_child(visual)
 
