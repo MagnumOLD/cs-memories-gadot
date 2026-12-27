@@ -114,8 +114,8 @@ func _build_settings_content() -> void:
 	main_menu._resolution_selector.item_selected.connect(_on_resolution_selected)
 	main_menu._resolution_selector.disabled = main_menu.fullscreen
 	resolution_row.add_child(main_menu._resolution_selector)
-	_add_slider_row("Яркость", brightness, 0.6, 1.6, 0.01, _on_brightness_changed)
-	_add_slider_row("Гамма", gamma, 0.5, 2.0, 0.01, _on_gamma_changed)
+	_add_slider_row("Яркость", main_menu.brightness, 0.6, 1.6, 0.01, _on_brightness_changed)
+	_add_slider_row("Гамма", main_menu.gamma, 0.5, 2.0, 0.01, _on_gamma_changed)
 	var vsync_toggle := CheckButton.new()
 	vsync_toggle.text = "Вертикальная синхронизация"
 	vsync_toggle.button_pressed = main_menu.vsync_enabled
@@ -455,14 +455,14 @@ func _on_fullscreen_toggled(enabled: bool) -> void:
 
 
 func _on_brightness_changed(value: float) -> void:
-	brightness = clampf(value, 0.6, 1.6)
-	main_menu.brightness_changed.emit(brightness)
+	main_menu.brightness = clampf(value, 0.6, 1.6)
+	main_menu.brightness_changed.emit(main_menu.brightness)
 	_save_settings()
 
 
 func _on_gamma_changed(value: float) -> void:
-	gamma = clampf(value, 0.5, 2.0)
-	main_menu.gamma_changed.emit(gamma)
+	main_menu.gamma = clampf(value, 0.5, 2.0)
+	main_menu.gamma_changed.emit(main_menu.gamma)
 	_save_settings()
 
 
@@ -596,8 +596,8 @@ func _load_settings() -> void:
 	main_menu.voice_volume = clampf(float(main_menu._config.get_value("audio", "main_menu.voice_volume", 1.0)), 0.0, 1.0)
 	main_menu.fullscreen = bool(main_menu._config.get_value("graphics", "main_menu.fullscreen", false))
 	main_menu.vsync_enabled = bool(main_menu._config.get_value("graphics", "vsync", true))
-	brightness = clampf(float(main_menu._config.get_value("graphics", "brightness", 1.15)), 0.6, 1.6)
-	gamma = clampf(float(main_menu._config.get_value("graphics", "gamma", 1.0)), 0.5, 2.0)
+	main_menu.brightness = clampf(float(main_menu._config.get_value("graphics", "brightness", 1.15)), 0.6, 1.6)
+	main_menu.gamma = clampf(float(main_menu._config.get_value("graphics", "gamma", 1.0)), 0.5, 2.0)
 	main_menu.show_fps = bool(main_menu._config.get_value("graphics", "main_menu.show_fps", true))
 	main_menu.aspect_ratio = String(main_menu._config.get_value("graphics", "main_menu.aspect_ratio", "16:9"))
 	if main_menu.aspect_ratio not in ["16:9", "4:3"]:
@@ -641,8 +641,8 @@ func _save_settings() -> void:
 	main_menu._config.set_value("audio", "main_menu.voice_volume", main_menu.voice_volume)
 	main_menu._config.set_value("graphics", "main_menu.fullscreen", main_menu.fullscreen)
 	main_menu._config.set_value("graphics", "vsync", main_menu.vsync_enabled)
-	main_menu._config.set_value("graphics", "brightness", brightness)
-	main_menu._config.set_value("graphics", "gamma", gamma)
+	main_menu._config.set_value("graphics", "brightness", main_menu.brightness)
+	main_menu._config.set_value("graphics", "gamma", main_menu.gamma)
 	main_menu._config.set_value("graphics", "main_menu.show_fps", main_menu.show_fps)
 	main_menu._config.set_value("graphics", "main_menu.resolution", main_menu.resolution)
 	main_menu._config.set_value("graphics", "main_menu.aspect_ratio", main_menu.aspect_ratio)
