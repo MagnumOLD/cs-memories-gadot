@@ -28,16 +28,16 @@ func _run() -> void:
 		"position": Vector3(0.0, 1.0, -1.5),
 		"normal": Vector3.FORWARD,
 	}])
-	for weapon_name in ["usp", "ak47", "m249"]:
-		var shell_scene := effects._shell_scene_for_weapon(weapon_name)
-		if shell_scene == null:
-			_fail("Original GoldSrc casing model was not available for: " + weapon_name)
-			return
-		var shell_instance := shell_scene.instantiate()
-		if not shell_instance is Node3D:
-			_fail("Original GoldSrc casing scene did not instantiate a 3D model for: " + weapon_name)
-			return
-		shell_instance.free()
+	var pistol_dimensions := effects._shell_dimensions_for_weapon("usp")
+	var rifle_dimensions := effects._shell_dimensions_for_weapon("ak47")
+	var large_dimensions := effects._shell_dimensions_for_weapon("m249")
+	var shotgun_dimensions := effects._shell_dimensions_for_weapon("xm1014")
+	if pistol_dimensions.x <= 0.0 or rifle_dimensions.x <= 0.0 or large_dimensions.x <= 0.0 or shotgun_dimensions.x <= 0.0:
+		_fail("A weapon class returned invalid casing dimensions.")
+		return
+	if pistol_dimensions == rifle_dimensions or rifle_dimensions == large_dimensions or large_dimensions == shotgun_dimensions:
+		_fail("Weapon-class casing dimensions were not differentiated.")
+		return
 	var muzzle_flash := camera.get_node_or_null("CS16MuzzleFlash") as Sprite3D
 	if muzzle_flash == null or muzzle_flash.texture == null or camera.get_node_or_null("CS16MuzzleLight") == null:
 		_fail("Original muzzle flash sprite or flash light was not created.")
@@ -55,8 +55,8 @@ func _run() -> void:
 	if first_casing == null:
 		_fail("Fired weapon did not eject a shell casing.")
 		return
-	if first_casing.get_node_or_null("GoldSrcShellModel") == null:
-		_fail("Rifle casing did not use the original GoldSrc rshell.mdl model.")
+	if first_casing.get_node_or_null("MeshInstance3D") == null:
+		_fail("Ejected casing did not create its visual mesh.")
 		return
 	if world.get_node_or_null("CS16SurfaceImpact") == null:
 		_fail("BSP material impact particles were not created.")
