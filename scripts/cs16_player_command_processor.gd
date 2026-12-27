@@ -20,9 +20,9 @@ func submit(command: CS16PlayerCommand) -> bool:
 				return false
 			var movement_player := context.player as PmoveCharacter3D
 			movement_player.move_input = command.move_input
-			movement_player.jump = (command.buttons & CS16PlayerCommand.Button.JUMP) != 0
-			movement_player.crouch = (command.buttons & CS16PlayerCommand.Button.CROUCH) != 0
-			movement_player.walk = (command.buttons & CS16PlayerCommand.Button.WALK) != 0
+			movement_player.jump = (command.buttons & CS16PlayerCommand.MovementButton.JUMP) != 0
+			movement_player.crouch = (command.buttons & CS16PlayerCommand.MovementButton.CROUCH) != 0
+			movement_player.walk = (command.buttons & CS16PlayerCommand.MovementButton.WALK) != 0
 			return true
 		CS16PlayerCommand.Action.USE:
 			if not _can_control_player():
