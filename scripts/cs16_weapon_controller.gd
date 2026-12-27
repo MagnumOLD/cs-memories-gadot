@@ -10,6 +10,7 @@ signal hit_registered(target: Node, hitgroup: int, health_damage: float, hit_pos
 
 const UNIT_SCALE := 0.025
 const ITEM_CATALOG := preload("res://scripts/cs16_item_catalog.gd")
+const AMMO_STATE_SCRIPT := preload("res://scripts/cs16_weapon_ammo.gd")
 const AUTO_ACCURACY_WEAPONS := ITEM_CATALOG.AUTO_ACCURACY_WEAPONS
 const SCOPED_WEAPONS := ITEM_CATALOG.SCOPED_WEAPONS
 const WEAPONS := ITEM_CATALOG.WEAPONS
@@ -52,6 +53,7 @@ var _scope_level := 0
 var _scope_resume_at := -1.0
 var _scope_resume_fov := 0.0
 var _default_camera_fov := 90.0
+var _ammo_state
 var _audio_controller: CS16WeaponAudio
 var _effects: CS16WeaponEffects
 var _scope_overlay: CS16ScopeOverlay
@@ -65,6 +67,7 @@ var _bullet_solver := CS16BulletPenetration.new()
 
 
 func _ready() -> void:
+	_ensure_ammo_state()
 	_player = get_parent() as CharacterBody3D
 	if _player == null:
 		push_error("CS16WeaponController must be a child of the player CharacterBody3D.")
@@ -462,9 +465,8 @@ func buy_ammo_for_slot(slot: String) -> int:
 	if weapon_name.is_empty():
 		return 0
 	var stats: Dictionary = WEAPONS[weapon_name]
-	var previous := int(reserve[weapon_name])
-	reserve[weapon_name] = int(stats.max_reserve)
-	var added := int(reserve[weapon_name]) - previous
+	_ensure_ammo_state()
+	var added := _ammo_state.fill_reserve(weapon_name, int(stats.max_reserve))
 	if added > 0 and current_weapon == weapon_name:
 		_emit_ammo()
 	return added
@@ -682,11 +684,13 @@ func try_pickup_nearby() -> bool:
 
 
 func get_magazine() -> int:
-	return int(magazine[current_weapon])
+	_ensure_ammo_state()
+	return _ammo_state.get_magazine(current_weapon)
 
 
 func get_reserve() -> int:
-	return int(reserve[current_weapon])
+	_ensure_ammo_state()
+	return _ammo_state.get_reserve(current_weapon)
 
 
 func get_recoil_pitch() -> float:
@@ -702,6 +706,7 @@ func get_weapon_stats(value: String) -> Dictionary:
 
 
 func _fire_one(now: float, is_burst_round: bool) -> void:
+	_ensure_ammo_state()
 	var data: Dictionary = WEAPONS[current_weapon]
 	if int(magazine[current_weapon]) <= 0:
 		return
@@ -793,7 +798,7 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 		target_damaged.emit(target, health_damage)
 		hit_registered.emit(target, hitgroup, health_damage, hit_position)
 
-	magazine[current_weapon] = maxi(0, int(magazine[current_weapon]) - 1)
+	_ammo_state.consume_round(current_weapon)
 	if current_weapon in AUTO_ACCURACY_WEAPONS and not (current_weapon == "famas" and is_burst_round):
 		_m_b_delay_fire = true
 		var shots := int(_rifle_shots_fired[current_weapon]) + 1
@@ -1065,6 +1070,7 @@ func _get_hitgroup(collider: Object) -> int:
 
 
 func _finish_reload() -> void:
+	_ensure_ammo_state()
 	var data: Dictionary = WEAPONS[current_weapon]
 	if current_weapon in ["m3", "xm1014"]:
 		if _shotgun_reload_stage == "start":
@@ -1075,9 +1081,8 @@ func _finish_reload() -> void:
 			action_lock_until = reload_finishes_at
 			return
 		if _shotgun_reload_stage == "insert":
-			magazine[current_weapon] = int(magazine[current_weapon]) + 1
-			reserve[current_weapon] = maxi(0, int(reserve[current_weapon]) - 1)
-			_emit_ammo()
+			if _ammo_state.insert_shell(current_weapon, int(data.magazine_size)):
+				_emit_ammo()
 			if int(magazine[current_weapon]) < int(data.magazine_size) and int(reserve[current_weapon]) > 0:
 				_viewmodel.play_reload("insert")
 				_audio_controller.play_sound("m3_insertshell.wav" if current_weapon == "m3" else "generic_shot_reload.wav")
@@ -1093,10 +1098,7 @@ func _finish_reload() -> void:
 			return
 		_shotgun_reload_stage = ""
 		return
-	var needed := int(data.magazine_size) - int(magazine[current_weapon])
-	var transferred := mini(needed, int(reserve[current_weapon]))
-	magazine[current_weapon] = int(magazine[current_weapon]) + transferred
-	reserve[current_weapon] = int(reserve[current_weapon]) - transferred
+	_ammo_state.transfer_to_magazine(current_weapon, int(data.magazine_size))
 	reload_finishes_at = -1.0
 	action_lock_until = 0.0
 	_emit_ammo()
@@ -1171,6 +1173,13 @@ func _decay_recoil(delta: float) -> void:
 	recoil = recoil.normalized() * length
 	_recoil_pitch = deg_to_rad(recoil.x)
 	_recoil_yaw_degrees = recoil.y
+
+
+func _ensure_ammo_state() -> void:
+	if _ammo_state != null:
+		return
+	_ammo_state = AMMO_STATE_SCRIPT.new()
+	_ammo_state.configure(magazine, reserve)
 
 
 func _now() -> float:

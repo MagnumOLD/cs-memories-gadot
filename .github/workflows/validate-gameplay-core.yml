@@ -101,6 +101,10 @@ jobs:
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_buy_system.gd 2>&1 | tee buy-system-audit.log
           grep -q 'CS16 buy-system audit passed' buy-system-audit.log
+      - name: Audit weapon ammunition state and reload transfers
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_ammo.gd 2>&1 | tee weapon-ammo-audit.log
+          grep -q 'CS16 weapon ammo audit passed' weapon-ammo-audit.log
 
       - name: Audit original HUD, radar, buy menu and CT/T item order
         run: |
