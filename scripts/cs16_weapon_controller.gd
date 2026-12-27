@@ -410,7 +410,6 @@ func switch_weapon(value: String) -> bool:
 	_m_b_delay_fire = false
 	burst_shots_remaining = 0
 	var old_weapon := current_weapon
-	last_weapon = old_weapon
 	if old_weapon in AUTO_ACCURACY_WEAPONS:
 		_rifle_shots_fired[old_weapon] = 0
 	_m_b_delay_fire = false
@@ -436,6 +435,7 @@ func switch_weapon(value: String) -> bool:
 		last_fire_time = float(_last_fire_times.get(old_weapon, -1.0))
 		_viewmodel.set_weapon(old_weapon)
 		return false
+	last_weapon = old_weapon
 	silenced = _viewmodel.silenced
 	_player.game_speed_scale = float(WEAPONS[current_weapon].get("max_speed", 240.0)) / 320.0
 	_viewmodel.play_draw()
