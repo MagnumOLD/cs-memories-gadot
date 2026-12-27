@@ -413,8 +413,18 @@ func _run_audit() -> void:
 		return
 	var radar_top_left := radar.call("_world_to_radar", Vector3(radar.map_bounds.position.x, 0.0, radar.map_bounds.position.z)) as Vector2
 	var radar_bottom_right := radar.call("_world_to_radar", Vector3(radar.map_bounds.position.x + radar.map_bounds.size.x, 0.0, radar.map_bounds.position.z + radar.map_bounds.size.z)) as Vector2
-	if radar_top_left.distance_to(Vector2.ZERO) > 0.01 or radar_bottom_right.distance_to(Vector2(CS16Radar.RADAR_PIXELS, CS16Radar.RADAR_PIXELS)) > 0.01:
-		_fail("Radar player/C4 marker coordinates do not match the top-down map orientation.")
+	var radar_center := radar.map_bounds.position + radar.map_bounds.size * 0.5
+	var projection_scale := float(CS16Radar.RADAR_PIXELS) / radar_camera.size
+	var expected_top_left := Vector2(
+		CS16Radar.RADAR_PIXELS * 0.5 + (radar.map_bounds.position.x - radar_center.x) * projection_scale,
+		CS16Radar.RADAR_PIXELS * 0.5 + (radar.map_bounds.position.z - radar_center.z) * projection_scale
+	)
+	var expected_bottom_right := Vector2(
+		CS16Radar.RADAR_PIXELS * 0.5 + (radar.map_bounds.position.x + radar.map_bounds.size.x - radar_center.x) * projection_scale,
+		CS16Radar.RADAR_PIXELS * 0.5 + (radar.map_bounds.position.z + radar.map_bounds.size.z - radar_center.z) * projection_scale
+	)
+	if radar_top_left.distance_to(expected_top_left) > 0.01 or radar_bottom_right.distance_to(expected_bottom_right) > 0.01 or radar_top_left.x >= radar_bottom_right.x or radar_top_left.y >= radar_bottom_right.y:
+		_fail("Radar player/C4 marker coordinates do not match the square top-down camera projection.")
 		return
 	var scoreboard := menu.get("scoreboard") as CS16Scoreboard
 	var tab_down := InputEventKey.new()
