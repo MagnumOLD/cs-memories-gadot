@@ -4,10 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/import-cs16-rifle-assets.yml"
       - "scripts/import_cs16_rifle_assets.py"
       - "scripts/export_cs16_rifle_scenes.gd"
-      - "scripts/cs16_viewmodel.gd"
       - "scripts/audit_cs16_viewmodel_import.gd"
   workflow_dispatch:
 
