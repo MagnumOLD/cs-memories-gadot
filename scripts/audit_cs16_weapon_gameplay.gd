@@ -209,12 +209,18 @@ func _run_audit() -> void:
 	if not controller.try_fire():
 		_fail("Glock-18 refused a valid burst trigger.")
 		return
+	if viewmodel.get_current_animation_name() != "shoot":
+		_fail("Glock-18 burst trigger did not start its original firing animation.")
+		return
 	controller.set("burst_next_shot_at", 0.0)
 	controller.call("_process", 0.0)
 	controller.set("burst_next_shot_at", 0.0)
 	controller.call("_process", 0.0)
 	if controller.get_magazine() != 17:
 		_fail("Glock-18 burst did not consume exactly three rounds.")
+		return
+	if viewmodel.get_current_animation_name() != "shoot":
+		_fail("Glock-18 burst follow-up rounds interrupted the original firing sequence.")
 		return
 
 	# GoldSrc knife primary attacks alternate the two mid-swing sequences;
