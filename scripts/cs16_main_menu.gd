@@ -10,6 +10,7 @@ signal crosshair_settings_changed(color: Color, size_scale: float, translucent: 
 signal change_team_requested
 signal display_settings_changed(aspect_ratio: String, resolution: Vector2i, fullscreen: bool)
 signal brightness_changed(brightness: float)
+signal gameplay_input_event(event: InputEvent)
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
 const MENU_BACKDROP_SHADER := preload("res://shaders/cs16_menu_backdrop.gdshader")
@@ -242,6 +243,12 @@ func _input(event: InputEvent) -> void:
 		elif game_started:
 			toggle_pause()
 			get_viewport().set_input_as_handled()
+		return
+	if game_started and not paused:
+		# The match is rendered in a SubViewport. Forward keyboard input from
+		# the root viewport so focused hidden/menu Controls cannot swallow slots.
+		gameplay_input_event.emit(event)
+		get_viewport().set_input_as_handled()
 
 
 func _build_ui() -> void:
