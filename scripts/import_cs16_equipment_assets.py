@@ -91,35 +91,35 @@ def _read_mdl_name(data: bytes, offset: int, length: int) -> str:
     return data[offset:offset + length].split(b"\0", 1)[0].decode("latin-1", errors="replace")
 
 
-def extract_embedded_textures(data: bytes, label: str, output_dir: Path) -> dict:
-    """Extract the original indexed textures and GoldSrc mesh-to-texture mapping."""
-    if len(data) < 244 or data[:4] != b"IDST":
+def extract_embedded_textures(model_data: bytes, texture_data: bytes, label: str, output_dir: Path) -> dict:
+    """Extract original indexed textures, including GoldSrc external T.mdl companions."""
+    if len(model_data) < 244 or model_data[:4] != b"IDST" or len(texture_data) < 244 or texture_data[:4] != b"IDST":
         raise ValueError(f"{label}: invalid GoldSrc MDL header")
-    texture_count, texture_table = struct.unpack_from("<ii", data, 176)
-    skin_ref_count, skin_family_count, skin_table = struct.unpack_from("<iii", data, 188)
-    bodypart_count, bodypart_table = struct.unpack_from("<ii", data, 200)
-    if not 1 <= texture_count <= 256 or texture_table < 244 or texture_table + texture_count * 80 > len(data):
+    texture_count, texture_table = struct.unpack_from("<ii", texture_data, 176)
+    skin_ref_count, skin_family_count, skin_table = struct.unpack_from("<iii", model_data, 188)
+    bodypart_count, bodypart_table = struct.unpack_from("<ii", model_data, 200)
+    if not 1 <= texture_count <= 256 or texture_table < 244 or texture_table + texture_count * 80 > len(texture_data):
         raise ValueError(f"{label}: invalid embedded texture table")
     if not 1 <= skin_ref_count <= 256 or not 1 <= skin_family_count <= 256 or skin_table < 244:
         raise ValueError(f"{label}: invalid skin reference table")
-    if skin_table + skin_ref_count * skin_family_count * 2 > len(data):
+    if skin_table + skin_ref_count * skin_family_count * 2 > len(model_data):
         raise ValueError(f"{label}: truncated skin reference table")
-    if not 1 <= bodypart_count <= 32 or bodypart_table < 244 or bodypart_table + bodypart_count * 76 > len(data):
+    if not 1 <= bodypart_count <= 32 or bodypart_table < 244 or bodypart_table + bodypart_count * 76 > len(model_data):
         raise ValueError(f"{label}: invalid bodypart table")
 
     texture_names: list[str] = []
     texture_files: list[dict] = []
     for texture_index in range(texture_count):
         record = texture_table + texture_index * 80
-        texture_name = _read_mdl_name(data, record, 64).strip()
-        flags, width, height, pixel_offset = struct.unpack_from("<iiii", data, record + 64)
+        texture_name = _read_mdl_name(texture_data, record, 64).strip()
+        flags, width, height, pixel_offset = struct.unpack_from("<iiii", texture_data, record + 64)
         if not texture_name or not 1 <= width <= 1024 or not 1 <= height <= 1024:
             raise ValueError(f"{label}: invalid texture record {texture_index}")
         pixel_count = width * height
-        if pixel_offset < 244 or pixel_offset + pixel_count + 768 > len(data):
+        if pixel_offset < 244 or pixel_offset + pixel_count + 768 > len(texture_data):
             raise ValueError(f"{label}: texture {texture_name} pixel/palette data is truncated")
-        pixels = data[pixel_offset:pixel_offset + pixel_count]
-        palette = data[pixel_offset + pixel_count:pixel_offset + pixel_count + 768]
+        pixels = texture_data[pixel_offset:pixel_offset + pixel_count]
+        palette = texture_data[pixel_offset + pixel_count:pixel_offset + pixel_count + 768]
         rgba = bytearray(pixel_count * 4)
         masked = bool(flags & 0x40)
         for pixel_index, palette_index in enumerate(pixels):
@@ -138,24 +138,24 @@ def extract_embedded_textures(data: bytes, label: str, output_dir: Path) -> dict
         texture_names.append(texture_name.lower())
         texture_files.append({"name": texture_name.lower(), "file": relative_file, "width": width, "height": height, "flags": flags})
 
-    skin_refs = list(struct.unpack_from(f"<{skin_ref_count * skin_family_count}h", data, skin_table))
+    skin_refs = list(struct.unpack_from(f"<{skin_ref_count * skin_family_count}h", model_data, skin_table))
     mesh_texture_map: dict[str, list[str]] = {}
     for bodypart_index in range(bodypart_count):
         record = bodypart_table + bodypart_index * 76
-        bodypart_name = _read_mdl_name(data, record, 64).strip().lower()
-        model_count, _base, model_offset = struct.unpack_from("<iii", data, record + 64)
+        bodypart_name = _read_mdl_name(model_data, record, 64).strip().lower()
+        model_count, _base, model_offset = struct.unpack_from("<iii", model_data, record + 64)
         if not bodypart_name or not 1 <= model_count <= 256 or model_offset < 244:
             raise ValueError(f"{label}: invalid bodypart record {bodypart_index}")
         model_record = model_offset
-        if model_record + 112 > len(data):
+        if model_record + 112 > len(model_data):
             raise ValueError(f"{label}: truncated model record for {bodypart_name}")
-        mesh_count, mesh_offset = struct.unpack_from("<ii", data, model_record + 72)
-        if not 1 <= mesh_count <= 2048 or mesh_offset < 244 or mesh_offset + mesh_count * 20 > len(data):
+        mesh_count, mesh_offset = struct.unpack_from("<ii", model_data, model_record + 72)
+        if not 1 <= mesh_count <= 2048 or mesh_offset < 244 or mesh_offset + mesh_count * 20 > len(model_data):
             raise ValueError(f"{label}: invalid mesh table for {bodypart_name}")
         mapped_names: list[str] = []
         for mesh_index in range(mesh_count):
             mesh_record = mesh_offset + mesh_index * 20
-            skin_ref = struct.unpack_from("<i", data, mesh_record + 8)[0]
+            skin_ref = struct.unpack_from("<i", model_data, mesh_record + 8)[0]
             if not 0 <= skin_ref < skin_ref_count:
                 raise ValueError(f"{label}: invalid skin reference in {bodypart_name}")
             resolved_texture = skin_refs[skin_ref]
@@ -205,7 +205,17 @@ def main() -> int:
         destination.write_bytes(data)
         info["source_path"] = source_path
         info["imported_path"] = destination.relative_to(root).as_posix()
-        info.update(extract_embedded_textures(data, source_path, root / "models" / "items" / item_name))
+        texture_source_path = source_path[:-4] + "T.mdl"
+        texture_data = source.read(texture_source_path) if texture_source_path in names else data
+        if texture_source_path in names:
+            texture_companion = destination.parent / (destination.stem + "T.mdl")
+            texture_companion.write_bytes(texture_data)
+            info["texture_source_path"] = texture_source_path
+            info["texture_companion_path"] = texture_companion.relative_to(root).as_posix()
+            info["texture_companion_sha256"] = hashlib.sha256(texture_data).hexdigest()
+        else:
+            info["texture_source_path"] = source_path
+        info.update(extract_embedded_textures(data, texture_data, source_path, root / "models" / "items" / item_name))
         report["viewmodels"][item_name] = info
 
     report_path = root / "data" / "cs16_equipment_source_audit.json"
