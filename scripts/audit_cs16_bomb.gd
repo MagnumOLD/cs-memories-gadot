@@ -238,9 +238,14 @@ func _run_audit() -> void:
 	if dropped_c4_items.is_empty():
 		_fail("Dropping selected C4 did not create a pickup in the world.")
 		return
+	var found_dropped_c4 := false
 	for dropped_item in dropped_c4_items:
-		if is_instance_valid(dropped_item) and dropped_item.has_method("get_item_name") and String(dropped_item.call("get_item_name")) == "c4":
+		if is_instance_valid(dropped_item) and String(dropped_item.get("item_type")) == "c4":
+			found_dropped_c4 = true
 			dropped_item.queue_free()
+	if not found_dropped_c4:
+		_fail("Dropped world item was not the original C4 backpack item.")
+		return
 	if not bomb.assign_bomb(player):
 		_fail("Could not restore the carried C4 after the drop audit.")
 		return
