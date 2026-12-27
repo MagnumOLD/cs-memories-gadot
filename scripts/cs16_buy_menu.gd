@@ -808,7 +808,7 @@ func _process(_delta: float) -> void:
 		hud_round_label.visible = false
 		hud_objective_label.visible = false
 	else:
-		hud_money_panel.visible = gameplay_overlay_enabled and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
+		hud_money_panel.visible = hud_draw_enabled and gameplay_overlay_enabled and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
 		var team_name := "CT" if match_state.team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "T"
 		var health := int(round(damageable.health)) if damageable != null else 0
 		var armor := int(round(damageable.armor)) if damageable != null else 0
