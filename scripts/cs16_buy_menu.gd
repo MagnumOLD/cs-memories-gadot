@@ -907,6 +907,7 @@ func set_crosshair_settings(color: Color, size_scale: float, translucent: bool, 
 	crosshair_size_scale = clampf(size_scale, 0.5, 8.0)
 	crosshair_translucent = translucent
 	crosshair_dynamic = dynamic
+	_crosshair_alpha = 255.0
 	if crosshair_material != null:
 		crosshair_material.blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
 	_update_crosshair()
