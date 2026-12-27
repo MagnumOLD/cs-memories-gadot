@@ -315,7 +315,10 @@ func _run_audit() -> void:
 	var forwarded_keys: Array[int] = []
 	menu.gameplay_input_event.connect(func(event: InputEvent) -> void:
 		if event is InputEventKey:
-			forwarded_keys.append(int((event as InputEventKey).physical_keycode))
+			var forwarded_key := int((event as InputEventKey).physical_keycode)
+			forwarded_keys.append(forwarded_key)
+			if forwarded_key == KEY_ESCAPE:
+				menu.toggle_pause()
 	)
 	var slot_key := InputEventKey.new()
 	slot_key.pressed = true
