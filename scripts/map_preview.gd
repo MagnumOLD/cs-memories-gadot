@@ -495,7 +495,8 @@ func _configure_sun_light() -> void:
 	sun.light_color = Color(1.0, 1.0, 128.0 / 255.0)
 	sun.light_energy = CS16_DYNAMIC_SUN_ENERGY
 	sun.shadow_enabled = true
-	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
+	# Keep the directional light on the map but let the native procedural sky stay clear and evenly blue.
+	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 
 	# GoldSrc de_dust2 light_environment: angle 43, pitch -60,
 	# _light 255 255 128 70. Convert the entity's yaw/pitch direction to Godot
