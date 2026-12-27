@@ -1,5 +1,5 @@
 extends SceneTree
-## Verifies the procedural Dust2 sky, moving cloud field and GoldSrc sun direction.
+## Verifies the built-in Godot procedural sky and the Dust2 color palette.
 
 const SKYBOX_SCRIPT := preload("res://scripts/cs16_skybox.gd")
 
@@ -9,27 +9,22 @@ func _initialize() -> void:
 func _run() -> void:
 	var sky := SKYBOX_SCRIPT.create_sky(1.0)
 	if sky == null:
-		_fail("The procedural Dust2 sky could not be created.")
+		_fail("The native Godot Dust2 sky could not be created.")
 		return
-	var material := sky.sky_material as ShaderMaterial
-	if material == null or material.shader == null:
-		_fail("The Dust2 sky must use its generated Godot sky shader.")
+	var material := sky.sky_material as ProceduralSkyMaterial
+	if material == null:
+		_fail("The Dust2 sky must use Godot's built-in ProceduralSkyMaterial, not a custom shader or Cubemap.")
 		return
-	var shader_code := material.shader.code
-	for required_token in ["cloud_noise", "cloud_coverage", "sun_direction", "horizon_glow"]:
-		if not shader_code.contains(required_token):
-			_fail("The generated sky is missing its %s component." % required_token)
-			return
-	if sky.process_mode != Sky.PROCESS_MODE_REALTIME:
-		_fail("The moving cloud field must update in realtime.")
+	if material.sky_top_color.b < material.sky_top_color.r or material.sky_top_color.b < material.sky_top_color.g * 0.9:
+		_fail("The upper sky must retain the clear blue CS 1.6 palette.")
 		return
-	if material.get_shader_parameter("sun_direction") != Vector3(0.365677, 0.866025, -0.340999):
-		_fail("The procedural sun direction no longer matches the original Dust2 sunlight.")
+	if material.sky_horizon_color.r < 0.5 or material.sky_horizon_color.b < 0.6:
+		_fail("The sky horizon must remain bright and naturally blue.")
 		return
-	if absf(float(material.get_shader_parameter("cloud_coverage")) - 0.50) > 0.001 or absf(float(material.get_shader_parameter("cloud_scale")) - 5.0) > 0.001:
-		_fail("The procedural cloud coverage and scale overrides do not match the tuned desert sky.")
+	if absf(material.sky_energy_multiplier - 1.0) > 0.001:
+		_fail("The procedural sky exposure multiplier must preserve the requested default.")
 		return
-	print("CS16 procedural sky audit passed: generated desert atmosphere, animated cloud noise and GoldSrc sun direction.")
+	print("CS16 sky audit passed: native Godot ProceduralSkyMaterial, clear blue Dust2 palette and no custom sky shader.")
 	quit(0)
 
 func _fail(message: String) -> void:
