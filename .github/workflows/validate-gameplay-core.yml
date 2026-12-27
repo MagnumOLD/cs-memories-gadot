@@ -109,6 +109,10 @@ jobs:
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_spread.gd 2>&1 | tee weapon-spread-audit.log
           grep -q 'CS16 weapon spread audit passed' weapon-spread-audit.log
+      - name: Audit CS16 weapon recoil calculations
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_weapon_recoil.gd 2>&1 | tee weapon-recoil-audit.log
+          grep -q 'CS16 weapon recoil audit passed' weapon-recoil-audit.log
 
       - name: Audit original HUD, radar, buy menu and CT/T item order
         run: |
