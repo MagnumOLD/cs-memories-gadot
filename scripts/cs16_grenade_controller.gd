@@ -15,6 +15,7 @@ var inventory := {"hegrenade": 0, "flashbang": 0, "smokegrenade": 0}
 var selected_grenade := ""
 var _player: CharacterBody3D
 var _camera: Camera3D
+var _world_root: Node3D
 
 
 func _ready() -> void:
@@ -25,6 +26,10 @@ func _ready() -> void:
 	_camera = _player.get_node_or_null("Camera3D") as Camera3D
 	if _camera == null:
 		push_error("CS16GrenadeController requires the player's Camera3D.")
+
+
+func configure_world(world_root: Node3D) -> void:
+	_world_root = world_root
 
 
 func can_add_grenade(grenade_type: String) -> bool:
@@ -54,7 +59,7 @@ func get_grenade_count(grenade_type: String) -> int:
 func drop_all() -> int:
 	if _player == null:
 		return 0
-	var world := _player.get_parent()
+	var world := _world_root
 	if world == null:
 		return 0
 	var forward := -_player.global_basis.z
@@ -124,7 +129,7 @@ func throw_selected() -> bool:
 	var projectile := RigidBody3D.new()
 	projectile.set_script(PROJECTILE_SCRIPT)
 	projectile.call("configure", selected_grenade, _player)
-	var world := _player.get_parent()
+	var world := _world_root
 	if world == null:
 		projectile.free()
 		return false

@@ -32,6 +32,7 @@ signal round_result(winner: int)
 var match_state: CS16MatchState
 var buy_system: CS16BuySystem
 var player: CharacterBody3D
+var world_root: Node3D
 var bomb_state := BombState.NONE
 var has_bomb := false
 var bomb_selected := false
@@ -48,10 +49,11 @@ var _planted_device: Node3D
 var _last_timer_second := -1
 
 
-func configure(state: CS16MatchState, purchases: CS16BuySystem, controlled_player: CharacterBody3D) -> void:
+func configure(state: CS16MatchState, purchases: CS16BuySystem, controlled_player: CharacterBody3D, world: Node3D) -> void:
 	match_state = state
 	buy_system = purchases
 	player = controlled_player
+	world_root = world
 
 
 func assign_bomb(carrier: CharacterBody3D) -> bool:
@@ -76,7 +78,7 @@ func clear_carried_bomb() -> void:
 func drop_carried_bomb() -> bool:
 	if not has_bomb or bomb_state not in [BombState.CARRIED, BombState.PLANTING] or player == null:
 		return false
-	var world := get_parent()
+	var world := world_root
 	if world == null:
 		return false
 	var dropped := WORLD_ITEM_SCENE.instantiate() as CS16WorldItem
@@ -270,7 +272,7 @@ func _complete_plant() -> void:
 
 
 func _spawn_planted_device() -> void:
-	var world := get_parent()
+	var world := world_root
 	if world == null:
 		return
 	_planted_device = Node3D.new()
@@ -343,7 +345,7 @@ func _apply_bomb_damage() -> void:
 
 
 func _spawn_bomb_blast() -> void:
-	var world := get_parent()
+	var world := world_root
 	if world == null:
 		return
 	var light := OmniLight3D.new()
@@ -372,7 +374,7 @@ func _get_bomb_beep_file(seconds_left: float) -> String:
 
 
 func _play_world_sound(file_name: String, volume_db: float = -3.0) -> void:
-	var world := get_parent()
+	var world := world_root
 	if world == null:
 		return
 	var stream := load("res://sound/weapons/" + file_name) as AudioStream

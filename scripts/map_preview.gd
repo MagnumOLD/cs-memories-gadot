@@ -279,7 +279,7 @@ func _create_match_and_buy_ui() -> void:
 	bomb_controller = BOMB_CONTROLLER_SCRIPT.new()
 	bomb_controller.name = "BombController"
 	add_child(bomb_controller)
-	bomb_controller.configure(match_state, buy_system, player)
+	bomb_controller.configure(match_state, buy_system, player, self)
 	if not bomb_controller.bomb_planted.is_connected(_on_bomb_planted):
 		bomb_controller.bomb_planted.connect(_on_bomb_planted)
 	if not bomb_controller.bomb_state_changed.is_connected(_on_bomb_state_changed):
@@ -463,6 +463,7 @@ func _create_player() -> void:
 	grenade_controller = GRENADE_CONTROLLER_SCRIPT.new()
 	grenade_controller.name = "GrenadeController"
 	player.add_child(grenade_controller)
+grenade_controller.configure_world(self)
 	var damageable := player.get_node_or_null("CS16Damageable") as CS16Damageable
 	if damageable != null and not damageable.died.is_connected(_on_player_died):
 		damageable.died.connect(_on_player_died)
