@@ -58,7 +58,7 @@ jobs:
       - name: Import project resources
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --import --quit
 
-      - name: Audit original Clouds over Gray Cubemap skybox
+      - name: Audit native Godot procedural Dust2 sky
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_skybox.gd
 
       - name: Audit original CS16 HUD sprite atlases and UI resources
@@ -391,7 +391,7 @@ jobs:
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust2.scn'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'maps/imported/de_dust2_original_import.scn'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'materials/roofs/roof_texture.png'
-          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'assets/sky/clouds_over_gray/cubemap_atlas.webp'
+          unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_skybox.gd'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'scripts/cs16_movement_config.gd'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'addons/pmove/pmove_character_3d.gd'
           unzip -Z1 cs-memories-godot-project.zip | grep -Fxq 'third_party/licenses/pmove-godot-MIT.txt'
