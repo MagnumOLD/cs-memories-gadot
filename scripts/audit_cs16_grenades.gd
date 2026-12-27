@@ -85,16 +85,16 @@ func _run_audit() -> void:
 	if not viewmodel.set_equipment(selected_before_throw):
 		_fail("Selected grenade did not load its original first-person model.")
 		return
-	var throw_release_count := 0
+	var throw_release_count := [0]
 	viewmodel.equipment_throw_released.connect(controller.throw_selected)
 	viewmodel.equipment_throw_released.connect(func() -> void:
-		throw_release_count += 1
+		throw_release_count[0] += 1
 	)
 	if not viewmodel.play_equipment_throw():
 		_fail("Original grenade pull-pin animation did not start.")
 		return
 	await create_timer(1.2).timeout
-	if throw_release_count != 1:
+	if throw_release_count[0] != 1:
 		_fail("Original grenade pull-pin animation did not release exactly one throw event.")
 		return
 	if controller.get_grenade_count(selected_before_throw) != count_before_throw - 1:
