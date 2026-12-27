@@ -36,7 +36,7 @@ func _initialize() -> void:
 	context.match_state.select_team(MATCH_STATE.Team.COUNTER_TERRORISTS)
 	processor.configure(context)
 	root.add_child(processor)
-	var movement_command := COMMAND.new(COMMAND.Action.MOVE, Vector2.ZERO, Vector2(0.5, -1.0), COMMAND.Button.JUMP | COMMAND.Button.WALK)
+	var movement_command := COMMAND.new(COMMAND.Action.MOVE, Vector2.ZERO, Vector2(0.5, -1.0), COMMAND.MovementButton.JUMP | COMMAND.MovementButton.WALK)
 	if not processor.submit(movement_command):
 		_fail("A valid movement command was rejected.")
 		return

@@ -16,7 +16,7 @@ enum Action {
 	LOOK,
 }
 
-enum Button {
+enum MovementButton {
 	JUMP = 1,
 	CROUCH = 2,
 	WALK = 4,

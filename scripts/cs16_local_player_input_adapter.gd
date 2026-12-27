@@ -26,9 +26,9 @@ func _physics_process(_delta: float) -> void:
 	)
 	var buttons := 0
 	if Input.is_action_pressed(&"cs_jump"):
-		buttons |= COMMAND.Button.JUMP
+		buttons |= COMMAND.MovementButton.JUMP
 	if Input.is_action_pressed(&"cs_crouch"):
-		buttons |= COMMAND.Button.CROUCH
+		buttons |= COMMAND.MovementButton.CROUCH
 	if Input.is_action_pressed(&"cs_walk"):
-		buttons |= COMMAND.Button.WALK
+		buttons |= COMMAND.MovementButton.WALK
 	command_processor.submit(COMMAND.new(COMMAND.Action.MOVE, Vector2.ZERO, movement, buttons))
