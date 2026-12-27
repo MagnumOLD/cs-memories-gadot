@@ -43,7 +43,7 @@ func try_secondary() -> bool:
 		weapon._camera.fov = float(fov_by_level[scope_level])
 		var weapon_data: Dictionary = weapon.WEAPONS[weapon.current_weapon]
 		var base_speed := float(weapon_data.get("max_speed", 320.0))
-		var scoped_speed := float(weapon_data.get("scope_speed", base_speed))
+		var scoped_speed := float(weapon_data.get("max_speed_scoped", base_speed))
 		weapon._player.game_speed_scale = (scoped_speed if scope_enabled else base_speed) / 320.0
 		update_scope_overlay()
 		weapon.action_lock_until = now + 0.3
