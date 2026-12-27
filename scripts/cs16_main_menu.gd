@@ -1158,9 +1158,8 @@ func _on_mouse_filter_toggled(enabled: bool) -> void:
 
 
 func _apply_display_settings() -> void:
-	if crosshair_size_index == 0:
-		crosshair_size_scale = _get_crosshair_size_scale(0)
-		crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent, crosshair_dynamic)
+	crosshair_size_scale = _get_crosshair_size_scale(crosshair_size_index)
+	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent, crosshair_dynamic)
 	if DisplayServer.get_name() != "headless":
 		# Keep the desktop's native fullscreen mode. The game SubViewport applies
 		# the selected 4:3/16:9 aspect inside it without stretching the rendered view.
