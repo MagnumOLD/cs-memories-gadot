@@ -5,6 +5,7 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const GRENADE_PROJECTILE := preload("res://scripts/cs16_grenade_projectile.gd")
 const MATCH_STATE := preload("res://scripts/cs16_match_state.gd")
 const BUY_SYSTEM := preload("res://scripts/cs16_buy_system.gd")
+const INVENTORY_SELECTION := preload("res://scripts/cs16_weapon_selection_controller.gd")
 
 
 func _initialize() -> void:
@@ -77,6 +78,30 @@ func _run_audit() -> void:
 	controller.clear_selection()
 	if controller.has_selected_grenade():
 		_fail("Clearing the grenade selection left a grenade equipped.")
+		return
+	var inventory_selection := INVENTORY_SELECTION.new() as CS16WeaponSelectionController
+	player.add_child(inventory_selection)
+	inventory_selection.configure(weapon_controller, controller, null, state, null, null, player, player.get_node("Camera3D") as Camera3D)
+	if not inventory_selection.select_inventory_item(weapon_controller.current_weapon):
+		_fail("Could not establish the starting firearm for the last-item toggle audit.")
+		return
+	if not inventory_selection.select_inventory_item("grenade:hegrenade"):
+		_fail("Could not select the HE grenade through the unified inventory controller.")
+		return
+	var q_event := InputEventKey.new()
+	q_event.pressed = true
+	q_event.physical_keycode = KEY_Q
+	if not inventory_selection.handle_weapon_selection_key(q_event):
+		_fail("Q did not trigger the original last-inventory-item action.")
+		return
+	if controller.has_selected_grenade() or weapon_controller.current_weapon != "usp":
+		_fail("Q did not return from the selected grenade to the previous firearm.")
+		return
+	if not inventory_selection.handle_weapon_selection_key(q_event):
+		_fail("Second Q press was not handled.")
+		return
+	if not controller.has_selected_grenade() or controller.selected_grenade != "hegrenade":
+		_fail("Repeated Q presses did not toggle between the last firearm and grenade.")
 		return
 	if not controller.cycle_grenade() or not controller.has_selected_grenade():
 		_fail("Grenade cycling did not select an owned grenade.")

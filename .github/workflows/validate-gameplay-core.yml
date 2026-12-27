@@ -97,6 +97,21 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_grenades.gd 2>&1 | tee grenade-audit.log
           grep -q 'CS16 grenade audit passed' grenade-audit.log
 
+      - name: Audit world weapon models, drop physics and pickup inventory
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_weapon_pickup.gd 2>&1 | tee weapon-pickup-audit.log
+          grep -q 'CS16 world weapon pickup/drop audit passed' weapon-pickup-audit.log
+
+      - name: Audit radar map and player marker projection alignment
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_radar_projection.gd 2>&1 | tee radar-projection-audit.log
+          grep -q 'CS16 radar projection audit passed' radar-projection-audit.log
+
+      - name: Audit original player death animation playback
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_death_animation.gd 2>&1 | tee death-animation-audit.log
+          grep -q 'CS16 death animation audit passed' death-animation-audit.log
+
       - name: Audit last-round and empty-magazine weapon behavior
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_empty_magazine.gd 2>&1 | tee empty-magazine-audit.log

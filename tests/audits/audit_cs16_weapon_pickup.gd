@@ -12,6 +12,8 @@ func _initialize() -> void:
 
 func _run_audit() -> void:
 	await process_frame
+	var first_collision_size := Vector3.ZERO
+	var has_distinct_collision_sizes := false
 	for index in range(WEAPON_NAMES.size()):
 		var world_weapon := WORLD_WEAPON_SCENE.instantiate() as CS16WorldWeapon
 		if world_weapon == null:
@@ -27,8 +29,21 @@ func _run_audit() -> void:
 		if world_weapon.get_node_or_null("PickupArea") == null:
 			_fail("Pickup area is missing for: " + WEAPON_NAMES[index])
 			return
+		var collision := world_weapon.get_node_or_null("WorldCollision") as CollisionShape3D
+		var collision_box := collision.shape as BoxShape3D if collision != null else null
+		if collision_box == null or collision_box.size.x <= 0.0 or collision_box.size.y <= 0.0 or collision_box.size.z <= 0.0:
+			_fail("World collision was not fitted to the model: " + WEAPON_NAMES[index])
+			return
+		if index == 0:
+			first_collision_size = collision_box.size
+		elif collision_box.size.distance_to(first_collision_size) > 0.02:
+			has_distinct_collision_sizes = true
 		world_weapon.queue_free()
 		await process_frame
+
+	if not has_distinct_collision_sizes:
+		_fail("World weapon collision still uses one generic size for every model.")
+		return
 
 	var floor_body := StaticBody3D.new()
 	floor_body.name = "PickupAuditFloor"
@@ -108,8 +123,12 @@ func _run_audit() -> void:
 	if dropped == null or dropped.weapon_name != "usp" or dropped.magazine_ammo != 7 or dropped.reserve_ammo != 13:
 		_fail("Dropped USP did not preserve its exact magazine and reserve ammo.")
 		return
+	if dropped.linear_velocity.length() < 4.0:
+		_fail("Dropped weapon did not inherit a GoldSrc-style toss velocity.")
+		return
+	dropped.global_position = player.global_position
+	dropped.linear_velocity = Vector3.ZERO
 	await physics_frame
-	await create_timer(0.5).timeout
 	if not controller.try_pickup_nearby():
 		_fail("Player could not pick up the dropped USP.")
 		return
@@ -185,7 +204,22 @@ func _run_audit() -> void:
 		_fail("Rejected second-primary pickup incorrectly removed the dropped AK-47.")
 		return
 
-	print("CS16 world weapon pickup/drop audit passed: all 12 original world models instantiate; pistol/primary slot limits, rejected pickup persistence, explicit replacement and exact ammo round-trips are valid.")
+	# The only remaining firearm must still be droppable; the player falls back to the knife.
+	_clear_action_lock(controller)
+	if not controller.drop_current_weapon() or controller.current_weapon != "usp" or controller.owned_weapons.has("m4a1"):
+		_fail("Dropping the only primary did not fall back to the owned USP.")
+		return
+	_clear_action_lock(controller)
+	if not controller.drop_current_weapon() or controller.current_weapon != "knife" or not controller.owned_weapons.is_empty():
+		_fail("Dropping the only remaining pistol did not fall back to the non-droppable knife.")
+		return
+	var world_count_before_knife_drop := get_nodes_in_group("cs16_world_weapons").size()
+	_clear_action_lock(controller)
+	if controller.drop_current_weapon() or get_nodes_in_group("cs16_world_weapons").size() != world_count_before_knife_drop:
+		_fail("The knife was incorrectly dropped as a world weapon.")
+		return
+
+	print("CS16 world weapon pickup/drop audit passed: original world models, per-model collision, GoldSrc toss, firearm-only drops, fallback to knife, slot limits and exact ammo round-trips are valid.")
 	player.queue_free()
 	await process_frame
 	quit(0)
