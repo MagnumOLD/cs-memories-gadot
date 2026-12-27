@@ -51,6 +51,9 @@ var _filtered_mouse_motion := Vector2.ZERO
 var weapon_selection_slot := 0
 var weapon_selection_candidates: Array[String] = []
 var weapon_selection_index := 0
+var _gamma_layer: CanvasLayer
+var _gamma_rect: ColorRect
+var _gamma_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -90,6 +93,7 @@ func _ready() -> void:
 	_create_preview_camera()
 	_setup_buy_zones(map_instance)
 	_create_match_and_buy_ui()
+	_create_gamma_overlay()
 	_setup_bomb_zones(map_instance)
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -111,6 +115,9 @@ func configure_menu(menu: CS16MainMenu) -> void:
 		_on_pause_state_changed(main_menu.is_game_paused())
 		if not main_menu.brightness_changed.is_connected(_on_brightness_changed):
 			main_menu.brightness_changed.connect(_on_brightness_changed)
+		if not main_menu.gamma_changed.is_connected(_on_gamma_changed):
+			main_menu.gamma_changed.connect(_on_gamma_changed)
+		_on_gamma_changed(main_menu.gamma)
 		if not main_menu.gameplay_input_event.is_connected(_on_main_menu_gameplay_input_event):
 			main_menu.gameplay_input_event.connect(_on_main_menu_gameplay_input_event)
 		_on_brightness_changed(main_menu.brightness)
@@ -157,6 +164,44 @@ func _on_brightness_changed(value: float) -> void:
 	_world_environment.environment.adjustment_brightness = clampf(value, 0.6, 1.6)
 	# Slightly compress highlights while lifting dark areas, closer to the gamma slider in CS 1.6.
 	_world_environment.environment.adjustment_contrast = 0.90
+
+
+func _create_gamma_overlay() -> void:
+	_gamma_layer = CanvasLayer.new()
+	_gamma_layer.name = "CS16GammaLayer"
+	_gamma_layer.layer = 0
+	_gamma_layer.follow_viewport_enabled = true
+	add_child(_gamma_layer)
+	_gamma_rect = ColorRect.new()
+	_gamma_rect.name = "CS16GammaCorrection"
+	_gamma_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_gamma_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gamma_rect.color = Color.WHITE
+	var gamma_shader := Shader.new()
+	gamma_shader.code = """
+shader_type canvas_item;
+uniform sampler2D screen_texture : hint_screen_texture, filter_linear;
+uniform float gamma_value : hint_range(0.5, 2.0) = 1.0;
+void fragment() {
+	vec4 source_color = texture(screen_texture, SCREEN_UV);
+	vec3 corrected = pow(max(source_color.rgb, vec3(0.0)), vec3(1.0 / max(gamma_value, 0.01)));
+	COLOR = vec4(corrected, source_color.a);
+}
+"""
+	_gamma_material = ShaderMaterial.new()
+	_gamma_material.shader = gamma_shader
+	_gamma_material.set_shader_parameter("gamma_value", 1.0)
+	_gamma_rect.material = _gamma_material
+	_gamma_rect.visible = false
+	_gamma_layer.add_child(_gamma_rect)
+
+
+func _on_gamma_changed(value: float) -> void:
+	var applied_gamma := clampf(value, 0.5, 2.0)
+	if _gamma_material != null:
+		_gamma_material.set_shader_parameter("gamma_value", applied_gamma)
+	if _gamma_rect != null:
+		_gamma_rect.visible = not is_equal_approx(applied_gamma, 1.0)
 
 
 func _on_fps_visibility_changed(enabled: bool) -> void:
