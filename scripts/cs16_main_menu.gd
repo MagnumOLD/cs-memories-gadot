@@ -24,7 +24,7 @@ const CROSSHAIR_COLOR_VALUES := [
 	Color(50.0 / 255.0, 250.0 / 255.0, 250.0 / 255.0),
 ]
 const CROSSHAIR_SIZE_NAMES := ["Auto", "Small", "Medium", "Large"]
-const CROSSHAIR_SIZE_VALUES := [1.0, 0.75, 1.0, 1.25]
+const CROSSHAIR_SIZE_BASES := [0, 1024, 800, 640]
 
 const DEFAULT_KEYS := {
 	"cs_move_forward": KEY_W,
@@ -975,14 +975,16 @@ func _on_crosshair_color_selected(index: int) -> void:
 
 
 func _get_crosshair_size_scale(index: int) -> float:
+	var screen_width := get_viewport().get_visible_rect().size.x
+	var scale_base := int(CROSSHAIR_SIZE_BASES[index])
 	if index == 0:
-		var viewport_height := get_viewport().get_visible_rect().size.y
-		return clampf(viewport_height / 720.0, 0.75, 1.5)
-	return CROSSHAIR_SIZE_VALUES[index]
+		# GoldSrc's Auto mode chooses a different scale base at 800/1024px.
+		scale_base = 640 if screen_width >= 1024.0 else (800 if screen_width >= 800.0 else 1024)
+	return screen_width / float(scale_base)
 
 
 func _on_crosshair_size_selected(index: int) -> void:
-	if index < 0 or index >= CROSSHAIR_SIZE_VALUES.size():
+	if index < 0 or index >= CROSSHAIR_SIZE_BASES.size():
 		return
 	crosshair_size_index = index
 	crosshair_size_scale = _get_crosshair_size_scale(index)
@@ -1198,7 +1200,7 @@ func _load_settings() -> void:
 	if _config.has_section_key("multiplayer", "crosshair_size_index"):
 		var saved_size_index := int(_config.get_value("multiplayer", "crosshair_size_index", 0))
 		var size_version := int(_config.get_value("multiplayer", "crosshair_size_mode_version", 0))
-		crosshair_size_index = clampi(saved_size_index + 1, 1, 3) if size_version < 1 else clampi(saved_size_index, 0, CROSSHAIR_SIZE_VALUES.size() - 1)
+		crosshair_size_index = clampi(saved_size_index + 1, 1, 3) if size_version < 1 else clampi(saved_size_index, 0, CROSSHAIR_SIZE_BASES.size() - 1)
 	else:
 		crosshair_size_index = 0
 	crosshair_translucent = bool(_config.get_value("multiplayer", "crosshair_translucent", true))
