@@ -92,6 +92,12 @@ var crosshair_segments: Array[ColorRect] = []
 var crosshair_color := Color(0.0, 1.0, 0.0)
 var crosshair_size_scale := 1.0
 var crosshair_translucent := true
+var crosshair_dynamic := true
+var hud_draw_enabled := true
+var weapon_selection_panel: PanelContainer
+var weapon_selection_label: Label
+var weapon_selection_slot := 0
+var weapon_selection_items: Array[String] = []
 var fps_visible := true
 var gameplay_overlay_enabled := true
 var _refresh_elapsed := 0.0
@@ -256,6 +262,25 @@ func _build_ui() -> void:
 		segment.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		crosshair_root.add_child(segment)
 		crosshair_segments.append(segment)
+
+	weapon_selection_panel = PanelContainer.new()
+	weapon_selection_panel.name = "WeaponSelectionPanel"
+	weapon_selection_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	weapon_selection_panel.offset_left = -252.0
+	weapon_selection_panel.offset_top = 126.0
+	weapon_selection_panel.offset_right = -16.0
+	weapon_selection_panel.offset_bottom = 350.0
+	weapon_selection_panel.custom_minimum_size = Vector2(236.0, 0.0)
+	weapon_selection_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	weapon_selection_panel.add_theme_stylebox_override("panel", _make_hud_panel("WeaponSelectionStyle").get_theme_stylebox("panel").duplicate())
+	full_rect.add_child(weapon_selection_panel)
+	weapon_selection_label = Label.new()
+	weapon_selection_label.name = "WeaponSelectionItems"
+	weapon_selection_label.add_theme_font_size_override("font_size", 15)
+	weapon_selection_label.add_theme_color_override("font_color", Color(0.95, 0.88, 0.68))
+	weapon_selection_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	weapon_selection_panel.add_child(weapon_selection_label)
+	weapon_selection_panel.visible = false
 
 	var fps_timer := Timer.new()
 	fps_timer.name = "FPSUpdateTimer"
@@ -727,18 +752,19 @@ func set_gameplay_overlay_visible(enabled: bool) -> void:
 	if not enabled and scoreboard != null:
 		scoreboard.set_held(false)
 	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
+	var draw_hud := enabled and hud_draw_enabled
 	if radar != null:
-		radar.visible = enabled and playable_team and (scoreboard == null or not scoreboard.visible)
+		radar.visible = draw_hud and playable_team and (scoreboard == null or not scoreboard.visible)
 	if hud_left_panel != null:
-		hud_left_panel.visible = enabled and playable_team
+		hud_left_panel.visible = draw_hud and playable_team
 	if hud_money_panel != null:
-		hud_money_panel.visible = enabled and playable_team
+		hud_money_panel.visible = draw_hud and playable_team
 	if hud_right_panel != null:
-		hud_right_panel.visible = enabled and playable_team
+		hud_right_panel.visible = draw_hud and playable_team
 	if hud_top_panel != null:
-		hud_top_panel.visible = enabled and match_state != null and match_state.round_active
+		hud_top_panel.visible = draw_hud and match_state != null and match_state.round_active
 	if hud_round_label != null:
-		hud_round_label.visible = enabled and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR
+		hud_round_label.visible = draw_hud and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR
 	if hud_objective_label != null:
 		hud_objective_label.visible = false
 	_update_crosshair()
@@ -832,10 +858,11 @@ func _process(_delta: float) -> void:
 	_update_crosshair()
 
 
-func set_crosshair_settings(color: Color, size_scale: float, translucent: bool) -> void:
+func set_crosshair_settings(color: Color, size_scale: float, translucent: bool, dynamic: bool) -> void:
 	crosshair_color = color
 	crosshair_size_scale = clampf(size_scale, 0.75, 1.25)
 	crosshair_translucent = translucent
+	crosshair_dynamic = dynamic
 	var display_color := crosshair_color
 	display_color.a = 0.55 if crosshair_translucent else 1.0
 	for segment in crosshair_segments:
@@ -843,27 +870,59 @@ func set_crosshair_settings(color: Color, size_scale: float, translucent: bool) 
 	_update_crosshair()
 
 
+func show_weapon_selection(slot: int, items: Array[String], selected_index: int) -> void:
+	weapon_selection_slot = slot
+	weapon_selection_items = items.duplicate()
+	if weapon_selection_panel == null or weapon_selection_label == null:
+		return
+	var slot_names := {1: "PRIMARY WEAPON", 2: "PISTOL", 3: "KNIFE", 4: "GRENADES", 5: "C4"}
+	var lines := [String(slot_names.get(slot, "WEAPON SELECTION"))]
+	for index in range(weapon_selection_items.size()):
+		var item_name := weapon_selection_items[index].replace("_", " ").to_upper()
+		lines.append(("> " if index == selected_index else "  ") + item_name)
+	weapon_selection_label.text = "\n".join(lines)
+	weapon_selection_panel.visible = true
+
+
+func hide_weapon_selection() -> void:
+	weapon_selection_slot = 0
+	weapon_selection_items.clear()
+	if weapon_selection_panel != null:
+		weapon_selection_panel.visible = false
+
+
+func set_radar_solid(enabled: bool) -> void:
+	if radar != null:
+		radar.set_solid_background(enabled)
+
+
+func set_hud_enabled(enabled: bool) -> void:
+	hud_draw_enabled = enabled
+	set_gameplay_overlay_visible(gameplay_overlay_enabled)
+
+
 func _update_crosshair() -> void:
 	if crosshair_root == null or crosshair_segments.size() != 4:
 		return
 	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
-	crosshair_root.visible = playable_team and gameplay_overlay_enabled and not visible_menu and not team_panel.visible and not model_panel.visible and (scoreboard == null or not scoreboard.visible) and (weapon_controller == null or not weapon_controller.is_scope_enabled())
+	crosshair_root.visible = hud_draw_enabled and playable_team and gameplay_overlay_enabled and not visible_menu and not team_panel.visible and not model_panel.visible and (scoreboard == null or not scoreboard.visible) and (weapon_controller == null or not weapon_controller.is_scope_enabled())
 	if not crosshair_root.visible:
 		return
 	var gap := 4.0
-	if weapon_controller != null:
-		gap += (1.0 - clampf(float(weapon_controller.accuracy), 0.0, 1.0)) * 12.0
-	if player != null:
-		var speed := Vector2(player.velocity.x, player.velocity.z).length()
-		gap += speed * 1.5
-		var movement_state: Variant = player.get("state")
-		if movement_state != null and bool(movement_state.is_crouched):
-			gap = maxf(2.5, gap - 2.0)
+	if crosshair_dynamic:
+		if weapon_controller != null:
+			gap += (1.0 - clampf(float(weapon_controller.accuracy), 0.0, 1.0)) * 12.0
+		if player != null:
+			var speed := Vector2(player.velocity.x, player.velocity.z).length()
+			gap += speed * 1.5
+			var movement_state: Variant = player.get("state")
+			if movement_state != null and bool(movement_state.is_crouched):
+				gap = maxf(2.5, gap - 2.0)
 	var scale := crosshair_size_scale
 	gap = clampf(gap * scale, 2.25, 30.0)
 	var center := Vector2(16.0, 16.0)
 	var length := 5.0 * scale
-	var thickness := 2.0 * scale
+	var thickness := 1.0 * scale
 	crosshair_segments[0].position = Vector2(center.x - thickness * 0.5, center.y - gap - length)
 	crosshair_segments[0].size = Vector2(thickness, length)
 	crosshair_segments[1].position = Vector2(center.x - thickness * 0.5, center.y + gap)
