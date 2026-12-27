@@ -869,7 +869,7 @@ func _process(_delta: float) -> void:
 
 func set_crosshair_settings(color: Color, size_scale: float, translucent: bool, dynamic: bool) -> void:
 	crosshair_color = color
-	crosshair_size_scale = clampf(size_scale, 0.75, 1.25)
+	crosshair_size_scale = clampf(size_scale, 0.75, 1.5)
 	crosshair_translucent = translucent
 	crosshair_dynamic = dynamic
 	var display_color := crosshair_color
@@ -924,10 +924,10 @@ func _update_crosshair() -> void:
 	var gap := 4.0
 	if crosshair_dynamic:
 		if weapon_controller != null:
-			gap += (1.0 - clampf(float(weapon_controller.accuracy), 0.0, 1.0)) * 12.0
+			gap += (1.0 - clampf(float(weapon_controller.accuracy), 0.0, 1.0)) * 4.0
 		if player != null:
 			var speed := Vector2(player.velocity.x, player.velocity.z).length()
-			gap += speed * 1.5
+			gap += speed * 0.8
 			var movement_state: Variant = player.get("state")
 			if movement_state != null and bool(movement_state.is_crouched):
 				gap = maxf(2.5, gap - 2.0)
