@@ -73,7 +73,6 @@ func _spawn_muzzle_flash(camera: Camera3D, weapon_name: String, viewmodel: CS16V
 	light.light_energy = 1.5
 	light.omni_range = 3.0
 	light.shadow_enabled = false
-	camera.add_child(light)
 	var tween := create_tween()
 	tween.tween_property(flash, "scale", Vector3(1.65, 1.65, 1.0), 0.045)
 	tween.parallel().tween_property(flash, "modulate:a", 0.0, 0.045)
