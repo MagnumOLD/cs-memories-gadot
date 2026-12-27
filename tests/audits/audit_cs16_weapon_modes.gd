@@ -271,6 +271,8 @@ func _audit_process_step_independence(
 	# Simulate real controller process callbacks at 60, 165 and 1000 Hz.
 	# The viewmodel animation player remains frozen, proving that timers and
 	# burst counts do not wait for animation completion.
+	var original_animation_speed := viewmodel.animation_player.speed_scale
+	viewmodel.animation_player.speed_scale = 0.0
 	for weapon_name in ["glock18", "famas"]:
 		for simulated_fps in [60, 165, 1000]:
 			if not _equip(controller, weapon_name):
@@ -344,6 +346,7 @@ func _audit_process_step_independence(
 				_fail(weapon_name + " did not restore its previous scope level at simulated " + str(simulated_fps) + " Hz.")
 				return false
 			print("CS16 scope process-step audit: weapon=", weapon_name, " simulated_fps=", simulated_fps, " frames=", processed_frames)
+	viewmodel.animation_player.speed_scale = original_animation_speed
 	return true
 
 
