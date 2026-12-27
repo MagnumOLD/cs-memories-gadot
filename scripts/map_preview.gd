@@ -866,6 +866,8 @@ func _cycle_weapon_selection(direction: int) -> bool:
 func _handle_weapon_selection_key(event: InputEventKey) -> bool:
 	if match_state == null or match_state.team not in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] or not _is_player_alive():
 		return false
+	if buy_menu != null and (buy_menu.visible_menu or buy_menu.team_panel.visible or buy_menu.model_panel.visible):
+		return false
 	var key_code := _event_keycode(event)
 	var slot := 0
 	if _is_action_pressed(event, "cs_slot1", KEY_1):
