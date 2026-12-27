@@ -36,7 +36,9 @@ func _input(event: InputEvent) -> void:
 			game_session.call("_on_main_menu_gameplay_input_event", event)
 		if not overlay_open and not menu.is_game_paused():
 			menu.toggle_pause()
-	get_viewport().set_input_as_handled()
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
 
 
 func _ready() -> void:
