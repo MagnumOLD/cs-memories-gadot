@@ -108,7 +108,7 @@ func _run_audit() -> void:
 	if purchases.get_price("secondary_ammo", controller, damageable) != 20 or not purchases.purchase("secondary_ammo", state.team, state, controller, damageable) or controller.reserve["usp"] != 100:
 		_fail("Secondary ammunition purchase failed, did not refill the owned pistol or used an incorrect price.")
 		return
-	purchases.set_buy_zone(MATCH_STATE.Team.TERRORISTS, true)
+	purchases.set_buy_zone(MATCH_STATE.Team.COUNTER_TERRORISTS, true)
 	if not purchases.purchase("nightvision", state.team, state, controller, damageable):
 		_fail("CT could not buy Night Vision in the buy zone.")
 		return
@@ -122,6 +122,7 @@ func _run_audit() -> void:
 	if purchases.nightvision_owned or purchases.nightvision_active:
 		_fail("Night Vision did not reset at the start of a new round.")
 		return
+	purchases.set_buy_zone(MATCH_STATE.Team.TERRORISTS, true)
 	if purchases.purchase("m4a1", state.team, state, controller, damageable):
 		_fail("Purchase was allowed from the opposing team's buy zone.")
 		return
