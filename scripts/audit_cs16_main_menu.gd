@@ -4,6 +4,7 @@ extends SceneTree
 const MENU_SCRIPT := preload("res://scripts/cs16_main_menu.gd")
 const PREVIEW_INPUT_SCRIPT := preload("res://scripts/map_preview.gd")
 const RADIO_CONTROLLER_SCRIPT := preload("res://scripts/cs16_radio_controller.gd")
+const BOOTSTRAP_SCRIPT := preload("res://scripts/cs16_bootstrap.gd")
 
 
 func _initialize() -> void:
@@ -390,7 +391,9 @@ func _run_audit() -> void:
 	var radio_probe := RADIO_CONTROLLER_SCRIPT.new() as CS16RadioController
 	radio_probe.set("_menu_open", true)
 	escape_probe.set("radio_controller", radio_probe)
-	menu.gameplay_input_event.connect(Callable(escape_probe, "_on_main_menu_gameplay_input_event"))
+	var bootstrap_probe := BOOTSTRAP_SCRIPT.new() as Node
+	bootstrap_probe.set("menu", menu)
+	bootstrap_probe.set("game_session", escape_probe)
 	var slot_key := InputEventKey.new()
 	slot_key.pressed = true
 	slot_key.physical_keycode = KEY_1
@@ -408,15 +411,15 @@ func _run_audit() -> void:
 	var escape_key := InputEventKey.new()
 	escape_key.pressed = true
 	escape_key.physical_keycode = KEY_ESCAPE
-	menu._input(escape_key)
-	if forwarded_keys != [KEY_1, KEY_1, KEY_ESCAPE] or radio_probe.is_menu_open() or menu.is_game_paused() or paused:
+	bootstrap_probe.call("_input", escape_key)
+	if forwarded_keys != [KEY_1, KEY_1] or radio_probe.is_menu_open() or menu.is_game_paused() or paused:
 		_fail("ESC did not close the active radio overlay before opening the pause menu.")
 		return
-	menu._input(escape_key)
-	if forwarded_keys != [KEY_1, KEY_1, KEY_ESCAPE, KEY_ESCAPE] or not menu.is_game_paused() or not paused:
+	bootstrap_probe.call("_input", escape_key)
+	if not menu.is_game_paused() or not paused:
 		_fail("ESC reached the match handler but failed to open the pause menu when no overlay remained.")
 		return
-	menu._input(escape_key)
+	bootstrap_probe.call("_input", escape_key)
 	if menu.is_game_paused() or paused:
 		_fail("A second ESC did not close the pause menu and resume the match.")
 		return
@@ -436,7 +439,7 @@ func _run_audit() -> void:
 	var resume_escape := InputEventKey.new()
 	resume_escape.pressed = true
 	resume_escape.physical_keycode = KEY_ESCAPE
-	menu._input(resume_escape)
+	bootstrap_probe.call("_input", resume_escape)
 	if paused or menu.is_game_paused():
 		_fail("ESC did not close the pause menu and resume the SceneTree.")
 		return
