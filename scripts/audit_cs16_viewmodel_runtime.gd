@@ -67,6 +67,13 @@ func _run_audit() -> void:
 		return
 	var muzzle_position: Vector3 = viewmodel.call("get_muzzle_global_position")
 	var muzzle_depth := (muzzle_position - camera.global_position).dot(-camera.global_basis.z)
+	var typed_viewmodel := viewmodel as CS16ViewModel
+	var source_attachments: Array = typed_viewmodel.get("_source_attachments")
+	var live_skeleton := typed_viewmodel.get("skeleton") as Skeleton3D
+	if not source_attachments.is_empty() and live_skeleton != null:
+		var first_attachment: Dictionary = source_attachments[0]
+		var attachment_bone := int(first_attachment.get("bone", -1))
+		print("CS16_MUZZLE_DIAGNOSTIC depth=", muzzle_depth, " camera=", camera.global_position, " muzzle=", muzzle_position, " model=", imported_model.global_transform, " skeleton=", live_skeleton.global_transform, " bone=", attachment_bone, " bone_name=", live_skeleton.get_bone_name(attachment_bone), " bone_pose=", live_skeleton.get_bone_global_pose(attachment_bone), " attachment=", first_attachment)
 	if muzzle_depth <= 0.0 or muzzle_depth > 2.5:
 		_fail("The weapon muzzle point must be derived from the active viewmodel and remain in front of the camera.")
 		return
