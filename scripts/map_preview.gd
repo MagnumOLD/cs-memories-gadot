@@ -162,8 +162,8 @@ func _on_brightness_changed(value: float) -> void:
 		return
 	_world_environment.environment.adjustment_enabled = true
 	_world_environment.environment.adjustment_brightness = clampf(value, 0.6, 1.6)
-	# Slightly compress highlights while lifting dark areas, closer to the gamma slider in CS 1.6.
-	_world_environment.environment.adjustment_contrast = 0.90
+	# Keep brightness independent; the gamma slider uses its own post-process pass.
+	_world_environment.environment.adjustment_contrast = 1.0
 
 
 func _create_gamma_overlay() -> void:
