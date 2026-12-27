@@ -39,6 +39,9 @@ func _run_audit() -> void:
 		"brightness": menu.brightness,
 		"gamma": menu.gamma,
 		"mouse_sensitivity": menu.mouse_sensitivity,
+	# Seed the persisted baseline explicitly so the disabled-control check also
+	# works on a clean CI profile with no pre-existing graphics config file.
+	menu._config.set_value("graphics", "max_fps", int(original_settings["max_fps"]))
 		"zoom_sensitivity_ratio": menu.zoom_sensitivity_ratio,
 		"player_name": menu.player_name,
 		"forward_key": int(menu.call("_get_key_binding", &"cs_move_forward")),
