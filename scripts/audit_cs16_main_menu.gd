@@ -189,6 +189,16 @@ func _run_audit() -> void:
 	menu._on_crosshair_size_selected(2)
 	menu._on_crosshair_translucent_toggled(true)
 	menu._on_crosshair_dynamic_toggled(true)
+	menu._on_crosshair_size_selected(0)
+	var auto_viewport_size := menu.get_viewport().get_visible_rect().size
+	var auto_aspect := 4.0 / 3.0 if menu.aspect_ratio == "4:3" else 16.0 / 9.0
+	var auto_width := minf(auto_viewport_size.x, auto_viewport_size.y * auto_aspect)
+	var auto_base := 640.0 if auto_width >= 1024.0 else (800.0 if auto_width >= 800.0 else 1024.0)
+	var auto_crosshair_settings: Dictionary = menu.get_crosshair_settings()
+	if absf(float(auto_crosshair_settings.get("size_scale", 0.0)) - auto_width / auto_base) > 0.001:
+		_fail("Auto crosshair size did not follow the original GoldSrc resolution thresholds.")
+		return
+	menu._on_crosshair_size_selected(2)
 	var advanced_tab := options_tabs.get_child(5).get_child(0) as VBoxContainer
 	var fast_switch_toggle := menu.find_child("FastWeaponSwitchToggle", true, false) as CheckButton
 	var auto_switch_toggle := menu.find_child("AutoWeaponSwitchToggle", true, false) as CheckButton
