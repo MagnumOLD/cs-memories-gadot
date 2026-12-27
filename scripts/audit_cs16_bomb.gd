@@ -122,27 +122,37 @@ func _run_audit() -> void:
 		return
 	grenade_controller.reset_inventory()
 	var weapon_controller := player.get_node("WeaponController") as CS16WeaponController
+	for required_weapon in ["ak47", "m4a1", "usp", "glock18"]:
+		if not weapon_controller.owned_weapons.has(required_weapon):
+			weapon_controller.owned_weapons.append(required_weapon)
 	var primary_slot_event := InputEventKey.new()
 	primary_slot_event.physical_keycode = KEY_1
 	primary_slot_event.pressed = true
+	var weapon_before_slot_cycle := weapon_controller.current_weapon
+	var expected_primary_index := CS16WeaponController.PRIMARY_WEAPONS.find(weapon_before_slot_cycle)
 	preview.call("_unhandled_input", primary_slot_event)
 	var primary_candidates: Array = preview.get("weapon_selection_candidates")
-	if primary_candidates.size() < 2 or int(preview.get("weapon_selection_index")) != 0:
-		_fail("Slot 1 did not open the owned primary weapons in GoldSrc order.")
+	var primary_start_index := 0 if expected_primary_index < 0 else primary_candidates.find(weapon_before_slot_cycle)
+	if primary_candidates.size() < 2 or int(preview.get("weapon_selection_index")) != primary_start_index:
+		_fail("Slot 1 did not open the owned primary weapons at the current GoldSrc slot position.")
 		return
-	var weapon_before_slot_cycle := weapon_controller.current_weapon
 	preview.call("_unhandled_input", primary_slot_event)
-	if int(preview.get("weapon_selection_index")) != 1 or weapon_controller.current_weapon != weapon_before_slot_cycle:
+	var primary_next_index := posmod(primary_start_index + 1, primary_candidates.size())
+	if int(preview.get("weapon_selection_index")) != primary_next_index or weapon_controller.current_weapon != weapon_before_slot_cycle:
 		_fail("Repeated slot 1 did not advance selection without equipping the next primary.")
 		return
 	for _step in range(primary_candidates.size() - 1):
 		preview.call("_unhandled_input", primary_slot_event)
-	if int(preview.get("weapon_selection_index")) != 0:
-		_fail("Repeated slot 1 presses did not wrap to the first owned primary weapon.")
+	if int(preview.get("weapon_selection_index")) != primary_start_index:
+		_fail("Repeated slot 1 presses did not cycle back to the original primary selection.")
 		return
+	preview.call("_unhandled_input", primary_slot_event)
+	primary_next_index = posmod(primary_start_index + 1, primary_candidates.size())
+	weapon_controller.action_lock_until = 0.0
+	weapon_controller.next_fire_time = 0.0
 	preview.call("_confirm_weapon_selection")
-	if weapon_controller.current_weapon != String(primary_candidates[0]):
-		_fail("Confirming the primary weapon selection did not equip the highlighted weapon.")
+	if weapon_controller.current_weapon != String(primary_candidates[primary_next_index]):
+		_fail("Confirming the cycled primary selection did not equip the highlighted weapon.")
 		return
 	var pistol_slot_event := InputEventKey.new()
 	pistol_slot_event.physical_keycode = KEY_2
@@ -157,9 +167,16 @@ func _run_audit() -> void:
 	if int(preview.get("weapon_selection_index")) != 1 or weapon_controller.current_weapon != primary_before_pistol_cycle:
 		_fail("Repeated slot 2 did not advance pistol selection without equipping it.")
 		return
+	preview.call("_unhandled_input", pistol_slot_event)
+	if int(preview.get("weapon_selection_index")) != 0:
+		_fail("Repeated slot 2 did not cycle back to the first owned pistol.")
+		return
+	preview.call("_unhandled_input", pistol_slot_event)
+	weapon_controller.action_lock_until = 0.0
+	weapon_controller.next_fire_time = 0.0
 	preview.call("_confirm_weapon_selection")
 	if weapon_controller.current_weapon != String(pistol_candidates[1]):
-		_fail("Confirming the pistol selection did not equip the highlighted pistol.")
+		_fail("Confirming the cycled pistol selection did not equip the highlighted pistol.")
 		return
 	weapon_controller.action_lock_until = 0.0
 	weapon_controller.next_fire_time = 0.0
