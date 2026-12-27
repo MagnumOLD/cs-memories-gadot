@@ -268,6 +268,11 @@ func set_equipment(value: String) -> bool:
 	if next_instance == null:
 		push_error("Original CS 1.6 equipment viewmodel root is not Node3D: " + value)
 		return false
+	var textured_surface_count := MODEL_TEXTURE_BINDER.apply_equipment(next_instance, value)
+	if textured_surface_count <= 0:
+		next_instance.free()
+		push_error("Original CS 1.6 equipment viewmodel has no bound embedded GoldSrc textures: " + value)
+		return false
 	next_instance.rotation.y = deg_to_rad(90.0)
 	var next_skeleton := _find_skeleton(next_instance)
 	var next_animation_player := _find_animation_player(next_instance)
