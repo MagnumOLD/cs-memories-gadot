@@ -163,11 +163,16 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_process_at(_now(), delta)
+
+
+# Kept separate from the engine callback so timer behavior can be audited at
+# deterministic frame intervals without tying gameplay state to animation frames.
+func _process_at(now: float, delta: float) -> void:
 	if _camera != null and _player != null:
 		_camera.rotation.x = clampf(float(_player.get("pitch")) + _recoil_pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 		_camera.rotation.y = -deg_to_rad(_recoil_yaw_degrees)
 	_decay_recoil(delta)
-	var now := _now()
 	if _scope_resume_at >= 0.0 and now >= _scope_resume_at:
 		_resume_scope_after_shot()
 	if _m_b_delay_fire and not _primary_attack_held:
