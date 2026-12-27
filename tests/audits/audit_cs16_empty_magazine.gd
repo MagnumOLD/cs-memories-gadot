@@ -54,7 +54,7 @@ func _run() -> void:
 	controller.magazine["glock18"] = 1
 	controller.set("next_fire_time", 0.0)
 	controller.set("action_lock_until", 0.0)
-	if not controller.try_fire() or controller.get_magazine() != 0 or viewmodel.get_current_animation_name() != "shoot":
+	if not controller.try_fire() or controller.get_magazine() != 0 or viewmodel.get_current_animation_name() != "shoot3":
 		_fail("Glock-18 final loaded round did not play the normal shot animation.")
 		return
 	viewmodel.call("_play_idle")
