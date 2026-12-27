@@ -1104,6 +1104,10 @@ func _get_crosshair_run_limit(weapon_name: String) -> float:
 		return 140.0
 	return 0.0
 
+func select_team(team_value: int) -> void:
+	_select_team(team_value)
+
+
 func _select_team(team_value: int) -> void:
 	if team_value not in [MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS, MATCH_STATE_SCRIPT.Team.TERRORISTS]:
 		return

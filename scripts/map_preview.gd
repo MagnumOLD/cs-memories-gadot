@@ -13,6 +13,7 @@ const BUY_MENU_SCRIPT := preload("res://scripts/cs16_buy_menu.gd")
 const GRENADE_CONTROLLER_SCRIPT := preload("res://scripts/cs16_grenade_controller.gd")
 const BOMB_CONTROLLER_SCRIPT := preload("res://scripts/cs16_bomb_controller.gd")
 const ROUND_CONTROLLER_SCRIPT := preload("res://scripts/cs16_round_controller.gd")
+const PLAYER_TEAM_CONTROLLER_SCRIPT := preload("res://scripts/cs16_player_team_controller.gd")
 const RADIO_CONTROLLER_SCRIPT := preload("res://scripts/cs16_radio_controller.gd")
 
 const MAP_VISUAL_LAYER := 2
@@ -20,7 +21,7 @@ const PLAYER_MODEL_VISUAL_LAYER := 8
 const LOOK_YAW := 0.56
 const LOOK_PITCH := -0.08
 
-var player
+var player: CharacterBody3D
 var player_camera: Camera3D
 var weapon_controller: CS16WeaponController
 var surface_query: CS16SurfaceQuery
@@ -30,9 +31,10 @@ var map_instance: Node3D
 var match_state: CS16MatchState
 var buy_system: CS16BuySystem
 var buy_menu: CS16BuyMenu
-var grenade_controller
-var bomb_controller
-var round_controller
+var grenade_controller: CS16GrenadeController
+var bomb_controller: CS16BombController
+var round_controller: CS16RoundController
+var player_team_controller: CS16PlayerTeamController
 var radio_controller: CS16RadioController
 var main_menu: CS16MainMenu
 var map_definition: CS16MapDefinition
@@ -301,6 +303,10 @@ func _create_match_and_buy_ui() -> void:
 	radio_controller.name = "CS16RadioController"
 	add_child(radio_controller)
 	radio_controller.configure(player, match_state)
+	player_team_controller = PLAYER_TEAM_CONTROLLER_SCRIPT.new()
+	player_team_controller.name = "CS16PlayerTeamController"
+	add_child(player_team_controller)
+	player_team_controller.configure(player, player_camera, preview_camera, weapon_controller, buy_menu, bomb_controller, match_state, map_definition, map_manager)
 
 
 func _create_map_gameplay_zones() -> void:
@@ -312,52 +318,11 @@ func _create_map_gameplay_zones() -> void:
 
 
 func _on_team_selected(team_value: int) -> void:
-	if weapon_controller != null:
-		weapon_controller.set_primary_attack_held(false)
-	if team_value == MATCH_STATE_SCRIPT.Team.SPECTATOR:
-		if player_camera != null and preview_camera != null:
-			preview_camera.global_transform = player_camera.global_transform
-		player.velocity = Vector3.ZERO
-		player.set_physics_process(false)
-		player.visible = false
-		if player_camera != null:
-			player_camera.current = false
-		_register_player_team(team_value)
-		debug_camera_active = true
-		if preview_camera != null:
-			preview_camera.make_current()
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if player_team_controller == null or not player_team_controller.select_team(team_value):
 		return
-	player.visible = true
-	debug_camera_active = false
-	var spawn_data := _get_spawn_data(team_value)
-	player.global_position = spawn_data.position
-	player.rotation.y = float(spawn_data.yaw)
-	player.velocity = Vector3.ZERO
-	var starting_weapon := "usp" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
-	if weapon_controller != null and not weapon_controller.set_starting_weapon(starting_weapon):
-		push_error("Could not initialize the selected team's CS 1.6 starting weapon: " + starting_weapon)
-		return
-	var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
-	var starting_model := buy_menu.selected_model if buy_menu != null else ""
-	if starting_model.is_empty():
-		starting_model = "urban" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "leet"
-	if player_visual != null and not player_visual.set_model(starting_model):
-		push_error("Could not initialize the selected team's classic player model: " + starting_model)
-		return
-	player.set_physics_process(true)
-	_register_player_team(team_value)
-	if player_camera != null:
-		player_camera.make_current()
-	if map_gameplay_zones != null:
+	debug_camera_active = player_team_controller.debug_camera_active
+	if team_value != MATCH_STATE_SCRIPT.Team.SPECTATOR and map_gameplay_zones != null:
 		map_gameplay_zones.call_deferred("sync_player_buy_zone_membership")
-	if bomb_controller != null:
-		if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS:
-			bomb_controller.assign_bomb(player)
-		else:
-			bomb_controller.clear_carried_bomb()
-
-
 
 
 func _count_visible_map_meshes(node: Node) -> int:
@@ -396,36 +361,9 @@ func _on_team_selected_start_menu(_team_value: int) -> void:
 		main_menu.mark_game_started()
 
 
-func _register_player_team(team_value: int) -> void:
-	player.remove_from_group("cs16_team_t")
-	player.remove_from_group("cs16_team_ct")
-	if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS:
-		player.add_to_group("cs16_team_t")
-	elif team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS:
-		player.add_to_group("cs16_team_ct")
-
-
 func _respawn_for_round() -> void:
-	if match_state == null or player == null:
-		return
-	var team_value := match_state.team
-	var spawn_data := _get_spawn_data(team_value)
-	player.global_position = spawn_data.position
-	player.rotation.y = float(spawn_data.yaw)
-	player.velocity = Vector3.ZERO
-	player.set_physics_process(true)
-	var damageable := player.get_node("CS16Damageable") as CS16Damageable
-	damageable.health = 100.0
-	damageable.is_alive = true
-	damageable.armor = 0.0
-	damageable.has_helmet = false
-	var starting_weapon := "usp" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
-	weapon_controller.set_starting_weapon(starting_weapon)
-	_register_player_team(team_value)
-	if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS and bomb_controller != null:
-		bomb_controller.assign_bomb(player)
-	if buy_menu != null and buy_menu.visible_menu:
-		buy_menu.hide_menu()
+	if player_team_controller != null:
+		player_team_controller.respawn_for_round()
 
 
 func _find_entity_by_class(node: Node, entity_class: String) -> Node:
@@ -914,10 +852,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and buy_menu != null:
 			if _event_keycode(event) == KEY_1:
-				buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
+				buy_menu.select_team(MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
 				return
 			if _event_keycode(event) == KEY_2:
-				buy_menu.call("_select_team", MATCH_STATE_SCRIPT.Team.TERRORISTS)
+				buy_menu.select_team(MATCH_STATE_SCRIPT.Team.TERRORISTS)
 				return
 		if _event_keycode(event) == KEY_F1:
 			_toggle_debug_camera()
