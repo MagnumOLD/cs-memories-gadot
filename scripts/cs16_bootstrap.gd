@@ -11,6 +11,34 @@ var _game_viewport_container: SubViewportContainer
 var _game_subviewport: SubViewport
 
 
+func _input(event: InputEvent) -> void:
+	if menu == null or not (event is InputEventKey):
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+	var key_code := int(key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
+	if key_code != KEY_ESCAPE or not menu.game_started:
+		return
+	# The game runs in a SubViewport. Capture Escape at the application root so
+	# focus changes in SubViewportContainer cannot swallow the pause command.
+	var settings_panel := menu.get("_settings_panel") as Control
+	if settings_panel != null and settings_panel.visible:
+		return
+	if not StringName(menu.get("_awaiting_action")).is_empty():
+		return
+	if menu.is_game_paused():
+		menu.toggle_pause()
+	else:
+		var overlay_open := false
+		if game_session != null and is_instance_valid(game_session):
+			overlay_open = bool(game_session.call("_has_gameplay_escape_overlay"))
+			game_session.call("_on_main_menu_gameplay_input_event", event)
+		if not overlay_open and not menu.is_game_paused():
+			menu.toggle_pause()
+	get_viewport().set_input_as_handled()
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	menu = MENU_SCRIPT.new()
