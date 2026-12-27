@@ -101,6 +101,30 @@ func _run_audit() -> void:
 	if not wheel_opened_c4 or bomb.has_selected_bomb():
 		_fail("Mouse-wheel selection did not open the C4 inventory item for confirmation.")
 		return
+	var buy_menu := preview.get("buy_menu") as CS16BuyMenu
+	if buy_menu == null:
+		_fail("Original weapon selection HUD was not initialized.")
+		return
+	buy_menu.show_weapon_selection(2, ["mp5"], 0)
+	if not buy_menu.weapon_selection_panel.visible or buy_menu.weapon_selection_bucket_icons.size() != 5 or buy_menu.weapon_selection_rows.get_child_count() != 1:
+		_fail("Original GoldSrc weapon selection bucket and MP5 row were not rendered.")
+		return
+	var mp5_row := buy_menu.weapon_selection_rows.get_child(0) as Control
+	if mp5_row.get_child_count() != 2:
+		_fail("Original MP5 weapon icon and GoldSrc selection frame were not both drawn.")
+		return
+	var mp5_icon := mp5_row.get_child(0) as TextureRect
+	var selection_frame := mp5_row.get_child(1) as TextureRect
+	var mp5_atlas := (mp5_icon.texture as AtlasTexture).atlas if mp5_icon.texture is AtlasTexture else null
+	var selection_atlas := (selection_frame.texture as AtlasTexture).atlas if selection_frame.texture is AtlasTexture else null
+	if mp5_atlas == null or not mp5_atlas.resource_path.ends_with("640hud17.png") or selection_atlas == null or not selection_atlas.resource_path.ends_with("640hud3.png"):
+		_fail("Weapon selection must use the original MP5 Navy icon atlas and GoldSrc selection sprite.")
+		return
+	for bucket_icon in buy_menu.weapon_selection_bucket_icons:
+		if not (bucket_icon.texture is AtlasTexture):
+			_fail("Original GoldSrc weapon bucket sprite is missing.")
+			return
+	buy_menu.hide_weapon_selection()
 	preview.call("_confirm_weapon_selection")
 	if not bomb.has_selected_bomb():
 		_fail("Confirming the mouse-wheel C4 selection did not select the carried bomb.")
