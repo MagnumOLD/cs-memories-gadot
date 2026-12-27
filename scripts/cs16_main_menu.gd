@@ -6,7 +6,8 @@ signal start_requested(rules: Dictionary)
 signal disconnect_requested
 signal fps_visibility_changed(enabled: bool)
 signal pause_state_changed(paused: bool)
-signal crosshair_settings_changed(color: Color, size_scale: float, translucent: bool)
+signal crosshair_settings_changed(color: Color, size_scale: float, translucent: bool, dynamic: bool)
+signal gameplay_options_changed(fast_switch: bool, auto_weapon_switch: bool, radar_solid: bool, hud_enabled: bool)
 signal change_team_requested
 signal display_settings_changed(aspect_ratio: String, resolution: Vector2i, fullscreen: bool)
 signal brightness_changed(brightness: float)
@@ -14,13 +15,16 @@ signal gameplay_input_event(event: InputEvent)
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
 const MENU_BACKDROP_SHADER := preload("res://shaders/cs16_menu_backdrop.gdshader")
-const CROSSHAIR_COLOR_NAMES := ["Green", "Red", "Blue", "Yellow", "Cyan", "White"]
+const CROSSHAIR_COLOR_NAMES := ["Green", "Red", "Blue", "Yellow", "Ltblue"]
 const CROSSHAIR_COLOR_VALUES := [
-	Color(0.0, 1.0, 0.0), Color(1.0, 0.18, 0.12), Color(0.2, 0.55, 1.0),
-	Color(1.0, 0.85, 0.12), Color(0.1, 0.95, 0.95), Color(1.0, 1.0, 1.0),
+	Color(50.0 / 255.0, 250.0 / 255.0, 50.0 / 255.0),
+	Color(250.0 / 255.0, 50.0 / 255.0, 50.0 / 255.0),
+	Color(50.0 / 255.0, 50.0 / 255.0, 250.0 / 255.0),
+	Color(250.0 / 255.0, 250.0 / 255.0, 50.0 / 255.0),
+	Color(50.0 / 255.0, 250.0 / 255.0, 250.0 / 255.0),
 ]
-const CROSSHAIR_SIZE_NAMES := ["Small", "Medium", "Large"]
-const CROSSHAIR_SIZE_VALUES := [0.75, 1.0, 1.25]
+const CROSSHAIR_SIZE_NAMES := ["Auto", "Small", "Medium", "Large"]
+const CROSSHAIR_SIZE_VALUES := [1.0, 0.75, 1.0, 1.25]
 
 const DEFAULT_KEYS := {
 	"cs_move_forward": KEY_W,
@@ -40,16 +44,22 @@ const DEFAULT_KEYS := {
 	"cs_radio_menu2": KEY_X,
 	"cs_radio_menu3": KEY_C,
 	"cs_cycle_grenade": KEY_V,
-	"cs_toggle_c4": KEY_5,
+	"cs_lastinv": KEY_Q,
 	"cs_slot1": KEY_1,
 	"cs_slot2": KEY_2,
 	"cs_slot3": KEY_3,
 	"cs_slot4": KEY_4,
+	"cs_slot5": KEY_5,
 }
 
 var crosshair_color_index := 0
 var crosshair_size_index := 1
 var crosshair_translucent := true
+var crosshair_dynamic := true
+var fast_weapon_switch := false
+var auto_weapon_switch := true
+var radar_solid := false
+var hud_enabled := true
 var crosshair_color := CROSSHAIR_COLOR_VALUES[0]
 var crosshair_size_scale := 1.0
 var player_name := "Player"
@@ -375,7 +385,7 @@ func _build_ui() -> void:
 	settings_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	settings_root.add_child(settings_tabs)
 	_settings_pages.clear()
-	for tab_name in ["Multiplayer", "Keyboard", "Mouse", "Audio", "Video", "Voice"]:
+	for tab_name in ["Multiplayer", "Keyboard", "Mouse", "Audio", "Video", "Advanced", "Voice"]:
 		var page_scroll := ScrollContainer.new()
 		page_scroll.name = tab_name
 		page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -595,6 +605,12 @@ func _build_settings_content() -> void:
 	crosshair_translucent_toggle.button_pressed = crosshair_translucent
 	crosshair_translucent_toggle.toggled.connect(_on_crosshair_translucent_toggled)
 	_settings_body.add_child(crosshair_translucent_toggle)
+	var crosshair_dynamic_toggle := CheckButton.new()
+	crosshair_dynamic_toggle.name = "CrosshairDynamicToggle"
+	crosshair_dynamic_toggle.text = "Динамический прицел"
+	crosshair_dynamic_toggle.button_pressed = crosshair_dynamic
+	crosshair_dynamic_toggle.toggled.connect(_on_crosshair_dynamic_toggled)
+	_settings_body.add_child(crosshair_dynamic_toggle)
 
 	_settings_body = _settings_pages[4]
 	_add_section_title("ГРАФИКА")
@@ -679,6 +695,33 @@ func _build_settings_content() -> void:
 		_rebind_buttons[StringName(action)] = rebind
 
 	_settings_body = _settings_pages[5]
+	_add_section_title("РАСШИРЕННЫЕ НАСТРОЙКИ")
+	var fast_switch_toggle := CheckButton.new()
+	fast_switch_toggle.name = "FastWeaponSwitchToggle"
+	fast_switch_toggle.text = "Быстрое переключение оружия"
+	fast_switch_toggle.button_pressed = fast_weapon_switch
+	fast_switch_toggle.toggled.connect(_on_fast_weapon_switch_toggled)
+	_settings_body.add_child(fast_switch_toggle)
+	var auto_switch_toggle := CheckButton.new()
+	auto_switch_toggle.name = "AutoWeaponSwitchToggle"
+	auto_switch_toggle.text = "Автопереключение на подобранное оружие"
+	auto_switch_toggle.button_pressed = auto_weapon_switch
+	auto_switch_toggle.toggled.connect(_on_auto_weapon_switch_toggled)
+	_settings_body.add_child(auto_switch_toggle)
+	var radar_solid_toggle := CheckButton.new()
+	radar_solid_toggle.name = "RadarSolidToggle"
+	radar_solid_toggle.text = "Непрозрачный радар"
+	radar_solid_toggle.button_pressed = radar_solid
+	radar_solid_toggle.toggled.connect(_on_radar_solid_toggled)
+	_settings_body.add_child(radar_solid_toggle)
+	var hud_toggle := CheckButton.new()
+	hud_toggle.name = "HudEnabledToggle"
+	hud_toggle.text = "Показывать HUD"
+	hud_toggle.button_pressed = hud_enabled
+	hud_toggle.toggled.connect(_on_hud_enabled_toggled)
+	_settings_body.add_child(hud_toggle)
+
+	_settings_body = _settings_pages[6]
 	_add_section_title("ГОЛОСОВАЯ СВЯЗЬ")
 	_add_slider_row("Громкость радио-команд", voice_volume, 0.0, 1.0, 0.01, _on_voice_volume_changed)
 	var voice_note := Label.new()
@@ -903,11 +946,12 @@ func _action_label(action: StringName) -> String:
 		"cs_radio_menu2": "Радиокоманды X",
 		"cs_radio_menu3": "Радиокоманды C",
 		"cs_cycle_grenade": "Сменить гранату",
-		"cs_toggle_c4": "Выбрать C4",
-		"cs_slot1": "Слот оружия 1",
-		"cs_slot2": "Слот оружия 2",
-		"cs_slot3": "Слот оружия 3",
-		"cs_slot4": "Слот гранат",
+		"cs_lastinv": "Предыдущее оружие",
+		"cs_slot1": "Основное оружие",
+		"cs_slot2": "Пистолет",
+		"cs_slot3": "Нож",
+		"cs_slot4": "Гранаты",
+		"cs_slot5": "C4",
 	}
 	return String(labels.get(String(action), String(action)))
 
@@ -917,6 +961,7 @@ func get_crosshair_settings() -> Dictionary:
 		"color": crosshair_color,
 		"size_scale": crosshair_size_scale,
 		"translucent": crosshair_translucent,
+		"dynamic": crosshair_dynamic,
 	}
 
 
@@ -926,7 +971,7 @@ func _on_crosshair_color_selected(index: int) -> void:
 	crosshair_color_index = index
 	crosshair_color = CROSSHAIR_COLOR_VALUES[index]
 	_save_settings()
-	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent)
+	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent, crosshair_dynamic)
 
 
 func _on_crosshair_size_selected(index: int) -> void:
@@ -935,13 +980,47 @@ func _on_crosshair_size_selected(index: int) -> void:
 	crosshair_size_index = index
 	crosshair_size_scale = CROSSHAIR_SIZE_VALUES[index]
 	_save_settings()
-	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent)
+	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent, crosshair_dynamic)
 
 
 func _on_crosshair_translucent_toggled(enabled: bool) -> void:
 	crosshair_translucent = enabled
 	_save_settings()
-	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent)
+	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent, crosshair_dynamic)
+
+
+func _on_crosshair_dynamic_toggled(enabled: bool) -> void:
+	crosshair_dynamic = enabled
+	_save_settings()
+	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent, crosshair_dynamic)
+
+
+func _on_fast_weapon_switch_toggled(enabled: bool) -> void:
+	fast_weapon_switch = enabled
+	_save_settings()
+	_emit_gameplay_options_changed()
+
+
+func _on_auto_weapon_switch_toggled(enabled: bool) -> void:
+	auto_weapon_switch = enabled
+	_save_settings()
+	_emit_gameplay_options_changed()
+
+
+func _on_radar_solid_toggled(enabled: bool) -> void:
+	radar_solid = enabled
+	_save_settings()
+	_emit_gameplay_options_changed()
+
+
+func _on_hud_enabled_toggled(enabled: bool) -> void:
+	hud_enabled = enabled
+	_save_settings()
+	_emit_gameplay_options_changed()
+
+
+func _emit_gameplay_options_changed() -> void:
+	gameplay_options_changed.emit(fast_weapon_switch, auto_weapon_switch, radar_solid, hud_enabled)
 
 
 func _populate_resolution_selector() -> void:
@@ -1108,6 +1187,11 @@ func _load_settings() -> void:
 	crosshair_color_index = clampi(int(_config.get_value("multiplayer", "crosshair_color_index", 0)), 0, CROSSHAIR_COLOR_VALUES.size() - 1)
 	crosshair_size_index = clampi(int(_config.get_value("multiplayer", "crosshair_size_index", 1)), 0, CROSSHAIR_SIZE_VALUES.size() - 1)
 	crosshair_translucent = bool(_config.get_value("multiplayer", "crosshair_translucent", true))
+	crosshair_dynamic = bool(_config.get_value("multiplayer", "crosshair_dynamic", true))
+	fast_weapon_switch = bool(_config.get_value("advanced", "fast_weapon_switch", false))
+	auto_weapon_switch = bool(_config.get_value("advanced", "auto_weapon_switch", true))
+	radar_solid = bool(_config.get_value("advanced", "radar_solid", false))
+	hud_enabled = bool(_config.get_value("advanced", "hud_enabled", true))
 	crosshair_color = CROSSHAIR_COLOR_VALUES[crosshair_color_index]
 	crosshair_size_scale = CROSSHAIR_SIZE_VALUES[crosshair_size_index]
 	mouse_sensitivity = clampf(float(_config.get_value("mouse", "sensitivity", 0.0025)), 0.0005, 0.006)
@@ -1147,6 +1231,11 @@ func _save_settings() -> void:
 	_config.set_value("multiplayer", "crosshair_color_index", crosshair_color_index)
 	_config.set_value("multiplayer", "crosshair_size_index", crosshair_size_index)
 	_config.set_value("multiplayer", "crosshair_translucent", crosshair_translucent)
+	_config.set_value("multiplayer", "crosshair_dynamic", crosshair_dynamic)
+	_config.set_value("advanced", "fast_weapon_switch", fast_weapon_switch)
+	_config.set_value("advanced", "auto_weapon_switch", auto_weapon_switch)
+	_config.set_value("advanced", "radar_solid", radar_solid)
+	_config.set_value("advanced", "hud_enabled", hud_enabled)
 	_config.set_value("mouse", "sensitivity", mouse_sensitivity)
 	_config.set_value("mouse", "zoom_sensitivity_ratio", zoom_sensitivity_ratio)
 	_config.set_value("mouse", "invert", invert_mouse)
