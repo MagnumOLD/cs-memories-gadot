@@ -121,8 +121,8 @@ func _run_audit() -> void:
 		_fail("Confirming the cycled grenade selection did not equip its original viewmodel.")
 		return
 	grenade_controller.reset_inventory()
-	viewmodel.set_weapon(weapon_controller.current_weapon if preview.get("weapon_controller") != null else "usp")
 	var weapon_controller := player.get_node("WeaponController") as CS16WeaponController
+	viewmodel.set_weapon(weapon_controller.current_weapon)
 	weapon_controller.action_lock_until = 0.0
 	if not weapon_controller.switch_weapon("knife"):
 		_fail("Could not prepare the knife slot for the C4 wheel-selection audit.")
