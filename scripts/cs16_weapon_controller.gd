@@ -342,8 +342,11 @@ func _try_knife_attack(stab: bool) -> bool:
 		_play_sound("knife_hitwall1.wav")
 	else:
 		_play_sound("knife_slash%d.wav" % _rng.randi_range(1, 2))
-	action_lock_until = now + (0.7 if stab else 0.24)
-	next_fire_time = now + float(WEAPONS.knife.stab_interval if stab else WEAPONS.knife.fire_interval)
+	# GoldSrc CKnife timing differs by attack result: a swing can repeat after
+	# 0.35 s on a miss or 0.40 s on a hit; a stab uses 1.0/1.1 s respectively.
+	var attack_delay := (1.1 if did_hit else 1.0) if stab else (0.4 if did_hit else 0.35)
+	action_lock_until = now + attack_delay
+	next_fire_time = now + attack_delay
 	shot_fired.emit("knife", did_hit, health_damage)
 	return true
 
