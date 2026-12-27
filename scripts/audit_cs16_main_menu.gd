@@ -18,6 +18,11 @@ func _run_audit() -> void:
 		"crosshair_color_index": menu.crosshair_color_index,
 		"crosshair_size_index": menu.crosshair_size_index,
 		"crosshair_translucent": menu.crosshair_translucent,
+		"crosshair_dynamic": menu.crosshair_dynamic,
+		"fast_weapon_switch": menu.fast_weapon_switch,
+		"auto_weapon_switch": menu.auto_weapon_switch,
+		"radar_solid": menu.radar_solid,
+		"hud_enabled": menu.hud_enabled,
 		"show_fps": menu.show_fps,
 		"sfx_volume": menu.sfx_volume,
 		"voice_volume": menu.voice_volume,
@@ -88,8 +93,8 @@ func _run_audit() -> void:
 		_fail("Counter-Strike logo text must follow the main menu entries.")
 		return
 	var options_tabs := menu.find_child("OptionsTabs", true, false) as TabContainer
-	if options_tabs == null or options_tabs.get_tab_count() != 6:
-		_fail("Options must expose the six original CS16 settings tabs.")
+	if options_tabs == null or options_tabs.get_tab_count() != 7:
+		_fail("Options must expose the original CS16 settings tabs plus Advanced.")
 		return
 	var graphics_page := options_tabs.get_child(4).get_child(0) as VBoxContainer
 	var brightness_slider: HSlider
@@ -103,7 +108,7 @@ func _run_audit() -> void:
 	if brightness_slider == null or absf(brightness_slider.min_value - 0.6) > 0.001 or absf(brightness_slider.max_value - 1.6) > 0.001:
 		_fail("Video Options must expose the persistent CS-style brightness slider.")
 		return
-	var expected_tabs := ["Multiplayer", "Keyboard", "Mouse", "Audio", "Video", "Voice"]
+	var expected_tabs := ["Multiplayer", "Keyboard", "Mouse", "Audio", "Video", "Advanced", "Voice"]
 	for tab_index in range(expected_tabs.size()):
 		if options_tabs.get_child(tab_index).name != expected_tabs[tab_index]:
 			_fail("Options tab order differs from the expected CS16 settings layout.")
@@ -156,26 +161,52 @@ func _run_audit() -> void:
 	var crosshair_color_selector := menu.find_child("CrosshairColorSelector", true, false) as OptionButton
 	var crosshair_size_selector := menu.find_child("CrosshairSizeSelector", true, false) as OptionButton
 	var crosshair_translucent_toggle := menu.find_child("CrosshairTranslucentToggle", true, false) as CheckButton
-	if crosshair_color_selector == null or crosshair_color_selector.item_count != 6 or crosshair_size_selector == null or crosshair_size_selector.item_count != 3 or crosshair_translucent_toggle == null:
-		_fail("Multiplayer Options is missing the original-style crosshair color, size and translucency controls.")
+	var crosshair_dynamic_toggle := menu.find_child("CrosshairDynamicToggle", true, false) as CheckButton
+	if crosshair_color_selector == null or crosshair_color_selector.item_count != 5 or crosshair_size_selector == null or crosshair_size_selector.item_count != 4 or crosshair_translucent_toggle == null or crosshair_dynamic_toggle == null:
+		_fail("Multiplayer Options is missing the original CS16 crosshair color, size, translucency and dynamic controls.")
 		return
 	var crosshair_changes: Array[Dictionary] = []
-	menu.crosshair_settings_changed.connect(func(color: Color, size_scale: float, translucent: bool) -> void:
-		crosshair_changes.append({"color": color, "size_scale": size_scale, "translucent": translucent})
+	menu.crosshair_settings_changed.connect(func(color: Color, size_scale: float, translucent: bool, dynamic: bool) -> void:
+		crosshair_changes.append({"color": color, "size_scale": size_scale, "translucent": translucent, "dynamic": dynamic})
 	)
 	menu._on_crosshair_color_selected(1)
-	menu._on_crosshair_size_selected(2)
+	menu._on_crosshair_size_selected(3)
 	menu._on_crosshair_translucent_toggled(false)
+	menu._on_crosshair_dynamic_toggled(false)
 	var crosshair_settings: Dictionary = menu.get_crosshair_settings()
-	if crosshair_settings.get("color") != Color(1.0, 0.18, 0.12) or float(crosshair_settings.get("size_scale", 0.0)) != 1.25 or bool(crosshair_settings.get("translucent", true)):
-		_fail("Multiplayer crosshair options did not apply their selected appearance.")
+	if crosshair_settings.get("color") != Color(250.0 / 255.0, 50.0 / 255.0, 50.0 / 255.0) or float(crosshair_settings.get("size_scale", 0.0)) != 1.25 or bool(crosshair_settings.get("translucent", true)) or bool(crosshair_settings.get("dynamic", true)):
+		_fail("Multiplayer crosshair options did not apply their original CS16 appearance.")
 		return
-	if crosshair_changes.size() != 3 or int(menu.get("_config").get_value("multiplayer", "crosshair_color_index", -1)) != 1 or int(menu.get("_config").get_value("multiplayer", "crosshair_size_index", -1)) != 2 or bool(menu.get("_config").get_value("multiplayer", "crosshair_translucent", true)):
-		_fail("Crosshair appearance changes did not emit and persist all three settings.")
+	if crosshair_changes.size() != 4 or int(menu.get("_config").get_value("multiplayer", "crosshair_color_index", -1)) != 1 or int(menu.get("_config").get_value("multiplayer", "crosshair_size_index", -1)) != 3 or bool(menu.get("_config").get_value("multiplayer", "crosshair_translucent", true)) or bool(menu.get("_config").get_value("multiplayer", "crosshair_dynamic", true)):
+		_fail("Crosshair appearance changes did not emit and persist all four settings.")
 		return
 	menu._on_crosshair_color_selected(0)
-	menu._on_crosshair_size_selected(1)
+	menu._on_crosshair_size_selected(2)
 	menu._on_crosshair_translucent_toggled(true)
+	menu._on_crosshair_dynamic_toggled(true)
+	var advanced_tab := options_tabs.get_child(5).get_child(0) as VBoxContainer
+	var fast_switch_toggle := menu.find_child("FastWeaponSwitchToggle", true, false) as CheckButton
+	var auto_switch_toggle := menu.find_child("AutoWeaponSwitchToggle", true, false) as CheckButton
+	var radar_solid_toggle := menu.find_child("RadarSolidToggle", true, false) as CheckButton
+	var hud_enabled_toggle := menu.find_child("HudEnabledToggle", true, false) as CheckButton
+	if advanced_tab == null or fast_switch_toggle == null or auto_switch_toggle == null or radar_solid_toggle == null or hud_enabled_toggle == null:
+		_fail("Advanced Options is missing a functional CS16 gameplay setting.")
+		return
+	var gameplay_option_changes: Array[Array] = []
+	menu.gameplay_options_changed.connect(func(fast_switch: bool, auto_switch: bool, radar_solid: bool, hud_enabled: bool) -> void:
+		gameplay_option_changes.append([fast_switch, auto_switch, radar_solid, hud_enabled])
+	)
+	menu._on_fast_weapon_switch_toggled(not bool(original_settings["fast_weapon_switch"]))
+	menu._on_auto_weapon_switch_toggled(not bool(original_settings["auto_weapon_switch"]))
+	menu._on_radar_solid_toggled(not bool(original_settings["radar_solid"]))
+	menu._on_hud_enabled_toggled(not bool(original_settings["hud_enabled"]))
+	if gameplay_option_changes.size() != 4 or menu.fast_weapon_switch == bool(original_settings["fast_weapon_switch"]) or menu.auto_weapon_switch == bool(original_settings["auto_weapon_switch"]) or menu.radar_solid == bool(original_settings["radar_solid"]) or menu.hud_enabled == bool(original_settings["hud_enabled"]):
+		_fail("Advanced gameplay settings did not emit and update their live values.")
+		return
+	menu._on_fast_weapon_switch_toggled(bool(original_settings["fast_weapon_switch"]))
+	menu._on_auto_weapon_switch_toggled(bool(original_settings["auto_weapon_switch"]))
+	menu._on_radar_solid_toggled(bool(original_settings["radar_solid"]))
+	menu._on_hud_enabled_toggled(bool(original_settings["hud_enabled"]))
 	var fps_changes: Array[bool] = []
 	menu.fps_visibility_changed.connect(func(enabled: bool) -> void:
 		fps_changes.append(enabled)
@@ -410,7 +441,7 @@ func _run_audit() -> void:
 
 	var gameplay_slot_bindings := [
 		[&"cs_slot1", KEY_1], [&"cs_slot2", KEY_2], [&"cs_slot3", KEY_3],
-		[&"cs_slot4", KEY_4], [&"cs_toggle_c4", KEY_5],
+		[&"cs_slot4", KEY_4], [&"cs_slot5", KEY_5], [&"cs_lastinv", KEY_Q],
 	]
 	for slot_binding in gameplay_slot_bindings:
 		var slot_event := InputEventKey.new()
@@ -426,6 +457,11 @@ func _run_audit() -> void:
 	menu._on_crosshair_color_selected(int(original_settings["crosshair_color_index"]))
 	menu._on_crosshair_size_selected(int(original_settings["crosshair_size_index"]))
 	menu._on_crosshair_translucent_toggled(bool(original_settings["crosshair_translucent"]))
+	menu._on_crosshair_dynamic_toggled(bool(original_settings["crosshair_dynamic"]))
+	menu._on_fast_weapon_switch_toggled(bool(original_settings["fast_weapon_switch"]))
+	menu._on_auto_weapon_switch_toggled(bool(original_settings["auto_weapon_switch"]))
+	menu._on_radar_solid_toggled(bool(original_settings["radar_solid"]))
+	menu._on_hud_enabled_toggled(bool(original_settings["hud_enabled"]))
 	menu._on_fps_toggled(bool(original_settings["show_fps"]))
 	menu._on_sfx_volume_changed(float(original_settings["sfx_volume"]))
 	menu._on_voice_volume_changed(float(original_settings["voice_volume"]))
@@ -461,7 +497,10 @@ func _run_audit() -> void:
 	if reloaded_menu.fullscreen != bool(original_settings["fullscreen"]) or reloaded_menu.vsync_enabled != bool(original_settings["vsync_enabled"]) or reloaded_menu.resolution != original_resolution or reloaded_menu.aspect_ratio != original_aspect_ratio or absf(reloaded_menu.brightness - float(original_settings["brightness"])) > 0.001:
 		_fail("Video settings did not survive reloading the menu from the saved profile.")
 		return
-	if reloaded_menu.crosshair_color_index != int(original_settings["crosshair_color_index"]) or reloaded_menu.crosshair_size_index != int(original_settings["crosshair_size_index"]) or reloaded_menu.crosshair_translucent != bool(original_settings["crosshair_translucent"]) or reloaded_menu.show_fps != bool(original_settings["show_fps"]):
+	if reloaded_menu.crosshair_color_index != int(original_settings["crosshair_color_index"]) or reloaded_menu.crosshair_size_index != int(original_settings["crosshair_size_index"]) or reloaded_menu.crosshair_translucent != bool(original_settings["crosshair_translucent"]) or reloaded_menu.crosshair_dynamic != bool(original_settings["crosshair_dynamic"]) or reloaded_menu.show_fps != bool(original_settings["show_fps"]):
+		_fail("Crosshair and FPS settings did not survive reloading the menu from the saved profile.")
+		return
+	if reloaded_menu.fast_weapon_switch != bool(original_settings["fast_weapon_switch"]) or reloaded_menu.auto_weapon_switch != bool(original_settings["auto_weapon_switch"]) or reloaded_menu.radar_solid != bool(original_settings["radar_solid"]) or reloaded_menu.hud_enabled != bool(original_settings["hud_enabled"]):
 		_fail("Crosshair and FPS settings did not survive reloading the menu from the saved profile.")
 		return
 	if reloaded_menu.player_name != str(original_settings["player_name"]) or int(reloaded_menu.call("_get_key_binding", &"cs_move_forward")) != int(original_settings["forward_key"]) or int(reloaded_menu.call("_get_key_binding", &"cs_jump")) != int(original_settings["jump_key"]):
