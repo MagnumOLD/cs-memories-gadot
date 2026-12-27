@@ -99,6 +99,11 @@ func _run_audit() -> void:
 		_fail("Dedicated C4 slot selection was not idempotent.")
 		return
 	bomb.clear_selection()
+	weapon_controller.action_lock_until = 0.0
+	weapon_controller.next_fire_time = 0.0
+	if not weapon_controller.switch_weapon("glock18"):
+		_fail("Could not prepare the starting pistol for the fast-switch audit.")
+		return
 	var fast_switch_menu := MAIN_MENU_SCRIPT.new() as CS16MainMenu
 	fast_switch_menu.fast_weapon_switch = true
 	preview.set("main_menu", fast_switch_menu)
