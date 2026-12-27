@@ -804,8 +804,13 @@ func _process(_delta: float) -> void:
 			_set_hud_digits(hud_timer_digits, "")
 		hud_round_label.text = ""
 		hud_round_label.visible = false
-		hud_objective_label.text = ""
-		hud_objective_label.visible = false
+		var selected_item_text := ""
+		if bomb_controller != null and bomb_controller.has_selected_bomb():
+			selected_item_text = bomb_controller.get_hud_text()
+		elif grenade_controller != null and grenade_controller.has_selected_grenade():
+			selected_item_text = grenade_controller.selected_grenade.to_upper()
+		hud_objective_label.text = selected_item_text
+		hud_objective_label.visible = gameplay_overlay_enabled and not selected_item_text.is_empty()
 	if visible_menu:
 		money_label.text = "$%d" % match_state.money
 		var time_left := match_state.get_buy_time_remaining()
