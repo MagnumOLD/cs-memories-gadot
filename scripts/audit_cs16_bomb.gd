@@ -129,10 +129,11 @@ func _run_audit() -> void:
 	primary_slot_event.physical_keycode = KEY_1
 	primary_slot_event.pressed = true
 	var weapon_before_slot_cycle := weapon_controller.current_weapon
-	var expected_primary_index := CS16WeaponController.PRIMARY_WEAPONS.find(weapon_before_slot_cycle)
 	preview.call("_unhandled_input", primary_slot_event)
 	var primary_candidates: Array = preview.get("weapon_selection_candidates")
-	var primary_start_index := 0 if expected_primary_index < 0 else primary_candidates.find(weapon_before_slot_cycle)
+	var primary_start_index := primary_candidates.find(weapon_before_slot_cycle)
+	if primary_start_index < 0:
+		primary_start_index = 0
 	if primary_candidates.size() < 2 or int(preview.get("weapon_selection_index")) != primary_start_index:
 		_fail("Slot 1 did not open the owned primary weapons at the current GoldSrc slot position.")
 		return
