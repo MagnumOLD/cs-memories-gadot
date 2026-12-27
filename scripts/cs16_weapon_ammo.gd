@@ -30,7 +30,7 @@ func consume_round(weapon_name: String) -> bool:
 
 func fill_reserve(weapon_name: String, maximum: int) -> int:
 	var previous := get_reserve(weapon_name)
-	reserve[weapon_name] = maxi(previous, maximum)
+	reserve[weapon_name] = maximum
 	return get_reserve(weapon_name) - previous
 
 

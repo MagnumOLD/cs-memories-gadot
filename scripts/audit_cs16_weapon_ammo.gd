@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 
 func _run_audit() -> void:
-	var magazine := {"usp": 12, "m3": 8, "ak47": 30}
+	var magazine := {"usp": 12, "m3": 7, "ak47": 30}
 	var reserve := {"usp": 24, "m3": 32, "ak47": 90}
 	var ammo = AMMO_SCRIPT.new()
 	ammo.configure(magazine, reserve)
@@ -29,10 +29,10 @@ func _run_audit() -> void:
 	if ammo.fill_reserve("usp", 100) != 0:
 		_fail("Repeated ammo purchase added ammunition beyond the maximum.")
 		return
-	if not ammo.insert_shell("m3", 8) or magazine["m3"] != 9 or reserve["m3"] != 31:
+	if not ammo.insert_shell("m3", 8) or magazine["m3"] != 8 or reserve["m3"] != 31:
 		_fail("Shotgun shell insertion did not consume exactly one reserve round.")
 		return
-	if ammo.insert_shell("m3", 9):
+	if ammo.insert_shell("m3", 8):
 		_fail("Shotgun insertion exceeded magazine capacity.")
 		return
 	if ammo.transfer_to_magazine("ak47", 30) != 1 or magazine["ak47"] != 30 or reserve["ak47"] != 89:
