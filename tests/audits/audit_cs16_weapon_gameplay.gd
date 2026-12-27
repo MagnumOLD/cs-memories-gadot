@@ -199,14 +199,14 @@ func _run_audit() -> void:
 	if controller.get_magazine() != 20 or controller.get_reserve() != 40:
 		_fail("Glock-18 starting ammunition must be 20/40.")
 		return
-	# Single-shot mode must play one of the original Glock slide-recoil clips.
+	# The original shoot3 clip is the one-event semi-auto animation.
 	controller.set("action_lock_until", 0.0)
 	controller.set("next_fire_time", 0.0)
 	if controller.burst_mode or not controller.try_fire():
 		_fail("Glock-18 single-shot mode refused a valid trigger.")
 		return
-	if viewmodel.get_current_animation_name() not in ["shoot", "shoot2", "shoot3"]:
-		_fail("Glock-18 single-shot fire did not play an original shoot animation.")
+	if viewmodel.get_current_animation_name() != "shoot3":
+		_fail("Glock-18 single-shot fire did not use the original single-shot animation.")
 		return
 	controller.set("action_lock_until", 0.0)
 	controller.set("next_fire_time", 0.0)
@@ -219,8 +219,8 @@ func _run_audit() -> void:
 		_fail("Glock-18 refused a valid burst trigger.")
 		return
 	var glock_burst_animation := viewmodel.get_current_animation_name()
-	if glock_burst_animation not in ["shoot", "shoot2", "shoot3"]:
-		_fail("Glock-18 burst trigger did not start an original firing animation.")
+	if glock_burst_animation not in ["shoot", "shoot2"]:
+		_fail("Glock-18 burst trigger did not start one of the original three-shot firing animations.")
 		return
 	controller.set("burst_next_shot_at", 0.0)
 	controller.call("_process", 0.0)

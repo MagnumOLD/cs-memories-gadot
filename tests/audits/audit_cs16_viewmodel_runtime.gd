@@ -166,8 +166,11 @@ func _run_audit() -> void:
 	if str(viewmodel.call("get_current_animation_name")) != "idle1":
 		_fail("Glock-18 idle animation did not start.")
 		return
-	if not bool(viewmodel.call("play_fire", false)) or str(viewmodel.call("get_current_animation_name")) != "shoot":
-		_fail("Glock-18 fire animation mapping failed.")
+	if not bool(viewmodel.call("play_fire", false, false)) or str(viewmodel.call("get_current_animation_name")) != "shoot3":
+		_fail("Glock-18 semi-auto animation must use its single-shot shoot3 sequence.")
+		return
+	if not bool(viewmodel.call("play_fire", false, true)) or str(viewmodel.call("get_current_animation_name")) not in ["shoot", "shoot2"]:
+		_fail("Glock-18 burst animation must use one of its original three-shot sequences.")
 		return
 	if not bool(viewmodel.call("play_fire", true)) or str(viewmodel.call("get_current_animation_name")) != "shoot_empty":
 		_fail("Glock-18 empty-fire animation mapping failed.")
