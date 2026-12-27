@@ -7,6 +7,7 @@ const MAP_VISUAL_LAYER := 2
 const VIEWMODEL_LAYER := 4
 const MODEL_TEXTURE_BINDER = preload("res://scripts/cs16_model_texture_binder.gd")
 const GOLDSRC_UNIT_SCALE := 0.025
+const SOURCE_AUDIT_PATH := "res://data/cs16_rifle_source_audit.json"
 const EQUIPMENT_VIEWMODEL_SCENES := {
 	"hegrenade": "res://models/items/hegrenade/viewmodel.scn",
 	"flashbang": "res://models/items/flashbang/viewmodel.scn",
@@ -49,6 +50,7 @@ signal equipment_throw_released
 
 var animation_ready := false
 var equipment_name := ""
+var _source_attachments: Array = []
 var silenced := false
 
 var model_instance: Node3D
@@ -114,11 +116,12 @@ func _process(_delta: float) -> void:
 func get_muzzle_global_position() -> Vector3:
 	if _camera == null:
 		return global_position
+	var muzzle_attachment := _get_attachment_global_position(0)
+	if bool(muzzle_attachment.get("valid", false)):
+		return muzzle_attachment.position
 	if model_instance == null:
 		return _camera.global_position + _camera.global_basis.x * 0.24 - _camera.global_basis.y * 0.17 - _camera.global_basis.z * 0.72
-	# The imported GoldSrc viewmodel contains the weapon geometry. Find its
-	# forward-most transformed mesh bound so the flash follows the actual barrel
-	# rather than a fixed point in front of the camera.
+	# Models without an original GoldSrc attachment retain the geometric fallback.
 	var forward := -_camera.global_basis.z
 	var best_position := model_instance.global_position + forward * 0.35
 	var best_depth := -INF
@@ -143,10 +146,43 @@ func get_muzzle_global_position() -> Vector3:
 func get_ejection_global_position() -> Vector3:
 	if _camera == null:
 		return global_position
+	var ejection_attachment := _get_attachment_global_position(1)
+	if bool(ejection_attachment.get("valid", false)):
+		return ejection_attachment.position
 	var receiver_origin := model_instance.global_position if model_instance != null else global_position
-	# GoldSrc casing ejection is beside the receiver, not at the camera origin
-	# or the muzzle. Keep the port offset in camera space so it follows recoil.
 	return receiver_origin + _camera.global_basis.x * 0.14 - _camera.global_basis.y * 0.035 - _camera.global_basis.z * 0.16
+
+
+func _get_attachment_global_position(attachment_index: int) -> Dictionary:
+	if skeleton == null or model_instance == null or attachment_index < 0 or attachment_index >= _source_attachments.size():
+		return {"valid": false, "position": global_position}
+	var attachment: Dictionary = _source_attachments[attachment_index]
+	var bone_index := int(attachment.get("bone", -1))
+	var origin: Array = attachment.get("origin", [])
+	if bone_index < 0 or bone_index >= skeleton.get_bone_count() or origin.size() != 3:
+		return {"valid": false, "position": global_position}
+	# GoldSrcMDL converts model-local positions as (x, y, z) -> (-x, z, y).
+	# The source attachment offset is converted into the same bone-local space.
+	var source_position := Vector3(float(origin[0]), float(origin[1]), float(origin[2]))
+	var godot_local_position := Vector3(-source_position.x, source_position.z, source_position.y) * GOLDSRC_UNIT_SCALE
+	var bone_world := skeleton.global_transform * skeleton.get_bone_global_pose(bone_index)
+	return {"valid": true, "position": bone_world * godot_local_position}
+
+
+func _load_source_attachments(value: String) -> void:
+	_source_attachments.clear()
+	if not FileAccess.file_exists(SOURCE_AUDIT_PATH):
+		return
+	var file := FileAccess.open(SOURCE_AUDIT_PATH, FileAccess.READ)
+	if file == null:
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary:
+		return
+	var weapons: Dictionary = parsed.get("weapons", {})
+	var weapon_data: Dictionary = weapons.get(value, {})
+	var viewmodel_data: Dictionary = weapon_data.get("viewmodel", {})
+	_source_attachments = viewmodel_data.get("attachments", [])
 
 
 func set_weapon(value: String, reset_state: bool = false) -> bool:
@@ -192,6 +228,7 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 
 	weapon_name = value
 	equipment_name = ""
+	_load_source_attachments(value)
 	# The original v_knife asset already uses the right-hand camera-space pose.
 	# Firearm viewmodels need GoldSrc's cl_righthand reflection; the knife does not.
 	_mirror_root.scale = Vector3.ONE if value == "knife" else Vector3(-1.0, 1.0, 1.0)
@@ -243,6 +280,7 @@ func set_equipment(value: String) -> bool:
 		model_instance.queue_free()
 	weapon_name = value
 	equipment_name = value
+	_source_attachments.clear()
 	_mirror_root.scale = Vector3(-1.0, 1.0, 1.0)
 	model_instance = next_instance
 	model_instance.name = value.capitalize() + "ViewModel"
