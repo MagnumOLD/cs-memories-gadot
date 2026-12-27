@@ -110,6 +110,7 @@ func _run_audit() -> void:
 	teammate_grenades.name = "GrenadeController"
 	teammate.add_child(teammate_grenades)
 	preview.add_child(teammate)
+	teammate_grenades.configure_world(preview)
 	teammate.global_position = player.global_position
 	for _frame in range(4):
 		await physics_frame

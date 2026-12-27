@@ -364,7 +364,7 @@ func _run_audit() -> void:
 	explosion_state.start_round()
 	var explosion_bomb := CS16BombController.new()
 	preview.add_child(explosion_bomb)
-	explosion_bomb.configure(explosion_state, buy_system, player)
+	explosion_bomb.configure(explosion_state, buy_system, player, preview)
 	if not explosion_bomb.assign_bomb(player):
 		_fail("Could not assign C4 for explosion test.")
 		return

@@ -27,6 +27,7 @@ func _run_audit() -> void:
 	var controller := CS16GrenadeController.new()
 	controller.name = "GrenadeController"
 	player.add_child(controller)
+	controller.configure_world(get_root())
 	for _frame in range(4):
 		await physics_frame
 
