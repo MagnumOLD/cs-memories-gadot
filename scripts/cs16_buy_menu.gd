@@ -929,7 +929,7 @@ func show_weapon_selection(slot: int, items: Array[String], selected_index: int)
 	for index in range(weapon_selection_items.size()):
 		var item_name := weapon_selection_items[index].trim_prefix("grenade:")
 		var icon_name := String(WEAPON_ICON_ALIASES.get(item_name, item_name))
-		var icon_key := "weapon_" + icon_name
+		var icon_key := icon_name
 		var icon_set: Dictionary = _weapon_icon_manifest.get(icon_key, {})
 		var icon_state := "active" if index == weapon_selection_index else "inactive"
 		var icon_data: Dictionary = icon_set.get(icon_state, {})
