@@ -49,6 +49,17 @@ func _run_audit() -> void:
 	if game == null:
 		_fail("START did not create a gameplay scene.")
 		return
+	var gamma_material := game.get("_gamma_material") as ShaderMaterial
+	var gamma_rect := game.get("_gamma_rect") as ColorRect
+	var original_gamma := menu.gamma
+	menu._on_gamma_changed(1.35)
+	if gamma_material == null or gamma_rect == null or not is_equal_approx(float(gamma_material.get_shader_parameter("gamma_value")), 1.35) or not gamma_rect.visible:
+		_fail("Video gamma did not reach the live 3D viewport while leaving HUD rendering separate.")
+		return
+	menu._on_gamma_changed(original_gamma)
+	if gamma_rect.visible == is_equal_approx(original_gamma, 1.0):
+		_fail("Gamma overlay did not return to the saved setting.")
+		return
 	var game_viewport_container := app.get("_game_viewport_container") as SubViewportContainer
 	var game_subviewport := app.get("_game_subviewport") as SubViewport
 	if game_viewport_container == null or game_subviewport == null or game.get_parent() != game_subviewport or game_viewport_container.focus_mode != Control.FOCUS_ALL:
