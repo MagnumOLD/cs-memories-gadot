@@ -182,7 +182,37 @@
         }
       ],
       "source_path": "hl/cstrike/models/w_c4.mdl",
-      "imported_path": "models/items/c4_planted/w_c4.mdl"
+      "imported_path": "models/items/c4_planted/w_c4.mdl",
+      "mesh_texture_map": {
+        "studio": [
+          "c4base.bmp",
+          "c4timer.bmp",
+          "c4wires.bmp"
+        ]
+      },
+      "texture_files": [
+        {
+          "name": "c4base.bmp",
+          "file": "models/items/c4_planted/textures/viewmodel/00_c4base_bmp.png",
+          "width": 204,
+          "height": 56,
+          "flags": 0
+        },
+        {
+          "name": "c4timer.bmp",
+          "file": "models/items/c4_planted/textures/viewmodel/01_c4timer_bmp.png",
+          "width": 76,
+          "height": 64,
+          "flags": 0
+        },
+        {
+          "name": "c4wires.bmp",
+          "file": "models/items/c4_planted/textures/viewmodel/02_c4wires_bmp.png",
+          "width": 48,
+          "height": 23,
+          "flags": 0
+        }
+      ]
     }
   },
   "viewmodels": {
