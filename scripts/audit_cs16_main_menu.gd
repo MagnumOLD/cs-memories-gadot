@@ -224,7 +224,7 @@ func _run_audit() -> void:
 	if sfx_bus < 0 or absf(db_to_linear(AudioServer.get_bus_volume_db(sfx_bus)) - 0.42) > 0.001:
 		_fail("SFX volume did not reach the Godot audio bus.")
 		return
-	var voice_page := options_tabs.get_child(5).get_child(0) as VBoxContainer
+	var voice_page := options_tabs.get_child(6).get_child(0) as VBoxContainer
 	var voice_slider: HSlider
 	for child in voice_page.get_children():
 		if child is HBoxContainer:
@@ -501,7 +501,7 @@ func _run_audit() -> void:
 		_fail("Crosshair and FPS settings did not survive reloading the menu from the saved profile.")
 		return
 	if reloaded_menu.fast_weapon_switch != bool(original_settings["fast_weapon_switch"]) or reloaded_menu.auto_weapon_switch != bool(original_settings["auto_weapon_switch"]) or reloaded_menu.radar_solid != bool(original_settings["radar_solid"]) or reloaded_menu.hud_enabled != bool(original_settings["hud_enabled"]):
-		_fail("Crosshair and FPS settings did not survive reloading the menu from the saved profile.")
+		_fail("Advanced gameplay settings did not survive reloading the menu from the saved profile.")
 		return
 	if reloaded_menu.player_name != str(original_settings["player_name"]) or int(reloaded_menu.call("_get_key_binding", &"cs_move_forward")) != int(original_settings["forward_key"]) or int(reloaded_menu.call("_get_key_binding", &"cs_jump")) != int(original_settings["jump_key"]):
 		_fail("Player identity and keyboard bindings did not survive reloading the menu from the saved profile.")
