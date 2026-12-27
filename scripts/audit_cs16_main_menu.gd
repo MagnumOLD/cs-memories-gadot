@@ -200,12 +200,21 @@ func _run_audit() -> void:
 		return
 	menu._on_crosshair_size_selected(2)
 	var advanced_tab := options_tabs.get_child(5).get_child(0) as VBoxContainer
-	var fast_switch_toggle := menu.find_child("FastWeaponSwitchToggle", true, false) as CheckButton
+	var fast_switch_selector := menu.find_child("FastWeaponSwitchMode", true, false) as OptionButton
 	var auto_switch_toggle := menu.find_child("AutoWeaponSwitchToggle", true, false) as CheckButton
 	var radar_solid_toggle := menu.find_child("RadarSolidToggle", true, false) as CheckButton
 	var hud_enabled_toggle := menu.find_child("HudEnabledToggle", true, false) as CheckButton
-	if advanced_tab == null or fast_switch_toggle == null or auto_switch_toggle == null or radar_solid_toggle == null or hud_enabled_toggle == null:
-		_fail("Advanced Options is missing a functional CS16 gameplay setting.")
+	if advanced_tab == null or fast_switch_selector == null or fast_switch_selector.item_count != 3 or auto_switch_toggle == null or radar_solid_toggle == null or hud_enabled_toggle == null:
+		_fail("Advanced Options is missing the three GoldSrc hud_fastswitch modes or another functional gameplay setting.")
+		return
+	var original_weapon_switch_mode := int(menu.weapon_switch_mode)
+	menu._on_weapon_switch_mode_selected(2)
+	if menu.weapon_switch_mode != 2 or menu.fast_weapon_switch or int(menu.get("_config").get_value("advanced", "weapon_switch_mode", -1)) != 2:
+		_fail("hud_fastswitch 2 must save wheel confirmation while retaining fast numeric-key switching.")
+		return
+	menu._on_weapon_switch_mode_selected(1)
+	if menu.weapon_switch_mode != 1 or not menu.fast_weapon_switch or int(menu.get("_config").get_value("advanced", "weapon_switch_mode", -1)) != 1:
+		_fail("hud_fastswitch 1 must save immediate switching for the wheel.")
 		return
 	var gameplay_option_changes: Array[Array] = []
 	menu.gameplay_options_changed.connect(func(fast_switch: bool, auto_switch: bool, radar_solid: bool, hud_enabled: bool) -> void:
@@ -220,14 +229,15 @@ func _run_audit() -> void:
 		_fail("Video gamma did not update, emit and persist its selected value.")
 		return
 	menu._on_gamma_changed(float(original_settings["gamma"]))
-	menu._on_fast_weapon_switch_toggled(not bool(original_settings["fast_weapon_switch"]))
+	gameplay_option_changes.clear()
+	menu._on_weapon_switch_mode_selected(0)
 	menu._on_auto_weapon_switch_toggled(not bool(original_settings["auto_weapon_switch"]))
 	menu._on_radar_solid_toggled(not bool(original_settings["radar_solid"]))
 	menu._on_hud_enabled_toggled(not bool(original_settings["hud_enabled"]))
-	if gameplay_option_changes.size() != 4 or menu.fast_weapon_switch == bool(original_settings["fast_weapon_switch"]) or menu.auto_weapon_switch == bool(original_settings["auto_weapon_switch"]) or menu.radar_solid == bool(original_settings["radar_solid"]) or menu.hud_enabled == bool(original_settings["hud_enabled"]):
+	if gameplay_option_changes.size() != 4 or menu.weapon_switch_mode != 0 or menu.fast_weapon_switch or menu.auto_weapon_switch == bool(original_settings["auto_weapon_switch"]) or menu.radar_solid == bool(original_settings["radar_solid"]) or menu.hud_enabled == bool(original_settings["hud_enabled"]):
 		_fail("Advanced gameplay settings did not emit and update their live values.")
 		return
-	menu._on_fast_weapon_switch_toggled(bool(original_settings["fast_weapon_switch"]))
+	menu._on_weapon_switch_mode_selected(original_weapon_switch_mode)
 	menu._on_auto_weapon_switch_toggled(bool(original_settings["auto_weapon_switch"]))
 	menu._on_radar_solid_toggled(bool(original_settings["radar_solid"]))
 	menu._on_hud_enabled_toggled(bool(original_settings["hud_enabled"]))
