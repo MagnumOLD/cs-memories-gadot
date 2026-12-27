@@ -2,6 +2,7 @@ extends Node
 class_name CS16BombController
 
 const WORLD_ITEM_SCENE := preload("res://scenes/world_item.tscn")
+const MODEL_TEXTURE_BINDER := preload("res://scripts/cs16_model_texture_binder.gd")
 ## Classic single-carrier C4 planting, fuse and defuse rules for the de_dust2 prototype.
 
 enum BombState {
@@ -283,6 +284,11 @@ func _spawn_planted_device() -> void:
 		push_error("Could not instantiate the original CS16 planted C4 world model.")
 		return
 	original_model.name = "OriginalPlantedC4Model"
+	var textured_surfaces := MODEL_TEXTURE_BINDER.apply_equipment_world(original_model, "c4_planted")
+	if textured_surfaces <= 0:
+		original_model.free()
+		push_error("Original CS16 planted C4 world model has no bound GoldSrc textures.")
+		return
 	_planted_device.add_child(original_model)
 	var led := OmniLight3D.new()
 	led.name = "C4StatusLight"
