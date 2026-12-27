@@ -10,6 +10,7 @@ var match_state: CS16MatchState
 var active := false
 
 func configure(controlled_player: CharacterBody3D, controlled_camera: Camera3D, observer_camera: Camera3D, state: CS16MatchState) -> void:
+	set_process(false)
 	player = controlled_player
 	player_camera = controlled_camera
 	preview_camera = observer_camera
@@ -41,7 +42,7 @@ func rotate_camera(mouse_delta: Vector2, invert_y: float = 1.0) -> void:
 	camera_rotation.x = clampf(camera_rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
 	preview_camera.rotation = camera_rotation
 
-func _process(delta: float) -> void:
+func update(delta: float) -> void:
 	if not active or preview_camera == null:
 		return
 	var direction := Vector3.ZERO

@@ -632,7 +632,9 @@ func _toggle_debug_camera() -> void:
 	if debug_camera_controller != null:
 		debug_camera_controller.toggle()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if debug_camera_controller != null:
+		debug_camera_controller.update(delta)
 	_update_nightvision_overlay()
 
 func _now_seconds() -> float:
