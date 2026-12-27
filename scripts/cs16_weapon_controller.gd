@@ -78,7 +78,6 @@ func _ready() -> void:
 	_rng.randomize()
 	_audio_controller = CS16WeaponAudio.new()
 	_audio_controller.name = "WeaponAudioController"
-	_audio_controller.configure(_rng)
 	add_child(_audio_controller)
 	_effects = CS16WeaponEffects.new()
 	_effects.name = "WeaponEffects"
@@ -1102,16 +1101,11 @@ func _finish_reload() -> void:
 
 
 
-func _audio_controller.play_deploy(current_weapon) -> void:
-	match current_weapon:
-		"knife":
-			_audio_controller.play_sound("knife_deploy1.wav")
-		"deagle":
-			_audio_controller.play_sound("de_deploy.wav")
-		"elite":
-			_audio_controller.play_sound("elite_deploy.wav")
-		"m4a1":
-			_audio_controller.play_sound("m4a1_deploy.wav")	return damageable == null or damageable.is_alive
+func _ready_for_action(now: float) -> bool:
+	if _player == null or _viewmodel == null or reload_finishes_at >= 0.0 or now < action_lock_until:
+		return false
+	var damageable := _player.get_node_or_null("CS16Damageable") as CS16Damageable
+	return damageable == null or damageable.is_alive
 
 
 func _emit_ammo() -> void:

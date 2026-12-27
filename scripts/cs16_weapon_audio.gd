@@ -3,15 +3,10 @@ class_name CS16WeaponAudio
 ## Owns weapon sound playback and original MDL reload-event scheduling.
 
 var _audio_player: AudioStreamPlayer
-var _rng: RandomNumberGenerator
 var _reload_event_schedules: Dictionary = {}
 var _reload_event_schedule: Array = []
 var _reload_event_index := 0
 var _reload_event_started_at := -1.0
-
-
-func configure(random_generator: RandomNumberGenerator) -> void:
-	_rng = random_generator
 
 
 func _ready() -> void:
@@ -139,7 +134,7 @@ func cancel_reload_audio_events() -> void:
 
 
 func play_sound(filename: String) -> void:
-	if _weapon_audio == null:
+	if _audio_player == null:
 		return
 	var path := "res://sound/weapons/" + filename
 	if not ResourceLoader.exists(path):
@@ -147,7 +142,7 @@ func play_sound(filename: String) -> void:
 	var stream := load(path) as AudioStream
 	if stream == null:
 		return
-	_weapon_audio.stream = stream
-	_weapon_audio.play()
+	_audio_player.stream = stream
+	_audio_player.play()
 
 
