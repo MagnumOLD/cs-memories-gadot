@@ -7,6 +7,12 @@ const MAP_VISUAL_LAYER := 2
 const VIEWMODEL_LAYER := 4
 const MODEL_TEXTURE_BINDER = preload("res://scripts/cs16_model_texture_binder.gd")
 const GOLDSRC_UNIT_SCALE := 0.025
+const EQUIPMENT_VIEWMODEL_SCENES := {
+	"hegrenade": "res://models/items/hegrenade/viewmodel.scn",
+	"flashbang": "res://models/items/flashbang/viewmodel.scn",
+	"smokegrenade": "res://models/items/smokegrenade/viewmodel.scn",
+	"c4": "res://models/items/c4/viewmodel.scn",
+}
 const VIEWMODEL_FORWARD_BOB_SCALE := 0.4
 const WEAPON_SCENES := {
 	"glock18": "res://models/weapons/glock18/viewmodel.scn",
@@ -39,7 +45,10 @@ const WEAPON_SCENES := {
 @export_enum("glock18", "usp", "p228", "deagle", "fiveseven", "elite", "m3", "xm1014", "mac10", "tmp", "mp5", "ump45", "p90", "m249", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550", "knife")
 var weapon_name: String = "usp"
 
+signal equipment_throw_released
+
 var animation_ready := false
+var equipment_name := ""
 var silenced := false
 
 var model_instance: Node3D
@@ -182,6 +191,7 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 		model_instance.queue_free()
 
 	weapon_name = value
+	equipment_name = ""
 	# The original v_knife asset already uses the right-hand camera-space pose.
 	# Firearm viewmodels need GoldSrc's cl_righthand reflection; the knife does not.
 	_mirror_root.scale = Vector3.ONE if value == "knife" else Vector3(-1.0, 1.0, 1.0)
@@ -205,6 +215,68 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 	_prepare_idle_loops()
 	return _play_idle()
 	
+
+func set_equipment(value: String) -> bool:
+	if not EQUIPMENT_VIEWMODEL_SCENES.has(value):
+		push_warning("Unsupported original CS 1.6 equipment viewmodel: " + value)
+		return false
+	if value == equipment_name and animation_ready and model_instance != null:
+		return true
+	var scene_path: String = EQUIPMENT_VIEWMODEL_SCENES[value]
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_error("Original CS 1.6 equipment viewmodel scene is missing: " + scene_path)
+		return false
+	var next_instance := packed.instantiate() as Node3D
+	if next_instance == null:
+		push_error("Original CS 1.6 equipment viewmodel root is not Node3D: " + value)
+		return false
+	next_instance.rotation.y = deg_to_rad(90.0)
+	var next_skeleton := _find_skeleton(next_instance)
+	var next_animation_player := _find_animation_player(next_instance)
+	if next_skeleton == null or next_animation_player == null:
+		next_instance.free()
+		push_error("Original CS 1.6 equipment viewmodel has no Skeleton3D or AnimationPlayer: " + value)
+		return false
+	if model_instance != null:
+		_mirror_root.remove_child(model_instance)
+		model_instance.queue_free()
+	weapon_name = value
+	equipment_name = value
+	_mirror_root.scale = Vector3(-1.0, 1.0, 1.0)
+	model_instance = next_instance
+	model_instance.name = value.capitalize() + "ViewModel"
+	_set_visual_layers(model_instance, VIEWMODEL_LAYER)
+	_disable_shadows(model_instance)
+	_mirror_root.add_child(model_instance)
+	skeleton = next_skeleton
+	animation_player = next_animation_player
+	_stop_other_animation_players(model_instance, animation_player)
+	animation_player.stop()
+	if not animation_player.animation_finished.is_connected(_on_animation_finished):
+		animation_player.animation_finished.connect(_on_animation_finished)
+	animation_ready = true
+	silenced = false
+	_pending_silenced = null
+	_shot_variant_index = 0
+	_current_action = "idle"
+	_current_action_animation = _idle_animation_name()
+	_prepare_idle_loops()
+	var draw_animation := "draw" if value == "c4" else "deploy"
+	return _play_action(draw_animation, "draw")
+
+
+func play_equipment_throw() -> bool:
+	if not animation_ready or equipment_name not in ["hegrenade", "flashbang", "smokegrenade"]:
+		return false
+	return _play_action("pullpin", "equipment_pullpin")
+
+
+func play_equipment_plant() -> bool:
+	if not animation_ready or equipment_name != "c4":
+		return false
+	return _play_action("pressbutton", "plant")
+
 
 func play_fire(empty_magazine: bool = false) -> bool:
 	if not animation_ready:
@@ -389,6 +461,12 @@ func _prepare_idle_loops() -> void:
 func _on_animation_finished(animation_name: StringName) -> void:
 	if String(animation_name) != _current_action_animation:
 		return
+	if _current_action == "equipment_pullpin":
+		if animation_player != null and animation_player.has_animation("throw"):
+			_play_action("throw", "equipment_throw")
+			equipment_throw_released.emit()
+			return
+		equipment_throw_released.emit()
 	if _current_action == "silencer" and _pending_silenced != null:
 		silenced = bool(_pending_silenced)
 		if _silencer_states.has(weapon_name):
