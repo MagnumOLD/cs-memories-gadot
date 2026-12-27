@@ -123,6 +123,9 @@ func _run() -> void:
 		await process_frame
 	var viewmodel_camera := viewmodel_player.get_node("Camera3D") as Camera3D
 	var viewmodel := viewmodel_camera.get_node("ViewModel") as CS16ViewModel
+	if not viewmodel.set_weapon("ak47"):
+		_fail("Could not load the original AK-47 viewmodel for attachment placement.")
+		return
 	var source_attachments: Array = viewmodel.get("_source_attachments")
 	if source_attachments.size() < 2:
 		_fail("Original GoldSrc muzzle and casing attachment metadata was not loaded for the active viewmodel.")
