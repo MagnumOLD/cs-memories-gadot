@@ -65,7 +65,7 @@ var vsync_enabled := true
 var show_fps := true
 var resolution := Vector2i(1920, 1080)
 var aspect_ratio := "16:9"
-var brightness := 1.25
+var brightness := 1.15
 var _aspect_ratio_selector: OptionButton
 var _resolution_selector: OptionButton
 var game_started := false
@@ -1119,7 +1119,7 @@ func _load_settings() -> void:
 	voice_volume = clampf(float(_config.get_value("audio", "voice_volume", 1.0)), 0.0, 1.0)
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
 	vsync_enabled = bool(_config.get_value("graphics", "vsync", true))
-	brightness = clampf(float(_config.get_value("graphics", "brightness", 1.25)), 0.6, 1.6)
+	brightness = clampf(float(_config.get_value("graphics", "brightness", 1.15)), 0.6, 1.6)
 	show_fps = bool(_config.get_value("graphics", "show_fps", true))
 	aspect_ratio = String(_config.get_value("graphics", "aspect_ratio", "16:9"))
 	if aspect_ratio not in ["16:9", "4:3"]:
