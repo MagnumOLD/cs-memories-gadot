@@ -175,7 +175,8 @@ func _run_audit() -> void:
 	menu._on_crosshair_translucent_toggled(false)
 	menu._on_crosshair_dynamic_toggled(false)
 	var crosshair_settings: Dictionary = menu.get_crosshair_settings()
-	if crosshair_settings.get("color") != Color(250.0 / 255.0, 50.0 / 255.0, 50.0 / 255.0) or float(crosshair_settings.get("size_scale", 0.0)) != 1.25 or bool(crosshair_settings.get("translucent", true)) or bool(crosshair_settings.get("dynamic", true)):
+	var expected_large_crosshair_scale := menu.get_viewport().get_visible_rect().size.x / 640.0
+	if crosshair_settings.get("color") != Color(250.0 / 255.0, 50.0 / 255.0, 50.0 / 255.0) or absf(float(crosshair_settings.get("size_scale", 0.0)) - expected_large_crosshair_scale) > 0.001 or bool(crosshair_settings.get("translucent", true)) or bool(crosshair_settings.get("dynamic", true)):
 		_fail("Multiplayer crosshair options did not apply their original CS16 appearance.")
 		return
 	if crosshair_changes.size() != 4 or int(menu.get("_config").get_value("multiplayer", "crosshair_color_index", -1)) != 1 or int(menu.get("_config").get_value("multiplayer", "crosshair_size_index", -1)) != 3 or bool(menu.get("_config").get_value("multiplayer", "crosshair_translucent", true)) or bool(menu.get("_config").get_value("multiplayer", "crosshair_dynamic", true)):
