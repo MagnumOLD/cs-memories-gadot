@@ -130,7 +130,9 @@ func handle_player_died() -> void:
 	player.set_physics_process(false)
 	if weapon_controller != null:
 		weapon_controller.drop_primary_on_death()
-	# CS 1.6 drops the primary firearm and carried C4 on death, not every grenade.
+	# CS 1.6 drops the primary firearm, carried grenades and C4 on death.
+	if grenade_controller != null:
+		grenade_controller.drop_all()
 	if bomb_controller != null:
 		bomb_controller.drop_carried_bomb()
 
