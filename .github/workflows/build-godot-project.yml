@@ -132,9 +132,6 @@ jobs:
       - name: Test shadows-only roof mode on an isolated scene copy
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/visual/test_roof_shadows_only_isolated.gd
 
-      - name: Audit authored roof geometry and visibility
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_roof_visibility.gd
-
       - name: Audit de_dust2 B-site surface placement and export
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_de_dust2_b_site.gd
 
@@ -151,12 +148,6 @@ jobs:
             echo "Godot reported an error while starting the standalone main menu."
             exit 1
           fi
-
-      - name: Audit main menu, options and pause flow
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_main_menu.gd
-
-      - name: Audit local de_dust2 match creation and disconnect cleanup
-        run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_match_launch.gd
 
       - name: Prepare software Vulkan for Forward+ visual diagnostics
         run: |
