@@ -287,7 +287,9 @@ func _create_match_and_buy_ui() -> void:
 	round_controller = ROUND_CONTROLLER_SCRIPT.new()
 	round_controller.name = "RoundController"
 	add_child(round_controller)
-	round_controller.configure(match_state, buy_system, bomb_controller, grenade_controller, player, self)
+	round_controller.configure(match_state, buy_system, bomb_controller, grenade_controller, player)
+	round_controller.clear_round_drops_requested.connect(_clear_round_drops)
+	round_controller.respawn_requested.connect(_respawn_for_round)
 	buy_menu = BUY_MENU_SCRIPT.new()
 	buy_menu.name = "CS16BuyMenu"
 	add_child(buy_menu)

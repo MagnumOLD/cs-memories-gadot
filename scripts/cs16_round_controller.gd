@@ -1,5 +1,8 @@
 extends Node
 class_name CS16RoundController
+
+signal clear_round_drops_requested
+signal respawn_requested
 ## Round timer, elimination checks and automatic next-round flow.
 
 const TEAM_T_GROUP := "cs16_team_t"
@@ -11,7 +14,6 @@ var buy_system: CS16BuySystem
 var bomb_controller: CS16BombController
 var grenade_controller: CS16GrenadeController
 var player: CharacterBody3D
-var host
 
 
 var _restart_remaining := -1.0
@@ -20,13 +22,12 @@ var _round_message := ""
 
 func configure(state: CS16MatchState, purchases: CS16BuySystem,
 		bomb: CS16BombController, grenades: CS16GrenadeController,
-		controlled_player: CharacterBody3D, preview_host: Node) -> void:
+		controlled_player: CharacterBody3D) -> void:
 	match_state = state
 	buy_system = purchases
 	bomb_controller = bomb
 	grenade_controller = grenades
 	player = controlled_player
-	host = preview_host
 	match_state.round_finished.connect(_on_round_finished)
 	match_state.round_started.connect(_on_round_started)
 
@@ -119,8 +120,7 @@ func _restart_round() -> void:
 	_restart_remaining = -1.0
 	if match_state != null and match_state.match_finished:
 		return
-	if host != null and host.has_method("_clear_round_drops"):
-		host.call("_clear_round_drops")
+	clear_round_drops_requested.emit()
 	if bomb_controller != null:
 		bomb_controller.reset_for_new_round()
 	if grenade_controller != null:
@@ -129,5 +129,4 @@ func _restart_round() -> void:
 		buy_system.reset_for_new_round()
 	if not match_state.start_round():
 		return
-	if host != null and host.has_method("_respawn_for_round"):
-		host.call("_respawn_for_round")
+	respawn_requested.emit()
