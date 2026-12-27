@@ -18,7 +18,16 @@ func _input(event: InputEvent) -> void:
 	if not key_event.pressed or key_event.echo:
 		return
 	var key_code := int(key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
-	if key_code != KEY_ESCAPE or not menu.game_started:
+	if key_code != KEY_ESCAPE:
+		return
+	# Initial CT/T and player-model selection happens before game_started. The
+	# root still owns Escape there, but it only dismisses the selection overlay
+	# and returns to the standalone menu; it must not open the pause panel.
+	if not menu.game_started:
+		if game_session != null and is_instance_valid(game_session) and bool(game_session.call("handle_gameplay_escape")):
+			var initial_viewport := get_viewport()
+			if initial_viewport != null:
+				initial_viewport.set_input_as_handled()
 		return
 	# The game runs in a SubViewport. Capture Escape at the application root so
 	# focus changes in SubViewportContainer cannot swallow the pause command.
