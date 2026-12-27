@@ -638,16 +638,19 @@ func _cycle_weapon_selection(direction: int) -> bool:
 	return true
 
 
+func _ensure_key_action(action: StringName, keycode: int) -> void:
+	var router = input_router if input_router != null else GAME_INPUT_ROUTER_SCRIPT.new()
+	router.ensure_key_action(action, keycode)
+
+
 func _event_keycode(event: InputEvent) -> int:
-	if input_router == null:
-		return KEY_NONE
-	return input_router.event_keycode(event)
+	var router = input_router if input_router != null else GAME_INPUT_ROUTER_SCRIPT.new()
+	return router.event_keycode(event)
 
 
 func _is_action_pressed(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
-	if input_router == null:
-		return false
-	return input_router.is_action_pressed(event, action_name, default_keycode)
+	var router = input_router if input_router != null else GAME_INPUT_ROUTER_SCRIPT.new()
+	return router.is_action_pressed(event, action_name, default_keycode)
 
 
 func _handle_weapon_selection_key(event: InputEventKey) -> bool:

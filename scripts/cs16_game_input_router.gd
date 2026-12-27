@@ -12,16 +12,16 @@ func configure(session: Node) -> void:
 
 
 func create_input_actions() -> void:
-	_ensure_key_action(&"cs_move_forward", KEY_W)
-	_ensure_key_action(&"cs_move_back", KEY_S)
-	_ensure_key_action(&"cs_move_left", KEY_A)
-	_ensure_key_action(&"cs_move_right", KEY_D)
-	_ensure_key_action(&"cs_jump", KEY_SPACE)
-	_ensure_key_action(&"cs_crouch", KEY_CTRL)
-	_ensure_key_action(&"cs_walk", KEY_SHIFT)
+	ensure_key_action(&"cs_move_forward", KEY_W)
+	ensure_key_action(&"cs_move_back", KEY_S)
+	ensure_key_action(&"cs_move_left", KEY_A)
+	ensure_key_action(&"cs_move_right", KEY_D)
+	ensure_key_action(&"cs_jump", KEY_SPACE)
+	ensure_key_action(&"cs_crouch", KEY_CTRL)
+	ensure_key_action(&"cs_walk", KEY_SHIFT)
 
 
-func _ensure_key_action(action: StringName, keycode: int) -> void:
+func ensure_key_action(action: StringName, keycode: int) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action)
 	elif not InputMap.action_get_events(action).is_empty():
