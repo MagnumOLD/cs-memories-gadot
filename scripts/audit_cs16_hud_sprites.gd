@@ -3,6 +3,7 @@ extends SceneTree
 
 const HUD1 := preload("res://sprites/original_hud/640hud1.png")
 const HUD2 := preload("res://sprites/original_hud/640hud2.png")
+const HUD3 := preload("res://sprites/original_hud/640hud3.png")
 const HUD7 := preload("res://sprites/original_hud/640hud7.png")
 
 const HUD7_REGIONS := {
@@ -36,10 +37,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	for atlas in [HUD1, HUD2, HUD7]:
+	for atlas in [HUD1, HUD2, HUD3, HUD7]:
 		if atlas == null or atlas.get_width() != 256 or atlas.get_height() != 256:
 			_fail("An original 640 HUD atlas is missing or has incorrect dimensions.")
 			return
+	if not _validate_region(HUD3, Rect2(0, 180, 170, 45), "selection"):
+		return
 	for region_name in HUD7_REGIONS:
 		if not _validate_region(HUD7, HUD7_REGIONS[region_name], region_name):
 			return
