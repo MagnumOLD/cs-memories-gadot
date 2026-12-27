@@ -32,9 +32,8 @@ func _input(event: InputEvent) -> void:
 	else:
 		var overlay_open := false
 		if game_session != null and is_instance_valid(game_session):
-			overlay_open = bool(game_session.call("_has_gameplay_escape_overlay"))
-			game_session.call("_on_main_menu_gameplay_input_event", event)
-		if not overlay_open and not menu.is_game_paused():
+			overlay_open = bool(game_session.call("handle_gameplay_escape"))
+		if not overlay_open:
 			menu.toggle_pause()
 	var viewport := get_viewport()
 	if viewport != null:
