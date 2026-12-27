@@ -279,7 +279,7 @@ func drop_primary_on_death() -> bool:
 				break
 	if dropped_name.is_empty() or weapon_controller._player == null:
 		return false
-	var dropped := _spawn_world_weapon_drop(dropped_name)
+	var dropped := _spawn_world_weapon_drop(dropped_name, int(weapon_controller.magazine[dropped_name]), int(weapon_controller.reserve[dropped_name]))
 	if dropped == null:
 		return false
 	weapon_controller.owned_weapons.erase(dropped_name)
@@ -308,13 +308,15 @@ func drop_primary_on_death() -> bool:
 	return true
 
 
-func _spawn_world_weapon_drop(dropped_name: String) -> CS16WorldWeapon:
+func _spawn_world_weapon_drop(dropped_name: String, magazine_ammo: int = -1, reserve_ammo: int = -1) -> CS16WorldWeapon:
 	if weapon_controller._player == null or weapon_controller._player.get_parent() == null:
 		return null
 	var dropped := weapon_controller.WORLD_WEAPON_SCENE.instantiate() as CS16WorldWeapon
 	if dropped == null:
 		return null
-	dropped.configure(dropped_name, weapon_controller.get_magazine(), weapon_controller.get_reserve())
+	var ammo_in_magazine := weapon_controller.get_magazine() if magazine_ammo < 0 else magazine_ammo
+	var ammo_in_reserve := weapon_controller.get_reserve() if reserve_ammo < 0 else reserve_ammo
+	dropped.configure(dropped_name, ammo_in_magazine, ammo_in_reserve)
 	var world := weapon_controller._player.get_parent()
 	world.add_child(dropped)
 	if not dropped.model_ready:
