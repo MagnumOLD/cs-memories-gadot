@@ -601,6 +601,20 @@ func _run_audit() -> void:
 	if t_controller.current_weapon != "galil" or t_state.money != 14000:
 		_fail("T buy menu did not purchase and equip Galil for $2000.")
 		return
+	t_purchases.nightvision_owned = true
+	var nightvision_key := InputEventKey.new()
+	nightvision_key.keycode = KEY_N
+	nightvision_key.physical_keycode = KEY_N
+	nightvision_key.pressed = true
+	t_preview.call("_unhandled_input", nightvision_key)
+	var gamma_material := t_preview.get("_gamma_material") as ShaderMaterial
+	if not t_purchases.nightvision_active or gamma_material == null or not bool(gamma_material.get_shader_parameter("nightvision_enabled")):
+		_fail("N did not enable the owned CS16 Night Vision screen effect.")
+		return
+	t_preview.call("_unhandled_input", nightvision_key)
+	if t_purchases.nightvision_active or bool(gamma_material.get_shader_parameter("nightvision_enabled")):
+		_fail("N did not disable the CS16 Night Vision screen effect.")
+		return
 	t_preview.queue_free()
 	await process_frame
 	print("CS16 buy-menu integration audit passed: original category/item order, VGUI positions, Autobuy/Rebuy priorities, CT/T purchases and HUD state.")
