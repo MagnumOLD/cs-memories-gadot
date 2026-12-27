@@ -1,6 +1,8 @@
 extends SceneTree
 ## Headless checks for original muzzle flash sprites, bullet decals, shell casings and material impacts.
 
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -110,7 +112,39 @@ func _run() -> void:
 		_fail("Shell casing cleanup exceeded the live casing limit.")
 		return
 
-	print("CS16 weapon effects audit passed: original additive muzzle flash, WAD bullet decals, metal and wood impacts, player hit and bounded physical shell casings.")
+	# Verify the rendered flash and casing originate from the active weapon model,
+	# not from a fixed point in front of the camera.
+	var viewmodel_player := PLAYER_SCENE.instantiate() as CharacterBody3D
+	if viewmodel_player == null:
+		_fail("Could not instantiate a player for viewmodel effect placement.")
+		return
+	get_root().add_child(viewmodel_player)
+	for _frame in range(3):
+		await process_frame
+	var viewmodel_camera := viewmodel_player.get_node("Camera3D") as Camera3D
+	var viewmodel := viewmodel_camera.get_node("ViewModel") as CS16ViewModel
+	var attached_effects := CS16WeaponEffects.new()
+	viewmodel_player.add_child(attached_effects)
+	var casings_before := get_root().find_children("CS16ShellCasing", "RigidBody3D", true, false).size()
+	attached_effects.play_shot(viewmodel_camera, viewmodel_player, "ak47", [], viewmodel)
+	await process_frame
+	var attached_flash := viewmodel_camera.get_node_or_null("CS16MuzzleFlash") as Sprite3D
+	var expected_muzzle := viewmodel.get_muzzle_global_position()
+	if attached_flash == null or attached_flash.global_position.distance_to(expected_muzzle) > 0.002:
+		_fail("Muzzle flash was not placed at the active viewmodel's barrel bound.")
+		return
+	var all_casings := get_root().find_children("CS16ShellCasing", "RigidBody3D", true, false)
+	if all_casings.size() <= casings_before:
+		_fail("Viewmodel-driven shot did not create a shell casing.")
+		return
+	var attached_casing := all_casings.back() as RigidBody3D
+	if attached_casing.global_position.distance_to(viewmodel.get_ejection_global_position()) > 0.002:
+		_fail("Shell casing was not emitted from the active viewmodel receiver.")
+		return
+	viewmodel_player.queue_free()
+	await process_frame
+
+	print("CS16 weapon effects audit passed: model-derived muzzle flash and casing positions, original additive sprites, WAD bullet decals, material impacts, player hit and bounded shell casings.")
 	for child in world.get_children():
 		if child is Node3D and (child.name.begins_with("CS16ShellCasing") or child.name.begins_with("CS16SurfaceImpact") or child.name.begins_with("CS16BloodImpact")):
 			child.queue_free()
