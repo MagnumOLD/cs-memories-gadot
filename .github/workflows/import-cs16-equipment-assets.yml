@@ -163,10 +163,8 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin main
-          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
-            echo "main advanced during import; refusing to publish stale equipment assets."
-            exit 1
-          fi
+          # Keep concurrent code changes; publish only the generated source assets on top of current main.
+          git reset --mixed origin/main
           git add models/items data/cs16_equipment_source_audit.json sprites/original_hud data/cs16_original_ui
           if git diff --cached --quiet; then
             echo "Original equipment resources are already up to date."
