@@ -255,6 +255,8 @@ func _create_match_and_buy_ui() -> void:
 	bomb_controller.name = "BombController"
 	add_child(bomb_controller)
 	bomb_controller.configure(match_state, buy_system, player)
+	if not bomb_controller.bomb_planted.is_connected(_on_bomb_planted):
+		bomb_controller.bomb_planted.connect(_on_bomb_planted)
 	round_controller = ROUND_CONTROLLER_SCRIPT.new()
 	round_controller.name = "RoundController"
 	add_child(round_controller)
@@ -659,6 +661,9 @@ func _create_player() -> void:
 	player.contacts.unit = CS16_CONFIG.UNIT_SCALE
 	player.game_speed_scale = 250.0 / 320.0
 	player_camera = player.get_node("Camera3D") as Camera3D
+	var viewmodel := _get_viewmodel()
+	if viewmodel != null and not viewmodel.equipment_throw_released.is_connected(_on_equipment_throw_released):
+		viewmodel.equipment_throw_released.connect(_on_equipment_throw_released)
 	# Keep the player camera inactive until team and player model selection finish.
 	player_camera.current = false
 
@@ -779,6 +784,30 @@ func _matches_bound_key(event: InputEventKey, action_name: StringName) -> bool:
 
 
 
+func _get_viewmodel() -> CS16ViewModel:
+	if player_camera == null:
+		return null
+	return player_camera.get_node_or_null("ViewModel") as CS16ViewModel
+
+
+func _on_equipment_throw_released() -> void:
+	if grenade_controller == null or not grenade_controller.throw_selected():
+		return
+	var viewmodel := _get_viewmodel()
+	if viewmodel == null:
+		return
+	if grenade_controller.has_selected_grenade():
+		viewmodel.set_equipment(grenade_controller.selected_grenade)
+	elif weapon_controller != null:
+		viewmodel.set_weapon(weapon_controller.current_weapon)
+
+
+func _on_bomb_planted(_site: String) -> void:
+	var viewmodel := _get_viewmodel()
+	if viewmodel != null and weapon_controller != null:
+		viewmodel.set_weapon(weapon_controller.current_weapon)
+
+
 func _clear_special_item_selection() -> void:
 	if grenade_controller != null:
 		grenade_controller.clear_selection()
@@ -863,20 +892,33 @@ func _open_weapon_slot(slot: int) -> bool:
 
 
 func _select_inventory_item(item_name: String) -> bool:
+	var viewmodel := _get_viewmodel()
 	if item_name == "c4":
 		if grenade_controller != null:
 			grenade_controller.clear_selection()
-		return bomb_controller != null and bomb_controller.select_bomb()
+		var selected_bomb := bomb_controller != null and bomb_controller.select_bomb()
+		if selected_bomb and viewmodel != null:
+			viewmodel.set_equipment("c4")
+		return selected_bomb
 	if item_name.begins_with("grenade:"):
 		if bomb_controller != null:
 			bomb_controller.clear_selection()
-		return grenade_controller != null and grenade_controller.select_grenade(item_name.trim_prefix("grenade:"))
+		var grenade_type := item_name.trim_prefix("grenade:")
+		var selected_grenade := grenade_controller != null and grenade_controller.select_grenade(grenade_type)
+		if selected_grenade and viewmodel != null:
+			viewmodel.set_equipment(grenade_type)
+		return selected_grenade
 	if weapon_controller == null:
 		return false
 	_clear_special_item_selection()
 	if item_name == "knife" and weapon_controller.current_weapon == "knife":
+		if viewmodel != null and not viewmodel.equipment_name.is_empty():
+			viewmodel.set_weapon("knife")
 		return true
-	return weapon_controller.switch_weapon(item_name)
+	var switched := weapon_controller.switch_weapon(item_name)
+	if switched and viewmodel != null and not viewmodel.equipment_name.is_empty():
+		viewmodel.set_weapon(weapon_controller.current_weapon)
+	return switched
 
 
 func _confirm_weapon_selection() -> bool:
@@ -1107,8 +1149,14 @@ func _handle_primary_attack() -> void:
 	if bomb_controller != null and bomb_controller.has_selected_bomb():
 		if not bomb_controller.begin_plant():
 			print("C4 can only be planted at bombsite A or B.")
+		else:
+			var viewmodel := _get_viewmodel()
+			if viewmodel != null:
+				viewmodel.play_equipment_plant()
 	elif grenade_controller != null and grenade_controller.has_selected_grenade():
-		grenade_controller.throw_selected()
+		var viewmodel := _get_viewmodel()
+		if viewmodel == null or not viewmodel.play_equipment_throw():
+			grenade_controller.throw_selected()
 	elif weapon_controller != null:
 		weapon_controller.set_primary_attack_held(true)
 		weapon_controller.try_fire()
