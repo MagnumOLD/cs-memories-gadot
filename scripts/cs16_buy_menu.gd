@@ -597,19 +597,20 @@ func set_hud_enabled(enabled: bool) -> void:
 	hud_draw_enabled = enabled
 	if hud_controller != null:
 		hud_controller.set_hud_enabled(enabled, visible_menu, team_panel != null and team_panel.visible, model_panel != null and model_panel.visible)
+		_sync_hud_references()
 
 func _update_crosshair(delta: float = 0.0) -> void:
 	if hud_controller != null:
 		hud_controller.update_crosshair(delta)
 
 func _get_crosshair_weapon_name() -> String:
-	return hud_controller.get_crosshair_weapon_name() if hud_controller != null else "ak47"
+	return hud_controller._get_crosshair_weapon_name() if hud_controller != null else "ak47"
 
 func _get_crosshair_accuracy_flags(weapon_name: String) -> int:
-	return hud_controller.get_crosshair_accuracy_flags(weapon_name) if hud_controller != null else 0
+	return hud_controller._get_crosshair_accuracy_flags(weapon_name) if hud_controller != null else 0
 
 func _get_crosshair_run_limit(weapon_name: String) -> float:
-	return hud_controller.get_crosshair_run_limit(weapon_name) if hud_controller != null else 0.0
+	return hud_controller._get_crosshair_run_limit(weapon_name) if hud_controller != null else 0.0
 
 func select_team(team_value: int) -> void:
 	_select_team(team_value)
