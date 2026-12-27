@@ -1006,7 +1006,9 @@ func _update_crosshair(delta: float = 0.0) -> void:
 	if crosshair_dynamic and accuracy_flags != 0 and player != null:
 		var movement_state: Variant = player.get("state")
 		var crouched := movement_state != null and bool(movement_state.is_crouched)
-		var on_ground := player.is_on_floor()
+		# Pmove owns the authoritative floor state; CharacterBody3D's floor flag can
+		# be stale after the custom GoldSrc step/down movement paths.
+		var on_ground := bool(movement_state.on_floor) if movement_state != null else player.is_on_floor()
 		var speed := Vector2(player.velocity.x, player.velocity.z).length() / 0.025
 		if not on_ground and (accuracy_flags & 1) != 0:
 			min_distance *= 2.0
@@ -1014,7 +1016,8 @@ func _update_crosshair(delta: float = 0.0) -> void:
 			min_distance *= 0.5
 		else:
 			var run_limit := _get_crosshair_run_limit(selected_weapon)
-			if speed >= run_limit and (accuracy_flags & 2) != 0:
+			var moving_fast := speed > 0.0 if run_limit <= 0.0 else speed >= run_limit
+			if moving_fast and (accuracy_flags & 2) != 0:
 				min_distance *= 1.5
 		if (accuracy_flags & 8) != 0:
 			min_distance *= 1.4
