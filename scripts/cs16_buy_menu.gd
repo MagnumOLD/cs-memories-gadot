@@ -73,7 +73,6 @@ var hud_money_label: Label
 var hud_weapon_label: Label
 var hud_ammo_label: Label
 var hud_round_label: Label
-var hud_score_label: Label
 var hud_objective_label: Label
 var hud_left_panel: Control
 var hud_right_panel: Control
@@ -608,19 +607,15 @@ func _build_classic_hud(parent: Control) -> void:
 	hud_top_panel.name = "ClassicHUDTimer"
 	hud_top_panel.anchor_left = 0.5
 	hud_top_panel.anchor_right = 0.5
-	hud_top_panel.anchor_top = 0.0
-	hud_top_panel.anchor_bottom = 0.0
-	hud_top_panel.offset_left = -130.0
-	hud_top_panel.offset_top = 12.0
-	hud_top_panel.offset_right = 130.0
-	hud_top_panel.offset_bottom = 92.0
+	hud_top_panel.anchor_top = 1.0
+	hud_top_panel.anchor_bottom = 1.0
+	hud_top_panel.offset_left = -100.0
+	hud_top_panel.offset_top = -38.0
+	hud_top_panel.offset_right = 100.0
+	hud_top_panel.offset_bottom = -8.0
 	hud_top_panel.add_theme_constant_override("separation", 0)
 	hud_top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(hud_top_panel)
-	hud_score_label = _make_hud_label("", HUD_TINT, 13)
-	hud_score_label.name = "HUDTeamScore"
-	hud_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hud_top_panel.add_child(hud_score_label)
 	var timer_row := HBoxContainer.new()
 	timer_row.name = "HUDTimerRow"
 	timer_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -811,8 +806,6 @@ func _process(_delta: float) -> void:
 		hud_top_panel.visible = false
 		hud_round_label.text = ""
 		hud_round_label.visible = false
-		hud_score_label.text = ""
-		hud_score_label.visible = false
 		hud_objective_label.visible = false
 	else:
 		hud_money_panel.visible = hud_draw_enabled and gameplay_overlay_enabled and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
@@ -851,10 +844,8 @@ func _process(_delta: float) -> void:
 			_set_hud_digits(hud_timer_digits, "%d:%02d" % [int(seconds_left / 60), seconds_left % 60])
 		else:
 			_set_hud_digits(hud_timer_digits, "")
-		hud_score_label.text = match_state.get_score_text()
-		hud_score_label.visible = hud_draw_enabled and gameplay_overlay_enabled and match_state.round_number > 0
-		hud_round_label.text = "ROUND %d" % match_state.round_number if match_state.round_number > 0 else ""
-		hud_round_label.visible = hud_draw_enabled and gameplay_overlay_enabled and match_state.round_number > 0
+		hud_round_label.text = ""
+		hud_round_label.visible = false
 		var selected_item_text := ""
 		if bomb_controller != null and bomb_controller.has_selected_bomb():
 			selected_item_text = bomb_controller.get_hud_text()
