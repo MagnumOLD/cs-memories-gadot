@@ -10,7 +10,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-SPRITES = ("640hud1", "640hud2", "640hud3", "640hud7")
+BASE_SPRITES = ("640hud1", "640hud2", "640hud3", "640hud7")
 SOURCE_PREFIX = "hl/cstrike/sprites/"
 # Keep Valve VGUI .res definitions as .res.txt so Godot never treats them as binary resources.
 # Refresh the original VGUI reference set alongside the sprite atlases.
@@ -108,6 +108,37 @@ def _convert_sprite(data: bytes, name: str) -> dict:
     }
 
 
+
+def _read_weapon_icon_definitions(archive: zipfile.ZipFile) -> tuple[list[str], dict]:
+    atlases = set(BASE_SPRITES)
+    weapon_icons = {}
+    prefix = SOURCE_PREFIX + "weapon_"
+    for source_path in archive.namelist():
+        if not source_path.startswith(prefix) or not source_path.endswith(".txt"):
+            continue
+        weapon_name = source_path[len(prefix):-4]
+        definitions = {}
+        for line in archive.read(source_path).decode("latin-1").splitlines()[1:]:
+            fields = line.split()
+            if len(fields) < 7 or fields[0] not in ("weapon", "weapon_s"):
+                continue
+            try:
+                resolution = int(fields[1])
+                x, y, width, height = (int(value) for value in fields[3:7])
+            except ValueError:
+                continue
+            if resolution != 640:
+                continue
+            atlas_name = fields[2]
+            atlases.add(atlas_name)
+            definitions["active" if fields[0] == "weapon" else "inactive"] = {
+                "atlas": atlas_name,
+                "region": [x, y, width, height],
+            }
+        if "active" in definitions and "inactive" in definitions:
+            weapon_icons[weapon_name] = definitions
+    return sorted(atlases), weapon_icons
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("archive", type=Path)
@@ -119,6 +150,7 @@ def main() -> None:
         "source_archive_member": SOURCE_PREFIX,
         "source_hud_txt_sha256": None,
         "sprites": {},
+        "weapon_icons": {},
         "ui_resources": {},
     }
     with zipfile.ZipFile(args.archive) as archive:
@@ -127,7 +159,9 @@ def main() -> None:
         (output / "hud.txt").write_bytes(hud_data)
         manifest["source_hud_txt_sha256"] = hashlib.sha256(hud_data).hexdigest()
 
-        for name in SPRITES:
+        sprite_names, weapon_icons = _read_weapon_icon_definitions(archive)
+        manifest["weapon_icons"] = weapon_icons
+        for name in sprite_names:
             source_data = archive.read(SOURCE_PREFIX + name + ".spr")
             info = _convert_sprite(source_data, name)
             rgba = info.pop("rgba")
@@ -151,7 +185,7 @@ def main() -> None:
         json.dumps(manifest, indent=2) + "\n",
         encoding="utf-8",
     )
-    print("CS16 original HUD sprite extraction passed:", ", ".join(SPRITES))
+    print("CS16 original HUD sprite extraction passed:", len(sprite_names), "atlases and", len(weapon_icons), "weapon icon sets.")
 
 
 if __name__ == "__main__":
