@@ -1065,7 +1065,7 @@ func _cycle_inventory_selection(direction: int) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and _is_action_pressed(event, "ui_cancel", KEY_ESCAPE):
+	if event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_ESCAPE or event.keycode == KEY_ESCAPE):
 		handle_gameplay_escape()
 		var escape_viewport := get_viewport()
 		if escape_viewport != null:
