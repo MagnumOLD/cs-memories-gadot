@@ -65,6 +65,16 @@ func _run_audit() -> void:
 	if imported_model == null or absf(rad_to_deg(imported_model.rotation.y) - 90.0) > 0.001:
 		_fail("First-person viewmodel must retain the GoldSrc MDL +90-degree model-facing transform.")
 		return
+	var muzzle_position: Vector3 = viewmodel.call("get_muzzle_global_position")
+	var muzzle_depth := (muzzle_position - camera.global_position).dot(-camera.global_basis.z)
+	if muzzle_depth <= 0.0 or muzzle_depth > 2.5:
+		_fail("The weapon muzzle point must be derived from the active viewmodel and remain in front of the camera.")
+		return
+	var ejection_position: Vector3 = viewmodel.call("get_ejection_global_position")
+	var ejection_offset := ejection_position - imported_model.global_position
+	if ejection_offset.dot(camera.global_basis.x) < 0.08 or ejection_offset.dot(camera.global_basis.y) > 0.0:
+		_fail("The shell ejection point must sit to the right of and below the viewmodel receiver.")
+		return
 	if not viewmodel.scale.is_equal_approx(Vector3.ONE):
 		_fail("Viewmodel camera-space root must remain unscaled; handedness is applied after the pose.")
 		return
