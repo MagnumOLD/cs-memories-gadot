@@ -901,7 +901,7 @@ func _process(delta: float) -> void:
 			status_label.text = "Время закупки закончилось."
 		else:
 			status_label.text = "Время закупки: %.1f сек." % time_left
-	_update_crosshair()
+	_update_crosshair(delta)
 
 
 func set_crosshair_settings(color: Color, size_scale: float, translucent: bool, dynamic: bool) -> void:
