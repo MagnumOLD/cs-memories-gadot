@@ -14,6 +14,7 @@ const AMMO_STATE_SCRIPT := preload("res://scripts/cs16_weapon_ammo.gd")
 const SPREAD_SCRIPT := preload("res://scripts/cs16_weapon_spread.gd")
 const RECOIL_SCRIPT := preload("res://scripts/cs16_weapon_recoil.gd")
 const RELOAD_SCRIPT := preload("res://scripts/cs16_weapon_reload.gd")
+const FIRE_SCRIPT := preload("res://scripts/cs16_weapon_fire.gd")
 const AUTO_ACCURACY_WEAPONS := ITEM_CATALOG.AUTO_ACCURACY_WEAPONS
 const SCOPED_WEAPONS := ITEM_CATALOG.SCOPED_WEAPONS
 const WEAPONS := ITEM_CATALOG.WEAPONS
@@ -60,6 +61,7 @@ var _ammo_state
 var _spread_calculator
 var _recoil_state
 var _reload_controller: CS16WeaponReload
+var _fire_controller: CS16WeaponFire
 var _audio_controller: CS16WeaponAudio
 var _effects: CS16WeaponEffects
 var _scope_overlay: CS16ScopeOverlay
@@ -93,6 +95,8 @@ func _ready() -> void:
 	add_child(_audio_controller)
 	_reload_controller = RELOAD_SCRIPT.new() as CS16WeaponReload
 	_reload_controller.configure(self)
+	_fire_controller = FIRE_SCRIPT.new() as CS16WeaponFire
+	_fire_controller.configure(self)
 	_effects = CS16WeaponEffects.new()
 	_effects.name = "WeaponEffects"
 	add_child(_effects)
@@ -134,89 +138,10 @@ func _process(delta: float) -> void:
 
 
 func try_fire() -> bool:
-	var now := _now()
-	if current_weapon in ["m3", "xm1014"] and reload_finishes_at >= 0.0:
-		if int(magazine[current_weapon]) <= 0:
-			return false
-		reload_finishes_at = -1.0
-		action_lock_until = 0.0
-		_shotgun_reload_stage = ""
-	if not _ready_for_action(now):
-		return false
-	if now < next_fire_time:
-		return false
-	_audio_controller.cancel_reload_audio_events()
-	if current_weapon == "knife":
-		return _try_knife_attack(false)
-	if int(magazine[current_weapon]) <= 0:
-		# GoldSrc empty clicks play the dry-fire sound without replaying a shot animation.
-		_audio_controller.play_sound("dryfire_pistol.wav" if current_weapon in PISTOL_WEAPONS else "dryfire_rifle.wav")
-		next_fire_time = now + float(WEAPONS[current_weapon].empty_interval)
-		return true
-
-	_fire_one(now, false)
-	if (current_weapon == "glock18" or bool(WEAPONS[current_weapon].get("burst_capable", false))) and burst_mode:
-		_burst_spread = _last_shot_spread
-		burst_shots_remaining = mini(2, int(magazine[current_weapon]))
-		burst_next_shot_at = now + float(WEAPONS[current_weapon].get("burst_shot_interval", 0.1))
-		next_fire_time = now + float(WEAPONS[current_weapon].get("burst_cycle_time", 0.5))
-	else:
-		var fire_interval := float(WEAPONS[current_weapon].fire_interval)
-		if _scope_enabled:
-			fire_interval = float(WEAPONS[current_weapon].get("scoped_fire_interval", fire_interval))
-		next_fire_time = now + fire_interval
-	return true
-
+	return _fire_controller.try_fire() if _fire_controller != null else false
 
 func _try_knife_attack(stab: bool) -> bool:
-	var now := _now()
-	if not _ready_for_action(now) or now < next_fire_time:
-		return false
-	var direction := -_camera.global_basis.z
-	var reach_units := float(WEAPONS.knife.stab_range if stab else WEAPONS.knife.range)
-	var origin := _camera.global_position
-	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * reach_units * UNIT_SCALE)
-	query.collision_mask = WORLD_AND_HITBOX_MASK
-	var exclude_rids: Array[RID] = [_player.get_rid()]
-	var shooter_visual := _player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
-	if shooter_visual != null:
-		for own_hitbox in shooter_visual.hitbox_areas:
-			if is_instance_valid(own_hitbox):
-				exclude_rids.append(own_hitbox.get_rid())
-	query.exclude = exclude_rids
-	var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
-	var collider: Object = hit.get("collider")
-	var damageable := _find_damageable(collider)
-	var did_hit := damageable != null
-	if not _viewmodel.play_knife_attack(stab, did_hit):
-		return false
-	var hit_position: Vector3 = hit.get("position", origin + direction * reach_units * UNIT_SCALE)
-	var hit_normal: Vector3 = hit.get("normal", -direction)
-	var health_damage := 0.0
-	if did_hit:
-		var base_damage := float(WEAPONS.knife.stab_damage if stab else WEAPONS.knife.damage)
-		var hitgroup := _get_hitgroup(collider)
-		health_damage = float(damageable.apply_damage(base_damage, hit_position, direction, _player, hitgroup))
-		target_damaged.emit(damageable, health_damage)
-		hit_registered.emit(damageable, hitgroup, health_damage, hit_position)
-		if _effects != null:
-			_effects.play_knife_hit(_player.get_parent(), hit_position, hit_normal)
-		if stab:
-			_audio_controller.play_sound("knife_stab.wav")
-		else:
-			_audio_controller.play_sound("knife_hit%d.wav" % _rng.randi_range(1, 4))
-	elif not hit.is_empty():
-		_audio_controller.play_sound("knife_hitwall1.wav")
-	else:
-		_audio_controller.play_sound("knife_slash%d.wav" % _rng.randi_range(1, 2))
-	# GoldSrc CKnife timing differs by attack result: a swing can repeat after
-	# 0.35 s on a miss or 0.40 s on a hit; a stab uses 1.0/1.1 s respectively.
-	var attack_delay := (1.1 if did_hit else 1.0) if stab else (0.4 if did_hit else 0.35)
-	action_lock_until = now + attack_delay
-	next_fire_time = now + attack_delay
-	shot_fired.emit("knife", did_hit, health_damage)
-	return true
-
+	return _fire_controller.try_knife_attack(stab) if _fire_controller != null else false
 
 func try_reload() -> bool:
 	return _reload_controller.try_reload() if _reload_controller != null else false
@@ -677,116 +602,8 @@ func get_weapon_stats(value: String) -> Dictionary:
 
 
 func _fire_one(now: float, is_burst_round: bool) -> void:
-	_ensure_ammo_state()
-	var data: Dictionary = WEAPONS[current_weapon]
-	if int(magazine[current_weapon]) <= 0:
-		return
-	var is_rifle := _rifle_shots_fired.has(current_weapon)
-	var weapon_last_fire_time := float(_last_fire_times.get(current_weapon, -1.0))
-	var accuracy_after_spread := -1.0
-	if not is_burst_round:
-		if not is_rifle and weapon_last_fire_time >= 0.0:
-			var recovered_accuracy := accuracy - (float(data.accuracy_recovery_interval) - (now - weapon_last_fire_time)) * float(data.accuracy_recovery_rate)
-			if current_weapon in PISTOL_WEAPONS:
-				# GoldSrc calculates pistol spread before each pistol updates accuracy.
-				accuracy_after_spread = clampf(recovered_accuracy, float(data.accuracy_min), float(data.accuracy_start))
-			else:
-				accuracy = recovered_accuracy
-		elif current_weapon == "g3sg1":
-			# PrimaryAttack supplies spread from the old accuracy; G3SG1Fire updates m_flAccuracy afterward.
-			accuracy_after_spread = clampf(minf((now - weapon_last_fire_time) * 0.3 + 0.55, 0.98) if weapon_last_fire_time >= 0.0 else 0.98, float(data.accuracy_min), float(data.accuracy_max))
-		elif current_weapon == "sg550" and weapon_last_fire_time >= 0.0:
-			# SG550 receives a spread already scaled by the previous accuracy; it updates accuracy afterward.
-			accuracy_after_spread = clampf(minf((now - weapon_last_fire_time) * 0.35 + 0.65, 0.98), float(data.accuracy_min), float(data.accuracy_max))
-		if accuracy_after_spread < 0.0:
-			if is_rifle:
-				accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_max))
-			else:
-				accuracy = clampf(accuracy, float(data.accuracy_min), float(data.accuracy_start))
-		_last_fire_times[current_weapon] = now
-		last_fire_time = now
-
-	var spread := _calculate_spread()
-	if is_burst_round:
-		if current_weapon == "glock18":
-			# GoldSrc FireRemaining uses a fixed 0.05 spread for Glock burst follow-up shots.
-			spread = 0.05
-		elif current_weapon == "famas":
-			# GoldSrc stores the first FAMAS burst spread and reuses it for both remaining rounds.
-			spread = _burst_spread
-	_last_shot_spread = spread
-	if accuracy_after_spread >= 0.0:
-		accuracy = accuracy_after_spread
-	var direction := _spread_direction(spread)
-	var exclude_rids: Array[RID] = [_player.get_rid()]
-	var shooter_visual := _player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
-	if shooter_visual != null:
-		for own_hitbox in shooter_visual.hitbox_areas:
-			if is_instance_valid(own_hitbox):
-				exclude_rids.append(own_hitbox.get_rid())
-
-	var base_damage := float(data.damage)
-	if current_weapon == "famas" and burst_mode:
-		base_damage = float(data.burst_damage)
-	var range_modifier := float(data.range_modifier)
-	if current_weapon in ["usp", "m4a1"] and silenced:
-		base_damage = float(data.silenced_damage)
-		if current_weapon == "m4a1":
-			range_modifier = float(data.silenced_range_modifier)
-	_bullet_solver.surface_query = surface_query
-	var trace_result := {"hit": false, "damage": 0.0, "hits": [], "impacts": []}
-	var pellet_count := int(data.get("pellet_count", 1))
-	for pellet_index in range(pellet_count):
-		var pellet_direction := direction
-		if pellet_count > 1:
-			pellet_direction = _spread_direction(float(data.get("pellet_spread", spread)))
-		var pellet_result := _bullet_solver.fire(
-			_player.get_world_3d().direct_space_state,
-			_camera.global_position,
-			pellet_direction,
-			float(data.range),
-			int(data.get("penetration_count", 1)),
-			String(data.get("bullet_type", "9mm")),
-			base_damage,
-			range_modifier,
-			_player,
-			exclude_rids
-		)
-		trace_result["hit"] = bool(trace_result["hit"]) or bool(pellet_result.get("hit", false))
-		trace_result["damage"] = float(trace_result["damage"]) + float(pellet_result.get("damage", 0.0))
-		for pellet_hit in pellet_result.get("hits", []):
-			trace_result["hits"].append(pellet_hit)
-		for pellet_impact in pellet_result.get("impacts", []):
-			trace_result["impacts"].append(pellet_impact)
-	if _effects != null:
-		_effects.play_shot(_camera, _player, current_weapon, trace_result.impacts, _viewmodel)
-	var dealt := float(trace_result.damage)
-	for registered_hit in trace_result.hits:
-		var target: Node = registered_hit["target"]
-		var hitgroup := int(registered_hit["hitgroup"])
-		var health_damage := float(registered_hit["health_damage"])
-		var hit_position: Vector3 = registered_hit["position"]
-		target_damaged.emit(target, health_damage)
-		hit_registered.emit(target, hitgroup, health_damage, hit_position)
-
-	_ammo_state.consume_round(current_weapon)
-	if current_weapon in AUTO_ACCURACY_WEAPONS and not (current_weapon == "famas" and is_burst_round):
-		_m_b_delay_fire = true
-		var shots := int(_rifle_shots_fired[current_weapon]) + 1
-		_rifle_shots_fired[current_weapon] = shots
-		accuracy = minf(
-			pow(float(shots), float(data.get("accuracy_power", 3))) / float(data.accuracy_divisor) + float(data.accuracy_base),
-			float(data.accuracy_max)
-		)
-	# Glock burst follow-up rounds are scheduled by the controller; replaying
-	# another authored recoil clip for each sub-shot creates overlapping bursts.
-	if not is_burst_round:
-		_viewmodel.play_fire(false)
-	_begin_scope_resume(now)
-	_apply_recoil(float(data.recoil_degrees), is_burst_round)
-	_audio_controller.play_fire(current_weapon, silenced, burst_mode, _rng)
-	_emit_ammo()
-	shot_fired.emit(current_weapon, bool(trace_result.hit), dealt)
+	if _fire_controller != null:
+		_fire_controller.fire_one(now, is_burst_round)
 
 func _calculate_spread() -> float:
 	_ensure_spread_calculator()
@@ -821,24 +638,10 @@ func _apply_rifle_kickback() -> void:
 	_sync_recoil_state()
 
 func _find_damageable(collider: Object) -> Node:
-	if not (collider is Node):
-		return null
-	var current := collider as Node
-	while current != null:
-		if current.has_method("apply_damage"):
-			return current
-		var damageable := current.get_node_or_null("CS16Damageable")
-		if damageable != null and damageable.has_method("apply_damage"):
-			return damageable
-		current = current.get_parent()
-	return null
-
+	return _fire_controller.find_damageable(collider) if _fire_controller != null else null
 
 func _get_hitgroup(collider: Object) -> int:
-	if collider is Area3D and (collider as Area3D).has_meta("hitbox_group"):
-		return int((collider as Area3D).get_meta("hitbox_group"))
-	return CS16Damageable.HITGROUP_GENERIC
-
+	return _fire_controller.get_hitgroup(collider) if _fire_controller != null else CS16Damageable.HITGROUP_GENERIC
 
 func _finish_reload() -> void:
 	if _reload_controller != null:
