@@ -159,7 +159,7 @@ func _run_audit() -> void:
 	var hud_money := menu.get("hud_money_panel") as Control
 	var hud_right := menu.get("hud_right_panel") as Control
 	if crosshair.visible or hud_left.visible or hud_money.visible or hud_right.visible:
-		_fail("Crosshair and all HUD panels, including money below the radar, must be hidden while the buy menu is open.")
+		_fail("Crosshair and all HUD panels, including the money counter, must be hidden while the buy menu is open.")
 		return
 	menu.call("hide_menu")
 	if not crosshair.visible or not hud_left.visible or not hud_money.visible or not hud_right.visible:
@@ -341,8 +341,12 @@ func _run_audit() -> void:
 		return
 	var money_digits := menu.find_child("HUDMoneyDigits", true, false) as HBoxContainer
 	var money_group := money_digits.get_parent() as Control if money_digits != null else null
-	if money_group == null or money_group.anchor_left != 0.0 or money_group.anchor_top != 0.0 or absf(money_group.offset_left - 14.0) > 0.01 or absf(money_group.offset_top - 262.0) > 0.01:
-		_fail("The money counter must sit below the top-left radar, separate from the bottom-left health and armor HUD.")
+	var ammo_group := menu.get("hud_right_panel") as Control
+	if money_group == null or ammo_group == null or money_group.anchor_right != 1.0 or money_group.anchor_bottom != 1.0:
+		_fail("The money counter must use the bottom-right HUD anchor.")
+		return
+	if absf(money_group.offset_right - ammo_group.offset_right) > 0.01 or money_group.offset_bottom >= ammo_group.offset_top:
+		_fail("The money counter must align to the right edge and sit directly above the ammo counter.")
 		return
 	var radar_texture := radar.find_child("RadarMapTexture", true, false) as TextureRect
 	var radar_filter := radar.get("_radar_filter_material") as ShaderMaterial
