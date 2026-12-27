@@ -202,6 +202,11 @@ func _run_audit() -> void:
 		_fail("M4A1 silenced shot failed to register the original head hitgroup.")
 		return
 
+	var famas_stats: Dictionary = controller.get_weapon_stats("famas")
+	if not bool(famas_stats.get("automatic", false)) or not bool(famas_stats.get("burst_capable", false)):
+		_fail("FAMAS must support automatic primary fire and selectable three-round burst.")
+		return
+
 	# Exercise real raycasts through thin and thick concrete for every remaining rifle caliber.
 	var penetration_cases: Array[Dictionary] = [
 		{"weapon": "galil", "bullet_type": "556mm", "power": 35, "count": 2},
