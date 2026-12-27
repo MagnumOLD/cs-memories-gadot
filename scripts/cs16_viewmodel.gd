@@ -317,6 +317,13 @@ func play_equipment_plant() -> bool:
 	return _play_action("pressbutton", "plant")
 
 
+func cancel_equipment_plant() -> bool:
+	if equipment_name != "c4" or _current_action != "plant":
+		return false
+	_play_idle()
+	return true
+
+
 func play_fire(empty_magazine: bool = false) -> bool:
 	if not animation_ready:
 		return false
