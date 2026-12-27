@@ -19,6 +19,13 @@ EQUIPMENT_MODELS = {
     "c4_planted": "w_c4.mdl",
 }
 
+VIEWMODEL_MODELS = {
+    "hegrenade": "v_hegrenade.mdl",
+    "flashbang": "v_flashbang.mdl",
+    "smokegrenade": "v_smokegrenade.mdl",
+    "c4": "v_c4.mdl",
+}
+
 
 def open_source_archive(path: Path) -> zipfile.ZipFile:
     outer = zipfile.ZipFile(path)
@@ -71,6 +78,7 @@ def main() -> int:
     report = {
         "source": "user-provided licensed CS 1.6 installation archive",
         "models": {},
+        "viewmodels": {},
     }
     for item_name, filename in EQUIPMENT_MODELS.items():
         source_path = f"hl/cstrike/models/{filename}"
@@ -85,10 +93,23 @@ def main() -> int:
         info["imported_path"] = destination.relative_to(root).as_posix()
         report["models"][item_name] = info
 
+    for item_name, filename in VIEWMODEL_MODELS.items():
+        source_path = f"hl/cstrike/models/{filename}"
+        if source_path not in names:
+            raise SystemExit(f"Missing original first-person equipment model: {source_path}")
+        data = source.read(source_path)
+        info = inspect_mdl(data, source_path)
+        destination = root / "models" / "items" / item_name / filename
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+        info["source_path"] = source_path
+        info["imported_path"] = destination.relative_to(root).as_posix()
+        report["viewmodels"][item_name] = info
+
     report_path = root / "data" / "cs16_equipment_source_audit.json"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Imported {len(report['models'])} original CS16 equipment world models.")
+    print(f"Imported {len(report['models'])} original CS16 equipment world models and {len(report['viewmodels'])} first-person models.")
     print(f"Equipment source audit: {report_path.relative_to(root)}")
     return 0
 
