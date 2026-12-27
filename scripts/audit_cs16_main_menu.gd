@@ -147,8 +147,8 @@ func _run_audit() -> void:
 			_fail("Game tab is missing a correctly configured slider for " + rule_key + ".")
 			return
 	var map_selector := menu.get("_map_selector") as OptionButton
-	if map_selector == null or map_selector.item_count != 1 or map_selector.get_item_text(0) != "de_dust2":
-		_fail("New Game must expose only the currently implemented de_dust2 map.")
+	if map_selector == null or map_selector.item_count != 2 or map_selector.get_item_metadata(0) != "de_dust2" or map_selector.get_item_metadata(1) != "test_arena":
+		_fail("New Game must expose de_dust2 and the independent empty test arena through map IDs.")
 		return
 	var cpu_page := new_game_tabs.get_child(2)
 	var cpu_text := ""
