@@ -77,6 +77,7 @@ var show_fps := true
 var resolution := Vector2i(1920, 1080)
 var aspect_ratio := "16:9"
 var brightness := 1.15
+var gamma := 1.0
 var _aspect_ratio_selector: OptionButton
 var _resolution_selector: OptionButton
 var game_started := false
