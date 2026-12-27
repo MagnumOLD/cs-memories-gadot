@@ -991,7 +991,7 @@ func _update_crosshair(delta: float = 0.0) -> void:
 	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
 	var selected_weapon := _get_crosshair_weapon_name()
 	var sniper_weapon := selected_weapon in ["awp", "scout", "sg550", "g3sg1"]
-	crosshair_root.visible = hud_draw_enabled and playable_team and gameplay_overlay_enabled and not visible_menu and not team_panel.visible and not model_panel.visible and (scoreboard == null or not scoreboard.visible) and not sniper_weapon and (weapon_controller == null or not weapon_controller.is_scope_enabled())
+	crosshair_root.visible = hud_draw_enabled and playable_team and gameplay_overlay_enabled and not visible_menu and not team_panel.visible and not model_panel.visible and (scoreboard == null or not scoreboard.visible) and not sniper_weapon and (weapon_selection_panel == null or not weapon_selection_panel.visible) and (weapon_controller == null or not weapon_controller.is_scope_enabled())
 	if not crosshair_root.visible:
 		return
 	var weapon_gap: Vector2i = CROSSHAIR_WEAPON_GAPS.get(selected_weapon, Vector2i(4, 3))
@@ -1004,9 +1004,9 @@ func _update_crosshair(delta: float = 0.0) -> void:
 		var crouched := movement_state != null and bool(movement_state.is_crouched)
 		var on_ground := player.is_on_floor()
 		var speed := Vector2(player.velocity.x, player.velocity.z).length() / 0.025
-		if not on_ground and (accuracy_flags & 4) != 0:
+		if not on_ground and (accuracy_flags & 1) != 0:
 			min_distance *= 2.0
-		elif crouched and (accuracy_flags & 1) != 0:
+		elif crouched and (accuracy_flags & 4) != 0:
 			min_distance *= 0.5
 		else:
 			var run_limit := _get_crosshair_run_limit(selected_weapon)
@@ -1063,9 +1063,9 @@ func _get_crosshair_weapon_name() -> String:
 
 
 func _get_crosshair_accuracy_flags(weapon_name: String) -> int:
-	const DUCK := 1
+	const DUCK := 4
 	const RUN := 2
-	const JUMP := 4
+	const JUMP := 1
 	const INACCURATE := 8
 	const VERY_INACCURATE := 16
 	var flags := 0
