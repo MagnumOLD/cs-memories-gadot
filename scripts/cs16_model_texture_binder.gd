@@ -135,6 +135,8 @@ static func _apply_recursive(
 					material.albedo_texture = texture
 					material.roughness = 1.0
 					material.metallic = 0.0
+					if (int(texture_flags.get(source_texture_name, 0)) & 0x40) != 0:
+						material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 					mesh_node.set_surface_override_material(surface_index, material)
 					state.applied = int(state.applied) + 1
 	for child in node.get_children():
