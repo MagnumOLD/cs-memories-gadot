@@ -20,6 +20,7 @@ func create_player(
 		return {}
 
 	player.name = "Player"
+	player.read_input = false
 	player.add_to_group("cs16_players")
 	player.position = initial_spawn.get("position", Vector3.ZERO)
 	player.rotation.y = float(initial_spawn.get("yaw", 0.0))

@@ -18,6 +18,7 @@ const PLAYER_FACTORY_SCRIPT := preload("res://scripts/cs16_player_factory.gd")
 const GAME_INPUT_ROUTER_SCRIPT := preload("res://scripts/cs16_game_input_router.gd")
 const GAME_INPUT_CONTEXT_SCRIPT := preload("res://scripts/cs16_game_input_context.gd")
 const PLAYER_COMMAND_PROCESSOR_SCRIPT := preload("res://scripts/cs16_player_command_processor.gd")
+const LOCAL_PLAYER_INPUT_ADAPTER_SCRIPT := preload("res://scripts/cs16_local_player_input_adapter.gd")
 const WEAPON_SELECTION_CONTROLLER_SCRIPT := preload("res://scripts/cs16_weapon_selection_controller.gd")
 const DEBUG_CAMERA_CONTROLLER_SCRIPT := preload("res://scripts/cs16_debug_camera_controller.gd")
 const WORLD_ITEM_MANAGER_SCRIPT := preload("res://scripts/cs16_world_item_manager.gd")
@@ -53,6 +54,7 @@ var player_team_controller: CS16PlayerTeamController
 var input_router: CS16GameInputRouter
 var input_context: CS16GameInputContext
 var player_command_processor: CS16PlayerCommandProcessor
+var local_player_input_adapter: CS16LocalPlayerInputAdapter
 var radio_controller: CS16RadioController
 var _main_menu: CS16MainMenu
 var main_menu: CS16MainMenu:
@@ -402,6 +404,10 @@ func _configure_input_router() -> void:
 	input_context.debug_camera_controller = debug_camera_controller
 	input_context.command_processor = player_command_processor
 	player_command_processor.configure(input_context)
+	local_player_input_adapter = LOCAL_PLAYER_INPUT_ADAPTER_SCRIPT.new() as CS16LocalPlayerInputAdapter
+	local_player_input_adapter.name = "CS16LocalPlayerInputAdapter"
+	add_child(local_player_input_adapter)
+	local_player_input_adapter.configure(player as PmoveCharacter3D, player_command_processor)
 	input_context.world_item_manager = world_item_manager
 	input_context.escape_handler = Callable(self, "handle_gameplay_escape")
 	input_context.nightvision_refresh = Callable(self, "_update_nightvision_overlay")

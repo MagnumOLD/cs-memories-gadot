@@ -1,9 +1,10 @@
 extends RefCounted
 class_name CS16PlayerCommand
-## Serializable intent boundary between local input and authoritative gameplay.
+## Device-independent player intent. Look deltas are radians; movement axes are GoldSrc input values.
 
 enum Action {
 	NONE,
+	MOVE,
 	USE,
 	DROP,
 	CYCLE_GRENADE,
@@ -15,10 +16,21 @@ enum Action {
 	LOOK,
 }
 
+enum Button {
+	JUMP = 1,
+	CROUCH = 2,
+	WALK = 4,
+}
+
 var action: Action = Action.NONE
 var look_delta := Vector2.ZERO
+var move_input := Vector2.ZERO
+var buttons := 0
 
 
-func _init(command_action: Action = Action.NONE, mouse_delta: Vector2 = Vector2.ZERO) -> void:
+func _init(command_action: Action = Action.NONE, mouse_delta: Vector2 = Vector2.ZERO,
+		movement_input: Vector2 = Vector2.ZERO, movement_buttons: int = 0) -> void:
 	action = command_action
 	look_delta = mouse_delta
+	move_input = movement_input
+	buttons = movement_buttons
