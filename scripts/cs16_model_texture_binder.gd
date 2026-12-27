@@ -55,6 +55,25 @@ static func _load_manifest() -> void:
 		push_error("CS16ModelTextureBinder: source audit manifest is invalid.")
 
 
+static func _load_equipment_manifest() -> void:
+	if _equipment_manifest_loaded:
+		return
+	_equipment_manifest_loaded = true
+	const path := "res://data/cs16_equipment_source_audit.json"
+	if not FileAccess.file_exists(path):
+		push_error("CS16ModelTextureBinder: equipment source audit manifest is missing.")
+		return
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("CS16ModelTextureBinder: could not open equipment source audit manifest.")
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if parsed is Dictionary:
+		_equipment_manifest = parsed
+	else:
+		push_error("CS16ModelTextureBinder: equipment source audit manifest is invalid.")
+
+
 static func _apply_recursive(
 	node: Node,
 	weapon_name: String,
