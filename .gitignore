@@ -1,0 +1,20 @@
+# Godot editor and imported-resource cache
+.godot/
+
+# Exported builds and temporary packages
+/export/
+/build/
+/dist/
+*.tmp
+*.bak
+*.old
+
+# IDE and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Mono/.NET generated files (only if a C# toolchain is introduced later)
+.mono/
