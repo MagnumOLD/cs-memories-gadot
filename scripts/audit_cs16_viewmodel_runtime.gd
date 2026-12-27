@@ -2,7 +2,7 @@ extends SceneTree
 ## Headless integration audit for the first-person camera and original CS16 weapon viewmodels.
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
-const MAP_PREVIEW_SCRIPT := preload("res://scripts/map_preview.gd")
+const MAP_RUNTIME_SETUP := preload("res://scripts/cs16_map_runtime_setup.gd")
 const MAP_VISUAL_LAYER := 2
 const VIEWMODEL_LAYER := 4
 
@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 
 func _run_audit() -> void:
-	var sun_ray := MAP_PREVIEW_SCRIPT.goldsrc_sun_ray_direction(43.0, -60.0)
+	var sun_ray := MAP_RUNTIME_SETUP.goldsrc_sun_ray_direction(43.0, -60.0)
 	var expected_sun_ray := Vector3(-0.365677, -0.866025, 0.340999)
 	if sun_ray.distance_to(expected_sun_ray) > 0.002:
 		_fail("de_dust2 sun direction no longer matches the original GoldSrc light_environment yaw/pitch vector.")
