@@ -12,6 +12,9 @@
 
 ## Документы проекта
 
+- [Архитектура проекта](docs/ARCHITECTURE.md)
+- [План архитектурного рефакторинга](docs/ARCHITECTURE_REFACTOR_PLAN.md)
+
 - [Концепция игры](docs/GAME_CONCEPT.md)
 - [План разработки](docs/DEVELOPMENT_PLAN.md)
 - [Аудит ресурсов и предварительный эталон масштаба](docs/RESOURCE_AUDIT.md)
