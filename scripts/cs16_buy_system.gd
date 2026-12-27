@@ -2,58 +2,11 @@ extends Node
 class_name CS16BuySystem
 ## Purchase rules for the implemented CS16 armory and equipment.
 
-const CATEGORY_ITEM_ORDER := {
-	"pistols": ["glock18", "usp", "p228", "deagle", "fiveseven", "elite"],
-	"shotguns": ["m3", "xm1014"],
-	"smgs": ["mac10", "tmp", "mp5", "ump45", "p90"],
-	"rifles": ["galil", "ak47", "famas", "scout", "m4a1", "aug", "sg552", "sg550", "awp", "g3sg1"],
-	"machine_guns": ["m249"],
-	"primary_ammo": ["primary_ammo"],
-	"secondary_ammo": ["secondary_ammo"],
-	"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "defuser", "nightvision"],
-}
-const AUTOBUY_ITEM_MAP := {
-	"m4a1": "m4a1", "ak47": "ak47", "famas": "famas", "galil": "galil", "p90": "p90", "mp5": "mp5",
-	"primammo": "primary_ammo", "secammo": "secondary_ammo", "defuser": "defuser",
-	"vesthelm": "vesthelm", "vest": "kevlar", "nightvision": "nightvision",
-}
-const REBUY_ORDER := ["primaryweapon", "primaryammo", "defuser", "armor", "hegrenade", "flashbang", "smokegrenade", "secondaryweapon", "secondaryammo", "nightvision"]
-
-const ITEMS := {
-	"p228": {"name": "P228", "price": 600, "category": "pistols", "teams": [1, 2], "kind": "weapon"},
-	"deagle": {"name": "Desert Eagle", "price": 650, "category": "pistols", "teams": [1, 2], "kind": "weapon"},
-	"fiveseven": {"name": "Five-SeveN", "price": 750, "category": "pistols", "teams": [2], "kind": "weapon"},
-	"elite": {"name": "Dual Berettas", "price": 800, "category": "pistols", "teams": [1], "kind": "weapon"},
-	"m3": {"name": "M3", "price": 1700, "category": "shotguns", "teams": [1, 2], "kind": "weapon"},
-	"xm1014": {"name": "XM1014", "price": 3000, "category": "shotguns", "teams": [1, 2], "kind": "weapon"},
-	"mac10": {"name": "MAC-10", "price": 1400, "category": "smgs", "teams": [1], "kind": "weapon"},
-	"tmp": {"name": "TMP", "price": 1250, "category": "smgs", "teams": [2], "kind": "weapon"},
-	"mp5": {"name": "MP5 Navy", "price": 1500, "category": "smgs", "teams": [1, 2], "kind": "weapon"},
-	"ump45": {"name": "UMP-45", "price": 1700, "category": "smgs", "teams": [1, 2], "kind": "weapon"},
-	"p90": {"name": "P90", "price": 2350, "category": "smgs", "teams": [1, 2], "kind": "weapon"},
-	"m249": {"name": "M249", "price": 5750, "category": "machine_guns", "teams": [1, 2], "kind": "weapon"},
-	"usp": {"name": "USP", "price": 500, "category": "pistols", "teams": [2], "kind": "weapon"},
-	"glock18": {"name": "Glock-18", "price": 400, "category": "pistols", "teams": [1], "kind": "weapon"},
-	"ak47": {"name": "AK-47", "price": 2500, "category": "rifles", "teams": [1], "kind": "weapon"},
-	"m4a1": {"name": "M4A1", "price": 3100, "category": "rifles", "teams": [2], "kind": "weapon"},
-	"galil": {"name": "Galil", "price": 2000, "category": "rifles", "teams": [1], "kind": "weapon"},
-	"famas": {"name": "FAMAS", "price": 2250, "category": "rifles", "teams": [2], "kind": "weapon"},
-	"aug": {"name": "AUG", "price": 3500, "category": "rifles", "teams": [2], "kind": "weapon"},
-	"sg552": {"name": "SG 552", "price": 3500, "category": "rifles", "teams": [1], "kind": "weapon"},
-	"awp": {"name": "AWP", "price": 4750, "category": "rifles", "teams": [1, 2], "kind": "weapon"},
-	"scout": {"name": "Scout", "price": 2750, "category": "rifles", "teams": [1, 2], "kind": "weapon"},
-	"g3sg1": {"name": "G3SG1", "price": 5000, "category": "rifles", "teams": [1], "kind": "weapon"},
-	"sg550": {"name": "SG 550", "price": 4200, "category": "rifles", "teams": [2], "kind": "weapon"},
-	"kevlar": {"name": "Kevlar", "price": 650, "category": "equipment", "teams": [1, 2], "kind": "armor"},
-	"vesthelm": {"name": "Kevlar + Helmet", "price": 1000, "category": "equipment", "teams": [1, 2], "kind": "helmet"},
-	"defuser": {"name": "Defuse Kit", "price": 200, "category": "equipment", "teams": [2], "kind": "defuser"},
-	"hegrenade": {"name": "HE Grenade", "price": 300, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
-	"flashbang": {"name": "Flashbang", "price": 200, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
-	"smokegrenade": {"name": "Smoke Grenade", "price": 300, "category": "equipment", "teams": [1, 2], "kind": "grenade"},
-	"nightvision": {"name": "Night Vision", "price": 1250, "category": "equipment", "teams": [1, 2], "kind": "nightvision"},
-	"primary_ammo": {"name": "Primary Ammo", "price": 60, "category": "primary_ammo", "teams": [1, 2], "kind": "primary_ammo"},
-	"secondary_ammo": {"name": "Secondary Ammo", "price": 20, "category": "secondary_ammo", "teams": [1, 2], "kind": "secondary_ammo"}
-}
+const ITEM_CATALOG := preload("res://scripts/cs16_item_catalog.gd")
+const CATEGORY_ITEM_ORDER := ITEM_CATALOG.CATEGORY_ITEM_ORDER
+const AUTOBUY_ITEM_MAP := ITEM_CATALOG.AUTOBUY_ITEM_MAP
+const REBUY_ORDER := ITEM_CATALOG.REBUY_ORDER
+const ITEMS := ITEM_CATALOG.ITEMS
 
 var defuse_kit_owned := false
 var nightvision_owned := false

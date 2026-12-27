@@ -52,6 +52,21 @@ func _run_audit() -> void:
 		if int(item.price) != int(expected[0]) or str(item.category) != str(expected[1]) or item.teams != expected[2]:
 			_fail(item_id + " buy price, category or team restriction is incorrect.")
 			return
+	for weapon_id in CS16WeaponController.WEAPONS:
+		if weapon_id == "knife":
+			continue
+		if not BUY_SYSTEM.ITEMS.has(weapon_id):
+			_fail("Weapon behavior data has no corresponding buy item: " + weapon_id)
+			return
+	for item_id in BUY_SYSTEM.ITEMS:
+		var catalog_item: Dictionary = BUY_SYSTEM.ITEMS[item_id]
+		if str(catalog_item.kind) == "weapon" and not CS16WeaponController.WEAPONS.has(item_id):
+			_fail("Buy catalog exposes a weapon without weapon behavior data: " + item_id)
+			return
+		var item_category := str(catalog_item.category)
+		if not CS16BuySystem.CATEGORY_ITEM_ORDER.get(item_category, []).has(item_id):
+			_fail("Buy catalog item is missing from its category order: " + item_id)
+			return
 	# Keep purchase-accounting checks independent from the default starting balance.
 	state.money = 800
 	if controller == null or damageable == null:
