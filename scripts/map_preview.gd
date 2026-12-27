@@ -2,7 +2,7 @@ extends Node3D
 ## First-person de_dust2 prototype with an optional free-fly inspection camera.
 
 const MAP_PATH := "res://maps/imported/de_dust2.scn"
-const CS16_BAKED_SKY_LIGHT := Vector3(0.15, 0.15, 0.15)
+const CS16_BAKED_SKY_LIGHT := Vector3(0.18, 0.18, 0.18)
 # Fitted from de_dust2's original BSP lightmaps by GoldSrc sun_fraction.
 const CS16_DYNAMIC_SUN_ENERGY := 0.2692
 # Static dependency ensures the canonical BSP scene is included in exported PCK files.
@@ -969,12 +969,12 @@ func _create_world_environment() -> void:
 		environment.background_color = Color(0.18, 0.22, 0.27, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.5355, 0.5355, 0.5355)
-	environment.ambient_light_energy = 0.45
+	environment.ambient_light_energy = 0.55
 
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "WorldEnvironment"
 	world_environment.environment = environment
 	_world_environment = world_environment
 	_world_environment.environment.adjustment_enabled = true
-	_world_environment.environment.adjustment_brightness = main_menu.brightness if main_menu != null else 1.0
+	_world_environment.environment.adjustment_brightness = main_menu.brightness if main_menu != null else 1.25
 	add_child(world_environment)
