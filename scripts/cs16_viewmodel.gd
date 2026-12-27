@@ -281,6 +281,7 @@ func set_equipment(value: String) -> bool:
 	weapon_name = value
 	equipment_name = value
 	_source_attachments.clear()
+	# Original grenade and C4 v_ models use the same Bone_Righthand rig as firearms.
 	_mirror_root.scale = Vector3(-1.0, 1.0, 1.0)
 	model_instance = next_instance
 	model_instance.name = value.capitalize() + "ViewModel"
