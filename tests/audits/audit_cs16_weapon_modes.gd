@@ -52,6 +52,9 @@ func _run_audit() -> void:
 		return
 	if not _audit_persistent_scope(controller, camera, "sg550", [40.0, 15.0]):
 		return
+	var live_frame_cap_audit_passed: bool = await _audit_live_frame_caps(controller, camera, viewmodel)
+	if not live_frame_cap_audit_passed:
+		return
 
 	print("CS16 weapon mode audit passed: Glock single/burst clips, FAMAS three-round timing and animation, AUG/SG552 55-degree optics, AWP/Scout temporary scope resume, G3SG1/SG550 persistent scope and reload cancellation.")
 	player.queue_free()
@@ -258,6 +261,105 @@ func _audit_temporary_scope(
 	controller.reload_finishes_at = -1.0
 	controller.action_lock_until = 0.0
 	controller.next_fire_time = 0.0
+	return true
+
+
+func _audit_live_frame_caps(
+	controller: CS16WeaponController,
+	camera: Camera3D,
+	viewmodel: CS16ViewModel
+) -> bool:
+	# Freeze the viewmodel animation player so weapon logic is proven independent
+	# of animation completion while the real Godot process loop runs at both caps.
+	var animation_player := viewmodel.animation_player
+	if animation_player == null:
+		_fail("Live FPS audit could not access the viewmodel AnimationPlayer.")
+		return false
+	var original_max_fps := Engine.max_fps
+	var original_animation_speed := animation_player.speed_scale
+	animation_player.speed_scale = 0.0
+	var failure_message := ""
+
+	for fps_cap in [165, 0]:
+		Engine.max_fps = fps_cap
+		for weapon_name in ["glock18", "famas"]:
+			if not _equip(controller, weapon_name):
+				failure_message = "Could not equip " + weapon_name + " for the live FPS-cap burst test."
+				break
+			if not controller.try_secondary() or not controller.burst_mode:
+				failure_message = weapon_name + " could not enter burst mode for the live FPS-cap test."
+				break
+			controller.action_lock_until = 0.0
+			controller.next_fire_time = 0.0
+			var magazine_before := controller.get_magazine()
+			controller.set_process(true)
+			var started_at_usec := Time.get_ticks_usec()
+			if not controller.try_fire():
+				controller.set_process(false)
+				failure_message = weapon_name + " refused a burst trigger at max_fps=" + str(fps_cap) + "."
+				break
+			var frame_count := 0
+			while controller.burst_shots_remaining > 0 and Time.get_ticks_usec() - started_at_usec < 1_000_000:
+				await process_frame
+				frame_count += 1
+			controller.set_process(false)
+			var elapsed_usec := maxi(Time.get_ticks_usec() - started_at_usec, 1)
+			var observed_fps := float(frame_count) * 1_000_000.0 / float(elapsed_usec)
+			print("CS16 live burst FPS audit: weapon=", weapon_name, " max_fps=", fps_cap, " observed_process_fps=", snappedf(observed_fps, 1.0))
+			if controller.get_magazine() != magazine_before - 3 or controller.burst_shots_remaining != 0:
+				failure_message = weapon_name + " did not complete exactly three rounds with its viewmodel animation frozen at max_fps=" + str(fps_cap) + "."
+				break
+		if not failure_message.is_empty():
+			break
+
+		for weapon_name in ["awp", "scout"]:
+			if not _equip(controller, weapon_name):
+				failure_message = "Could not equip " + weapon_name + " for the live scope-resume test."
+				break
+			var zoom_levels: Array
+			var expected_resume_fov: float
+			if weapon_name == "awp":
+				zoom_levels = [40.0, 10.0]
+				expected_resume_fov = 10.0
+			else:
+				zoom_levels = [40.0, 15.0]
+				expected_resume_fov = 15.0
+			for expected_fov in zoom_levels:
+				controller.action_lock_until = 0.0
+				controller.next_fire_time = 0.0
+				if not controller.try_secondary() or not _near(camera.fov, float(expected_fov), 0.01):
+					failure_message = weapon_name + " failed to enter its original zoom level in the live FPS-cap test."
+					break
+			if not failure_message.is_empty():
+				break
+			controller.action_lock_until = 0.0
+			controller.next_fire_time = 0.0
+			controller.set_process(true)
+			var scope_started_at_usec := Time.get_ticks_usec()
+			if not controller.try_fire():
+				controller.set_process(false)
+				failure_message = weapon_name + " refused a scoped shot in the live FPS-cap test."
+				break
+			var scope_frame_count := 0
+			while controller._scope_resume_at >= 0.0 and Time.get_ticks_usec() - scope_started_at_usec < 2_500_000:
+				await process_frame
+				scope_frame_count += 1
+			controller.set_process(false)
+			var scope_elapsed_usec := maxi(Time.get_ticks_usec() - scope_started_at_usec, 1)
+			var scope_observed_fps := float(scope_frame_count) * 1_000_000.0 / float(scope_elapsed_usec)
+			print("CS16 live scope FPS audit: weapon=", weapon_name, " max_fps=", fps_cap, " observed_process_fps=", snappedf(scope_observed_fps, 1.0))
+			if controller._scope_resume_at >= 0.0 or not _near(camera.fov, expected_resume_fov, 0.01) or not controller._scope_overlay.visible:
+				failure_message = weapon_name + " did not restore its previous scope level while its animation was frozen at max_fps=" + str(fps_cap) + "."
+				break
+		if not failure_message.is_empty():
+			break
+
+	Engine.max_fps = original_max_fps
+	animation_player.speed_scale = original_animation_speed
+	controller.set_process(false)
+	if not failure_message.is_empty():
+		_fail(failure_message)
+		return false
 	return true
 
 
