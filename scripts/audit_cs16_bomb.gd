@@ -77,6 +77,10 @@ func _run_audit() -> void:
 		_fail("Default hud_fastswitch=0 did not open the single-item C4 selection menu.")
 		return
 	preview.call("_unhandled_input", c4_slot_event)
+	if bomb.has_selected_bomb() or (preview.get("weapon_selection_candidates") as Array) != ["c4"]:
+		_fail("Repeating the same GoldSrc slot key must advance within the slot, not confirm the item.")
+		return
+	preview.call("_confirm_weapon_selection")
 	if not bomb.has_selected_bomb():
 		_fail("Confirming the C4 slot selection did not select the carried bomb.")
 		return
@@ -88,6 +92,36 @@ func _run_audit() -> void:
 		_fail("Original C4 viewmodel did not play its pressbutton planting animation.")
 		return
 	bomb.clear_selection()
+	var grenade_controller := preview.get("grenade_controller") as CS16GrenadeController
+	if grenade_controller == null or not grenade_controller.add_grenade("hegrenade") or not grenade_controller.add_grenade("flashbang") or not grenade_controller.add_grenade("smokegrenade"):
+		_fail("Could not prepare multiple owned grenades for repeated slot-key cycling.")
+		return
+	var grenade_slot_event := InputEventKey.new()
+	grenade_slot_event.physical_keycode = KEY_4
+	grenade_slot_event.pressed = true
+	preview.call("_unhandled_input", grenade_slot_event)
+	var grenade_candidates: Array = preview.get("weapon_selection_candidates")
+	if grenade_candidates != ["grenade:hegrenade", "grenade:flashbang", "grenade:smokegrenade"] or int(preview.get("weapon_selection_index")) != 0:
+		_fail("Slot 4 did not list owned grenades in original GoldSrc order.")
+		return
+	preview.call("_unhandled_input", grenade_slot_event)
+	if int(preview.get("weapon_selection_index")) != 1 or grenade_controller.has_selected_grenade():
+		_fail("Second press of slot 4 did not advance to the next grenade without confirming it.")
+		return
+	preview.call("_unhandled_input", grenade_slot_event)
+	if int(preview.get("weapon_selection_index")) != 2:
+		_fail("Third press of slot 4 did not advance to the smoke grenade.")
+		return
+	preview.call("_unhandled_input", grenade_slot_event)
+	if int(preview.get("weapon_selection_index")) != 0:
+		_fail("Repeated slot 4 presses did not cycle back to the first owned grenade.")
+		return
+	preview.call("_confirm_weapon_selection")
+	if grenade_controller.selected_grenade != "hegrenade" or viewmodel.equipment_name != "hegrenade":
+		_fail("Confirming the cycled grenade selection did not equip its original viewmodel.")
+		return
+	grenade_controller.reset_inventory()
+	viewmodel.set_weapon(weapon_controller.current_weapon if preview.get("weapon_controller") != null else "usp")
 	var weapon_controller := player.get_node("WeaponController") as CS16WeaponController
 	weapon_controller.action_lock_until = 0.0
 	if not weapon_controller.switch_weapon("knife"):
