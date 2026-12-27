@@ -22,8 +22,6 @@ const SCOPED_WEAPONS := ITEM_CATALOG.SCOPED_WEAPONS
 static var WEAPONS: Dictionary = {}
 
 
-static func _static_init() -> void:
-	WEAPONS = ITEM_CATALOG.WEAPONS
 const PRIMARY_WEAPONS: Array[String] = ITEM_CATALOG.PRIMARY_WEAPONS
 const PISTOL_WEAPONS: Array[String] = ITEM_CATALOG.PISTOL_WEAPONS
 const WORLD_AND_HITBOX_MASK := 1 | 4
@@ -116,6 +114,10 @@ var _rng := RandomNumberGenerator.new()
 var _shotgun_reload_stage := ""
 var _bullet_solver := CS16BulletPenetration.new()
 
+
+
+static func _static_init() -> void:
+	WEAPONS = ITEM_CATALOG.WEAPONS
 
 func _ready() -> void:
 	_ensure_ammo_state()

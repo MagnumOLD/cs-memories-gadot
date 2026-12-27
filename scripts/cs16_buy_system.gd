@@ -9,8 +9,6 @@ const REBUY_ORDER := ITEM_CATALOG.REBUY_ORDER
 static var ITEMS: Dictionary = {}
 
 
-static func _static_init() -> void:
-	ITEMS = ITEM_CATALOG.ITEMS
 
 var defuse_kit_owned := false
 var nightvision_owned := false
@@ -19,6 +17,10 @@ var in_buy_zone := false
 var buy_zone_team := 0
 var _rebuy_snapshot: Dictionary = {}
 
+
+
+static func _static_init() -> void:
+	ITEMS = ITEM_CATALOG.ITEMS
 
 func set_buy_zone(team_value: int, inside: bool) -> void:
 	if inside:
