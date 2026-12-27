@@ -14,6 +14,7 @@ const GRENADE_CONTROLLER_SCRIPT := preload("res://scripts/cs16_grenade_controlle
 const BOMB_CONTROLLER_SCRIPT := preload("res://scripts/cs16_bomb_controller.gd")
 const ROUND_CONTROLLER_SCRIPT := preload("res://scripts/cs16_round_controller.gd")
 const PLAYER_TEAM_CONTROLLER_SCRIPT := preload("res://scripts/cs16_player_team_controller.gd")
+const PLAYER_FACTORY_SCRIPT := preload("res://scripts/cs16_player_factory.gd")
 const RADIO_CONTROLLER_SCRIPT := preload("res://scripts/cs16_radio_controller.gd")
 
 const MAP_VISUAL_LAYER := 2
@@ -383,43 +384,18 @@ func _get_spawn_data(team_value: int) -> Dictionary:
 
 
 func _create_player() -> void:
-	player = PLAYER_SCENE.instantiate()
-	player.name = "Player"
-	player.add_to_group("cs16_players")
 	var initial_spawn := _get_spawn_data(MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
-	player.position = initial_spawn.position
-	player.rotation.y = float(initial_spawn.yaw)
-	player.config = CS16_CONFIG.create()
-	player.action_left = &"cs_move_left"
-	player.action_right = &"cs_move_right"
-	player.action_forward = &"cs_move_forward"
-	player.action_back = &"cs_move_back"
-	player.action_jump = &"cs_jump"
-	player.action_crouch = &"cs_crouch"
-	player.action_walk = &"cs_walk"
-	add_child(player)
-	grenade_controller = GRENADE_CONTROLLER_SCRIPT.new()
-	grenade_controller.name = "GrenadeController"
-	player.add_child(grenade_controller)
-	grenade_controller.configure_world(self)
-	var damageable := player.get_node_or_null("CS16Damageable") as CS16Damageable
-	if damageable != null and not damageable.died.is_connected(_on_player_died):
-		damageable.died.connect(_on_player_died)
-	player.set_physics_process(false)
-	player.visible = false
-	weapon_controller = player.get_node("WeaponController") as CS16WeaponController
-	if weapon_controller != null:
-		weapon_controller.set_surface_query(surface_query)
-
-	# The initial USP uses the original 250 Units/s pistol movement speed.
-	player.contacts.unit = CS16_CONFIG.UNIT_SCALE
-	player.game_speed_scale = 250.0 / 320.0
-	player_camera = player.get_node("Camera3D") as Camera3D
-	var viewmodel := _get_viewmodel()
-	if viewmodel != null and not viewmodel.equipment_throw_released.is_connected(_on_equipment_throw_released):
-		viewmodel.equipment_throw_released.connect(_on_equipment_throw_released)
-	# Keep the player camera inactive until team and player model selection finish.
-	player_camera.current = false
+	var created_player: Dictionary = PLAYER_FACTORY_SCRIPT.new().create_player(
+		self,
+		initial_spawn,
+		surface_query,
+		_on_player_died,
+		_on_equipment_throw_released
+	)
+	player = created_player.get("player") as CharacterBody3D
+	grenade_controller = created_player.get("grenade_controller") as CS16GrenadeController
+	weapon_controller = created_player.get("weapon_controller") as CS16WeaponController
+	player_camera = created_player.get("player_camera") as Camera3D
 
 
 func _on_player_died(_source: Node) -> void:
