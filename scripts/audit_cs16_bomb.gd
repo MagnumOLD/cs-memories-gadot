@@ -130,7 +130,7 @@ func _run_audit() -> void:
 	primary_slot_event.pressed = true
 	var weapon_before_slot_cycle := weapon_controller.current_weapon
 	preview.call("_unhandled_input", primary_slot_event)
-	var primary_candidates: Array = preview.get("weapon_selection_candidates")
+	var primary_candidates: Array = (preview.get("weapon_selection_candidates") as Array).duplicate()
 	var primary_start_index := primary_candidates.find(weapon_before_slot_cycle)
 	if primary_start_index < 0:
 		primary_start_index = 0
@@ -159,7 +159,7 @@ func _run_audit() -> void:
 	pistol_slot_event.physical_keycode = KEY_2
 	pistol_slot_event.pressed = true
 	preview.call("_unhandled_input", pistol_slot_event)
-	var pistol_candidates: Array = preview.get("weapon_selection_candidates")
+	var pistol_candidates: Array = (preview.get("weapon_selection_candidates") as Array).duplicate()
 	if pistol_candidates.size() < 2 or int(preview.get("weapon_selection_index")) != 0:
 		_fail("Slot 2 did not open the owned pistol choices.")
 		return
