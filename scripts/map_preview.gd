@@ -174,6 +174,8 @@ func _on_gameplay_options_changed(fast_switch: bool, auto_weapon_switch: bool, r
 	if buy_menu != null:
 		buy_menu.set_radar_solid(radar_solid)
 		buy_menu.set_hud_enabled(hud_enabled)
+	if not hud_enabled:
+		_hide_weapon_selection()
 
 
 func _on_pause_state_changed(paused: bool) -> void:
