@@ -313,6 +313,24 @@ func _run_audit() -> void:
 	if not radar.visible:
 		_fail("The HUD radar is not visible during an active round.")
 		return
+	var radar_texture_mode := radar.find_child("RadarMapTexture", true, false) as TextureRect
+	var radar_panel_style := radar.get("_radar_panel_style") as StyleBoxFlat
+	menu.call("set_radar_solid", true)
+	if radar_panel_style == null or radar_panel_style.bg_color.a < 0.9 or radar_texture_mode == null or radar_texture_mode.modulate.a < 0.99:
+		_fail("Solid radar mode did not apply an opaque map and background.")
+		return
+	menu.call("set_radar_solid", false)
+	if radar_panel_style.bg_color.a > 0.5 or radar_texture_mode.modulate.a > 0.8:
+		_fail("Translucent radar mode did not restore the transparent map presentation.")
+		return
+	menu.call("set_hud_enabled", false)
+	if radar.visible or crosshair.visible or hud_left.visible or hud_money.visible or hud_right.visible:
+		_fail("The advanced HUD visibility setting did not hide the live HUD and radar.")
+		return
+	menu.call("set_hud_enabled", true)
+	if not radar.visible or not crosshair.visible or not hud_left.visible or not hud_money.visible or not hud_right.visible:
+		_fail("The advanced HUD visibility setting did not restore the live HUD and radar.")
+		return
 	menu.call("set_crosshair_settings", Color(1.0, 0.18, 0.12), 1.25, false, false)
 	menu.call("_update_crosshair")
 	var crosshair_segments: Array = menu.get("crosshair_segments")
