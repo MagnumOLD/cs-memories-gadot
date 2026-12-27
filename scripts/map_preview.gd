@@ -1,8 +1,8 @@
 extends Node3D
-## Map-agnostic CS16 match session. Map-specific geometry and rules arrive through CS16MapDefinition.
+class_name CS16GameSession
+## Shared CS16 match lifecycle. Map loading and map metadata are delegated to CS16MapManager.
 
 const MAP_CATALOG := preload("res://scripts/cs16_map_catalog.gd")
-const ROOF_RUNTIME_SCRIPT = preload("res://scripts/cs16_roof_runtime.gd")
 const CS16_SKYBOX_SCRIPT = preload("res://scripts/cs16_skybox.gd")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const CS16_CONFIG := preload("res://scripts/cs16_movement_config.gd")
@@ -35,6 +35,7 @@ var round_controller
 var radio_controller: CS16RadioController
 var main_menu: CS16MainMenu
 var map_definition: CS16MapDefinition
+var map_manager: CS16MapManager
 var _world_environment: WorldEnvironment
 var buy_zone_areas: Array[Area3D] = []
 var _filtered_mouse_motion := Vector2.ZERO
@@ -57,20 +58,14 @@ func _ready() -> void:
 	if map_definition == null or map_definition.scene == null:
 		push_error("Game session has no valid map definition.")
 		return
-	map_instance = map_definition.scene.instantiate()
-	if map_instance == null:
-		push_error("Could not instantiate map scene: " + String(map_definition.map_id))
+	map_manager = CS16MapManager.new()
+	map_manager.name = "CS16MapManager"
+	add_child(map_manager)
+	if not map_manager.load_map(map_definition):
 		return
-	map_instance.name = String(map_definition.map_id)
-	map_instance.visible = true
-	if map_definition.apply_roof_shadow_overrides:
-		var roof_shadow_materials := ROOF_RUNTIME_SCRIPT.apply_shadow_material_overrides(map_instance)
-		print(map_definition.display_name, " runtime roof shadow materials assigned: ", roof_shadow_materials)
-	add_child(map_instance)
-	var visible_map_meshes := _count_visible_map_meshes(map_instance)
+	map_instance = map_manager.map_instance
+	var visible_map_meshes := map_manager.count_visible_map_meshes()
 	print(map_definition.display_name, " visible map meshes: ", visible_map_meshes)
-	if map_definition.requires_visible_meshes and visible_map_meshes == 0:
-		push_error("Selected map contains no visible MeshInstance3D geometry: " + String(map_definition.map_id))
 	_configure_sun_light()
 	var disabled_buyzones := _disable_buyzone_collision(map_instance)
 	print(map_definition.display_name, " non-solid buyzone brushes: ", disabled_buyzones)
@@ -433,23 +428,7 @@ func _find_entity_by_class(node: Node, entity_class: String) -> Node:
 
 func _get_spawn_data(team_value: int) -> Dictionary:
 	var spawn_class := String(map_definition.ct_spawn_class if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else map_definition.t_spawn_class)
-	var spawn := _find_entity_by_class(map_instance, spawn_class)
-	var origin := map_definition.default_spawn_origin_goldsrc
-	var yaw_degrees := map_definition.default_spawn_yaw_degrees
-	if spawn != null:
-		var entity: Dictionary = spawn.get_meta("entity", {})
-		var origin_values := str(entity.get("origin", "")).split(" ", false)
-		if origin_values.size() >= 3:
-			origin = Vector3(float(origin_values[0]), float(origin_values[1]), float(origin_values[2]))
-		var angles := str(entity.get("angles", "0 0 0")).split(" ", false)
-		if angles.size() >= 2:
-			yaw_degrees = float(angles[1])
-	else:
-		push_warning("Map %s has no %s spawn; using its configured fallback." % [String(map_definition.map_id), spawn_class])
-	return {
-		"position": map_definition.goldsrc_spawn_to_godot_feet(origin),
-		"yaw": deg_to_rad(yaw_degrees + map_definition.bsp_importer_yaw_offset_degrees),
-	}
+	return map_manager.get_spawn_data(spawn_class)
 
 
 func _setup_buy_zones(node: Node) -> void:
@@ -1287,7 +1266,7 @@ func _now_seconds() -> float:
 
 
 func _goldsrc_spawn_to_godot_feet(origin: Vector3) -> Vector3:
-	return map_definition.goldsrc_spawn_to_godot_feet(origin)
+	return map_manager.goldsrc_spawn_to_godot_feet(origin)
 
 
 func _create_world_environment() -> void:

@@ -32,6 +32,7 @@ func _run_audit() -> void:
 		_fail("The generic game session did not start on test_arena.")
 		return
 	var definition := game.get("map_definition") as CS16MapDefinition
+	var map_manager := game.get("map_manager") as CS16MapManager
 	var map_instance := game.get("map_instance") as Node3D
 	var match_state := game.get("match_state") as CS16MatchState
 	var buy_menu := game.get("buy_menu") as CS16BuyMenu
@@ -41,7 +42,7 @@ func _run_audit() -> void:
 	if definition.scene.resource_path != "res://maps/test_arena.tscn":
 		_fail("Test arena resolved to an unexpected scene resource.")
 		return
-	if map_instance == null or not map_instance.is_inside_tree() or map_instance.name != "test_arena":
+	if map_manager == null or map_instance == null or not map_instance.is_inside_tree() or map_instance.name != "test_arena":
 		_fail("Test arena geometry was not loaded by the map interface.")
 		return
 	if match_state == null or buy_menu == null:
