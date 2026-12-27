@@ -201,8 +201,8 @@ func fire_one(now: float, is_burst_round: bool) -> void:
 			pow(float(shots), float(data.get("accuracy_power", 3))) / float(data.accuracy_divisor) + float(data.accuracy_base),
 			float(data.accuracy_max)
 		)
-	# Glock burst follow-up rounds are scheduled by the controller; replaying
-	# another authored recoil clip for each sub-shot creates overlapping bursts.
+	# GoldSrc Glock burst clips already contain all three shot events; FAMAS
+	# emits a separate firing event for each of its scheduled continuation rounds.
 	if not is_burst_round or weapon_controller.current_weapon == "famas":
 		weapon_controller._viewmodel.play_fire(
 			false,

@@ -169,10 +169,16 @@ func _audit_persistent_scope(
 		if not controller.try_secondary() or not _near(camera.fov, float(expected_fov), 0.01):
 			_fail(weapon_name + " did not enter its original zoom level " + str(expected_fov) + ".")
 			return false
+	var weapon_stats := controller.get_weapon_stats(weapon_name)
+	var expected_fire_interval := float(weapon_stats.get("scoped_fire_interval", weapon_stats.fire_interval))
+	var shot_started_at := controller._now()
 	controller.action_lock_until = 0.0
 	controller.next_fire_time = 0.0
 	if not controller.try_fire():
 		_fail(weapon_name + " refused a valid scoped shot.")
+		return false
+	if not _near(controller.next_fire_time - shot_started_at, expected_fire_interval, 0.03):
+		_fail(weapon_name + " scoped fire interval does not match its original weapon timing.")
 		return false
 	if not _near(camera.fov, float(zoom_levels[-1]), 0.01):
 		_fail(weapon_name + " incorrectly exited its scope after firing.")
@@ -181,9 +187,8 @@ func _audit_persistent_scope(
 		_fail(weapon_name + " must keep its scope overlay active while firing.")
 		return false
 
-	var stats := controller.get_weapon_stats(weapon_name)
-	controller.magazine[weapon_name] = int(stats.magazine_size) - 1
-	controller.reserve[weapon_name] = int(stats.starting_reserve)
+	controller.magazine[weapon_name] = int(weapon_stats.magazine_size) - 1
+	controller.reserve[weapon_name] = int(weapon_stats.starting_reserve)
 	controller.action_lock_until = 0.0
 	controller.next_fire_time = 0.0
 	if not controller.try_reload():
@@ -215,7 +220,6 @@ func _audit_temporary_scope(
 		if not controller.try_secondary() or not _near(camera.fov, float(expected_fov), 0.01):
 			_fail(weapon_name + " did not enter its original zoom level " + str(expected_fov) + ".")
 			return false
-	var shot_started_at := controller._now()
 	controller.action_lock_until = 0.0
 	controller.next_fire_time = 0.0
 	if not controller.try_fire():

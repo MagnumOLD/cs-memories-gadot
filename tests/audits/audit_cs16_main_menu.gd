@@ -116,7 +116,7 @@ func _run_audit() -> void:
 	if max_fps_spin_box == null or max_fps_spin_box.min_value != 0.0 or max_fps_spin_box.max_value != 2147483647.0 or max_fps_spin_box.value != float(original_settings["max_fps"]) or max_fps_spin_box.editable:
 		_fail("Manual FPS limit must allow an arbitrary non-negative integer and stay disabled while V-Sync is enabled.")
 		return
-	menu._on_max_fps_changed(165.0)
+	menu._options_controller._on_max_fps_changed(165.0)
 	if menu.max_fps != int(original_settings["max_fps"]) or Engine.max_fps != 0 or int(menu.get("_config").get_value("graphics", "max_fps", -1)) != int(original_settings["max_fps"]):
 		_fail("The disabled manual FPS control accepted a change while V-Sync was enabled.")
 		return
@@ -124,15 +124,15 @@ func _run_audit() -> void:
 	if not max_fps_spin_box.editable or Engine.max_fps != int(original_settings["max_fps"]):
 		_fail("Disabling V-Sync did not activate the previously saved manual FPS limit.")
 		return
-	menu._on_max_fps_changed(165.0)
+	menu._options_controller._on_max_fps_changed(165.0)
 	if menu.max_fps != 165 or Engine.max_fps != 165 or int(menu.get("_config").get_value("graphics", "max_fps", -1)) != 165:
 		_fail("Manual FPS limit did not apply and persist while V-Sync was disabled.")
 		return
-	menu._on_max_fps_changed(0.0)
+	menu._options_controller._on_max_fps_changed(0.0)
 	if Engine.max_fps != 0:
 		_fail("A zero manual FPS limit must mean unlimited FPS.")
 		return
-	menu._on_max_fps_changed(165.0)
+	menu._options_controller._on_max_fps_changed(165.0)
 	menu._on_vsync_toggled(true)
 	if max_fps_spin_box.editable or Engine.max_fps != 0 or menu.max_fps != 165:
 		_fail("Enabling V-Sync did not disable manual limiting while preserving its selected value.")
