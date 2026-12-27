@@ -56,8 +56,9 @@ func _run_audit() -> void:
 	if match_state == null or buy_menu == null:
 		_fail("Shared match systems were not created on the independent map.")
 		return
-	if game.get("buy_zone_areas").size() != 2:
-		_fail("Map interface did not register both team buy zones.")
+	var map_gameplay_zones := game.get("map_gameplay_zones") as CS16MapGameplayZones
+	if map_gameplay_zones == null or map_gameplay_zones.buy_zone_areas.size() != 2:
+		_fail("Map gameplay-zone component did not register both team buy zones.")
 		return
 	if map_instance.get_node_or_null("func_bomb_target_test_a/Volume") == null or map_instance.get_node_or_null("func_bomb_target_test_b/Volume") == null:
 		_fail("Test arena is missing one of its two bombsite triggers.")
