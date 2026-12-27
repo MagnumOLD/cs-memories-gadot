@@ -80,6 +80,13 @@ func _run_audit() -> void:
 	if not bomb.has_selected_bomb():
 		_fail("Confirming the C4 slot selection did not select the carried bomb.")
 		return
+	var viewmodel := player.get_node("Camera3D/ViewModel") as CS16ViewModel
+	if viewmodel == null or viewmodel.equipment_name != "c4" or viewmodel.animation_player == null:
+		_fail("Selecting C4 did not load the original first-person C4 model.")
+		return
+	if not viewmodel.animation_player.has_animation("pressbutton") or not viewmodel.play_equipment_plant() or String(viewmodel.animation_player.current_animation) != "pressbutton":
+		_fail("Original C4 viewmodel did not play its pressbutton planting animation.")
+		return
 	bomb.clear_selection()
 	var weapon_controller := player.get_node("WeaponController") as CS16WeaponController
 	weapon_controller.action_lock_until = 0.0
