@@ -193,7 +193,8 @@ func _run_audit() -> void:
 	weapon_controller.action_lock_until = 0.0
 	var wheel_cycle_result: bool = bool(preview.call("_cycle_weapon_selection", 1))
 	var wheel_candidates: Array = preview.get("weapon_selection_candidates")
-	var wheel_opened_c4: bool = wheel_cycle_result and wheel_candidates.size() == 3 and wheel_candidates.back() == "c4"
+	var wheel_selected_index := int(preview.get("weapon_selection_index"))
+	var wheel_opened_c4: bool = wheel_cycle_result and wheel_candidates.size() >= 3 and wheel_selected_index >= 0 and wheel_selected_index < wheel_candidates.size() and wheel_candidates[wheel_selected_index] == "c4"
 	if not wheel_opened_c4 or bomb.has_selected_bomb():
 		_fail("Mouse-wheel selection did not open the C4 inventory item for confirmation.")
 		return
