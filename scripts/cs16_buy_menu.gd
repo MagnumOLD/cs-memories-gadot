@@ -7,6 +7,8 @@ const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
 const HUD_ATLAS_3 := preload("res://sprites/original_hud/640hud3.png")
 const HUD_ATLAS_7 := preload("res://sprites/original_hud/640hud7.png")
 const WEAPON_SELECTION_REGION := Rect2(0, 180, 170, 45)
+const CROSSHAIR_SCRIPT := preload("res://scripts/cs16_crosshair.gd")
+const CROSSHAIR_WEAPON_GAPS := CROSSHAIR_SCRIPT.WEAPON_GAPS
 const BUCKET_REGIONS := [Rect2(168, 72, 20, 20), Rect2(188, 72, 20, 20), Rect2(208, 72, 20, 20), Rect2(168, 92, 20, 20), Rect2(188, 92, 20, 20)]
 const HUD_NUMBER_X: Array[int] = [0, 23, 47, 70, 95, 119, 144, 169, 192, 216]
 const HUD_TINT := Color(1.0, 0.82, 0.32, 1.0)
@@ -90,6 +92,7 @@ var hud_timer_digits: HBoxContainer
 var fps_label: Label
 var scoreboard: CS16Scoreboard
 var radar: CS16Radar
+var crosshair_controller: CS16Crosshair
 var crosshair_root: Control
 var crosshair_segments: Array[ColorRect] = []
 var crosshair_material: CanvasItemMaterial
@@ -97,22 +100,6 @@ var crosshair_color := Color(0.0, 1.0, 0.0)
 var crosshair_size_scale := 1.0
 var crosshair_translucent := true
 var crosshair_dynamic := true
-var _crosshair_distance := 0.0
-var _crosshair_last_fire_time := -1.0
-var _crosshair_weapon_name := ""
-var _crosshair_alpha := 255.0
-const CROSSHAIR_WEAPON_GAPS := {
-	"p228": Vector2i(8, 3), "shield": Vector2i(4, 3), "scout": Vector2i(5, 3),
-	"hegrenade": Vector2i(8, 3), "xm1014": Vector2i(9, 4), "c4": Vector2i(6, 3),
-	"mac10": Vector2i(9, 3), "aug": Vector2i(3, 3), "smokegrenade": Vector2i(8, 3),
-	"elite": Vector2i(4, 3), "fiveseven": Vector2i(8, 3), "ump45": Vector2i(6, 3),
-	"sg550": Vector2i(5, 3), "galil": Vector2i(4, 3), "famas": Vector2i(8, 3),
-	"usp": Vector2i(8, 3), "glock18": Vector2i(8, 3), "awp": Vector2i(6, 3),
-	"mp5": Vector2i(6, 3), "m249": Vector2i(8, 6), "m3": Vector2i(4, 3),
-	"m4a1": Vector2i(8, 3), "tmp": Vector2i(8, 3), "g3sg1": Vector2i(5, 3),
-	"flashbang": Vector2i(4, 3), "deagle": Vector2i(7, 3), "sg552": Vector2i(6, 4),
-	"ak47": Vector2i(8, 3), "knife": Vector2i(8, 3), "p90": Vector2i(5, 3),
-}
 const WEAPON_ICON_ALIASES := {"mp5": "mp5navy"}
 
 var hud_draw_enabled := true
@@ -271,25 +258,13 @@ func _build_ui() -> void:
 	fps_label.text = "FPS: --"
 	full_rect.add_child(fps_label)
 
-	crosshair_root = Control.new()
-	crosshair_root.name = "CS16Crosshair"
-	crosshair_root.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	crosshair_root.offset_left = -16.0
-	crosshair_root.offset_top = -16.0
-	crosshair_root.offset_right = 16.0
-	crosshair_root.offset_bottom = 16.0
-	crosshair_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	crosshair_root.visible = false
-	full_rect.add_child(crosshair_root)
-	crosshair_material = CanvasItemMaterial.new()
-	crosshair_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	for _index in range(4):
-		var segment := ColorRect.new()
-		segment.color = Color(50.0 / 255.0, 250.0 / 255.0, 50.0 / 255.0, 1.0)
-		segment.material = crosshair_material
-		segment.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		crosshair_root.add_child(segment)
-		crosshair_segments.append(segment)
+	crosshair_controller = CROSSHAIR_SCRIPT.new() as CS16Crosshair
+	crosshair_controller.name = "CS16Crosshair"
+	crosshair_controller.configure(match_state, player, weapon_controller, grenade_controller, bomb_controller)
+	full_rect.add_child(crosshair_controller)
+	crosshair_root = crosshair_controller
+	crosshair_segments = crosshair_controller.segments
+	crosshair_material = crosshair_controller.crosshair_material
 
 	var manifest_value: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://sprites/original_hud/manifest.json"))
 	if manifest_value is Dictionary:
@@ -909,9 +884,8 @@ func set_crosshair_settings(color: Color, size_scale: float, translucent: bool, 
 	crosshair_size_scale = clampf(size_scale, 0.5, 8.0)
 	crosshair_translucent = translucent
 	crosshair_dynamic = dynamic
-	_crosshair_alpha = 255.0
-	if crosshair_material != null:
-		crosshair_material.blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
+	if crosshair_controller != null:
+		crosshair_controller.set_settings(color, size_scale, translucent, dynamic)
 	_update_crosshair()
 
 
@@ -990,119 +964,31 @@ func set_hud_enabled(enabled: bool) -> void:
 
 
 func _update_crosshair(delta: float = 0.0) -> void:
-	if crosshair_root == null or crosshair_segments.size() != 4:
+	if crosshair_controller == null:
 		return
-	var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
-	var selected_weapon := _get_crosshair_weapon_name()
-	var sniper_weapon := selected_weapon in ["awp", "scout", "sg550", "g3sg1"]
-	crosshair_root.visible = hud_draw_enabled and playable_team and gameplay_overlay_enabled and not visible_menu and not team_panel.visible and not model_panel.visible and (scoreboard == null or not scoreboard.visible) and not sniper_weapon and (weapon_selection_panel == null or not weapon_selection_panel.visible) and (weapon_controller == null or not weapon_controller.is_scope_enabled())
-	if not crosshair_root.visible:
-		return
-	var weapon_gap: Vector2i = CROSSHAIR_WEAPON_GAPS.get(selected_weapon, Vector2i(4, 3))
-	var base_distance := float(weapon_gap.x)
-	var min_distance := base_distance
-	var delta_distance := float(weapon_gap.y)
-	var accuracy_flags := _get_crosshair_accuracy_flags(selected_weapon)
-	if crosshair_dynamic and accuracy_flags != 0 and player != null:
-		var movement_state: Variant = player.get("state")
-		var crouched := movement_state != null and bool(movement_state.is_crouched)
-		# Pmove owns the authoritative floor state; CharacterBody3D's floor flag can
-		# be stale after the custom GoldSrc step/down movement paths.
-		var on_ground := bool(movement_state.on_floor) if movement_state != null else player.is_on_floor()
-		var speed := Vector2(player.velocity.x, player.velocity.z).length() / 0.025
-		if not on_ground and (accuracy_flags & 1) != 0:
-			min_distance *= 2.0
-		elif crouched and (accuracy_flags & 4) != 0:
-			min_distance *= 0.5
-		else:
-			var run_limit := _get_crosshair_run_limit(selected_weapon)
-			var moving_fast := speed > 0.0 if run_limit <= 0.0 else speed >= run_limit
-			if moving_fast and (accuracy_flags & 2) != 0:
-				min_distance *= 1.5
-		if (accuracy_flags & 8) != 0:
-			min_distance *= 1.4
-		if (accuracy_flags & 16) != 0:
-			min_distance *= 1.4
-		min_distance = maxf(min_distance, base_distance * 0.5)
-	if selected_weapon != _crosshair_weapon_name:
-		_crosshair_weapon_name = selected_weapon
-		_crosshair_distance = min_distance
-		_crosshair_alpha = 255.0
-		_crosshair_last_fire_time = float(weapon_controller.last_fire_time) if weapon_controller != null else -1.0
-	var current_fire_time := float(weapon_controller.last_fire_time) if weapon_controller != null else -1.0
-	if current_fire_time < _crosshair_last_fire_time:
-		_crosshair_last_fire_time = current_fire_time
-		_crosshair_distance = min_distance
-		_crosshair_alpha = 255.0
-	if current_fire_time > _crosshair_last_fire_time + 0.0001:
-		_crosshair_distance = minf(_crosshair_distance + delta_distance, 15.0)
-		_crosshair_alpha = maxf(_crosshair_alpha - 40.0, 120.0)
-		_crosshair_last_fire_time = current_fire_time
-	elif delta > 0.0:
-		_crosshair_distance -= (100.0 * delta) * (0.013 * _crosshair_distance + 0.1)
-		_crosshair_alpha = minf(_crosshair_alpha + 200.0 * delta, 255.0)
-	_crosshair_distance = maxf(_crosshair_distance, min_distance)
-	var scale := crosshair_size_scale
-	var gap := _crosshair_distance * scale
-	var length := ((_crosshair_distance - min_distance) * 0.5 + 5.0) * scale
-	var thickness := 1.0
-	var center := Vector2(16.0, 16.0) * scale
-	crosshair_root.offset_left = -16.0 * scale
-	crosshair_root.offset_top = -16.0 * scale
-	crosshair_root.offset_right = 16.0 * scale
-	crosshair_root.offset_bottom = 16.0 * scale
-	crosshair_segments[0].position = Vector2(center.x - thickness * 0.5, center.y - gap - length)
-	crosshair_segments[0].size = Vector2(thickness, length)
-	crosshair_segments[1].position = Vector2(center.x - thickness * 0.5, center.y + gap)
-	crosshair_segments[1].size = Vector2(thickness, length)
-	crosshair_segments[2].position = Vector2(center.x - gap - length, center.y - thickness * 0.5)
-	crosshair_segments[2].size = Vector2(length, thickness)
-	crosshair_segments[3].position = Vector2(center.x + gap, center.y - thickness * 0.5)
-	crosshair_segments[3].size = Vector2(length, thickness)
-	var display_color := crosshair_color
-	display_color.a = (0.55 if crosshair_translucent else 1.0) * (_crosshair_alpha / 255.0)
-	for segment in crosshair_segments:
-		segment.color = display_color
+	crosshair_controller.update_crosshair(
+		delta,
+		hud_draw_enabled,
+		gameplay_overlay_enabled,
+		visible_menu,
+		team_panel != null and team_panel.visible,
+		model_panel != null and model_panel.visible,
+		scoreboard != null and scoreboard.visible,
+		weapon_selection_panel != null and weapon_selection_panel.visible
+	)
 
 
 func _get_crosshair_weapon_name() -> String:
-	if bomb_controller != null and bomb_controller.has_selected_bomb():
-		return "c4"
-	if grenade_controller != null and grenade_controller.has_selected_grenade():
-		return grenade_controller.selected_grenade
-	return weapon_controller.current_weapon if weapon_controller != null else "ak47"
+	return crosshair_controller.get_weapon_name() if crosshair_controller != null else "ak47"
 
 
 func _get_crosshair_accuracy_flags(weapon_name: String) -> int:
-	const DUCK := 4
-	const RUN := 2
-	const JUMP := 1
-	const INACCURATE := 8
-	const VERY_INACCURATE := 16
-	var flags := 0
-	if weapon_name in ["p228", "fiveseven", "deagle", "usp", "glock18"]:
-		flags |= DUCK | RUN | JUMP
-	elif weapon_name in ["mac10", "ump45", "mp5", "tmp"]:
-		flags |= JUMP
-	elif weapon_name in ["aug", "galil", "m249", "sg552", "ak47", "p90", "famas", "m4a1"]:
-		flags |= RUN | JUMP
-	if weapon_name == "usp" and weapon_controller != null and weapon_controller.silenced:
-		flags |= INACCURATE
-	elif weapon_name == "glock18" and weapon_controller != null and weapon_controller.burst_mode:
-		flags |= VERY_INACCURATE
-	elif weapon_name == "m4a1" and weapon_controller != null and weapon_controller.silenced:
-		flags |= INACCURATE
-	elif weapon_name == "famas" and weapon_controller != null and weapon_controller.burst_mode:
-		flags |= VERY_INACCURATE
-	return flags
+	return crosshair_controller.get_accuracy_flags(weapon_name) if crosshair_controller != null else 0
 
 
 func _get_crosshair_run_limit(weapon_name: String) -> float:
-	if weapon_name == "p90":
-		return 170.0
-	if weapon_name in ["aug", "galil", "famas", "m249", "m4a1", "sg552", "ak47"]:
-		return 140.0
-	return 0.0
+	return crosshair_controller.get_run_limit(weapon_name) if crosshair_controller != null else 0.0
+
 
 func select_team(team_value: int) -> void:
 	_select_team(team_value)
