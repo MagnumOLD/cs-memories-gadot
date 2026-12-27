@@ -463,10 +463,13 @@ func _build_mode_panels(center: Control) -> void:
 	_map_selector = OptionButton.new()
 	_map_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map_selector.add_item("de_dust2")
+	_map_selector.set_item_metadata(0, "de_dust2")
+	_map_selector.add_item("Test Arena (empty)")
+	_map_selector.set_item_metadata(1, "test_arena")
 	_map_selector.select(0)
 	map_row.add_child(_map_selector)
 	var local_note := Label.new()
-	local_note.text = "Локальный матч на de_dust2. Сетевой сервер, пароль и дополнительные игроки пока не поддерживаются."
+	local_note.text = "Локальный матч на выбранной карте. Сетевой сервер, пароль и дополнительные игроки пока не поддерживаются."
 	local_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	server_page.add_child(local_note)
 
@@ -840,14 +843,14 @@ func _open_custom_rules() -> void:
 
 
 func _start_custom_match() -> void:
-	if _map_selector == null or _map_selector.get_item_text(_map_selector.selected) != "de_dust2":
+	if _map_selector == null or _map_selector.selected < 0:
 		return
 	_mode_panel.visible = false
 	_custom_panel.visible = false
 	_save_settings()
 	var rules := custom_rules.duplicate(true)
 	rules["mode"] = "custom"
-	rules["map"] = _map_selector.get_item_text(_map_selector.selected)
+	rules["map"] = str(_map_selector.get_item_metadata(_map_selector.selected))
 	rules["player_name"] = player_name
 	start_requested.emit(rules)
 

@@ -2,7 +2,8 @@ extends Node
 ## Owns application flow and presents the 3D match through an aspect-correct SubViewport.
 
 const MENU_SCRIPT := preload("res://scripts/cs16_main_menu.gd")
-const GAME_SCENE: PackedScene = preload("res://scenes/de_dust2_preview.tscn")
+const MAP_CATALOG := preload("res://scripts/cs16_map_catalog.gd")
+const GAME_SESSION_SCENE: PackedScene = preload("res://scenes/game_session.tscn")
 
 var menu: CS16MainMenu
 var game_session: Node3D
@@ -68,21 +69,31 @@ func _ready() -> void:
 func _start_game(rules: Dictionary) -> void:
 	if game_session != null and is_instance_valid(game_session):
 		return
-	if str(rules.get("map", "de_dust2")) != "de_dust2":
-		push_error("Only the authored de_dust2 map is currently available.")
+	var map_id := str(rules.get("map", MAP_CATALOG.get_default_map_id()))
+	var map_definition: CS16MapDefinition = MAP_CATALOG.load_definition(map_id)
+	if map_definition == null or map_definition.scene == null:
+		push_error("Unknown or invalid map selected: " + map_id)
 		menu.show_main_menu()
 		return
 	_create_game_viewport()
-	game_session = GAME_SCENE.instantiate() as Node3D
+	game_session = GAME_SESSION_SCENE.instantiate() as Node3D
 	if game_session == null:
-		push_error("Could not instantiate the de_dust2 game scene.")
+		push_error("Could not instantiate the generic game-session scene.")
 		_destroy_game_viewport()
 		menu.show_main_menu()
 		return
 	game_session.name = "GameSession"
+	if not game_session.has_method("configure_map"):
+		push_error("Game session does not expose the map configuration interface.")
+		game_session.queue_free()
+		game_session = null
+		_destroy_game_viewport()
+		menu.show_main_menu()
+		return
+	game_session.call("configure_map", map_definition)
 	_game_subviewport.add_child(game_session)
 	if not game_session.has_method("configure_menu"):
-		push_error("Game scene does not expose the menu integration point.")
+		push_error("Game session does not expose the menu integration point.")
 		game_session.queue_free()
 		game_session = null
 		_destroy_game_viewport()
@@ -93,7 +104,7 @@ func _start_game(rules: Dictionary) -> void:
 		game_session.call("_on_start_requested", rules)
 		_game_viewport_container.grab_focus()
 	else:
-		push_error("Game scene cannot begin a match.")
+		push_error("Game session cannot begin a match.")
 		_disconnect_game()
 
 

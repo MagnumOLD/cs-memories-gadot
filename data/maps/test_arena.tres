@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CS16MapDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/cs16_map_definition.gd" id="1_definition"]
+[ext_resource type="PackedScene" path="res://maps/test_arena.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_definition")
+map_id = &"test_arena"
+display_name = "Test Arena"
+scene = ExtResource("2_scene")
+ct_spawn_class = &"info_player_start"
+t_spawn_class = &"info_player_deathmatch"
+default_spawn_origin_goldsrc = Vector3(0, 0, 36)
+default_spawn_yaw_degrees = 0.0
+goldsrc_unit_scale = 0.025
+player_hull_min_z_goldsrc = -36.0
+bsp_importer_yaw_offset_degrees = 90.0
+buy_zone_node_prefix = "func_buyzone"
+bomb_target_node_prefix = "func_bomb_target"
+bomb_target_sites = {"tgt_a": "A", "tgt_b": "B"}
+baked_sky_light = Vector3(0.22, 0.22, 0.22)
+dynamic_sun_energy = 0.8
+sun_color = Color(1, 0.96, 0.86, 1)
+sun_yaw_degrees = 35.0
+sun_pitch_degrees = -55.0
+requires_sun_material_hook = false
+apply_roof_shadow_overrides = false
+requires_visible_meshes = true

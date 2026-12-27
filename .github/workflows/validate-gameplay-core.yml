@@ -122,3 +122,20 @@ jobs:
           path: cs16-gameplay-ui-captures/*.png
           if-no-files-found: error
           retention-days: 14
+
+      - name: Audit map-independent game session on an empty test arena
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_map_independence.gd 2>&1 | tee map-independence-audit.log
+          grep -q 'CS16 map independence audit passed' map-independence-audit.log
+
+      - name: Verify the shared game session without de_dust2 resources
+        run: |
+          mkdir -p /tmp/cs16-without-dust2
+          rsync -a --exclude='.git' --exclude='.godot' --exclude='.godot-bin' --exclude='maps/de_dust2*' --exclude='maps/imported/de_dust2*' --exclude='scenes/de_dust2_preview.tscn' --exclude='data/maps/de_dust2.tres' ./ /tmp/cs16-without-dust2/
+          test ! -e /tmp/cs16-without-dust2/maps/de_dust2.bsp
+          test ! -e /tmp/cs16-without-dust2/maps/imported/de_dust2.scn
+          test ! -e /tmp/cs16-without-dust2/data/maps/de_dust2.tres
+          cd /tmp/cs16-without-dust2
+          "$GITHUB_WORKSPACE/.godot-bin/Godot_v4.8-stable_linux.x86_64" --headless --editor --path . --import --quit
+          "$GITHUB_WORKSPACE/.godot-bin/Godot_v4.8-stable_linux.x86_64" --headless --path . --script res://scripts/audit_cs16_map_independence.gd 2>&1 | tee map-independence-without-dust2.log
+          grep -q 'CS16 map independence audit passed' map-independence-without-dust2.log

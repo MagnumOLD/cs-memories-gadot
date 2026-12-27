@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CS16MapDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/cs16_map_definition.gd" id="1_definition"]
+[ext_resource type="PackedScene" path="res://maps/imported/de_dust2.scn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_definition")
+map_id = &"de_dust2"
+display_name = "de_dust2"
+scene = ExtResource("2_scene")
+ct_spawn_class = &"info_player_start"
+t_spawn_class = &"info_player_deathmatch"
+default_spawn_origin_goldsrc = Vector3(448, 2464, -88)
+default_spawn_yaw_degrees = 255.0
+goldsrc_unit_scale = 0.025
+player_hull_min_z_goldsrc = -36.0
+bsp_importer_yaw_offset_degrees = 90.0
+buy_zone_node_prefix = "func_buyzone"
+bomb_target_node_prefix = "func_bomb_target"
+bomb_target_sites = {"tgt_a": "A", "tgt_b": "B"}
+baked_sky_light = Vector3(0.16, 0.16, 0.16)
+dynamic_sun_energy = 0.2692
+sun_color = Color(1, 1, 0.501961, 1)
+sun_yaw_degrees = 43.0
+sun_pitch_degrees = -60.0
+requires_sun_material_hook = true
+apply_roof_shadow_overrides = true
+requires_visible_meshes = true

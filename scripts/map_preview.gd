@@ -1,12 +1,7 @@
 extends Node3D
-## First-person de_dust2 prototype with an optional free-fly inspection camera.
+## Map-agnostic CS16 match session. Map-specific geometry and rules arrive through CS16MapDefinition.
 
-const MAP_PATH := "res://maps/imported/de_dust2.scn"
-const CS16_BAKED_SKY_LIGHT := Vector3(0.16, 0.16, 0.16)
-# Fitted from de_dust2's original BSP lightmaps by GoldSrc sun_fraction.
-const CS16_DYNAMIC_SUN_ENERGY := 0.2692
-# Static dependency ensures the canonical BSP scene is included in exported PCK files.
-const MAP_SCENE: PackedScene = preload("res://maps/imported/de_dust2.scn")
+const MAP_CATALOG := preload("res://scripts/cs16_map_catalog.gd")
 const ROOF_RUNTIME_SCRIPT = preload("res://scripts/cs16_roof_runtime.gd")
 const CS16_SKYBOX_SCRIPT = preload("res://scripts/cs16_skybox.gd")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
@@ -19,12 +14,6 @@ const BOMB_CONTROLLER_SCRIPT := preload("res://scripts/cs16_bomb_controller.gd")
 const ROUND_CONTROLLER_SCRIPT := preload("res://scripts/cs16_round_controller.gd")
 const RADIO_CONTROLLER_SCRIPT := preload("res://scripts/cs16_radio_controller.gd")
 
-# First original CT spawn: info_player_start at (448, 2464, -88), angles 255.
-# GoldSrc BSP axes map to Godot as (-X, Z, Y); the player origin is feet-based.
-const PLAYER_START_ORIGIN_GOLDSRC := Vector3(448.0, 2464.0, -88.0)
-const PLAYER_HULL_MIN_Z_GOLDSRC := -36.0
-const PLAYER_START_YAW_GOLDSRC := 255.0
-const BSP_IMPORTER_YAW_OFFSET_DEGREES := 90.0
 const MAP_VISUAL_LAYER := 2
 const PLAYER_MODEL_VISUAL_LAYER := 8
 const LOOK_YAW := 0.56
@@ -45,6 +34,7 @@ var bomb_controller
 var round_controller
 var radio_controller: CS16RadioController
 var main_menu: CS16MainMenu
+var map_definition: CS16MapDefinition
 var _world_environment: WorldEnvironment
 var buy_zone_areas: Array[Area3D] = []
 var _filtered_mouse_motion := Vector2.ZERO
@@ -57,35 +47,40 @@ var _gamma_rect: ColorRect
 var _gamma_material: ShaderMaterial
 
 
-func _ready() -> void:
-	var packed_map := MAP_SCENE
-	if packed_map == null:
-		push_error("The canonical de_dust2 scene could not be loaded: " + MAP_PATH)
-		return
+func configure_map(definition: CS16MapDefinition) -> void:
+	map_definition = definition
 
-	map_instance = packed_map.instantiate()
-	if map_instance == null:
-		push_error("The canonical de_dust2 PackedScene could not be instantiated.")
+
+func _ready() -> void:
+	if map_definition == null:
+		map_definition = MAP_CATALOG.load_definition(MAP_CATALOG.get_default_map_id())
+	if map_definition == null or map_definition.scene == null:
+		push_error("Game session has no valid map definition.")
 		return
-	map_instance.name = "de_dust2"
+	map_instance = map_definition.scene.instantiate()
+	if map_instance == null:
+		push_error("Could not instantiate map scene: " + String(map_definition.map_id))
+		return
+	map_instance.name = String(map_definition.map_id)
 	map_instance.visible = true
-	var roof_shadow_materials := ROOF_RUNTIME_SCRIPT.apply_shadow_material_overrides(map_instance)
-	print("de_dust2 runtime shadow materials assigned to authored roofs: ", roof_shadow_materials)
+	if map_definition.apply_roof_shadow_overrides:
+		var roof_shadow_materials := ROOF_RUNTIME_SCRIPT.apply_shadow_material_overrides(map_instance)
+		print(map_definition.display_name, " runtime roof shadow materials assigned: ", roof_shadow_materials)
 	add_child(map_instance)
 	var visible_map_meshes := _count_visible_map_meshes(map_instance)
-	print("de_dust2 visible map meshes: ", visible_map_meshes)
-	if visible_map_meshes == 0:
-		push_error("The canonical de_dust2 scene contains no visible MeshInstance3D geometry. Refusing to start an empty map.")
+	print(map_definition.display_name, " visible map meshes: ", visible_map_meshes)
+	if map_definition.requires_visible_meshes and visible_map_meshes == 0:
+		push_error("Selected map contains no visible MeshInstance3D geometry: " + String(map_definition.map_id))
 	_configure_sun_light()
 	var disabled_buyzones := _disable_buyzone_collision(map_instance)
-	print("de_dust2 non-solid buyzone brushes: ", disabled_buyzones)
+	print(map_definition.display_name, " non-solid buyzone brushes: ", disabled_buyzones)
 	var two_sided_collision_shapes := _enable_concave_backface_collision(map_instance)
-	print("de_dust2 two-sided collision enabled: ", two_sided_collision_shapes, " concave shapes")
+	print(map_definition.display_name, " two-sided collision enabled: ", two_sided_collision_shapes, " concave shapes")
 	surface_query = CS16SurfaceQuery.new()
 	surface_query.name = "CS16SurfaceQuery"
 	add_child(surface_query)
 	var material_proxy_count := surface_query.build_from_map(map_instance)
-	print("de_dust2 special bullet material surfaces: ", material_proxy_count)
+	print(map_definition.display_name, " special bullet material surfaces: ", material_proxy_count)
 
 	_create_world_environment()
 	_create_input_actions()
@@ -98,7 +93,7 @@ func _ready() -> void:
 	_setup_bomb_zones(map_instance)
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	print("CS Memories: de_dust2 buy prototype ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw/plant, RMB secondary, R reload, 4/V selects grenades, 5 selects C4, E defuses/picks up, G drops, F1 free-fly.")
+	print("CS Memories: ", map_definition.display_name, " ready. Select CT/T, B opens buy menu, WASD/mouse, Space jump, Ctrl crouch, Shift walk. LMB fire/throw/plant, RMB secondary, R reload, 4/V selects grenades, 5 selects C4, E defuses/picks up, G drops, F1 free-fly.")
 
 
 func configure_menu(menu: CS16MainMenu) -> void:
@@ -328,21 +323,9 @@ func _on_team_selected(team_value: int) -> void:
 		return
 	player.visible = true
 	debug_camera_active = false
-	var spawn_class := "info_player_start" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "info_player_deathmatch"
-	var spawn := _find_entity_by_class(map_instance, spawn_class)
-	if spawn == null:
-		push_error("Could not find original de_dust2 spawn for selected team: " + spawn_class)
-		return
-	var entity: Dictionary = spawn.get_meta("entity", {})
-	var origin_values := str(entity.get("origin", "")).split(" ", false)
-	if origin_values.size() < 3:
-		push_error("Selected team spawn has no valid GoldSrc origin.")
-		return
-	var origin := Vector3(float(origin_values[0]), float(origin_values[1]), float(origin_values[2]))
-	player.global_position = _goldsrc_spawn_to_godot_feet(origin)
-	var angles := str(entity.get("angles", "0 0 0")).split(" ", false)
-	if angles.size() >= 2:
-		player.rotation.y = deg_to_rad(float(angles[1]) + BSP_IMPORTER_YAW_OFFSET_DEGREES)
+	var spawn_data := _get_spawn_data(team_value)
+	player.global_position = spawn_data.position
+	player.rotation.y = float(spawn_data.yaw)
 	player.velocity = Vector3.ZERO
 	var starting_weapon := "usp" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
 	if weapon_controller != null and not weapon_controller.set_starting_weapon(starting_weapon):
@@ -382,7 +365,7 @@ func _count_visible_map_meshes(node: Node) -> int:
 
 func _on_start_requested(rules: Dictionary) -> void:
 	if map_instance == null or not is_instance_valid(map_instance) or not map_instance.is_inside_tree():
-		push_error("Cannot start the classic match: the authored de_dust2 map is not loaded.")
+		push_error("Cannot start the classic match: the selected map is not loaded.")
 		return
 	if match_state == null or not match_state.configure_rules(rules):
 		push_error("Could not apply the selected CS16 match rules before team selection.")
@@ -418,17 +401,9 @@ func _respawn_for_round() -> void:
 	if match_state == null or player == null:
 		return
 	var team_value := match_state.team
-	var spawn_class := "info_player_start" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "info_player_deathmatch"
-	var spawn := _find_entity_by_class(map_instance, spawn_class)
-	if spawn != null:
-		var entity: Dictionary = spawn.get_meta("entity", {})
-		var origin_values := str(entity.get("origin", "")).split(" ", false)
-		if origin_values.size() >= 3:
-			var origin := Vector3(float(origin_values[0]), float(origin_values[1]), float(origin_values[2]))
-			player.global_position = _goldsrc_spawn_to_godot_feet(origin)
-		var angles := str(entity.get("angles", "0 0 0")).split(" ", false)
-		if angles.size() >= 2:
-			player.rotation.y = deg_to_rad(float(angles[1]) + BSP_IMPORTER_YAW_OFFSET_DEGREES)
+	var spawn_data := _get_spawn_data(team_value)
+	player.global_position = spawn_data.position
+	player.rotation.y = float(spawn_data.yaw)
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(true)
 	var damageable := player.get_node("CS16Damageable") as CS16Damageable
@@ -456,8 +431,29 @@ func _find_entity_by_class(node: Node, entity_class: String) -> Node:
 	return null
 
 
+func _get_spawn_data(team_value: int) -> Dictionary:
+	var spawn_class := String(map_definition.ct_spawn_class if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else map_definition.t_spawn_class)
+	var spawn := _find_entity_by_class(map_instance, spawn_class)
+	var origin := map_definition.default_spawn_origin_goldsrc
+	var yaw_degrees := map_definition.default_spawn_yaw_degrees
+	if spawn != null:
+		var entity: Dictionary = spawn.get_meta("entity", {})
+		var origin_values := str(entity.get("origin", "")).split(" ", false)
+		if origin_values.size() >= 3:
+			origin = Vector3(float(origin_values[0]), float(origin_values[1]), float(origin_values[2]))
+		var angles := str(entity.get("angles", "0 0 0")).split(" ", false)
+		if angles.size() >= 2:
+			yaw_degrees = float(angles[1])
+	else:
+		push_warning("Map %s has no %s spawn; using its configured fallback." % [String(map_definition.map_id), spawn_class])
+	return {
+		"position": map_definition.goldsrc_spawn_to_godot_feet(origin),
+		"yaw": deg_to_rad(yaw_degrees + map_definition.bsp_importer_yaw_offset_degrees),
+	}
+
+
 func _setup_buy_zones(node: Node) -> void:
-	if node.name.begins_with("func_buyzone"):
+	if node.name.begins_with(map_definition.buy_zone_node_prefix):
 		var entity: Dictionary = node.get_meta("entity", {})
 		var team_value := int(entity.get("team", "0"))
 		var volume := node.get_node_or_null("Volume") as Area3D
@@ -517,9 +513,9 @@ func _setup_bomb_zones(node: Node) -> void:
 		if illusionary_brush != null:
 			illusionary_brush.collision_layer = 0
 			illusionary_brush.collision_mask = 0
-	if node.name.begins_with("func_bomb_target"):
+	if node.name.begins_with(map_definition.bomb_target_node_prefix):
 		var target_name := str(entity.get("target", ""))
-		var site := "A" if target_name == "tgt_a" else "B" if target_name == "tgt_b" else ""
+		var site := str(map_definition.bomb_target_sites.get(target_name, ""))
 		# GoldSrc func_bomb_target brushes are triggers, not solid world geometry.
 		# The imported BSP scene contains a solid AnimatableBody3D collision shape
 		# as well as the separate Area3D volume; leaving its default layer enabled
@@ -585,7 +581,7 @@ func _configure_goldsrc_sun_materials(root: Node) -> int:
 			var sun_texture := material.get_shader_parameter("lm_sun") as Texture2D
 			if sun_texture == null:
 				continue
-			material.set_shader_parameter("cs16_baked_sky_light", CS16_BAKED_SKY_LIGHT)
+			material.set_shader_parameter("cs16_baked_sky_light", map_definition.baked_sky_light)
 			material.set_shader_parameter("linear_output", linear_output)
 			configured_surfaces += 1
 	return configured_surfaces
@@ -614,21 +610,20 @@ func _configure_sun_light() -> void:
 
 	sun.name = "SunLight"
 	sun.visible = true
-	sun.light_color = Color(1.0, 1.0, 128.0 / 255.0)
-	sun.light_energy = CS16_DYNAMIC_SUN_ENERGY
+	sun.light_color = map_definition.sun_color
+	sun.light_energy = map_definition.dynamic_sun_energy
 	sun.shadow_enabled = true
 	# Keep the directional light on the map but let the native procedural sky stay clear and evenly blue.
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 
-	# GoldSrc de_dust2 light_environment: angle 43, pitch -60,
-	# _light 255 255 128 70. Convert the entity's yaw/pitch direction to Godot
-	# axes (-X, Z, Y). DirectionalLight3D emits along -Z.
-	var sun_ray_direction := goldsrc_sun_ray_direction(43.0, -60.0)
+	# Each map definition supplies its GoldSrc light_environment orientation.
+	# Convert its yaw/pitch direction to Godot axes (-X, Z, Y).
+	var sun_ray_direction := goldsrc_sun_ray_direction(map_definition.sun_yaw_degrees, map_definition.sun_pitch_degrees)
 	sun.global_basis = Basis.looking_at(sun_ray_direction, Vector3.UP)
 	var configured_surfaces := _configure_goldsrc_sun_materials(map_instance)
 	print("CS16 dynamic sun separation: ", configured_surfaces, " world surfaces retain the retained ambient-sky share (15%); fitted direct sun energy 0.2692 is supplied dynamically with shadows; renderer=", RenderingServer.get_current_rendering_method())
-	if configured_surfaces == 0:
-		push_error("Sun-aware de_dust2 scene is missing its baked-sky hook or sun-share textures.")
+	if configured_surfaces == 0 and map_definition.requires_sun_material_hook:
+		push_error("Map %s requires a baked-sky material hook but none was found." % String(map_definition.map_id))
 
 
 func _collect_directional_lights(node: Node, lights: Array[DirectionalLight3D]) -> void:
@@ -640,7 +635,7 @@ func _collect_directional_lights(node: Node, lights: Array[DirectionalLight3D]) 
 
 func _disable_buyzone_collision(node: Node) -> int:
 	var disabled := 0
-	if node is CollisionObject3D and node.name.begins_with("func_buyzone"):
+	if node is CollisionObject3D and node.name.begins_with(map_definition.buy_zone_node_prefix):
 		node.collision_layer = 0
 		node.collision_mask = 0
 		disabled += 1
@@ -669,8 +664,9 @@ func _create_player() -> void:
 	player = PLAYER_SCENE.instantiate()
 	player.name = "Player"
 	player.add_to_group("cs16_players")
-	player.position = _goldsrc_spawn_to_godot_feet(PLAYER_START_ORIGIN_GOLDSRC)
-	player.rotation.y = deg_to_rad(PLAYER_START_YAW_GOLDSRC + BSP_IMPORTER_YAW_OFFSET_DEGREES)
+	var initial_spawn := _get_spawn_data(MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
+	player.position = initial_spawn.position
+	player.rotation.y = float(initial_spawn.yaw)
 	player.config = CS16_CONFIG.create()
 	player.action_left = &"cs_move_left"
 	player.action_right = &"cs_move_right"
@@ -745,7 +741,7 @@ func _clear_round_drops() -> void:
 func _create_preview_camera() -> void:
 	preview_camera = Camera3D.new()
 	preview_camera.name = "FreeFlyInspectionCamera"
-	preview_camera.position = _goldsrc_spawn_to_godot_feet(PLAYER_START_ORIGIN_GOLDSRC) + Vector3.UP * (53.0 * CS16_CONFIG.UNIT_SCALE)
+	preview_camera.position = _get_spawn_data(MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS).position + Vector3.UP * (53.0 * CS16_CONFIG.UNIT_SCALE)
 	preview_camera.rotation = Vector3(LOOK_PITCH, LOOK_YAW, 0.0)
 	preview_camera.fov = 90.0
 	preview_camera.cull_mask = 1 | MAP_VISUAL_LAYER | PLAYER_MODEL_VISUAL_LAYER
@@ -1291,7 +1287,7 @@ func _now_seconds() -> float:
 
 
 func _goldsrc_spawn_to_godot_feet(origin: Vector3) -> Vector3:
-	return Vector3(-origin.x, origin.z + PLAYER_HULL_MIN_Z_GOLDSRC, origin.y) * CS16_CONFIG.UNIT_SCALE
+	return map_definition.goldsrc_spawn_to_godot_feet(origin)
 
 
 func _create_world_environment() -> void:

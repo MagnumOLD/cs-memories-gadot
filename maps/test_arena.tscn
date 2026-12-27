@@ -1,0 +1,77 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="ZoneShape"]
+size = Vector3(7, 4, 7)
+
+[sub_resource type="BoxShape3D" id="SiteShape"]
+size = Vector3(5, 4, 5)
+
+[node name="TestArena" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="CTSpawn" type="Node3D" parent="."]
+metadata/entity = { "classname": "info_player_start", "origin": "0 0 36", "angles": "0 0 0" }
+
+[node name="TSpawn" type="Node3D" parent="."]
+metadata/entity = { "classname": "info_player_deathmatch", "origin": "400 0 36", "angles": "0 180 0" }
+
+[node name="func_buyzone_ct" type="Node3D" parent="."]
+metadata/entity = { "classname": "func_buyzone", "team": 2 }
+
+[node name="Volume" type="Area3D" parent="func_buyzone_ct"]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="func_buyzone_ct/Volume"]
+position = Vector3(0, 2, 0)
+shape = SubResource("ZoneShape")
+
+[node name="func_buyzone_t" type="Node3D" parent="."]
+position = Vector3(-10, 0, 0)
+metadata/entity = { "classname": "func_buyzone", "team": 1 }
+
+[node name="Volume" type="Area3D" parent="func_buyzone_t"]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="func_buyzone_t/Volume"]
+position = Vector3(0, 2, 0)
+shape = SubResource("ZoneShape")
+
+[node name="func_bomb_target_test_a" type="Node3D" parent="."]
+position = Vector3(5, 0, 0)
+metadata/entity = { "classname": "func_bomb_target", "target": "tgt_a" }
+
+[node name="Volume" type="Area3D" parent="func_bomb_target_test_a"]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="func_bomb_target_test_a/Volume"]
+position = Vector3(0, 2, 0)
+shape = SubResource("SiteShape")
+
+[node name="func_bomb_target_test_b" type="Node3D" parent="."]
+position = Vector3(-5, 0, 0)
+metadata/entity = { "classname": "func_bomb_target", "target": "tgt_b" }
+
+[node name="Volume" type="Area3D" parent="func_bomb_target_test_b"]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="func_bomb_target_test_b/Volume"]
+position = Vector3(0, 2, 0)
+shape = SubResource("SiteShape")
