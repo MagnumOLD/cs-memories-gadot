@@ -911,7 +911,7 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 		for pellet_impact in pellet_result.get("impacts", []):
 			trace_result["impacts"].append(pellet_impact)
 	if _effects != null:
-		_effects.play_shot(_camera, _player, current_weapon, trace_result.impacts)
+		_effects.play_shot(_camera, _player, current_weapon, trace_result.impacts, _viewmodel)
 	var dealt := float(trace_result.damage)
 	for registered_hit in trace_result.hits:
 		var target: Node = registered_hit["target"]
