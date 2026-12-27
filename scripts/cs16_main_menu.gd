@@ -11,6 +11,7 @@ signal gameplay_options_changed(fast_switch: bool, auto_weapon_switch: bool, rad
 signal change_team_requested
 signal display_settings_changed(aspect_ratio: String, resolution: Vector2i, fullscreen: bool)
 signal brightness_changed(brightness: float)
+signal gamma_changed(gamma: float)
 signal gameplay_input_event(event: InputEvent)
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
@@ -647,6 +648,7 @@ func _build_settings_content() -> void:
 	_resolution_selector.disabled = fullscreen
 	resolution_row.add_child(_resolution_selector)
 	_add_slider_row("Яркость", brightness, 0.6, 1.6, 0.01, _on_brightness_changed)
+	_add_slider_row("Гамма", gamma, 0.5, 2.0, 0.01, _on_gamma_changed)
 	var vsync_toggle := CheckButton.new()
 	vsync_toggle.text = "Вертикальная синхронизация"
 	vsync_toggle.button_pressed = vsync_enabled
@@ -1089,6 +1091,11 @@ func _on_brightness_changed(value: float) -> void:
 	brightness_changed.emit(brightness)
 	_save_settings()
 
+func _on_gamma_changed(value: float) -> void:
+	gamma = clampf(value, 0.5, 2.0)
+	gamma_changed.emit(gamma)
+	_save_settings()
+
 
 func _on_vsync_toggled(enabled: bool) -> void:
 	vsync_enabled = enabled
@@ -1221,6 +1228,7 @@ func _load_settings() -> void:
 	fullscreen = bool(_config.get_value("graphics", "fullscreen", false))
 	vsync_enabled = bool(_config.get_value("graphics", "vsync", true))
 	brightness = clampf(float(_config.get_value("graphics", "brightness", 1.15)), 0.6, 1.6)
+	gamma = clampf(float(_config.get_value("graphics", "gamma", 1.0)), 0.5, 2.0)
 	show_fps = bool(_config.get_value("graphics", "show_fps", true))
 	aspect_ratio = String(_config.get_value("graphics", "aspect_ratio", "16:9"))
 	if aspect_ratio not in ["16:9", "4:3"]:
@@ -1264,6 +1272,7 @@ func _save_settings() -> void:
 	_config.set_value("graphics", "fullscreen", fullscreen)
 	_config.set_value("graphics", "vsync", vsync_enabled)
 	_config.set_value("graphics", "brightness", brightness)
+	_config.set_value("graphics", "gamma", gamma)
 	_config.set_value("graphics", "show_fps", show_fps)
 	_config.set_value("graphics", "resolution", resolution)
 	_config.set_value("graphics", "aspect_ratio", aspect_ratio)
