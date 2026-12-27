@@ -272,7 +272,16 @@ func _build_ui() -> void:
 	weapon_selection_panel.offset_bottom = 350.0
 	weapon_selection_panel.custom_minimum_size = Vector2(236.0, 0.0)
 	weapon_selection_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	weapon_selection_panel.add_theme_stylebox_override("panel", _make_hud_panel("WeaponSelectionStyle").get_theme_stylebox("panel").duplicate())
+	var selection_style := StyleBoxFlat.new()
+	selection_style.bg_color = Color(0.025, 0.035, 0.045, 0.88)
+	selection_style.border_color = Color(0.48, 0.40, 0.27, 0.82)
+	selection_style.set_border_width_all(1)
+	selection_style.set_corner_radius_all(2)
+	selection_style.content_margin_left = 10.0
+	selection_style.content_margin_right = 10.0
+	selection_style.content_margin_top = 7.0
+	selection_style.content_margin_bottom = 7.0
+	weapon_selection_panel.add_theme_stylebox_override("panel", selection_style)
 	full_rect.add_child(weapon_selection_panel)
 	weapon_selection_label = Label.new()
 	weapon_selection_label.name = "WeaponSelectionItems"
@@ -731,11 +740,11 @@ func _make_hud_label(value: String, tint: Color, font_size: int) -> Label:
 func set_scoreboard_visible(enabled: bool) -> void:
 	if scoreboard == null:
 		return
-	var can_show := enabled and gameplay_overlay_enabled and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and not visible_menu and not team_panel.visible and not model_panel.visible
+	var can_show := enabled and hud_draw_enabled and gameplay_overlay_enabled and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and not visible_menu and not team_panel.visible and not model_panel.visible
 	scoreboard.set_held(can_show)
 	if radar != null:
 		var playable_team := match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
-		radar.visible = gameplay_overlay_enabled and playable_team and not scoreboard.visible
+		radar.visible = hud_draw_enabled and gameplay_overlay_enabled and playable_team and not scoreboard.visible
 	_update_crosshair()
 
 
@@ -815,9 +824,9 @@ func _process(_delta: float) -> void:
 		if round_controller != null:
 			hud_label.text += "\\n" + round_controller.get_hud_text()
 
-		hud_left_panel.visible = gameplay_overlay_enabled
-		hud_right_panel.visible = gameplay_overlay_enabled
-		hud_top_panel.visible = gameplay_overlay_enabled and match_state.round_active
+		hud_left_panel.visible = hud_draw_enabled and gameplay_overlay_enabled
+		hud_right_panel.visible = hud_draw_enabled and gameplay_overlay_enabled
+		hud_top_panel.visible = hud_draw_enabled and gameplay_overlay_enabled and match_state.round_active
 		hud_health_label.text = "HEALTH %d" % health
 		hud_armor_label.text = "ARMOR %d" % armor
 		hud_money_label.text = "$%d" % match_state.money
@@ -843,7 +852,7 @@ func _process(_delta: float) -> void:
 		elif grenade_controller != null and grenade_controller.has_selected_grenade():
 			selected_item_text = grenade_controller.selected_grenade.to_upper()
 		hud_objective_label.text = selected_item_text
-		hud_objective_label.visible = gameplay_overlay_enabled and not selected_item_text.is_empty()
+		hud_objective_label.visible = hud_draw_enabled and gameplay_overlay_enabled and not selected_item_text.is_empty()
 	if visible_menu:
 		money_label.text = "$%d" % match_state.money
 		var time_left := match_state.get_buy_time_remaining()
@@ -899,6 +908,10 @@ func set_radar_solid(enabled: bool) -> void:
 func set_hud_enabled(enabled: bool) -> void:
 	hud_draw_enabled = enabled
 	set_gameplay_overlay_visible(gameplay_overlay_enabled)
+	if not enabled and scoreboard != null:
+		scoreboard.set_held(false)
+	if weapon_selection_panel != null and not enabled:
+		hide_weapon_selection()
 
 
 func _update_crosshair() -> void:
