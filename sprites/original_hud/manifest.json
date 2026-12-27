@@ -16,6 +16,132 @@
       "palette_entries": 256,
       "source_sha256": "1909f7c3b34484d4e8e59c780e527d5c1b2e051a13043f375a7dc6cad5a0e8ed"
     },
+    "640hud10": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "65c570f7c51618557569f4f11624744ae83cd9230fb7c80d229da2f81c55b843"
+    },
+    "640hud11": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "c37897eea6139c7ee0ae98fe064fb689d34c0eb2a9c42baf8aeb6d5710f2ebc7"
+    },
+    "640hud12": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "0439f6755839efd2dd2048f1a747a2da38bf805e167de198fc76b7332e5bf2a5"
+    },
+    "640hud13": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "185f6b23b6a69bf744498bacff8752a2b0726fcc6ed3af4e7ecc13a893637d6a"
+    },
+    "640hud14": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "553e8bbc844f30b0452336a939f122c83396cae24d194ae11c2e2c12f898a41d"
+    },
+    "640hud15": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "50844dc10cb16960ddf734515b5357fd410cb10b79bc803987702b14c9ad8d66"
+    },
+    "640hud16": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "13589fd915af580aba377f2a364de9829a39f2ea059f739967a8a5703937e549"
+    },
+    "640hud17": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "02e09b29df1e6f0b2c2173673a5393080cd62065bb94e3f411c82f95eb2e4aaa"
+    },
+    "640hud18": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "d6cad1936c57d16063fc1e0dfe85f543f46ec20209b6ccafa787c8ca260e60ee"
+    },
     "640hud2": {
       "width": 256,
       "height": 256,
@@ -30,6 +156,62 @@
       "palette_entries": 256,
       "source_sha256": "465187f66fa38d4fcc93a2026968af85baff09887255843126e428c02aca61d4"
     },
+    "640hud3": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "bc84cf45f5a024656d55d9bab18ed94371479533766a053f23f5acadbb03e281"
+    },
+    "640hud4": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "17a98c4d84b6146602a354e5dc2fd0acff2cead91dd8e01e5f3fb9d1b4a3459d"
+    },
+    "640hud5": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "80d03d13bedf261bbe20753e26540746dc4c59addd2cce1273bf14b0d15a321c"
+    },
+    "640hud6": {
+      "width": 256,
+      "height": 256,
+      "origin": [
+        -128,
+        128
+      ],
+      "version": 2,
+      "sprite_type": 2,
+      "texture_format": 1,
+      "frames": 1,
+      "palette_entries": 256,
+      "source_sha256": "bc84cf45f5a024656d55d9bab18ed94371479533766a053f23f5acadbb03e281"
+    },
     "640hud7": {
       "width": 256,
       "height": 256,
@@ -43,6 +225,628 @@
       "frames": 1,
       "palette_entries": 256,
       "source_sha256": "cf8ee32657eddad86b23dd1ef3c71221fc7901f0e3cb3c2a5a52ce845e18c092"
+    }
+  },
+  "weapon_icons": {
+    "ak47": {
+      "active": {
+        "atlas": "640hud10",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud11",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      }
+    },
+    "aug": {
+      "active": {
+        "atlas": "640hud14",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud15",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      }
+    },
+    "awp": {
+      "active": {
+        "atlas": "640hud2",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud5",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      }
+    },
+    "c4": {
+      "active": {
+        "atlas": "640hud1",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud4",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      }
+    },
+    "deagle": {
+      "active": {
+        "atlas": "640hud10",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud11",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      }
+    },
+    "elite": {
+      "active": {
+        "atlas": "640hud14",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud15",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      }
+    },
+    "famas": {
+      "active": {
+        "atlas": "640hud17",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud18",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      }
+    },
+    "fiveseven": {
+      "active": {
+        "atlas": "640hud14",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud15",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      }
+    },
+    "flashbang": {
+      "active": {
+        "atlas": "640hud3",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud6",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      }
+    },
+    "g3sg1": {
+      "active": {
+        "atlas": "640hud2",
+        "region": [
+          0,
+          180,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud5",
+        "region": [
+          0,
+          180,
+          170,
+          45
+        ]
+      }
+    },
+    "galil": {
+      "active": {
+        "atlas": "640hud17",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud18",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      }
+    },
+    "glock18": {
+      "active": {
+        "atlas": "640hud1",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud4",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      }
+    },
+    "hegrenade": {
+      "active": {
+        "atlas": "640hud3",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud6",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      }
+    },
+    "knife": {
+      "active": {
+        "atlas": "640hud10",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud11",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      }
+    },
+    "m249": {
+      "active": {
+        "atlas": "640hud3",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud6",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      }
+    },
+    "m3": {
+      "active": {
+        "atlas": "640hud1",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud4",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      }
+    },
+    "m4a1": {
+      "active": {
+        "atlas": "640hud2",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud5",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      }
+    },
+    "mac10": {
+      "active": {
+        "atlas": "640hud14",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud15",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      }
+    },
+    "mp5navy": {
+      "active": {
+        "atlas": "640hud1",
+        "region": [
+          0,
+          180,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud4",
+        "region": [
+          0,
+          180,
+          170,
+          45
+        ]
+      }
+    },
+    "p228": {
+      "active": {
+        "atlas": "640hud12",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud13",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      }
+    },
+    "p90": {
+      "active": {
+        "atlas": "640hud12",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud13",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      }
+    },
+    "scout": {
+      "active": {
+        "atlas": "640hud12",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud13",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      }
+    },
+    "sg550": {
+      "active": {
+        "atlas": "640hud14",
+        "region": [
+          0,
+          180,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud15",
+        "region": [
+          0,
+          180,
+          170,
+          45
+        ]
+      }
+    },
+    "sg552": {
+      "active": {
+        "atlas": "640hud10",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud11",
+        "region": [
+          0,
+          45,
+          170,
+          45
+        ]
+      }
+    },
+    "shield": {
+      "active": {
+        "atlas": "640hud10",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud11",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      }
+    },
+    "shieldgun": {
+      "active": {
+        "atlas": "640hud17",
+        "region": [
+          0,
+          176,
+          170,
+          48
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud18",
+        "region": [
+          0,
+          176,
+          170,
+          48
+        ]
+      }
+    },
+    "smokegrenade": {
+      "active": {
+        "atlas": "640hud3",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud6",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      }
+    },
+    "tmp": {
+      "active": {
+        "atlas": "640hud2",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud5",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      }
+    },
+    "ump45": {
+      "active": {
+        "atlas": "640hud16",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud16",
+        "region": [
+          0,
+          0,
+          170,
+          45
+        ]
+      }
+    },
+    "usp": {
+      "active": {
+        "atlas": "640hud1",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud4",
+        "region": [
+          0,
+          90,
+          170,
+          45
+        ]
+      }
+    },
+    "xm1014": {
+      "active": {
+        "atlas": "640hud12",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      },
+      "inactive": {
+        "atlas": "640hud13",
+        "region": [
+          0,
+          135,
+          170,
+          45
+        ]
+      }
     }
   },
   "ui_resources": {
