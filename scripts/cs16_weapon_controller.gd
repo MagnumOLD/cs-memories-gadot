@@ -394,6 +394,8 @@ func set_starting_weapon(weapon_name: String) -> bool:
 	_burst_spread = 0.0
 	_recoil_pitch = 0.0
 	_recoil_yaw_degrees = 0.0
+	if _recoil_state != null:
+		_recoil_state.reset()
 	for rifle in _rifle_shots_fired:
 		_rifle_shots_fired[rifle] = 0
 		_rifle_recoil_direction[rifle] = 1

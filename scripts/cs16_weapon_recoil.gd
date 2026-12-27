@@ -132,6 +132,13 @@ func apply_rifle_kickback(weapon_name: String) -> void:
 	camera.rotation.y = -deg_to_rad(recoil_yaw_degrees)
 
 
+func reset() -> void:
+	recoil_pitch = 0.0
+	recoil_yaw_degrees = 0.0
+	for weapon_name in rifle_recoil_direction:
+		rifle_recoil_direction[weapon_name] = 1
+
+
 func decay(delta: float) -> void:
 	# Valve HLSDK V_DropPunchAngle: decay the punch vector by magnitude,
 	# preserving its direction instead of applying weapon-specific linear rates.

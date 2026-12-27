@@ -47,6 +47,10 @@ func _run_audit() -> void:
 	if after_decay >= before_decay:
 		_fail("GoldSrc punch decay did not reduce recoil magnitude.")
 		return
+	recoil.reset()
+	if not is_zero_approx(recoil.recoil_pitch) or not is_zero_approx(recoil.recoil_yaw_degrees) or int(directions["ak47"]) != 1:
+		_fail("Starting a new round did not reset the recoil punch and rifle direction state.")
+		return
 
 	player.free()
 	camera.free()
