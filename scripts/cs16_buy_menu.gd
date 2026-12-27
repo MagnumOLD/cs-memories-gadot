@@ -4,7 +4,10 @@ class_name CS16BuyMenu
 
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
 const BUY_SYSTEM_SCRIPT := preload("res://scripts/cs16_buy_system.gd")
+const HUD_ATLAS_3 := preload("res://sprites/original_hud/640hud3.png")
 const HUD_ATLAS_7 := preload("res://sprites/original_hud/640hud7.png")
+const WEAPON_SELECTION_REGION := Rect2(0, 180, 170, 45)
+const BUCKET_REGIONS := [Rect2(168, 72, 20, 20), Rect2(188, 72, 20, 20), Rect2(208, 72, 20, 20), Rect2(168, 92, 20, 20), Rect2(188, 92, 20, 20)]
 const HUD_NUMBER_X: Array[int] = [0, 23, 47, 70, 95, 119, 144, 169, 192, 216]
 const HUD_TINT := Color(1.0, 0.82, 0.32, 1.0)
 const CATEGORY_KEYS: Array[String] = ["pistols", "shotguns", "smgs", "rifles", "machine_guns", "primary_ammo", "secondary_ammo", "equipment"]
@@ -95,8 +98,11 @@ var crosshair_size_scale := 1.0
 var crosshair_translucent := true
 var crosshair_dynamic := true
 var hud_draw_enabled := true
-var weapon_selection_panel: PanelContainer
-var weapon_selection_label: Label
+var weapon_selection_panel: Control
+var weapon_selection_rows: VBoxContainer
+var weapon_selection_bucket_icons: Array[TextureRect] = []
+var weapon_selection_index := 0
+var _weapon_icon_manifest: Dictionary = {}
 var weapon_selection_slot := 0
 var weapon_selection_items: Array[String] = []
 var fps_visible := true
@@ -267,32 +273,41 @@ func _build_ui() -> void:
 		crosshair_root.add_child(segment)
 		crosshair_segments.append(segment)
 
-	weapon_selection_panel = PanelContainer.new()
+	var manifest_value: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://sprites/original_hud/manifest.json"))
+	if manifest_value is Dictionary:
+		_weapon_icon_manifest = (manifest_value as Dictionary).get("weapon_icons", {})
+	weapon_selection_panel = Control.new()
 	weapon_selection_panel.name = "WeaponSelectionPanel"
-	weapon_selection_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	weapon_selection_panel.offset_left = -252.0
-	weapon_selection_panel.offset_top = 126.0
-	weapon_selection_panel.offset_right = -16.0
-	weapon_selection_panel.offset_bottom = 350.0
-	weapon_selection_panel.custom_minimum_size = Vector2(236.0, 0.0)
+	weapon_selection_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	weapon_selection_panel.offset_left = 264.0
+	weapon_selection_panel.offset_top = 10.0
+	weapon_selection_panel.offset_right = 444.0
+	weapon_selection_panel.offset_bottom = 270.0
 	weapon_selection_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var selection_style := StyleBoxFlat.new()
-	selection_style.bg_color = Color(0.025, 0.035, 0.045, 0.88)
-	selection_style.border_color = Color(0.48, 0.40, 0.27, 0.82)
-	selection_style.set_border_width_all(1)
-	selection_style.set_corner_radius_all(2)
-	selection_style.content_margin_left = 10.0
-	selection_style.content_margin_right = 10.0
-	selection_style.content_margin_top = 7.0
-	selection_style.content_margin_bottom = 7.0
-	weapon_selection_panel.add_theme_stylebox_override("panel", selection_style)
 	full_rect.add_child(weapon_selection_panel)
-	weapon_selection_label = Label.new()
-	weapon_selection_label.name = "WeaponSelectionItems"
-	weapon_selection_label.add_theme_font_size_override("font_size", 15)
-	weapon_selection_label.add_theme_color_override("font_color", Color(0.95, 0.88, 0.68))
-	weapon_selection_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	weapon_selection_panel.add_child(weapon_selection_label)
+	var bucket_row := HBoxContainer.new()
+	bucket_row.name = "WeaponSelectionBuckets"
+	bucket_row.add_theme_constant_override("separation", 5)
+	bucket_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	weapon_selection_panel.add_child(bucket_row)
+	for bucket_region in BUCKET_REGIONS:
+		var bucket_texture := AtlasTexture.new()
+		bucket_texture.atlas = HUD_ATLAS_7
+		bucket_texture.region = bucket_region
+		var bucket_icon := TextureRect.new()
+		bucket_icon.texture = bucket_texture
+		bucket_icon.custom_minimum_size = Vector2(20.0, 20.0)
+		bucket_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bucket_icon.stretch_mode = TextureRect.STRETCH_SCALE
+		bucket_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bucket_row.add_child(bucket_icon)
+		weapon_selection_bucket_icons.append(bucket_icon)
+	weapon_selection_rows = VBoxContainer.new()
+	weapon_selection_rows.name = "WeaponSelectionRows"
+	weapon_selection_rows.position = Vector2(0.0, 25.0)
+	weapon_selection_rows.add_theme_constant_override("separation", 2)
+	weapon_selection_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	weapon_selection_panel.add_child(weapon_selection_rows)
 	weapon_selection_panel.visible = false
 
 	var fps_timer := Timer.new()
@@ -888,14 +903,52 @@ func set_crosshair_settings(color: Color, size_scale: float, translucent: bool, 
 func show_weapon_selection(slot: int, items: Array[String], selected_index: int) -> void:
 	weapon_selection_slot = slot
 	weapon_selection_items = items.duplicate()
-	if weapon_selection_panel == null or weapon_selection_label == null:
+	weapon_selection_index = clampi(selected_index, 0, maxi(items.size() - 1, 0))
+	if weapon_selection_panel == null or weapon_selection_rows == null:
 		return
-	var slot_names := {1: "PRIMARY WEAPON", 2: "PISTOL", 3: "KNIFE", 4: "GRENADES", 5: "C4"}
-	var lines := [String(slot_names.get(slot, "WEAPON SELECTION"))]
+	for index in range(weapon_selection_bucket_icons.size()):
+		weapon_selection_bucket_icons[index].modulate = Color(1.0, 0.82, 0.32, 1.0) if index + 1 == slot else Color(1.0, 1.0, 1.0, 0.75)
+	for child in weapon_selection_rows.get_children():
+		weapon_selection_rows.remove_child(child)
+		child.queue_free()
 	for index in range(weapon_selection_items.size()):
-		var item_name := weapon_selection_items[index].trim_prefix("grenade:").replace("_", " ").to_upper()
-		lines.append(("> " if index == selected_index else "  ") + item_name)
-	weapon_selection_label.text = "\n".join(lines)
+		var item_name := weapon_selection_items[index].trim_prefix("grenade:")
+		var icon_key := "weapon_" + item_name
+		var icon_set: Dictionary = _weapon_icon_manifest.get(icon_key, {})
+		var icon_state := "active" if index == weapon_selection_index else "inactive"
+		var icon_data: Dictionary = icon_set.get(icon_state, {})
+		var row := Control.new()
+		row.name = "WeaponSelectionRow_%d" % index
+		row.custom_minimum_size = Vector2(170.0, 45.0)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var atlas_name := String(icon_data.get("atlas", ""))
+		var region_values: Array = icon_data.get("region", [])
+		if not atlas_name.is_empty() and region_values.size() == 4:
+			var atlas := load("res://sprites/original_hud/%s.png" % atlas_name) as Texture2D
+			if atlas != null:
+				var weapon_texture := AtlasTexture.new()
+				weapon_texture.atlas = atlas
+				weapon_texture.region = Rect2(float(region_values[0]), float(region_values[1]), float(region_values[2]), float(region_values[3]))
+				var weapon_icon := TextureRect.new()
+				weapon_icon.texture = weapon_texture
+				weapon_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				weapon_icon.stretch_mode = TextureRect.STRETCH_SCALE
+				weapon_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				row.add_child(weapon_icon)
+		if index == weapon_selection_index:
+			var selection_texture := AtlasTexture.new()
+			selection_texture.atlas = HUD_ATLAS_3
+			selection_texture.region = WEAPON_SELECTION_REGION
+			var selection_frame := TextureRect.new()
+			selection_frame.texture = selection_texture
+			selection_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			selection_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			selection_frame.stretch_mode = TextureRect.STRETCH_SCALE
+			selection_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			selection_frame.z_index = 1
+			row.add_child(selection_frame)
+		weapon_selection_rows.add_child(row)
 	weapon_selection_panel.visible = true
 
 
