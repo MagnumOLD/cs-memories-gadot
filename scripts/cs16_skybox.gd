@@ -6,8 +6,8 @@ shader_type sky;
 
 uniform float exposure = 1.0;
 uniform vec3 sun_direction = vec3(0.365677, 0.866025, -0.340999);
-uniform float cloud_coverage = 0.47;
-uniform float cloud_scale = 3.5;
+uniform float cloud_coverage = 0.50;
+uniform float cloud_scale = 5.0;
 uniform float cloud_speed = 0.006;
 
 float hash_value(vec3 p) {
