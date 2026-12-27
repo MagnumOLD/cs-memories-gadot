@@ -151,6 +151,10 @@ jobs:
             filename="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["models"][sys.argv[2]]["imported_path"].split("/")[-1])' data/cs16_equipment_source_audit.json "$item")"
             cmp "models/items/$item/$filename" "/tmp/cs16-equipment-source-check/models/items/$item/$filename"
           done
+          for item in hegrenade flashbang smokegrenade c4; do
+            filename="v_$item.mdl"
+            cmp "models/items/$item/$filename" "/tmp/cs16-equipment-source-check/models/items/$item/$filename"
+          done
 
       - name: Commit imported original equipment resources to main
         shell: bash
