@@ -256,9 +256,9 @@ func _input(event: InputEvent) -> void:
 		elif _mode_panel != null and _mode_panel.visible:
 			_back_to_main()
 			get_viewport().set_input_as_handled()
-		elif game_started:
-			# Let the match close an open buy/radio/team overlay first. Only use
-			# the menu fallback when no gameplay input bridge is connected.
+		elif game_started or not gameplay_input_event.get_connections().is_empty():
+			# The match also owns team/model selection before game_started becomes
+			# true. Forward Escape there so the first selection can be cancelled.
 			if paused or gameplay_input_event.get_connections().is_empty():
 				toggle_pause()
 			else:
