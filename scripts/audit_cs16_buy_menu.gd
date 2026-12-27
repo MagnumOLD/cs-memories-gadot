@@ -156,13 +156,14 @@ func _run_audit() -> void:
 		return
 	menu.call("show_buy_menu")
 	var hud_left := menu.get("hud_left_panel") as Control
+	var hud_money := menu.get("hud_money_panel") as Control
 	var hud_right := menu.get("hud_right_panel") as Control
-	if crosshair.visible or hud_left.visible or hud_right.visible:
-		_fail("Crosshair and HUD must be hidden while the buy menu is open.")
+	if crosshair.visible or hud_left.visible or hud_money.visible or hud_right.visible:
+		_fail("Crosshair and all HUD panels, including money below the radar, must be hidden while the buy menu is open.")
 		return
 	menu.call("hide_menu")
-	if not crosshair.visible or not hud_left.visible or not hud_right.visible:
-		_fail("Crosshair and HUD must return after closing the buy menu.")
+	if not crosshair.visible or not hud_left.visible or not hud_money.visible or not hud_right.visible:
+		_fail("Crosshair and all HUD panels must return after closing the buy menu.")
 		return
 	await physics_frame
 	var buyzone := preview.get_node_or_null("de_dust2/func_buyzone_29/Volume") as Area3D
