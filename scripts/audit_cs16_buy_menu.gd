@@ -165,31 +165,35 @@ func _run_audit() -> void:
 	if not crosshair.visible or not hud_left.visible or not hud_money.visible or not hud_right.visible:
 		_fail("Crosshair and all HUD panels must return after closing the buy menu.")
 		return
+	var crosshair_controller := menu.get("crosshair_controller") as CS16Crosshair
+	if crosshair_controller == null:
+		_fail("Dedicated CS16 crosshair controller is missing.")
+		return
 	# Dynamic crosshair uses the GoldSrc movement state, not the potentially stale
 	# CharacterBody3D floor flag. A stationary pistol crosshair is 8 px, crouched 4 px.
 	var movement_state: Variant = player.get("state")
 	movement_state.on_floor = true
 	movement_state.is_crouched = true
 	player.velocity = Vector3.ZERO
-	menu.set("_crosshair_weapon_name", "usp")
-	menu.set("_crosshair_last_fire_time", float(controller.last_fire_time))
-	menu.set("_crosshair_distance", 0.0)
+	crosshair_controller.set("_weapon_name", "usp")
+	crosshair_controller.set("_last_fire_time", float(controller.last_fire_time))
+	crosshair_controller.set("_distance", 0.0)
 	menu.call("_update_crosshair", 0.0)
-	if not is_equal_approx(float(menu.get("_crosshair_distance")), 4.0):
+	if not is_equal_approx(float(crosshair_controller.get("_distance")), 4.0):
 		_fail("Crouching did not shrink the original CS16 pistol crosshair to its crouched gap.")
 		return
 	movement_state.is_crouched = false
-	menu.set("_crosshair_distance", 0.0)
+	crosshair_controller.set("_distance", 0.0)
 	menu.call("_update_crosshair", 0.0)
-	if not is_equal_approx(float(menu.get("_crosshair_distance")), 8.0):
+	if not is_equal_approx(float(crosshair_controller.get("_distance")), 8.0):
 		_fail("A stationary standing player incorrectly receives the moving crosshair expansion.")
 		return
 	# The live frame loop must pass delta so recoil gap and alpha recover after firing.
-	menu.set("_crosshair_distance", 15.0)
-	menu.set("_crosshair_alpha", 120.0)
-	menu.set("_crosshair_last_fire_time", float(controller.last_fire_time))
+	crosshair_controller.set("_distance", 15.0)
+	crosshair_controller.set("_alpha", 120.0)
+	crosshair_controller.set("_last_fire_time", float(controller.last_fire_time))
 	menu.call("_update_crosshair", 1.0 / 60.0)
-	if float(menu.get("_crosshair_distance")) >= 15.0 or float(menu.get("_crosshair_alpha")) <= 120.0:
+	if float(crosshair_controller.get("_distance")) >= 15.0 or float(crosshair_controller.get("_alpha")) <= 120.0:
 		_fail("Dynamic crosshair recoil gap and alpha did not recover when supplied with frame delta.")
 		return
 	await physics_frame
