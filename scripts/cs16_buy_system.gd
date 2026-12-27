@@ -6,7 +6,11 @@ const ITEM_CATALOG := preload("res://scripts/cs16_item_catalog.gd")
 const CATEGORY_ITEM_ORDER := ITEM_CATALOG.CATEGORY_ITEM_ORDER
 const AUTOBUY_ITEM_MAP := ITEM_CATALOG.AUTOBUY_ITEM_MAP
 const REBUY_ORDER := ITEM_CATALOG.REBUY_ORDER
-static var ITEMS: Dictionary = ITEM_CATALOG.ITEMS
+static var ITEMS: Dictionary = {}
+
+
+static func _static_init() -> void:
+	ITEMS = ITEM_CATALOG.ITEMS
 
 var defuse_kit_owned := false
 var nightvision_owned := false

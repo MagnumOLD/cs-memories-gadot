@@ -37,12 +37,13 @@ func try_secondary() -> bool:
 		weapon.next_fire_time = weapon.action_lock_until
 		return true
 	if weapon.current_weapon in weapon.SCOPED_WEAPONS:
+		var weapon_data: Dictionary = weapon.WEAPONS[weapon.current_weapon]
 		var scope_cycle_length := int(weapon_data.get("scope_level_count", 3))
 		scope_level = posmod(scope_level + 1, scope_cycle_length)
 		scope_enabled = scope_level > 0
 		var fov_by_level := [default_camera_fov, 40.0, 15.0]
 		weapon._camera.fov = float(fov_by_level[scope_level])
-		var weapon_data: Dictionary = weapon.WEAPONS[weapon.current_weapon]
+
 		var base_speed := float(weapon_data.get("max_speed", 320.0))
 		var scoped_speed := float(weapon_data.get("max_speed_scoped", base_speed))
 		weapon._player.game_speed_scale = (scoped_speed if scope_enabled else base_speed) / 320.0

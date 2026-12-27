@@ -32,7 +32,7 @@ const WEAPON_RESOURCES := [
 	preload("res://data/weapons/m249.tres"),
 	preload("res://data/weapons/knife.tres")
 ]
-static var WEAPONS: Dictionary = _build_weapon_dictionary()
+static var WEAPONS: Dictionary = {}
 const PRIMARY_WEAPONS: Array[String] = ["m3", "xm1014", "mac10", "tmp", "mp5", "ump45", "p90", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550", "m249"]
 const PISTOL_WEAPONS: Array[String] = ["usp", "glock18", "p228", "deagle", "fiveseven", "elite"]
 
@@ -88,38 +88,51 @@ const BUY_ITEM_RESOURCES := [
 	preload("res://data/buy_items/primary_ammo.tres"),
 	preload("res://data/buy_items/secondary_ammo.tres")
 ]
-static var ITEMS: Dictionary = _build_item_dictionary()
+static var ITEMS: Dictionary = {}
+
+
+static func _static_init() -> void:
+	WEAPONS = _build_weapon_dictionary()
+	ITEMS = _build_item_dictionary()
 
 
 static func _build_weapon_dictionary() -> Dictionary:
 	var result: Dictionary = {}
 	for resource_value in WEAPON_RESOURCES:
-		var weapon_data := resource_value as CS16WeaponData
-		if weapon_data != null:
-			result[String(weapon_data.id)] = weapon_data.to_dictionary()
+		if resource_value == null:
+			continue
+		var weapon_id := String(resource_value.get("id"))
+		var weapon_values: Variant = resource_value.call("to_dictionary")
+		if not weapon_id.is_empty() and weapon_values is Dictionary:
+			result[weapon_id] = weapon_values
+	if result.is_empty():
+		push_error("CS16ItemCatalog failed to load weapon Resource data.")
 	return result
 
 
 static func _build_item_dictionary() -> Dictionary:
 	var result: Dictionary = {}
 	for resource_value in BUY_ITEM_RESOURCES:
-		var item_data := resource_value as CS16BuyItemData
-		if item_data != null:
-			result[String(item_data.id)] = item_data.to_dictionary()
+		if resource_value == null:
+			continue
+		var item_id := String(resource_value.get("id"))
+		var item_values: Variant = resource_value.call("to_dictionary")
+		if not item_id.is_empty() and item_values is Dictionary:
+			result[item_id] = item_values
+	if result.is_empty():
+		push_error("CS16ItemCatalog failed to load buy item Resource data.")
 	return result
 
 
-static func get_weapon_resource(weapon_name: StringName) -> CS16WeaponData:
+static func get_weapon_resource(weapon_name: StringName) -> Resource:
 	for resource_value in WEAPON_RESOURCES:
-		var weapon_data := resource_value as CS16WeaponData
-		if weapon_data != null and weapon_data.id == weapon_name:
-			return weapon_data
+		if resource_value != null and resource_value.get("id") == weapon_name:
+			return resource_value
 	return null
 
 
-static func get_buy_item_resource(item_name: StringName) -> CS16BuyItemData:
+static func get_buy_item_resource(item_name: StringName) -> Resource:
 	for resource_value in BUY_ITEM_RESOURCES:
-		var item_data := resource_value as CS16BuyItemData
-		if item_data != null and item_data.id == item_name:
-			return item_data
+		if resource_value != null and resource_value.get("id") == item_name:
+			return resource_value
 	return null

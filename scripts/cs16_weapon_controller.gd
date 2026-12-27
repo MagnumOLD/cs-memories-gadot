@@ -19,7 +19,11 @@ const MODE_SCRIPT := preload("res://scripts/cs16_weapon_mode_controller.gd")
 const INVENTORY_SCRIPT := preload("res://scripts/cs16_weapon_inventory_controller.gd")
 const AUTO_ACCURACY_WEAPONS := ITEM_CATALOG.AUTO_ACCURACY_WEAPONS
 const SCOPED_WEAPONS := ITEM_CATALOG.SCOPED_WEAPONS
-static var WEAPONS: Dictionary = ITEM_CATALOG.WEAPONS
+static var WEAPONS: Dictionary = {}
+
+
+static func _static_init() -> void:
+	WEAPONS = ITEM_CATALOG.WEAPONS
 const PRIMARY_WEAPONS: Array[String] = ITEM_CATALOG.PRIMARY_WEAPONS
 const PISTOL_WEAPONS: Array[String] = ITEM_CATALOG.PISTOL_WEAPONS
 const WORLD_AND_HITBOX_MASK := 1 | 4
