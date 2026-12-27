@@ -65,6 +65,13 @@ func _run_audit() -> void:
 		if mesh_count < 1:
 			_fail("Imported equipment model has no mesh geometry: " + item_name)
 			return
+		if item_name == "c4_planted":
+			var bound_world_surfaces := MODEL_TEXTURE_BINDER.apply_equipment_world(instance, item_name)
+			var world_surface_count := _count_mesh_surfaces(instance)
+			var world_textured_count := _count_textured_surfaces(instance)
+			if bound_world_surfaces != world_surface_count or world_textured_count != world_surface_count or world_surface_count < 1:
+				_fail("Planted C4 world texture binding mismatch: bound %d, textured %d of %d surfaces." % [bound_world_surfaces, world_textured_count, world_surface_count])
+				return
 		report.models[item_name] = {
 			"scene": ITEM_SCENES[item_name],
 			"source_sha256": expected.sha256,
