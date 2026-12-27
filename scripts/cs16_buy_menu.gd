@@ -80,6 +80,7 @@ var hud_top_panel: Control
 var hud_health_digits: HBoxContainer
 var hud_armor_digits: HBoxContainer
 var hud_money_digits: HBoxContainer
+var hud_money_panel: Control
 var hud_ammo_magazine_digits: HBoxContainer
 var hud_ammo_reserve_digits: HBoxContainer
 var hud_timer_digits: HBoxContainer
@@ -542,6 +543,7 @@ func _build_classic_hud(parent: Control) -> void:
 	money_group.add_theme_constant_override("separation", 1)
 	money_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(money_group)
+	hud_money_panel = money_group
 	money_group.add_child(_make_hud_sprite("HUDMoneyIcon", Rect2(192, 25, 18, 25)))
 	hud_money_digits = _make_hud_digits("HUDMoneyDigits")
 	money_group.add_child(hud_money_digits)
@@ -728,6 +730,8 @@ func set_gameplay_overlay_visible(enabled: bool) -> void:
 		radar.visible = enabled and playable_team and (scoreboard == null or not scoreboard.visible)
 	if hud_left_panel != null:
 		hud_left_panel.visible = enabled and playable_team
+	if hud_money_panel != null:
+		hud_money_panel.visible = enabled and playable_team
 	if hud_right_panel != null:
 		hud_right_panel.visible = enabled and playable_team
 	if hud_top_panel != null:
@@ -761,12 +765,14 @@ func _process(_delta: float) -> void:
 	if match_state.team in [MATCH_STATE_SCRIPT.Team.NONE, MATCH_STATE_SCRIPT.Team.SPECTATOR]:
 		hud_label.text = "SPECTATING" if match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR else ""
 		hud_left_panel.visible = false
+		hud_money_panel.visible = false
 		hud_right_panel.visible = false
 		hud_top_panel.visible = false
 		hud_round_label.text = ""
 		hud_round_label.visible = false
 		hud_objective_label.visible = false
 	else:
+		hud_money_panel.visible = gameplay_overlay_enabled and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]
 		var team_name := "CT" if match_state.team == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "T"
 		var health := int(round(damageable.health)) if damageable != null else 0
 		var armor := int(round(damageable.armor)) if damageable != null else 0
