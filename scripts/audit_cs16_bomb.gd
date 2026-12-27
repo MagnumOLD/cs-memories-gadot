@@ -310,8 +310,14 @@ func _run_audit() -> void:
 	if bomb.bomb_state != CS16BombController.BombState.PLANTED or not is_instance_valid(planted_device):
 		_fail("C4 did not become a planted world object.")
 		return
-	if planted_device.get_node_or_null("OriginalPlantedC4Model") == null:
+	var planted_model := planted_device.get_node_or_null("OriginalPlantedC4Model") as Node3D
+	if planted_model == null:
 		_fail("Planted C4 did not use the original CS16 w_c4 world model.")
+		return
+	var planted_surfaces := _count_mesh_surfaces(planted_model)
+	var planted_textured_surfaces := _count_textured_surfaces(planted_model)
+	if planted_surfaces < 1 or planted_textured_surfaces != planted_surfaces:
+		_fail("Planted C4 original world model has %d textured surfaces out of %d." % [planted_textured_surfaces, planted_surfaces])
 		return
 	if match_state.finish_round(MATCH_STATE.Team.TERRORISTS) <= 0:
 		_fail("Could not close the planting test round.")
@@ -360,6 +366,28 @@ func _run_audit() -> void:
 	print("CS16 C4 audit passed: original A/B zones, grounded/held plant, movement lock, cancel on release/movement, 35-second fuse, 5/10-second defuse and round results.")
 	quit(0)
 
+
+
+func _count_mesh_surfaces(node: Node) -> int:
+	var count := 0
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		count += (node as MeshInstance3D).mesh.get_surface_count()
+	for child in node.get_children():
+		count += _count_mesh_surfaces(child)
+	return count
+
+
+func _count_textured_surfaces(node: Node) -> int:
+	var count := 0
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mesh_node := node as MeshInstance3D
+		for surface_index in range(mesh_node.mesh.get_surface_count()):
+			var material := mesh_node.get_active_material(surface_index)
+			if material is BaseMaterial3D and (material as BaseMaterial3D).albedo_texture != null:
+				count += 1
+	for child in node.get_children():
+		count += _count_textured_surfaces(child)
+	return count
 
 func _fail(message: String) -> void:
 	push_error(message)
