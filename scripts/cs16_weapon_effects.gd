@@ -21,11 +21,11 @@ var _live_casings: Array[RigidBody3D] = []
 var _live_decals: Array[Decal] = []
 
 
-func play_shot(camera: Camera3D, player: CharacterBody3D, weapon_name: String, impacts: Array) -> void:
+func play_shot(camera: Camera3D, player: CharacterBody3D, weapon_name: String, impacts: Array, viewmodel: CS16ViewModel = null) -> void:
 	if not is_instance_valid(camera) or not is_instance_valid(player):
 		return
-	_spawn_muzzle_flash(camera, weapon_name)
-	_spawn_shell_casing(camera, player)
+	_spawn_muzzle_flash(camera, weapon_name, viewmodel)
+	_spawn_shell_casing(camera, player, viewmodel)
 	for impact in impacts:
 		var impact_position: Vector3 = impact.get("position", Vector3.ZERO)
 		var impact_normal: Vector3 = impact.get("normal", Vector3.UP)
@@ -38,7 +38,7 @@ func play_shot(camera: Camera3D, player: CharacterBody3D, weapon_name: String, i
 			_spawn_player_hit_effect(player.get_parent(), impact_position, impact_normal)
 
 
-func _spawn_muzzle_flash(camera: Camera3D, weapon_name: String) -> void:
+func _spawn_muzzle_flash(camera: Camera3D, weapon_name: String, viewmodel: CS16ViewModel = null) -> void:
 	var flash := Sprite3D.new()
 	flash.name = "CS16MuzzleFlash"
 	var texture_index := randi_range(0, MUZZLE_FLASH_TEXTURES.size() - 1)
@@ -62,12 +62,13 @@ func _spawn_muzzle_flash(camera: Camera3D, weapon_name: String) -> void:
 	material.emission = Color(1.0, 0.72, 0.38)
 	material.emission_energy_multiplier = 1.8
 	flash.material_override = material
-	flash.position = Vector3(0.24, -0.17, -0.72)
 	camera.add_child(flash)
+	flash.global_position = viewmodel.get_muzzle_global_position() if viewmodel != null else camera.global_position + camera.global_basis.x * 0.24 - camera.global_basis.y * 0.17 - camera.global_basis.z * 0.72
 
 	var light := OmniLight3D.new()
 	light.name = "CS16MuzzleLight"
-	light.position = flash.position
+	camera.add_child(light)
+	light.global_position = flash.global_position
 	light.light_color = Color(1.0, 0.56, 0.22)
 	light.light_energy = 1.5
 	light.omni_range = 3.0
@@ -81,7 +82,7 @@ func _spawn_muzzle_flash(camera: Camera3D, weapon_name: String) -> void:
 	tween.tween_callback(light.queue_free)
 
 
-func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D) -> void:
+func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D, viewmodel: CS16ViewModel = null) -> void:
 	var world := player.get_parent()
 	if world == null:
 		return
@@ -127,7 +128,7 @@ func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D) -> void:
 	visual.rotation.z = PI * 0.5
 	casing.add_child(visual)
 	world.add_child(casing)
-	casing.global_position = camera.global_position + camera.global_basis.x * 0.24 - camera.global_basis.y * 0.12 - camera.global_basis.z * 0.28
+	casing.global_position = viewmodel.get_ejection_global_position() if viewmodel != null else camera.global_position + camera.global_basis.x * 0.24 - camera.global_basis.y * 0.12 - camera.global_basis.z * 0.28
 	casing.apply_central_impulse(camera.global_basis.x * 0.72 + camera.global_basis.y * 0.42 - camera.global_basis.z * 0.12)
 	casing.apply_torque_impulse(Vector3(randf_range(-0.08, 0.08), randf_range(-0.08, 0.08), randf_range(-0.08, 0.08)))
 	_live_casings.append(casing)
