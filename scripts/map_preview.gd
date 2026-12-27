@@ -129,9 +129,9 @@ func configure_menu(menu: CS16MainMenu) -> void:
 
 
 func _on_main_menu_gameplay_input_event(event: InputEvent) -> void:
-	var is_escape := event is InputEventKey and event.pressed and not event.echo and _event_keycode(event) == KEY_ESCAPE
-	var escape_overlay_was_open := is_escape and _has_gameplay_escape_overlay()
-	var was_paused := main_menu != null and main_menu.is_game_paused()
+	var is_escape: bool = event is InputEventKey and event.pressed and not event.echo and _event_keycode(event) == KEY_ESCAPE
+	var escape_overlay_was_open: bool = is_escape and _has_gameplay_escape_overlay()
+	var was_paused: bool = main_menu != null and main_menu.is_game_paused()
 	_unhandled_input(event)
 	# The root menu owns physical keyboard input while the match lives in a
 	# SubViewport. Keep the match handler responsible for closing overlays, but
