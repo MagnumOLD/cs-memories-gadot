@@ -291,6 +291,8 @@ func _run_audit() -> void:
 		_fail("Confirming slot 4 did not select the owned grenade in the live match.")
 		return
 	game.call("_handle_primary_attack")
+	# The original v_hegrenade model plays pullpin before the throw event releases the projectile.
+	await create_timer(1.2).timeout
 	if grenade_controller.get_grenade_count("hegrenade") != grenade_count_before - 1:
 		_fail("Selected grenade was not thrown through the live primary-attack handler.")
 		return
