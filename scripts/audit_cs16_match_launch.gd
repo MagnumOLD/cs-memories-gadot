@@ -51,6 +51,11 @@ func _run_audit() -> void:
 		return
 	var gamma_material := game.get("_gamma_material") as ShaderMaterial
 	var gamma_rect := game.get("_gamma_rect") as ColorRect
+	var gamma_layer := game.get("_gamma_layer") as CanvasLayer
+	var hud_canvas := game.get("buy_menu") as CanvasLayer
+	if gamma_layer == null or hud_canvas == null or gamma_layer.layer >= hud_canvas.layer:
+		_fail("Gamma correction must render below the HUD canvas so it cannot recolor HUD elements.")
+		return
 	var original_gamma := menu.gamma
 	menu._on_gamma_changed(1.35)
 	if gamma_material == null or gamma_rect == null or not is_equal_approx(float(gamma_material.get_shader_parameter("gamma_value")), 1.35) or not gamma_rect.visible:
