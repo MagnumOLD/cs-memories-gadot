@@ -183,9 +183,9 @@ shader_type canvas_item;
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear;
 uniform float gamma_value : hint_range(0.5, 2.0) = 1.0;
 void fragment() {
-	vec4 source_color = texture(screen_texture, SCREEN_UV);
-	vec3 corrected = pow(max(source_color.rgb, vec3(0.0)), vec3(1.0 / max(gamma_value, 0.01)));
-	COLOR = vec4(corrected, source_color.a);
+	vec4 screen_sample = texture(screen_texture, SCREEN_UV);
+	vec3 corrected = pow(max(screen_sample.rgb, vec3(0.0)), vec3(1.0 / max(gamma_value, 0.01)));
+	COLOR = vec4(corrected, screen_sample.a);
 }
 """
 	_gamma_material = ShaderMaterial.new()
