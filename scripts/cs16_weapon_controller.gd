@@ -13,6 +13,8 @@ const ITEM_CATALOG := preload("res://scripts/cs16_item_catalog.gd")
 const AUTO_ACCURACY_WEAPONS := ITEM_CATALOG.AUTO_ACCURACY_WEAPONS
 const SCOPED_WEAPONS := ITEM_CATALOG.SCOPED_WEAPONS
 const WEAPONS := ITEM_CATALOG.WEAPONS
+const PRIMARY_WEAPONS: Array[String] = ITEM_CATALOG.PRIMARY_WEAPONS
+const PISTOL_WEAPONS: Array[String] = ITEM_CATALOG.PISTOL_WEAPONS
 const WORLD_AND_HITBOX_MASK := 1 | 4
 const WORLD_WEAPON_SCENE := preload("res://scenes/world_weapon.tscn")
 
