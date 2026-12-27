@@ -15,6 +15,7 @@ const SPREAD_SCRIPT := preload("res://scripts/cs16_weapon_spread.gd")
 const RECOIL_SCRIPT := preload("res://scripts/cs16_weapon_recoil.gd")
 const RELOAD_SCRIPT := preload("res://scripts/cs16_weapon_reload.gd")
 const FIRE_SCRIPT := preload("res://scripts/cs16_weapon_fire.gd")
+const MODE_SCRIPT := preload("res://scripts/cs16_weapon_mode_controller.gd")
 const AUTO_ACCURACY_WEAPONS := ITEM_CATALOG.AUTO_ACCURACY_WEAPONS
 const SCOPED_WEAPONS := ITEM_CATALOG.SCOPED_WEAPONS
 const WEAPONS := ITEM_CATALOG.WEAPONS
@@ -29,8 +30,19 @@ var owned_weapons: Array[String] = ["usp", "glock18", "ak47", "m4a1", "galil", "
 var surface_query: CS16SurfaceQuery
 var magazine := {"usp": 12, "glock18": 20, "p228": 13, "deagle": 7, "fiveseven": 20, "elite": 30, "m3": 8, "xm1014": 7, "mac10": 30, "tmp": 30, "mp5": 30, "ump45": 25, "p90": 50, "m249": 100, "ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30, "sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30, "knife": 0}
 var reserve := {"usp": 24, "glock18": 40, "p228": 52, "deagle": 35, "fiveseven": 100, "elite": 120, "m3": 32, "xm1014": 32, "mac10": 100, "tmp": 120, "mp5": 120, "ump45": 100, "p90": 100, "m249": 200, "ak47": 90, "m4a1": 90, "galil": 90, "famas": 90, "aug": 90, "sg552": 90, "awp": 30, "scout": 90, "g3sg1": 90, "sg550": 90, "knife": 0}
-var burst_mode := false
-var silenced := false
+var _mode_controller: CS16WeaponModeController
+var burst_mode: bool:
+	get:
+		return _mode_controller.burst_mode if _mode_controller != null else false
+	set(value):
+		if _mode_controller != null:
+			_mode_controller.burst_mode = value
+var silenced: bool:
+	get:
+		return _mode_controller.silenced if _mode_controller != null else false
+	set(value):
+		if _mode_controller != null:
+			_mode_controller.silenced = value
 var accuracy := 0.92
 var _last_shot_spread := 0.0
 var _burst_spread := 0.0
@@ -52,11 +64,36 @@ var _recoil_pitch := 0.0
 var _recoil_yaw_degrees := 0.0
 var _rifle_shots_fired := {"ak47": 0, "m4a1": 0, "galil": 0, "famas": 0, "aug": 0, "sg552": 0, "awp": 0, "scout": 0, "g3sg1": 0, "sg550": 0, "mac10": 0, "tmp": 0, "mp5": 0, "ump45": 0, "p90": 0, "m249": 0}
 var _rifle_recoil_direction := {"ak47": 1, "m4a1": 1, "galil": 1, "famas": 1, "aug": 1, "sg552": 1, "awp": 1, "scout": 1, "g3sg1": 1, "sg550": 1, "mac10": 1, "tmp": 1, "mp5": 1, "ump45": 1, "p90": 1, "m249": 1}
-var _scope_enabled := false
-var _scope_level := 0
-var _scope_resume_at := -1.0
-var _scope_resume_fov := 0.0
-var _default_camera_fov := 90.0
+var _scope_enabled: bool:
+	get:
+		return _mode_controller.scope_enabled if _mode_controller != null else false
+	set(value):
+		if _mode_controller != null:
+			_mode_controller.scope_enabled = value
+var _scope_level: int:
+	get:
+		return _mode_controller.scope_level if _mode_controller != null else 0
+	set(value):
+		if _mode_controller != null:
+			_mode_controller.scope_level = value
+var _scope_resume_at: float:
+	get:
+		return _mode_controller.scope_resume_at if _mode_controller != null else -1.0
+	set(value):
+		if _mode_controller != null:
+			_mode_controller.scope_resume_at = value
+var _scope_resume_fov: float:
+	get:
+		return _mode_controller.scope_resume_fov if _mode_controller != null else 0.0
+	set(value):
+		if _mode_controller != null:
+			_mode_controller.scope_resume_fov = value
+var _default_camera_fov: float:
+	get:
+		return _mode_controller.default_camera_fov if _mode_controller != null else 90.0
+	set(value):
+		if _mode_controller != null:
+			_mode_controller.default_camera_fov = value
 var _ammo_state
 var _spread_calculator
 var _recoil_state
@@ -108,6 +145,8 @@ func _ready() -> void:
 	_scope_overlay.name = "ScopeOverlay"
 	_scope_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay_layer.add_child(_scope_overlay)
+	_mode_controller = MODE_SCRIPT.new() as CS16WeaponModeController
+	_mode_controller.configure(self)
 	accuracy = float(WEAPONS[current_weapon].accuracy_start)
 	_default_camera_fov = _camera.fov
 	_emit_ammo()
@@ -374,82 +413,19 @@ func buy_ammo() -> int:
 
 
 func try_secondary() -> bool:
-	var now := _now()
-	if not _ready_for_action(now) or now < next_fire_time:
-		return false
-	burst_shots_remaining = 0
-	if current_weapon == "knife":
-		return _try_knife_attack(true)
-	if current_weapon == "usp":
-		var desired := not silenced
-		if not _viewmodel.set_silenced(desired):
-			return false
-		action_lock_until = now + float(WEAPONS.usp.silencer_time)
-		next_fire_time = action_lock_until
-		silenced = desired
-		_audio_controller.play_sound("usp_silencer_on.wav" if desired else "usp_silencer_off.wav")
-		return true
-	if current_weapon == "glock18" or bool(WEAPONS[current_weapon].get("burst_capable", false)):
-		burst_mode = not burst_mode
-		action_lock_until = now + 0.3
-		next_fire_time = action_lock_until
-		return true
-	if bool(WEAPONS[current_weapon].get("scoped", false)):
-		_scope_resume_at = -1.0
-		_scope_resume_fov = 0.0
-		var scope_fovs: Array[float] = [40.0, 15.0]
-		if current_weapon == "awp":
-			scope_fovs = [40.0, 10.0]
-		elif current_weapon in ["aug", "sg552"]:
-			scope_fovs = [55.0]
-		_scope_level = (_scope_level + 1) % (scope_fovs.size() + 1)
-		_scope_enabled = _scope_level > 0
-		_camera.fov = _default_camera_fov if not _scope_enabled else scope_fovs[_scope_level - 1]
-		_update_scope_overlay()
-		var scoped_speed := float(WEAPONS[current_weapon].get("max_speed_scoped", WEAPONS[current_weapon].max_speed))
-		_player.game_speed_scale = scoped_speed / 320.0 if _scope_enabled else float(WEAPONS[current_weapon].max_speed) / 320.0
-		action_lock_until = now + 0.3
-		next_fire_time = action_lock_until
-		return true
-	if current_weapon == "m4a1":
-		var desired := not silenced
-		if not _viewmodel.set_silenced(desired):
-			return false
-		silenced = desired
-		_audio_controller.play_sound("m4a1_silencer_on.wav" if desired else "m4a1_silencer_off.wav")
-		action_lock_until = now + 2.0
-		next_fire_time = action_lock_until
-		return true
-	return false
-
+	return _mode_controller.try_secondary() if _mode_controller != null else false
 
 func _begin_scope_resume(now: float) -> void:
-	if current_weapon not in ["awp", "scout"] or not _scope_enabled:
-		return
-	_scope_resume_fov = _camera.fov
-	_scope_resume_at = now + float(WEAPONS[current_weapon].fire_interval)
-	_scope_enabled = false
-	_camera.fov = _default_camera_fov
-	_player.game_speed_scale = float(WEAPONS[current_weapon].max_speed) / 320.0
-	_update_scope_overlay()
-
+	if _mode_controller != null:
+		_mode_controller.begin_scope_resume(now)
 
 func _resume_scope_after_shot() -> void:
-	_scope_resume_at = -1.0
-	if current_weapon not in ["awp", "scout"] or _scope_level <= 0 or _scope_resume_fov <= 0.0:
-		_scope_resume_fov = 0.0
-		return
-	_scope_enabled = true
-	_camera.fov = _scope_resume_fov
-	_scope_resume_fov = 0.0
-	_player.game_speed_scale = float(WEAPONS[current_weapon].max_speed_scoped) / 320.0
-	_update_scope_overlay()
-
+	if _mode_controller != null:
+		_mode_controller.resume_scope_after_shot()
 
 func _update_scope_overlay() -> void:
-	if _scope_overlay != null:
-		_scope_overlay.set_scope(_scope_enabled, current_weapon, _scope_level)
-
+	if _mode_controller != null:
+		_mode_controller.update_scope_overlay()
 
 func set_surface_query(value: CS16SurfaceQuery) -> void:
 	surface_query = value
@@ -660,18 +636,8 @@ func _emit_ammo() -> void:
 
 
 func _cancel_scope_for_reload() -> void:
-	if current_weapon not in SCOPED_WEAPONS:
-		return
-	_scope_enabled = false
-	_scope_level = 0
-	_scope_resume_at = -1.0
-	_scope_resume_fov = 0.0
-	if _camera != null:
-		_camera.fov = _default_camera_fov
-	if _player != null:
-		_player.game_speed_scale = float(WEAPONS[current_weapon].max_speed) / 320.0
-	_update_scope_overlay()
-
+	if _mode_controller != null:
+		_mode_controller.cancel_scope_for_reload()
 
 func set_primary_attack_held(held: bool) -> void:
 	_primary_attack_held = held
