@@ -978,7 +978,9 @@ func _on_crosshair_color_selected(index: int) -> void:
 
 
 func _get_crosshair_size_scale(index: int) -> float:
-	var screen_width := get_viewport().get_visible_rect().size.x
+	var viewport_size := get_viewport().get_visible_rect().size
+	var target_aspect := 4.0 / 3.0 if aspect_ratio == "4:3" else 16.0 / 9.0
+	var screen_width := minf(viewport_size.x, viewport_size.y * target_aspect)
 	var scale_base := int(CROSSHAIR_SIZE_BASES[index])
 	if index == 0:
 		# GoldSrc's Auto mode chooses a different scale base at 800/1024px.
