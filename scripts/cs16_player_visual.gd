@@ -293,7 +293,7 @@ func _physics_process(delta: float) -> void:
 func play_death_animation(was_crouched: bool = false) -> bool:
 	if not animation_ready or animation_controller == null or animation_player == null:
 		return false
-	var sequence_index := 110 if was_crouched else [101, 102, 103][randi_range(0, 2)]
+	var sequence_index: int = 110 if was_crouched else [101, 102, 103][randi_range(0, 2)]
 	var metadata := _sequence_metadata(sequence_index)
 	if metadata.is_empty():
 		return false
