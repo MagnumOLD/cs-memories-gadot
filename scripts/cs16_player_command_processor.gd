@@ -62,11 +62,6 @@ func submit(command: CS16PlayerCommand) -> bool:
 			if context.nightvision_refresh.is_valid():
 				context.nightvision_refresh.call()
 			return true
-		CS16PlayerCommand.Action.TOGGLE_DEBUG_CAMERA:
-			if context.debug_camera_controller == null:
-				return false
-			context.debug_camera_controller.toggle()
-			return true
 		CS16PlayerCommand.Action.LOOK:
 			return _apply_look(command.look_delta)
 		_:
@@ -89,18 +84,9 @@ func _can_control_player() -> bool:
 func _apply_look(mouse_delta: Vector2) -> bool:
 	if context == null or context.player == null or context.player_camera == null:
 		return false
-	if context.debug_camera_controller != null and context.debug_camera_controller.active:
-		var invert_debug := -1.0 if context.main_menu != null and context.main_menu.get_invert_mouse() else 1.0
-		context.debug_camera_controller.rotate_camera(mouse_delta, invert_debug)
-		return true
-	var settings := context.main_menu
 	var weapons := context.weapon_controller
-	var sensitivity := settings.get_mouse_sensitivity() if settings != null else 0.0025
-	var invert_y := -1.0 if settings != null and settings.get_invert_mouse() else 1.0
-	if weapons != null and weapons.is_scope_enabled() and settings != null:
-		sensitivity *= settings.get_zoom_sensitivity_ratio()
-	context.player.rotation.y -= mouse_delta.x * sensitivity
-	context.player.pitch = clampf(context.player.pitch - mouse_delta.y * sensitivity * invert_y, deg_to_rad(-89.0), deg_to_rad(89.0))
+	context.player.rotation.y -= mouse_delta.x
+	context.player.pitch = clampf(context.player.pitch - mouse_delta.y, deg_to_rad(-89.0), deg_to_rad(89.0))
 	context.player_camera.rotation.x = context.player.pitch + (weapons.get_recoil_pitch() if weapons != null else 0.0)
 	return true
 

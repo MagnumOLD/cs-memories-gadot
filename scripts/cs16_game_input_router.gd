@@ -63,7 +63,6 @@ func handle_unhandled_input(event: InputEvent) -> void:
 	var state := _context.match_state
 	var purchases := _context.buy_system
 	var weapons := _context.weapon_controller
-	var bomb := _context.bomb_controller
 	var settings := _context.main_menu
 	var inventory := _context.inventory_controller
 
@@ -109,7 +108,8 @@ func handle_unhandled_input(event: InputEvent) -> void:
 			if event_keycode(event) == KEY_1: buy_menu.select_team(MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS); return
 			if event_keycode(event) == KEY_2: buy_menu.select_team(MATCH_STATE_SCRIPT.Team.TERRORISTS); return
 		if event_keycode(event) == KEY_F1:
-			_submit_player_command(CS16PlayerCommand.Action.TOGGLE_DEBUG_CAMERA)
+			if _context.debug_camera_controller != null:
+				_context.debug_camera_controller.toggle()
 			return
 		if not _is_debug_camera_active() and _is_player_alive() and weapons != null and state != null and state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu):
 			if is_action_pressed(event, "cs_use", KEY_E):
@@ -149,7 +149,16 @@ func process_mouse_motion(mouse_delta: Vector2) -> void:
 	var settings := _context.main_menu
 	if settings != null and settings.get_mouse_filter_enabled(): _filtered_mouse_motion = _filtered_mouse_motion.lerp(mouse_delta, 0.5)
 	else: _filtered_mouse_motion = mouse_delta
-	_submit_player_command(CS16PlayerCommand.Action.LOOK, _filtered_mouse_motion)
+	var invert_y := -1.0 if settings != null and settings.get_invert_mouse() else 1.0
+	if _is_debug_camera_active():
+		_context.debug_camera_controller.rotate_camera(_filtered_mouse_motion, invert_y)
+		return
+	var sensitivity := settings.get_mouse_sensitivity() if settings != null else 0.0025
+	var weapons := _context.weapon_controller
+	if weapons != null and weapons.is_scope_enabled() and settings != null:
+		sensitivity *= settings.get_zoom_sensitivity_ratio()
+	var look_delta := Vector2(_filtered_mouse_motion.x * sensitivity, _filtered_mouse_motion.y * sensitivity * invert_y)
+	_submit_player_command(CS16PlayerCommand.Action.LOOK, look_delta)
 
 func get_filtered_mouse_motion() -> Vector2:
 	return _filtered_mouse_motion

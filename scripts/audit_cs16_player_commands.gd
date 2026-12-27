@@ -8,7 +8,7 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 
 
 func _initialize() -> void:
-	var command := COMMAND.new(COMMAND.Action.LOOK, Vector2(12.0, -6.0))
+	var command := COMMAND.new(COMMAND.Action.LOOK, Vector2(0.03, -0.015))
 	if command.action != COMMAND.Action.LOOK or command.look_delta != Vector2(12.0, -6.0):
 		_fail("Player command did not preserve its typed action payload.")
 		return
@@ -36,7 +36,7 @@ func _initialize() -> void:
 	if not processor.submit(command):
 		_fail("A valid LOOK command was rejected.")
 		return
-	if not is_equal_approx(player.rotation.y, -12.0 * 0.0025) or not is_equal_approx(float(player.get("pitch")), 6.0 * 0.0025):
+	if not is_equal_approx(player.rotation.y, -0.03) or not is_equal_approx(float(player.get("pitch")), 0.015):
 		_fail("LOOK command did not reproduce the configured default mouse sensitivity.")
 		return
 	if processor.submit(COMMAND.new(COMMAND.Action.NONE)):
