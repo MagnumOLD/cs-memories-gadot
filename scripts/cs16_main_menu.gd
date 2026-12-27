@@ -53,7 +53,7 @@ const DEFAULT_KEYS := {
 }
 
 var crosshair_color_index := 0
-var crosshair_size_index := 1
+var crosshair_size_index := 0
 var crosshair_translucent := true
 var crosshair_dynamic := true
 var fast_weapon_switch := false
@@ -974,11 +974,18 @@ func _on_crosshair_color_selected(index: int) -> void:
 	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent, crosshair_dynamic)
 
 
+func _get_crosshair_size_scale(index: int) -> float:
+	if index == 0:
+		var viewport_height := get_viewport().get_visible_rect().size.y
+		return clampf(viewport_height / 720.0, 0.75, 1.5)
+	return CROSSHAIR_SIZE_VALUES[index]
+
+
 func _on_crosshair_size_selected(index: int) -> void:
 	if index < 0 or index >= CROSSHAIR_SIZE_VALUES.size():
 		return
 	crosshair_size_index = index
-	crosshair_size_scale = CROSSHAIR_SIZE_VALUES[index]
+	crosshair_size_scale = _get_crosshair_size_scale(index)
 	_save_settings()
 	crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent, crosshair_dynamic)
 
@@ -1139,6 +1146,9 @@ func _on_mouse_filter_toggled(enabled: bool) -> void:
 
 
 func _apply_display_settings() -> void:
+	if crosshair_size_index == 0:
+		crosshair_size_scale = _get_crosshair_size_scale(0)
+		crosshair_settings_changed.emit(crosshair_color, crosshair_size_scale, crosshair_translucent, crosshair_dynamic)
 	if DisplayServer.get_name() != "headless":
 		# Keep the desktop's native fullscreen mode. The game SubViewport applies
 		# the selected 4:3/16:9 aspect inside it without stretching the rendered view.
@@ -1185,7 +1195,7 @@ func _load_settings() -> void:
 	if player_name.is_empty():
 		player_name = "Player"
 	crosshair_color_index = clampi(int(_config.get_value("multiplayer", "crosshair_color_index", 0)), 0, CROSSHAIR_COLOR_VALUES.size() - 1)
-	crosshair_size_index = clampi(int(_config.get_value("multiplayer", "crosshair_size_index", 1)), 0, CROSSHAIR_SIZE_VALUES.size() - 1)
+	crosshair_size_index = clampi(int(_config.get_value("multiplayer", "crosshair_size_index", 0)), 0, CROSSHAIR_SIZE_VALUES.size() - 1)
 	crosshair_translucent = bool(_config.get_value("multiplayer", "crosshair_translucent", true))
 	crosshair_dynamic = bool(_config.get_value("multiplayer", "crosshair_dynamic", true))
 	fast_weapon_switch = bool(_config.get_value("advanced", "fast_weapon_switch", false))
@@ -1193,7 +1203,7 @@ func _load_settings() -> void:
 	radar_solid = bool(_config.get_value("advanced", "radar_solid", false))
 	hud_enabled = bool(_config.get_value("advanced", "hud_enabled", true))
 	crosshair_color = CROSSHAIR_COLOR_VALUES[crosshair_color_index]
-	crosshair_size_scale = CROSSHAIR_SIZE_VALUES[crosshair_size_index]
+	crosshair_size_scale = _get_crosshair_size_scale(crosshair_size_index)
 	mouse_sensitivity = clampf(float(_config.get_value("mouse", "sensitivity", 0.0025)), 0.0005, 0.006)
 	zoom_sensitivity_ratio = clampf(float(_config.get_value("mouse", "zoom_sensitivity_ratio", 1.2)), 0.0, 2.0)
 	invert_mouse = bool(_config.get_value("mouse", "invert", false))
