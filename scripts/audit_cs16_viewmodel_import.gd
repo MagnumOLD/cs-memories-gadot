@@ -39,6 +39,7 @@ func _run_audit() -> void:
 				"animations": source_model.sequences.size(),
 				"expected_names": names,
 				"source_bodyparts": source_model.bodyparts,
+				"attachments": source_model.get("attachments", []),
 			}
 			expected_names[role] = names
 		var weapon_error := await _audit_weapon(weapon_name, specs, expected_names, report)
@@ -107,6 +108,14 @@ func _audit_weapon(weapon_name: String, specs: Dictionary, _expected_names: Dict
 			return "%s %s bone count mismatch: expected %d, got %d" % [
 				weapon_name, role, int(spec.bones), skeleton.get_bone_count()
 			]
+		var source_attachments: Array = spec.get("attachments", [])
+		if role == "viewmodel" and weapon_name != "knife" and source_attachments.is_empty():
+			return "%s viewmodel has no original GoldSrc attachment metadata for muzzle/casing placement." % weapon_name
+		for attachment in source_attachments:
+			var attachment_bone := int(attachment.get("bone", -1))
+			var attachment_origin: Array = attachment.get("origin", [])
+			if attachment_bone < 0 or attachment_bone >= skeleton.get_bone_count() or attachment_origin.size() != 3:
+				return "%s %s has invalid original GoldSrc attachment metadata." % [weapon_name, role]
 		if animation_names.size() != int(spec.animations):
 			return "%s %s animation count mismatch: expected %d, got %d" % [
 				weapon_name, role, int(spec.animations), animation_names.size()
