@@ -466,7 +466,7 @@ func buy_ammo_for_slot(slot: String) -> int:
 		return 0
 	var stats: Dictionary = WEAPONS[weapon_name]
 	_ensure_ammo_state()
-	var added := _ammo_state.fill_reserve(weapon_name, int(stats.max_reserve))
+	var added: int = _ammo_state.fill_reserve(weapon_name, int(stats.max_reserve))
 	if added > 0 and current_weapon == weapon_name:
 		_emit_ammo()
 	return added
