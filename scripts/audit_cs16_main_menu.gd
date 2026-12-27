@@ -352,12 +352,12 @@ func _run_audit() -> void:
 	# Exercise the real root-menu -> match-input callback rather than a spy that
 	# merely records ESC. The probe stays outside the tree so it does not load a
 	# second de_dust2 world during this lightweight UI audit.
-	var input_probe := PREVIEW_INPUT_SCRIPT.new()
-	input_probe.set("main_menu", menu)
+	var escape_probe := PREVIEW_INPUT_SCRIPT.new()
+	escape_probe.set("main_menu", menu)
 	var radio_probe := RADIO_CONTROLLER_SCRIPT.new() as CS16RadioController
 	radio_probe.set("_menu_open", true)
-	input_probe.set("radio_controller", radio_probe)
-	menu.gameplay_input_event.connect(Callable(input_probe, "_on_main_menu_gameplay_input_event"))
+	escape_probe.set("radio_controller", radio_probe)
+	menu.gameplay_input_event.connect(Callable(escape_probe, "_on_main_menu_gameplay_input_event"))
 	var slot_key := InputEventKey.new()
 	slot_key.pressed = true
 	slot_key.physical_keycode = KEY_1
