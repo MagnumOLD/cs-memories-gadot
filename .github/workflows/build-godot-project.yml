@@ -90,10 +90,15 @@ jobs:
               if not Path(dependency).is_file():
                   raise SystemExit(f"Missing authored map dependency: {dependency}")
 
-          preview = Path("scripts/map_preview.gd").read_text(encoding="utf-8")
-          expected_path = 'const MAP_PATH := "res://maps/imported/de_dust2.scn"'
-          if expected_path not in preview:
-              raise SystemExit("The playable preview does not load the canonical binary authored map")
+          map_definition = Path("data/maps/de_dust2.tres").read_text(encoding="utf-8")
+          if 'res://maps/imported/de_dust2.scn' not in map_definition:
+              raise SystemExit("The de_dust2 map definition does not reference the canonical binary authored map")
+          bootstrap = Path("scripts/cs16_bootstrap.gd").read_text(encoding="utf-8")
+          if 'res://scenes/game_session.tscn' not in bootstrap or 'de_dust2_preview.tscn' in bootstrap:
+              raise SystemExit("The application bootstrap is not using the map-independent game-session scene")
+          session_scene = Path("scenes/game_session.tscn").read_text(encoding="utf-8")
+          if 'res://scripts/map_preview.gd' not in session_scene:
+              raise SystemExit("The generic game-session scene is missing its shared gameplay controller")
           if not Path("maps/imported/de_dust2_original_import.scn").is_file():
               raise SystemExit("The original imported map reference was not preserved")
           if Path("maps/imported/de_dust_2_roof_sun_work.tscn").is_file():
