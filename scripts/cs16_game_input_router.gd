@@ -102,7 +102,7 @@ func handle_unhandled_input(event: InputEvent) -> void:
 			return
 		if is_action_pressed(event, "cs_buy_menu", KEY_B) and not _is_debug_camera_active() and buy_menu != null:
 			_hide_weapon_selection()
-			if weapons != null: weapons.set_primary_attack_held(false)
+			_submit_player_command(CS16PlayerCommand.Action.PRIMARY_ATTACK_RELEASE)
 			buy_menu.toggle_buy_menu()
 			return
 		if state != null and state.team == MATCH_STATE_SCRIPT.Team.NONE and buy_menu != null:
@@ -134,7 +134,6 @@ func handle_unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_submit_player_command(CS16PlayerCommand.Action.PRIMARY_ATTACK_RELEASE)
-		if bomb != null: bomb.release_plant_input()
 	if event is InputEventMouseButton and event.pressed and not _is_debug_camera_active() and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapons != null and state != null and state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS]:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_submit_player_command(CS16PlayerCommand.Action.PRIMARY_ATTACK)
