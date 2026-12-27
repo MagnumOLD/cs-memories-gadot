@@ -143,8 +143,8 @@ func set_starting_weapon(weapon_name: String) -> bool:
 	weapon_controller.action_lock_until = 0.0
 	weapon_controller.reload_finishes_at = -1.0
 	weapon_controller.burst_shots_remaining = 0
-	burst_next_shot_at = 0.0
-	_burst_spread = 0.0
+	weapon_controller.burst_next_shot_at = 0.0
+	weapon_controller._burst_spread = 0.0
 	weapon_controller._recoil_pitch = 0.0
 	weapon_controller._recoil_yaw_degrees = 0.0
 	if weapon_controller._recoil_state != null:
