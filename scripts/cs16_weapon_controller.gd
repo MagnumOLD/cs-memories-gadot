@@ -13,6 +13,7 @@ const ITEM_CATALOG := preload("res://scripts/cs16_item_catalog.gd")
 const AMMO_STATE_SCRIPT := preload("res://scripts/cs16_weapon_ammo.gd")
 const SPREAD_SCRIPT := preload("res://scripts/cs16_weapon_spread.gd")
 const RECOIL_SCRIPT := preload("res://scripts/cs16_weapon_recoil.gd")
+const RELOAD_SCRIPT := preload("res://scripts/cs16_weapon_reload.gd")
 const AUTO_ACCURACY_WEAPONS := ITEM_CATALOG.AUTO_ACCURACY_WEAPONS
 const SCOPED_WEAPONS := ITEM_CATALOG.SCOPED_WEAPONS
 const WEAPONS := ITEM_CATALOG.WEAPONS
@@ -58,6 +59,7 @@ var _default_camera_fov := 90.0
 var _ammo_state
 var _spread_calculator
 var _recoil_state
+var _reload_controller: CS16WeaponReload
 var _audio_controller: CS16WeaponAudio
 var _effects: CS16WeaponEffects
 var _scope_overlay: CS16ScopeOverlay
@@ -89,6 +91,8 @@ func _ready() -> void:
 	_audio_controller = CS16WeaponAudio.new()
 	_audio_controller.name = "WeaponAudioController"
 	add_child(_audio_controller)
+	_reload_controller = RELOAD_SCRIPT.new() as CS16WeaponReload
+	_reload_controller.configure(self)
 	_effects = CS16WeaponEffects.new()
 	_effects.name = "WeaponEffects"
 	add_child(_effects)
@@ -215,47 +219,7 @@ func _try_knife_attack(stab: bool) -> bool:
 
 
 func try_reload() -> bool:
-	var now := _now()
-	if not _ready_for_action(now) or now < next_fire_time:
-		return false
-	if current_weapon == "knife":
-		return false
-	var data: Dictionary = WEAPONS[current_weapon]
-	var missing := int(data.magazine_size) - int(magazine[current_weapon])
-	if missing <= 0 or int(reserve[current_weapon]) <= 0:
-		return false
-	_audio_controller.cancel_reload_audio_events()
-	if current_weapon in ["m3", "xm1014"]:
-		if not _viewmodel.play_reload("start_reload"):
-			return false
-		_cancel_scope_for_reload()
-		burst_shots_remaining = 0
-		_shotgun_reload_stage = "start"
-		_audio_controller.play_sound("generic_shot_reload.wav")
-		reload_finishes_at = now + 0.45
-		action_lock_until = reload_finishes_at
-		return true
-	var reload_animation_name := _viewmodel.get_reload_animation_name()
-	if current_weapon == "glock18":
-		reload_animation_name = "reload" if _rng.randi_range(0, 1) == 0 else "reload2"
-	if not _viewmodel.play_reload(reload_animation_name):
-		return false
-	_audio_controller.schedule_reload_audio_events(current_weapon, reload_animation_name, now)
-	_cancel_scope_for_reload()
-	burst_shots_remaining = 0
-	if current_weapon in AUTO_ACCURACY_WEAPONS:
-		_rifle_shots_fired[current_weapon] = 0
-		_m_b_delay_fire = false
-		_shots_decrease_at = 0.0
-		accuracy = 0.0 if current_weapon in ["famas", "aug"] else 0.2
-	elif current_weapon in PISTOL_WEAPONS:
-		accuracy = float(data.accuracy_start)
-	elif current_weapon == "g3sg1":
-		accuracy = 0.2
-	reload_finishes_at = now + float(data.reload_time)
-	action_lock_until = reload_finishes_at
-	return true
-
+	return _reload_controller.try_reload() if _reload_controller != null else false
 
 func switch_weapon(value: String) -> bool:
 	if not WEAPONS.has(value) or (not owned_weapons.has(value) and value != "knife") or value == current_weapon:
@@ -877,40 +841,8 @@ func _get_hitgroup(collider: Object) -> int:
 
 
 func _finish_reload() -> void:
-	_ensure_ammo_state()
-	var data: Dictionary = WEAPONS[current_weapon]
-	if current_weapon in ["m3", "xm1014"]:
-		if _shotgun_reload_stage == "start":
-			_shotgun_reload_stage = "insert"
-			_viewmodel.play_reload("insert")
-			_audio_controller.play_sound("m3_insertshell.wav" if current_weapon == "m3" else "generic_shot_reload.wav")
-			reload_finishes_at = _now() + 0.55
-			action_lock_until = reload_finishes_at
-			return
-		if _shotgun_reload_stage == "insert":
-			if _ammo_state.insert_shell(current_weapon, int(data.magazine_size)):
-				_emit_ammo()
-			if int(magazine[current_weapon]) < int(data.magazine_size) and int(reserve[current_weapon]) > 0:
-				_viewmodel.play_reload("insert")
-				_audio_controller.play_sound("m3_insertshell.wav" if current_weapon == "m3" else "generic_shot_reload.wav")
-				reload_finishes_at = _now() + 0.55
-				action_lock_until = reload_finishes_at
-			else:
-				_shotgun_reload_stage = ""
-				reload_finishes_at = -1.0
-				action_lock_until = 0.0
-				_viewmodel.play_reload("after_reload")
-			if current_weapon == "m3":
-				_audio_controller.play_sound("m3_pump.wav")
-			return
-		_shotgun_reload_stage = ""
-		return
-	_ammo_state.transfer_to_magazine(current_weapon, int(data.magazine_size))
-	reload_finishes_at = -1.0
-	action_lock_until = 0.0
-	_emit_ammo()
-
-
+	if _reload_controller != null:
+		_reload_controller.finish_reload()
 
 func _ready_for_action(now: float) -> bool:
 	if _player == null or _viewmodel == null or reload_finishes_at >= 0.0 or now < action_lock_until:
