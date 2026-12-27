@@ -505,9 +505,13 @@ func _set_max_fps_control_enabled(spin_box: SpinBox, enabled: bool) -> void:
 
 
 func _on_max_fps_changed(value: float) -> void:
+	if main_menu.vsync_enabled:
+		var max_fps_spin_box := main_menu.find_child("MaxFpsSpinBox", true, false) as SpinBox
+		if max_fps_spin_box != null:
+			max_fps_spin_box.set_value_no_signal(main_menu.max_fps)
+		return
 	main_menu.max_fps = clampi(int(round(value)), 0, 2147483647)
-	if not main_menu.vsync_enabled:
-		Engine.max_fps = main_menu.max_fps
+	Engine.max_fps = main_menu.max_fps
 	_save_settings()
 
 
