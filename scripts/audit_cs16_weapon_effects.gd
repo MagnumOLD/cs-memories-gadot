@@ -127,7 +127,6 @@ func _run() -> void:
 	viewmodel_player.add_child(attached_effects)
 	var casings_before := get_root().find_children("CS16ShellCasing", "RigidBody3D", true, false).size()
 	attached_effects.play_shot(viewmodel_camera, viewmodel_player, "ak47", [], viewmodel)
-	await process_frame
 	var attached_flash := viewmodel_camera.get_node_or_null("CS16MuzzleFlash") as Sprite3D
 	var expected_muzzle := viewmodel.get_muzzle_global_position()
 	if attached_flash == null or attached_flash.global_position.distance_to(expected_muzzle) > 0.002:
@@ -141,6 +140,7 @@ func _run() -> void:
 	if attached_casing.global_position.distance_to(viewmodel.get_ejection_global_position()) > 0.002:
 		_fail("Shell casing was not emitted from the active viewmodel receiver.")
 		return
+	await process_frame
 	viewmodel_player.queue_free()
 	await process_frame
 
