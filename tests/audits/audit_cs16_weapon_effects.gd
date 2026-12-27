@@ -34,8 +34,8 @@ func _run() -> void:
 			_fail("Original GoldSrc casing model was not available for: " + weapon_name)
 			return
 		var shell_instance := shell_scene.instantiate()
-		if shell_instance == null:
-			_fail("Original GoldSrc casing scene could not be instantiated for: " + weapon_name)
+		if not shell_instance is Node3D:
+			_fail("Original GoldSrc casing scene did not instantiate a 3D model for: " + weapon_name)
 			return
 		shell_instance.free()
 	var muzzle_flash := camera.get_node_or_null("CS16MuzzleFlash") as Sprite3D

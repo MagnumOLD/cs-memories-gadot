@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://8a42d93012c1"
+path="res://.godot/imported/rshell_big.mdl-8a42d93012c18362645ddf360452323d.scn"
+
+[deps]
+
+source_file="res://models/effects/rshell_big.mdl"
+dest_files=["res://.godot/imported/rshell_big.mdl-8a42d93012c18362645ddf360452323d.scn"]
+
+[params]
+
+scale_factor=0.025

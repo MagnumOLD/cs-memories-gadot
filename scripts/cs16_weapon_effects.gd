@@ -4,9 +4,9 @@ class_name CS16WeaponEffects
 
 const MAX_LIVE_CASINGS := 12
 const MAX_LIVE_DECALS := 64
-const PISTOL_SHELL_SCENE := preload("res://models/effects/pshell.mdl")
-const RIFLE_SHELL_SCENE := preload("res://models/effects/rshell.mdl")
-const LARGE_RIFLE_SHELL_SCENE := preload("res://models/effects/rshell_big.mdl")
+const PISTOL_SHELL_MODEL_PATH := "res://models/effects/pshell.mdl"
+const RIFLE_SHELL_MODEL_PATH := "res://models/effects/rshell.mdl"
+const LARGE_RIFLE_SHELL_MODEL_PATH := "res://models/effects/rshell_big.mdl"
 const MUZZLE_FLASH_TEXTURES := [
 	preload("res://sprites/original_effects/muzzleflash1.tga"),
 	preload("res://sprites/original_effects/muzzleflash2.tga"),
@@ -128,12 +128,13 @@ func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D, weapon_name:
 	shape.rotation.z = PI * 0.5
 	casing.add_child(shape)
 	var shell_scene := _shell_scene_for_weapon(weapon_name)
-	if shell_scene != null:
-		var shell_model := shell_scene.instantiate() as Node3D
-		if shell_model != null:
-			shell_model.name = "GoldSrcShellModel"
-			casing.add_child(shell_model)
+	var shell_model: Node = shell_scene.instantiate() if shell_scene != null else null
+	if shell_model is Node3D:
+		shell_model.name = "GoldSrcShellModel"
+		casing.add_child(shell_model)
 	else:
+		if shell_model != null:
+			shell_model.free()
 		_create_procedural_shotgun_shell(casing, shell_radius, shell_height)
 	world.add_child(casing)
 	casing.global_position = viewmodel.get_ejection_global_position() if viewmodel != null else camera.global_position + camera.global_basis.x * 0.24 - camera.global_basis.y * 0.12 - camera.global_basis.z * 0.28
@@ -145,13 +146,13 @@ func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D, weapon_name:
 
 func _shell_scene_for_weapon(weapon_name: String) -> PackedScene:
 	if weapon_name in ["usp", "glock18", "p228", "deagle", "fiveseven", "elite"]:
-		return PISTOL_SHELL_SCENE
+		return ResourceLoader.load(PISTOL_SHELL_MODEL_PATH) as PackedScene
 	if weapon_name == "m249":
-		return LARGE_RIFLE_SHELL_SCENE
+		return ResourceLoader.load(LARGE_RIFLE_SHELL_MODEL_PATH) as PackedScene
 	if weapon_name in ["m3", "xm1014"]:
 		# The original shotgunshell.mdl is not present in the repository yet.
 		return null
-	return RIFLE_SHELL_SCENE
+	return ResourceLoader.load(RIFLE_SHELL_MODEL_PATH) as PackedScene
 
 
 func _create_procedural_shotgun_shell(casing: RigidBody3D, radius: float, height: float) -> void:
