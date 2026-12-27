@@ -60,7 +60,7 @@ func is_action_pressed(event: InputEvent, action_name: StringName, default_keyco
 		if key_event.is_action_pressed(action_name):
 			return true
 		return _matches_bound_key(key_event, action_name)
-	return _event_keycode(key_event) == default_keycode
+	return event_keycode(key_event) == default_keycode
 
 
 func _is_action_released(event: InputEvent, action_name: StringName, default_keycode: int) -> bool:
@@ -73,7 +73,7 @@ func _is_action_released(event: InputEvent, action_name: StringName, default_key
 		if key_event.is_action_released(action_name):
 			return true
 		return _matches_bound_key(key_event, action_name)
-	return _event_keycode(key_event) == default_keycode
+	return event_keycode(key_event) == default_keycode
 
 
 func handle_unhandled_input(event: InputEvent) -> void:
@@ -117,13 +117,13 @@ func handle_unhandled_input(event: InputEvent) -> void:
 			elif _is_action_pressed(event, "cs_radio_menu3", KEY_C):
 				radio_controller.open_menu(3)
 			else:
-				radio_controller.handle_menu_key(_event_keycode(event))
+				radio_controller.handle_menu_key(event_keycode(event))
 			return
-		if buy_menu != null and buy_menu.handle_selection_key(_event_keycode(event)):
+		if buy_menu != null and buy_menu.handle_selection_key(event_keycode(event)):
 			return
 		if _handle_weapon_selection_key(event):
 			return
-		if _event_keycode(event) == KEY_N and not debug_camera_active and _is_player_alive() and buy_system != null and buy_system.nightvision_owned and (buy_menu == null or not buy_menu.visible_menu):
+		if event_keycode(event) == KEY_N and not debug_camera_active and _is_player_alive() and buy_system != null and buy_system.nightvision_owned and (buy_menu == null or not buy_menu.visible_menu):
 			buy_system.toggle_night_vision()
 			_update_nightvision_overlay()
 			return
@@ -154,13 +154,13 @@ func handle_unhandled_input(event: InputEvent) -> void:
 			buy_menu.toggle_buy_menu()
 			return
 		if match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and buy_menu != null:
-			if _event_keycode(event) == KEY_1:
+			if event_keycode(event) == KEY_1:
 				buy_menu.select_team(MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS)
 				return
-			if _event_keycode(event) == KEY_2:
+			if event_keycode(event) == KEY_2:
 				buy_menu.select_team(MATCH_STATE_SCRIPT.Team.TERRORISTS)
 				return
-		if _event_keycode(event) == KEY_F1:
+		if event_keycode(event) == KEY_F1:
 			_toggle_debug_camera()
 			return
 		if not debug_camera_active and _is_player_alive() and weapon_controller != null and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu):
