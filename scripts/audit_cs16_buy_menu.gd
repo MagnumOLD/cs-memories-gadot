@@ -601,6 +601,7 @@ func _run_audit() -> void:
 	if t_controller.current_weapon != "galil" or t_state.money != 14000:
 		_fail("T buy menu did not purchase and equip Galil for $2000.")
 		return
+	t_menu.hide_menu()
 	t_purchases.nightvision_owned = true
 	var nightvision_key := InputEventKey.new()
 	nightvision_key.keycode = KEY_N
