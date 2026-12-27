@@ -114,8 +114,14 @@ func _run_audit() -> void:
 		_fail("Player could not pick up the dropped USP.")
 		return
 	await process_frame
-	if controller.current_weapon != "usp" or not controller.owned_weapons.has("usp"):
-		_fail("Picked-up USP was not restored to the player's inventory and equipped.")
+	if not controller.owned_weapons.has("usp"):
+		_fail("Picked-up USP was not restored to the player's inventory.")
+		return
+	if controller.current_weapon != "ak47":
+		_fail("Picking up a sidearm unexpectedly switched away from the equipped primary weapon.")
+		return
+	if not controller.switch_weapon("usp"):
+		_fail("Could not manually equip the recovered USP after pickup.")
 		return
 	if controller.get_magazine() != 7 or controller.get_reserve() != 13:
 		_fail("USP pickup did not restore the exact dropped ammunition.")
