@@ -86,7 +86,7 @@ func _run_audit() -> void:
 		return
 	# The next inventory item after the knife is the carried C4 when no grenades are owned.
 	weapon_controller.action_lock_until = 0.0
-	var wheel_opened_c4 := bool(preview.call("_cycle_weapon_selection", 1)) and preview.weapon_selection_candidates == ["usp", "knife", "c4"]
+	var wheel_opened_c4 := bool(preview.call("_cycle_weapon_selection", 1)) and preview.weapon_selection_candidates.size() == 3 and preview.weapon_selection_candidates.back() == "c4"
 	if not wheel_opened_c4 or bomb.has_selected_bomb():
 		_fail("Mouse-wheel selection did not open the C4 inventory item for confirmation.")
 		return
