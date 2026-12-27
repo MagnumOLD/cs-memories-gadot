@@ -3,6 +3,7 @@ extends SceneTree
 
 const MENU_SCRIPT := preload("res://scripts/cs16_main_menu.gd")
 const PREVIEW_INPUT_SCRIPT := preload("res://scripts/map_preview.gd")
+const RADIO_CONTROLLER_SCRIPT := preload("res://scripts/cs16_radio_controller.gd")
 
 
 func _initialize() -> void:
@@ -348,6 +349,15 @@ func _run_audit() -> void:
 		if event is InputEventKey:
 			forwarded_keys.append(int((event as InputEventKey).physical_keycode))
 	)
+	# Exercise the real root-menu -> match-input callback rather than a spy that
+	# merely records ESC. The probe stays outside the tree so it does not load a
+	# second de_dust2 world during this lightweight UI audit.
+	var input_probe := PREVIEW_INPUT_SCRIPT.new()
+	input_probe.set("main_menu", menu)
+	var radio_probe := RADIO_CONTROLLER_SCRIPT.new() as CS16RadioController
+	radio_probe.set("_menu_open", true)
+	input_probe.set("radio_controller", radio_probe)
+	menu.gameplay_input_event.connect(Callable(input_probe, "_on_main_menu_gameplay_input_event"))
 	var slot_key := InputEventKey.new()
 	slot_key.pressed = true
 	slot_key.physical_keycode = KEY_1
@@ -366,14 +376,20 @@ func _run_audit() -> void:
 	escape_key.pressed = true
 	escape_key.physical_keycode = KEY_ESCAPE
 	menu._input(escape_key)
-	if forwarded_keys != [KEY_1, KEY_1, KEY_ESCAPE] or menu.is_game_paused() or paused:
-		_fail("Root viewport did not forward ESC to the live gameplay input handler; the menu audit must not simulate the match pause itself.")
+	if forwarded_keys != [KEY_1, KEY_1, KEY_ESCAPE] or radio_probe.is_menu_open() or menu.is_game_paused() or paused:
+		_fail("ESC did not close the active radio overlay before opening the pause menu.")
 		return
-	# The live match handles the forwarded ESC. Test the menu's own fallback only
-	# for the already-paused state, where the root menu owns the resume action.
+	menu._input(escape_key)
+	if forwarded_keys != [KEY_1, KEY_1, KEY_ESCAPE, KEY_ESCAPE] or not menu.is_game_paused() or not paused:
+		_fail("ESC reached the match handler but failed to open the pause menu when no overlay remained.")
+		return
+	menu._input(escape_key)
+	if menu.is_game_paused() or paused:
+		_fail("A second ESC did not close the pause menu and resume the match.")
+		return
 	menu.toggle_pause()
 	if not menu.is_game_paused() or not paused:
-		_fail("Pause menu could not enter the paused state for its own resume-path test.")
+		_fail("Pause menu could not enter the paused state for its options-path test.")
 		return
 	var disconnect_button := menu.find_child("PauseMainMenuButton", true, false) as Button
 	if disconnect_button == null or disconnect_button.text != "DISCONNECT":
