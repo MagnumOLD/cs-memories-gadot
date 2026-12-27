@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://v0gtyohqxyhc"
+path="res://.godot/imported/v_c4.mdl-d934101cc79e117fbea1ef5982686560.scn"
+
+[deps]
+
+source_file="res://models/items/c4/v_c4.mdl"
+dest_files=["res://.godot/imported/v_c4.mdl-d934101cc79e117fbea1ef5982686560.scn"]
+
+[params]
+
+scale_factor=0.025

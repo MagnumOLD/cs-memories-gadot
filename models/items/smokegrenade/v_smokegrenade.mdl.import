@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://cx1aoaxoctjrv"
+path="res://.godot/imported/v_smokegrenade.mdl-34db3b1d4b435adb44acd151e71dd384.scn"
+
+[deps]
+
+source_file="res://models/items/smokegrenade/v_smokegrenade.mdl"
+dest_files=["res://.godot/imported/v_smokegrenade.mdl-34db3b1d4b435adb44acd151e71dd384.scn"]
+
+[params]
+
+scale_factor=0.025

@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://f1i5cjchbr50"
+path="res://.godot/imported/v_hegrenade.mdl-5086238787af6fd7f101d03b592d84f1.scn"
+
+[deps]
+
+source_file="res://models/items/hegrenade/v_hegrenade.mdl"
+dest_files=["res://.godot/imported/v_hegrenade.mdl-5086238787af6fd7f101d03b592d84f1.scn"]
+
+[params]
+
+scale_factor=0.025

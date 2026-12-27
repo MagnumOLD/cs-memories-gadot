@@ -1,0 +1,16 @@
+[remap]
+
+importer="goldsrc.mdl"
+importer_version=5
+type="PackedScene"
+uid="uid://mbft3wfkxkm"
+path="res://.godot/imported/v_flashbang.mdl-7e90d879dc76aaf96a2c9e3140f9a56f.scn"
+
+[deps]
+
+source_file="res://models/items/flashbang/v_flashbang.mdl"
+dest_files=["res://.godot/imported/v_flashbang.mdl-7e90d879dc76aaf96a2c9e3140f9a56f.scn"]
+
+[params]
+
+scale_factor=0.025

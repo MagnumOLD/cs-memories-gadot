@@ -184,5 +184,139 @@
       "source_path": "hl/cstrike/models/w_c4.mdl",
       "imported_path": "models/items/c4_planted/w_c4.mdl"
     }
+  },
+  "viewmodels": {
+    "hegrenade": {
+      "bytes": 245788,
+      "sha256": "86f6a5ea2f4fa80b4ce86abb62007b69ea3c500ca0531498630bad1230b0ff41",
+      "bones": 37,
+      "sequences": [
+        {
+          "index": 0,
+          "name": "idle",
+          "fps": 30.0,
+          "frames": 11
+        },
+        {
+          "index": 1,
+          "name": "pullpin",
+          "fps": 41.0,
+          "frames": 41
+        },
+        {
+          "index": 2,
+          "name": "throw",
+          "fps": 30.0,
+          "frames": 24
+        },
+        {
+          "index": 3,
+          "name": "deploy",
+          "fps": 30.0,
+          "frames": 21
+        }
+      ],
+      "source_path": "hl/cstrike/models/v_hegrenade.mdl",
+      "imported_path": "models/items/hegrenade/v_hegrenade.mdl"
+    },
+    "flashbang": {
+      "bytes": 245788,
+      "sha256": "194259d9cf680506608628bc55f8d55a8dd29c4a644bbee185c05cb404444ddb",
+      "bones": 37,
+      "sequences": [
+        {
+          "index": 0,
+          "name": "idle",
+          "fps": 30.0,
+          "frames": 11
+        },
+        {
+          "index": 1,
+          "name": "pullpin",
+          "fps": 41.0,
+          "frames": 41
+        },
+        {
+          "index": 2,
+          "name": "throw",
+          "fps": 30.0,
+          "frames": 24
+        },
+        {
+          "index": 3,
+          "name": "deploy",
+          "fps": 30.0,
+          "frames": 21
+        }
+      ],
+      "source_path": "hl/cstrike/models/v_flashbang.mdl",
+      "imported_path": "models/items/flashbang/v_flashbang.mdl"
+    },
+    "smokegrenade": {
+      "bytes": 245788,
+      "sha256": "1b863bc5dfe9fcbde92c6f22ac80e09d655b58b5348872d7ac78826debd8452a",
+      "bones": 37,
+      "sequences": [
+        {
+          "index": 0,
+          "name": "idle",
+          "fps": 30.0,
+          "frames": 11
+        },
+        {
+          "index": 1,
+          "name": "pullpin",
+          "fps": 41.0,
+          "frames": 41
+        },
+        {
+          "index": 2,
+          "name": "throw",
+          "fps": 30.0,
+          "frames": 24
+        },
+        {
+          "index": 3,
+          "name": "deploy",
+          "fps": 30.0,
+          "frames": 21
+        }
+      ],
+      "source_path": "hl/cstrike/models/v_smokegrenade.mdl",
+      "imported_path": "models/items/smokegrenade/v_smokegrenade.mdl"
+    },
+    "c4": {
+      "bytes": 193812,
+      "sha256": "149f4303dcfe7451beefe7517fe7d737b9d8ac9c7a4d04a4ac92fd992426428e",
+      "bones": 37,
+      "sequences": [
+        {
+          "index": 0,
+          "name": "idle1",
+          "fps": 12.0,
+          "frames": 31
+        },
+        {
+          "index": 1,
+          "name": "draw",
+          "fps": 30.0,
+          "frames": 16
+        },
+        {
+          "index": 2,
+          "name": "drop",
+          "fps": 30.0,
+          "frames": 46
+        },
+        {
+          "index": 3,
+          "name": "pressbutton",
+          "fps": 33.0,
+          "frames": 101
+        }
+      ],
+      "source_path": "hl/cstrike/models/v_c4.mdl",
+      "imported_path": "models/items/c4/v_c4.mdl"
+    }
   }
 }
