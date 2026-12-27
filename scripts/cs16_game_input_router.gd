@@ -215,7 +215,7 @@ func handle_unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var mouse_motion := event as InputEventMouseMotion
-		_process_mouse_motion(mouse_motion.relative)
+		process_mouse_motion(mouse_motion.relative)
 # Event processing now belongs to this router; state mutations are delegated to the session.
 
 
