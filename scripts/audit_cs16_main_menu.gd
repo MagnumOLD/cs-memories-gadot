@@ -507,7 +507,7 @@ func _run_audit() -> void:
 	menu._on_crosshair_size_selected(int(original_settings["crosshair_size_index"]))
 	menu._on_crosshair_translucent_toggled(bool(original_settings["crosshair_translucent"]))
 	menu._on_crosshair_dynamic_toggled(bool(original_settings["crosshair_dynamic"]))
-	menu._on_fast_weapon_switch_toggled(bool(original_settings["fast_weapon_switch"]))
+	menu._on_weapon_switch_mode_selected(original_weapon_switch_mode)
 	menu._on_auto_weapon_switch_toggled(bool(original_settings["auto_weapon_switch"]))
 	menu._on_radar_solid_toggled(bool(original_settings["radar_solid"]))
 	menu._on_hud_enabled_toggled(bool(original_settings["hud_enabled"]))
@@ -549,7 +549,7 @@ func _run_audit() -> void:
 	if reloaded_menu.crosshair_color_index != int(original_settings["crosshair_color_index"]) or reloaded_menu.crosshair_size_index != int(original_settings["crosshair_size_index"]) or reloaded_menu.crosshair_translucent != bool(original_settings["crosshair_translucent"]) or reloaded_menu.crosshair_dynamic != bool(original_settings["crosshair_dynamic"]) or reloaded_menu.show_fps != bool(original_settings["show_fps"]):
 		_fail("Crosshair and FPS settings did not survive reloading the menu from the saved profile.")
 		return
-	if not is_equal_approx(reloaded_menu.gamma, float(original_settings["gamma"])) or reloaded_menu.fast_weapon_switch != bool(original_settings["fast_weapon_switch"]) or reloaded_menu.auto_weapon_switch != bool(original_settings["auto_weapon_switch"]) or reloaded_menu.radar_solid != bool(original_settings["radar_solid"]) or reloaded_menu.hud_enabled != bool(original_settings["hud_enabled"]):
+	if not is_equal_approx(reloaded_menu.gamma, float(original_settings["gamma"])) or reloaded_menu.weapon_switch_mode != original_weapon_switch_mode or reloaded_menu.fast_weapon_switch != bool(original_settings["fast_weapon_switch"]) or reloaded_menu.auto_weapon_switch != bool(original_settings["auto_weapon_switch"]) or reloaded_menu.radar_solid != bool(original_settings["radar_solid"]) or reloaded_menu.hud_enabled != bool(original_settings["hud_enabled"]):
 		_fail("Advanced gameplay settings did not survive reloading the menu from the saved profile.")
 		return
 	if reloaded_menu.player_name != str(original_settings["player_name"]) or int(reloaded_menu.call("_get_key_binding", &"cs_move_forward")) != int(original_settings["forward_key"]) or int(reloaded_menu.call("_get_key_binding", &"cs_jump")) != int(original_settings["jump_key"]):
