@@ -108,6 +108,8 @@ func configure_menu(menu: CS16MainMenu) -> void:
 		_on_pause_state_changed(main_menu.is_game_paused())
 		if not main_menu.brightness_changed.is_connected(_on_brightness_changed):
 			main_menu.brightness_changed.connect(_on_brightness_changed)
+		if not main_menu.gameplay_input_event.is_connected(_on_main_menu_gameplay_input_event):
+			main_menu.gameplay_input_event.connect(_on_main_menu_gameplay_input_event)
 		_on_brightness_changed(main_menu.brightness)
 		if not main_menu.crosshair_settings_changed.is_connected(_on_crosshair_settings_changed):
 			main_menu.crosshair_settings_changed.connect(_on_crosshair_settings_changed)
@@ -117,6 +119,10 @@ func configure_menu(menu: CS16MainMenu) -> void:
 			float(crosshair_settings.get("size_scale", 1.0)),
 			bool(crosshair_settings.get("translucent", true)))
 
+
+
+func _on_main_menu_gameplay_input_event(event: InputEvent) -> void:
+	_unhandled_input(event)
 
 
 func _on_brightness_changed(value: float) -> void:
