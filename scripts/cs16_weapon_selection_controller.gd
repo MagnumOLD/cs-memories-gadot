@@ -16,6 +16,9 @@ var weapon_selection_candidates: Array[String] = []
 var weapon_selection_index := 0
 var weapon_selection_hide_at := -1.0
 var _last_inventory_selection := ""
+var _history_round_number := -1
+var _observed_inventory_selection := ""
+var _selection_change_in_progress := false
 
 func configure(weapons: CS16WeaponController, grenades: CS16GrenadeController, bomb: CS16BombController, state: CS16MatchState, menu: CS16BuyMenu, settings: CS16MainMenu, controlled_player: CharacterBody3D, controlled_camera: Camera3D) -> void:
 	weapon_controller = weapons
@@ -26,6 +29,12 @@ func configure(weapons: CS16WeaponController, grenades: CS16GrenadeController, b
 	main_menu = settings
 	player = controlled_player
 	player_camera = controlled_camera
+	_history_round_number = state.round_number if state != null else -1
+	_observed_inventory_selection = current_inventory_selection()
+	if weapon_controller != null:
+		var callback := Callable(self, "_on_weapon_changed")
+		if not weapon_controller.weapon_changed.is_connected(callback):
+			weapon_controller.weapon_changed.connect(callback)
 
 func get_inventory_selection_candidates() -> Array[String]:
 	var candidates: Array[String] = []
@@ -95,6 +104,7 @@ func open_weapon_slot(slot: int) -> bool:
 	return true
 
 func select_inventory_item(item_name: String) -> bool:
+	_sync_inventory_history_round()
 	var previous_selection := current_inventory_selection()
 	var viewmodel := get_viewmodel()
 	if item_name == "c4":
@@ -121,7 +131,9 @@ func select_inventory_item(item_name: String) -> bool:
 	else:
 		# Selecting the already-held gun after a grenade must still clear the
 		# equipment viewmodel even though switch_weapon rejects redundant switches.
+		_selection_change_in_progress = true
 		selected = item_name == weapon_controller.current_weapon or weapon_controller.switch_weapon(item_name)
+		_selection_change_in_progress = false
 		if selected and viewmodel != null and not viewmodel.equipment_name.is_empty():
 			viewmodel.set_weapon(weapon_controller.current_weapon)
 	if selected:
@@ -130,6 +142,7 @@ func select_inventory_item(item_name: String) -> bool:
 
 
 func cycle_grenade_selection() -> bool:
+	_sync_inventory_history_round()
 	var previous_selection := current_inventory_selection()
 	if bomb_controller != null:
 		bomb_controller.clear_selection()
@@ -144,6 +157,7 @@ func cycle_grenade_selection() -> bool:
 
 
 func switch_to_last_inventory_item() -> bool:
+	_sync_inventory_history_round()
 	var target := _last_inventory_selection
 	if target.is_empty() or target == current_inventory_selection():
 		return false
@@ -155,6 +169,32 @@ func switch_to_last_inventory_item() -> bool:
 
 func reset_inventory_history() -> void:
 	_last_inventory_selection = ""
+	_history_round_number = match_state.round_number if match_state != null else -1
+	_observed_inventory_selection = current_inventory_selection()
+
+
+func _sync_inventory_history_round() -> bool:
+	if match_state == null or _history_round_number == match_state.round_number:
+		return false
+	_history_round_number = match_state.round_number
+	_last_inventory_selection = ""
+	_observed_inventory_selection = current_inventory_selection()
+	return true
+
+
+func _on_weapon_changed(_weapon_name: String) -> void:
+	if _selection_change_in_progress or _sync_inventory_history_round():
+		return
+	var previous_selection := _observed_inventory_selection
+	if grenade_controller != null:
+		grenade_controller.clear_selection()
+	if bomb_controller != null:
+		bomb_controller.clear_selection()
+	var current_selection := current_inventory_selection()
+	var viewmodel := get_viewmodel()
+	if viewmodel != null and not viewmodel.equipment_name.is_empty():
+		viewmodel.set_weapon(current_selection)
+	_record_inventory_selection(previous_selection, current_selection)
 
 
 func _is_inventory_item_available(item_name: String) -> bool:
@@ -170,6 +210,7 @@ func _is_inventory_item_available(item_name: String) -> bool:
 func _record_inventory_selection(previous_selection: String, selected_item: String) -> void:
 	if not previous_selection.is_empty() and previous_selection != selected_item:
 		_last_inventory_selection = previous_selection
+	_observed_inventory_selection = selected_item
 
 func confirm_weapon_selection() -> bool:
 	if weapon_selection_candidates.is_empty():

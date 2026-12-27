@@ -109,6 +109,17 @@ func _run_audit() -> void:
 	if not inventory_selection.handle_weapon_selection_key(q_event) or controller.selected_grenade != "hegrenade":
 		_fail("Q did not return to the grenade selected immediately before cycling.")
 		return
+	controller.clear_selection()
+	if not inventory_selection.select_inventory_item("usp"):
+		_fail("Could not restore the USP before testing direct weapon changes.")
+		return
+	inventory_selection.reset_inventory_history()
+	if not weapon_controller.switch_weapon("knife"):
+		_fail("Could not directly switch to the knife for the lastinv signal audit.")
+		return
+	if not inventory_selection.handle_weapon_selection_key(q_event) or weapon_controller.current_weapon != "usp":
+		_fail("Q did not track a firearm change made outside the inventory selection controller.")
+		return
 	if not controller.cycle_grenade() or not controller.has_selected_grenade():
 		_fail("Grenade cycling did not select an owned grenade.")
 		return
