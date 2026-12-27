@@ -71,8 +71,12 @@ func _run_audit() -> void:
 	c4_slot_event.physical_keycode = KEY_5
 	c4_slot_event.pressed = true
 	preview.call("_unhandled_input", c4_slot_event)
+	if bomb.has_selected_bomb() or preview.weapon_selection_candidates != ["c4"]:
+		_fail("Default hud_fastswitch=0 did not open the single-item C4 selection menu.")
+		return
+	preview.call("_unhandled_input", c4_slot_event)
 	if not bomb.has_selected_bomb():
-		_fail("Dedicated C4 slot key did not select the carried bomb.")
+		_fail("Confirming the C4 slot selection did not select the carried bomb.")
 		return
 	bomb.clear_selection()
 	var weapon_controller := player.get_node("WeaponController") as CS16WeaponController
@@ -82,9 +86,13 @@ func _run_audit() -> void:
 		return
 	# The next inventory item after the knife is the carried C4 when no grenades are owned.
 	weapon_controller.action_lock_until = 0.0
-	var wheel_selected_c4 := bool(preview.call("_cycle_inventory_selection", 1)) and bomb.has_selected_bomb()
-	if not wheel_selected_c4:
-		_fail("Mouse-wheel inventory cycling could not select the carried C4.")
+	var wheel_opened_c4 := bool(preview.call("_cycle_weapon_selection", 1)) and preview.weapon_selection_candidates == ["usp", "knife", "c4"]
+	if not wheel_opened_c4 or bomb.has_selected_bomb():
+		_fail("Mouse-wheel selection did not open the C4 inventory item for confirmation.")
+		return
+	preview.call("_confirm_weapon_selection")
+	if not bomb.has_selected_bomb():
+		_fail("Confirming the mouse-wheel C4 selection did not select the carried bomb.")
 		return
 	if not bomb.select_bomb() or not bomb.has_selected_bomb():
 		_fail("Dedicated C4 slot selection was not idempotent.")
