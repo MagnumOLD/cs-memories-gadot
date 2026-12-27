@@ -1195,7 +1195,12 @@ func _load_settings() -> void:
 	if player_name.is_empty():
 		player_name = "Player"
 	crosshair_color_index = clampi(int(_config.get_value("multiplayer", "crosshair_color_index", 0)), 0, CROSSHAIR_COLOR_VALUES.size() - 1)
-	crosshair_size_index = clampi(int(_config.get_value("multiplayer", "crosshair_size_index", 0)), 0, CROSSHAIR_SIZE_VALUES.size() - 1)
+	if _config.has_section_key("multiplayer", "crosshair_size_index"):
+		var saved_size_index := int(_config.get_value("multiplayer", "crosshair_size_index", 0))
+		var size_version := int(_config.get_value("multiplayer", "crosshair_size_mode_version", 0))
+		crosshair_size_index = clampi(saved_size_index + 1, 1, 3) if size_version < 1 else clampi(saved_size_index, 0, CROSSHAIR_SIZE_VALUES.size() - 1)
+	else:
+		crosshair_size_index = 0
 	crosshair_translucent = bool(_config.get_value("multiplayer", "crosshair_translucent", true))
 	crosshair_dynamic = bool(_config.get_value("multiplayer", "crosshair_dynamic", true))
 	fast_weapon_switch = bool(_config.get_value("advanced", "fast_weapon_switch", false))
@@ -1240,6 +1245,7 @@ func _save_settings() -> void:
 	_config.set_value("multiplayer", "player_name", player_name)
 	_config.set_value("multiplayer", "crosshair_color_index", crosshair_color_index)
 	_config.set_value("multiplayer", "crosshair_size_index", crosshair_size_index)
+	_config.set_value("multiplayer", "crosshair_size_mode_version", 1)
 	_config.set_value("multiplayer", "crosshair_translucent", crosshair_translucent)
 	_config.set_value("multiplayer", "crosshair_dynamic", crosshair_dynamic)
 	_config.set_value("advanced", "fast_weapon_switch", fast_weapon_switch)
