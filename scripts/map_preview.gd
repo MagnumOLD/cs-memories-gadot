@@ -50,6 +50,7 @@ var buy_zone_areas: Array[Area3D] = []
 var _filtered_mouse_motion := Vector2.ZERO
 var weapon_selection_slot := 0
 var weapon_selection_candidates: Array[String] = []
+var _weapon_selection_hide_at := -1.0
 var weapon_selection_index := 0
 var _gamma_layer: CanvasLayer
 var _gamma_rect: ColorRect
@@ -865,6 +866,7 @@ func _show_weapon_selection(slot: int, candidates: Array[String], selected_index
 
 
 func _hide_weapon_selection() -> void:
+	_weapon_selection_hide_at = -1.0
 	weapon_selection_slot = 0
 	weapon_selection_candidates.clear()
 	weapon_selection_index = 0
@@ -1024,7 +1026,10 @@ func _cycle_inventory_selection(direction: int) -> bool:
 	if current_index < 0:
 		current_index = 0
 	var next_index := posmod(current_index + signi(direction), candidates.size())
-	return _select_inventory_item(candidates[next_index])
+	_show_weapon_selection(0, candidates, next_index)
+	var selected := _select_inventory_item(candidates[next_index])
+	_weapon_selection_hide_at = _now_seconds() + 0.65
+	return selected
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1233,6 +1238,8 @@ func _toggle_debug_camera() -> void:
 
 
 func _process(delta: float) -> void:
+	if _weapon_selection_hide_at >= 0.0 and _now_seconds() >= _weapon_selection_hide_at:
+		_hide_weapon_selection()
 	if debug_camera_active:
 		var direction := Vector3.ZERO
 		if Input.is_action_pressed("cs_move_forward"):
@@ -1252,6 +1259,10 @@ func _process(delta: float) -> void:
 			if Input.is_action_pressed("cs_walk"):
 				speed *= 2.0
 			preview_camera.global_position += direction.normalized() * speed * delta
+
+
+func _now_seconds() -> float:
+	return float(Time.get_ticks_msec()) / 1000.0
 
 
 func _goldsrc_spawn_to_godot_feet(origin: Vector3) -> Vector3:
