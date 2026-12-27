@@ -54,7 +54,10 @@ func _render() -> void:
 	if options_tabs == null:
 		_fail("Options tabs were not created for visual capture.")
 		return
-	var option_names := ["multiplayer", "keyboard", "mouse", "audio", "video", "voice"]
+	var option_names := ["multiplayer", "keyboard", "mouse", "audio", "video", "advanced", "voice"]
+	if options_tabs.get_tab_count() != option_names.size():
+		_fail("Options tab capture labels do not match the actual tab count.")
+		return
 	for tab_index in range(options_tabs.get_tab_count()):
 		options_tabs.current_tab = tab_index
 		for _frame in range(2):
