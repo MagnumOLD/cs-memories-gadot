@@ -21,7 +21,7 @@ const WEAPONS := {
 		"fire_interval": 0.15, "reload_time": 2.2, "empty_interval": 0.2,
 		"accuracy_start": 0.9, "accuracy_min": 0.6,
 		"accuracy_recovery_interval": 0.325, "accuracy_recovery_rate": 0.275,
-		"recoil_degrees": 0.0, "penetration_count": 1, "bullet_type": "9mm", "max_speed": 250.0, "burst_cycle_time": 0.5, "burst_shot_interval": 0.1,
+		"recoil_degrees": 0.0, "penetration_count": 1, "bullet_type": "9mm", "max_speed": 250.0, "burst_capable": true, "burst_cycle_time": 0.5, "burst_shot_interval": 0.1,
 	},
 	"ak47": {
 		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
