@@ -69,7 +69,7 @@ const WEAPONS := {
 		"accuracy_base": 0.3, "accuracy_max": 1.0,
 		"penetration_count": 2, "bullet_type": "556mm",
 		"penetration_power": 35, "penetration_distance": 4000.0,
-		"recoil_degrees": 0.0, "max_speed": 240.0, "burst_capable": true, "burst_cycle_time": 0.55, "burst_shot_interval": 0.1,
+		"recoil_degrees": 0.0, "max_speed": 240.0, "automatic": true, "burst_capable": true, "burst_cycle_time": 0.55, "burst_shot_interval": 0.1,
 	},
 	"aug": {
 		"magazine_size": 30, "max_reserve": 90, "starting_reserve": 90,
