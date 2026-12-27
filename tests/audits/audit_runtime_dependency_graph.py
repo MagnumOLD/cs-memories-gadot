@@ -28,7 +28,9 @@ for source in runtime_files:
         target = (ROOT / match.group(1)).resolve()
         if not target.is_file():
             errors.append(f"Missing GDScript dependency in {source.relative_to(ROOT)}: res://{match.group(1)}")
-        elif target in graph:
+        elif target in graph and target != source.resolve():
+            # PMove deliberately self-loads a few scripts to expose inner classes
+            # and cached GDScript references; these are not inter-script cycles.
             graph[source.resolve()].add(target)
 
 for scene in sorted((ROOT / "scenes").rglob("*.tscn")):
