@@ -1256,6 +1256,10 @@ func _update_buy_status() -> void:
 		rebuy_button.disabled = not can_buy_now or not buy_system.has_rebuy_snapshot()
 
 
+func refresh_items() -> void:
+	_refresh_items()
+
+
 func _refresh_items() -> void:
 	if item_list == null:
 		return
