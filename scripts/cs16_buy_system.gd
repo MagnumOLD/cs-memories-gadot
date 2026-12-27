@@ -2,27 +2,15 @@ extends Node
 class_name CS16BuySystem
 ## Purchase rules for the implemented CS16 armory and equipment.
 
-const CATEGORY_ITEM_ORDER_BY_TEAM := {
-	1: {
-		"pistols": ["glock18", "p228", "deagle", "elite"],
-		"shotguns": ["m3", "xm1014"],
-		"smgs": ["mac10", "mp5", "ump45", "p90"],
-		"rifles": ["galil", "ak47", "scout", "sg552", "awp", "g3sg1"],
-		"machine_guns": ["m249"],
-		"primary_ammo": ["primary_ammo"],
-		"secondary_ammo": ["secondary_ammo"],
-		"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "nightvision"],
-	},
-	2: {
-		"pistols": ["glock18", "usp", "p228", "deagle", "fiveseven"],
-		"shotguns": ["m3", "xm1014"],
-		"smgs": ["tmp", "mp5", "ump45", "p90"],
-		"rifles": ["famas", "scout", "m4a1", "aug", "sg550", "awp"],
-		"machine_guns": ["m249"],
-		"primary_ammo": ["primary_ammo"],
-		"secondary_ammo": ["secondary_ammo"],
-		"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "defuser", "nightvision"],
-	},
+const CATEGORY_ITEM_ORDER := {
+	"pistols": ["glock18", "usp", "p228", "deagle", "fiveseven", "elite"],
+	"shotguns": ["m3", "xm1014"],
+	"smgs": ["mac10", "tmp", "mp5", "ump45", "p90"],
+	"rifles": ["galil", "ak47", "famas", "scout", "m4a1", "aug", "sg552", "sg550", "awp", "g3sg1"],
+	"machine_guns": ["m249"],
+	"primary_ammo": ["primary_ammo"],
+	"secondary_ammo": ["secondary_ammo"],
+	"equipment": ["kevlar", "vesthelm", "flashbang", "hegrenade", "smokegrenade", "defuser", "nightvision"],
 }
 const AUTOBUY_ITEM_MAP := {
 	"m4a1": "m4a1", "ak47": "ak47", "famas": "famas", "galil": "galil", "p90": "p90", "mp5": "mp5",
@@ -183,8 +171,7 @@ func reset_for_new_round() -> void:
 
 func get_items_for_category(category: String, team_value: int) -> Array[String]:
 	var result: Array[String] = []
-	var team_order: Dictionary = CATEGORY_ITEM_ORDER_BY_TEAM.get(team_value, {})
-	var ordered_items: Array = team_order.get(category, [])
+	var ordered_items: Array = CATEGORY_ITEM_ORDER.get(category, [])
 	for item_id in ordered_items:
 		var item: Dictionary = ITEMS.get(item_id, {})
 		if not item.is_empty() and str(item.category) == category and team_value in item.teams:
