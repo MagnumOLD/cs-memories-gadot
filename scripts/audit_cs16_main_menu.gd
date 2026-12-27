@@ -315,10 +315,7 @@ func _run_audit() -> void:
 	var forwarded_keys: Array[int] = []
 	menu.gameplay_input_event.connect(func(event: InputEvent) -> void:
 		if event is InputEventKey:
-			var forwarded_key := int((event as InputEventKey).physical_keycode)
-			forwarded_keys.append(forwarded_key)
-			if forwarded_key == KEY_ESCAPE:
-				menu.toggle_pause()
+			forwarded_keys.append(int((event as InputEventKey).physical_keycode))
 	)
 	var slot_key := InputEventKey.new()
 	slot_key.pressed = true
@@ -338,8 +335,14 @@ func _run_audit() -> void:
 	escape_key.pressed = true
 	escape_key.physical_keycode = KEY_ESCAPE
 	menu._input(escape_key)
+	if forwarded_keys != [KEY_1, KEY_1, KEY_ESCAPE] or menu.is_game_paused() or paused:
+		_fail("Root viewport did not forward ESC to the live gameplay input handler; the menu audit must not simulate the match pause itself.")
+		return
+	# The live match handles the forwarded ESC. Test the menu's own fallback only
+	# for the already-paused state, where the root menu owns the resume action.
+	menu.toggle_pause()
 	if not menu.is_game_paused() or not paused:
-		_fail("ESC did not open the pause menu and pause the SceneTree during a match.")
+		_fail("Pause menu could not enter the paused state for its own resume-path test.")
 		return
 	var disconnect_button := menu.find_child("PauseMainMenuButton", true, false) as Button
 	if disconnect_button == null or disconnect_button.text != "DISCONNECT":
