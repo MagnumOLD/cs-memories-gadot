@@ -108,6 +108,7 @@ func _run_audit() -> void:
 		_fail("Could not prepare the starting pistol for the fast-switch audit.")
 		return
 	var fast_switch_menu := MAIN_MENU_SCRIPT.new() as CS16MainMenu
+	fast_switch_menu.weapon_switch_mode = 1
 	fast_switch_menu.fast_weapon_switch = true
 	preview.set("main_menu", fast_switch_menu)
 	var knife_slot_event := InputEventKey.new()
