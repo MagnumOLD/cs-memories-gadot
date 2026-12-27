@@ -257,6 +257,8 @@ func _create_match_and_buy_ui() -> void:
 	bomb_controller.configure(match_state, buy_system, player)
 	if not bomb_controller.bomb_planted.is_connected(_on_bomb_planted):
 		bomb_controller.bomb_planted.connect(_on_bomb_planted)
+	if not bomb_controller.bomb_state_changed.is_connected(_on_bomb_state_changed):
+		bomb_controller.bomb_state_changed.connect(_on_bomb_state_changed)
 	round_controller = ROUND_CONTROLLER_SCRIPT.new()
 	round_controller.name = "RoundController"
 	add_child(round_controller)
@@ -806,6 +808,17 @@ func _on_bomb_planted(_site: String) -> void:
 	var viewmodel := _get_viewmodel()
 	if viewmodel != null and weapon_controller != null:
 		viewmodel.set_weapon(weapon_controller.current_weapon)
+
+
+func _on_bomb_state_changed(state: int) -> void:
+	var viewmodel := _get_viewmodel()
+	if viewmodel == null:
+		return
+	if state == CS16BombController.BombState.CARRIED:
+		viewmodel.cancel_equipment_plant()
+	elif state in [CS16BombController.BombState.DROPPED, CS16BombController.BombState.PLANTED]:
+		if weapon_controller != null and viewmodel.equipment_name == "c4":
+			viewmodel.set_weapon(weapon_controller.current_weapon)
 
 
 func _clear_special_item_selection() -> void:
