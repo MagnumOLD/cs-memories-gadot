@@ -137,15 +137,32 @@ func configure_menu(menu: CS16MainMenu) -> void:
 
 
 func _on_main_menu_gameplay_input_event(event: InputEvent) -> void:
-	var is_escape: bool = event is InputEventKey and event.pressed and not event.echo and _event_keycode(event) == KEY_ESCAPE
-	var escape_overlay_was_open: bool = is_escape and _has_gameplay_escape_overlay()
-	var was_paused: bool = main_menu != null and main_menu.is_game_paused()
+	# Non-Escape keys are forwarded to the match's normal gameplay input path.
 	_unhandled_input(event)
-	# The root menu owns physical keyboard input while the match lives in a
-	# SubViewport. Keep the match handler responsible for closing overlays, but
-	# guarantee that an unconsumed Escape reaches the pause transition.
-	if is_escape and not escape_overlay_was_open and not was_paused and main_menu != null and main_menu.game_started and not main_menu.is_game_paused():
-		main_menu.toggle_pause()
+
+
+func handle_gameplay_escape() -> bool:
+	# Escape is owned by cs16_bootstrap.gd while the match is hosted in a
+	# SubViewport. This method only dismisses a match overlay; it never toggles
+	# pause, so one physical key press can produce at most one pause transition.
+	if not weapon_selection_candidates.is_empty():
+		_hide_weapon_selection()
+		return true
+	if buy_menu != null and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
+		buy_menu.hide_team_selection_without_choice()
+		if main_menu != null:
+			main_menu.return_to_main_menu()
+		return true
+	if buy_menu != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
+		buy_menu.hide_menu()
+		return true
+	if buy_menu != null and buy_menu.visible_menu:
+		buy_menu.hide_menu()
+		return true
+	if radio_controller != null and radio_controller.is_menu_open():
+		radio_controller.close_menu()
+		return true
+	return false
 
 
 func _has_gameplay_escape_overlay() -> bool:
@@ -1092,27 +1109,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _is_action_pressed(event, "cs_radio_menu3", KEY_C):
 				radio_controller.open_menu(3)
 				return
-		if _event_keycode(event) == KEY_ESCAPE:
-			if not weapon_selection_candidates.is_empty():
-				_hide_weapon_selection()
-				return
-			if buy_menu != null and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
-				buy_menu.hide_team_selection_without_choice()
-				# Cancelling the first team selection must return to the standalone
-				# main menu; otherwise the player is left in an unassigned dead end.
-				if main_menu != null:
-					main_menu.return_to_main_menu()
-			elif buy_menu != null and match_state != null and match_state.team != MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
-				buy_menu.hide_menu()
-			elif buy_menu != null and buy_menu.visible_menu:
-				buy_menu.hide_menu()
-			elif main_menu != null and main_menu.game_started:
-				main_menu.toggle_pause()
-			elif main_menu != null and not main_menu.game_started and main_menu.is_menu_visible():
-				return
-			elif match_state == null or match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
-			return
 		if _is_action_pressed(event, "cs_team_menu", KEY_M) and buy_menu != null and match_state != null:
 			_hide_weapon_selection()
 			if match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
