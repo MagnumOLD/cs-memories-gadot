@@ -161,10 +161,10 @@ func _get_attachment_global_position(attachment_index: int) -> Dictionary:
 	var origin: Array = attachment.get("origin", [])
 	if bone_index < 0 or bone_index >= skeleton.get_bone_count() or origin.size() != 3:
 		return {"valid": false, "position": global_position}
-	# GoldSrcMDL converts model-local positions as (x, y, z) -> (-x, z, y).
+	# GoldSrcMDL converts model-local positions as (x, y, z) -> (x, z, -y).
 	# The source attachment offset is converted into the same bone-local space.
 	var source_position := Vector3(float(origin[0]), float(origin[1]), float(origin[2]))
-	var godot_local_position := Vector3(-source_position.x, source_position.z, source_position.y) * GOLDSRC_UNIT_SCALE
+	var godot_local_position := Vector3(source_position.x, source_position.z, -source_position.y) * GOLDSRC_UNIT_SCALE
 	var bone_world := skeleton.global_transform * skeleton.get_bone_global_pose(bone_index)
 	return {"valid": true, "position": bone_world * godot_local_position}
 
