@@ -4,6 +4,7 @@ extends SceneTree
 const COMMAND := preload("res://scripts/cs16_player_command.gd")
 const CONTEXT := preload("res://scripts/cs16_game_input_context.gd")
 const PROCESSOR := preload("res://scripts/cs16_player_command_processor.gd")
+const PLAYER_SCENE := preload("res://scenes/player.tscn")
 
 
 func _initialize() -> void:
@@ -17,10 +18,16 @@ func _initialize() -> void:
 	if processor.submit(command):
 		_fail("A command without a player/camera context must be rejected.")
 		return
-	var player := CharacterBody3D.new()
-	var camera := Camera3D.new()
-	player.add_child(camera)
+	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
+	if player == null:
+		_fail("The authored player scene could not be instantiated for the command audit.")
+		return
 	root.add_child(player)
+	await process_frame
+	var camera := player.get_node_or_null("Camera3D") as Camera3D
+	if camera == null:
+		_fail("The authored player scene has no first-person camera.")
+		return
 	var context := CONTEXT.new()
 	context.player = player
 	context.player_camera = camera

@@ -401,6 +401,7 @@ func _configure_input_router() -> void:
 	input_context.inventory_controller = weapon_selection_controller
 	input_context.debug_camera_controller = debug_camera_controller
 	input_context.command_processor = player_command_processor
+	player_command_processor.configure(input_context)
 	input_context.world_item_manager = world_item_manager
 	input_context.escape_handler = Callable(self, "handle_gameplay_escape")
 	input_context.nightvision_refresh = Callable(self, "_update_nightvision_overlay")

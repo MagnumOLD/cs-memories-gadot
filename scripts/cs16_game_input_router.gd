@@ -64,9 +64,7 @@ func handle_unhandled_input(event: InputEvent) -> void:
 	var purchases := _context.buy_system
 	var weapons := _context.weapon_controller
 	var bomb := _context.bomb_controller
-	var grenades := _context.grenade_controller
 	var settings := _context.main_menu
-	var debug_camera := _context.debug_camera_controller
 	var inventory := _context.inventory_controller
 
 	if event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_ESCAPE or event.keycode == KEY_ESCAPE):
