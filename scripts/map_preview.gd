@@ -50,8 +50,18 @@ var bomb_controller: CS16BombController
 var round_controller: CS16RoundController
 var player_team_controller: CS16PlayerTeamController
 var input_router: CS16GameInputRouter
+var input_context: CS16GameInputContext
 var radio_controller: CS16RadioController
-var main_menu: CS16MainMenu
+var _main_menu: CS16MainMenu
+var main_menu: CS16MainMenu:
+	get:
+		return _main_menu
+	set(value):
+		_main_menu = value
+		if input_context != null:
+			input_context.main_menu = value
+		if weapon_selection_controller != null:
+			weapon_selection_controller.main_menu = value
 var map_definition: CS16MapDefinition
 var map_manager: CS16MapManager
 var _world_environment: WorldEnvironment
@@ -371,24 +381,24 @@ func _create_session_controllers() -> void:
 
 
 func _configure_input_router() -> void:
-	var context := GAME_INPUT_CONTEXT_SCRIPT.new() as CS16GameInputContext
-	context.player = player
-	context.player_camera = player_camera
-	context.weapon_controller = weapon_controller
-	context.match_state = match_state
-	context.buy_system = buy_system
-	context.buy_menu = buy_menu
-	context.bomb_controller = bomb_controller
-	context.grenade_controller = grenade_controller
-	context.main_menu = main_menu
-	context.radio_controller = radio_controller
-	context.player_team_controller = player_team_controller
-	context.inventory_controller = weapon_selection_controller
-	context.debug_camera_controller = debug_camera_controller
-	context.world_item_manager = world_item_manager
-	context.escape_handler = Callable(self, "handle_gameplay_escape")
-	context.nightvision_refresh = Callable(self, "_update_nightvision_overlay")
-	input_router.configure(context)
+	input_context = GAME_INPUT_CONTEXT_SCRIPT.new() as CS16GameInputContext
+	input_context.player = player
+	input_context.player_camera = player_camera
+	input_context.weapon_controller = weapon_controller
+	input_context.match_state = match_state
+	input_context.buy_system = buy_system
+	input_context.buy_menu = buy_menu
+	input_context.bomb_controller = bomb_controller
+	input_context.grenade_controller = grenade_controller
+	input_context.main_menu = main_menu
+	input_context.radio_controller = radio_controller
+	input_context.player_team_controller = player_team_controller
+	input_context.inventory_controller = weapon_selection_controller
+	input_context.debug_camera_controller = debug_camera_controller
+	input_context.world_item_manager = world_item_manager
+	input_context.escape_handler = Callable(self, "handle_gameplay_escape")
+	input_context.nightvision_refresh = Callable(self, "_update_nightvision_overlay")
+	input_router.configure(input_context)
 
 
 func _create_map_gameplay_zones() -> void:
