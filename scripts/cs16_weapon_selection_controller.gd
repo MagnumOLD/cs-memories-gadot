@@ -15,6 +15,7 @@ var weapon_selection_slot := 0
 var weapon_selection_candidates: Array[String] = []
 var weapon_selection_index := 0
 var weapon_selection_hide_at := -1.0
+var _last_inventory_selection := ""
 
 func configure(weapons: CS16WeaponController, grenades: CS16GrenadeController, bomb: CS16BombController, state: CS16MatchState, menu: CS16BuyMenu, settings: CS16MainMenu, controlled_player: CharacterBody3D, controlled_camera: Camera3D) -> void:
 	weapon_controller = weapons
@@ -94,27 +95,67 @@ func open_weapon_slot(slot: int) -> bool:
 	return true
 
 func select_inventory_item(item_name: String) -> bool:
+	var previous_selection := current_inventory_selection()
 	var viewmodel := get_viewmodel()
 	if item_name == "c4":
 		if grenade_controller != null: grenade_controller.clear_selection()
 		var selected := bomb_controller != null and bomb_controller.select_bomb()
-		if selected and viewmodel != null: viewmodel.set_equipment("c4")
+		if selected:
+			if viewmodel != null: viewmodel.set_equipment("c4")
+			_record_inventory_selection(previous_selection, item_name)
 		return selected
 	if item_name.begins_with("grenade:"):
 		if bomb_controller != null: bomb_controller.clear_selection()
 		var grenade_type := item_name.trim_prefix("grenade:")
 		var selected := grenade_controller != null and grenade_controller.select_grenade(grenade_type)
-		if selected and viewmodel != null: viewmodel.set_equipment(grenade_type)
+		if selected:
+			if viewmodel != null: viewmodel.set_equipment(grenade_type)
+			_record_inventory_selection(previous_selection, item_name)
 		return selected
 	if weapon_controller == null: return false
 	clear_special_item_selection()
+	var selected := false
 	if item_name == "knife" and weapon_controller.current_weapon == "knife":
 		if viewmodel != null and not viewmodel.equipment_name.is_empty(): viewmodel.set_weapon("knife")
-		return true
-	var switched := weapon_controller.switch_weapon(item_name)
-	if switched and viewmodel != null and not viewmodel.equipment_name.is_empty():
-		viewmodel.set_weapon(weapon_controller.current_weapon)
-	return switched
+		selected = true
+	else:
+		# Selecting the already-held gun after a grenade must still clear the
+		# equipment viewmodel even though switch_weapon rejects redundant switches.
+		selected = item_name == weapon_controller.current_weapon or weapon_controller.switch_weapon(item_name)
+		if selected and viewmodel != null and not viewmodel.equipment_name.is_empty():
+			viewmodel.set_weapon(weapon_controller.current_weapon)
+	if selected:
+		_record_inventory_selection(previous_selection, item_name)
+	return selected
+
+
+func switch_to_last_inventory_item() -> bool:
+	var target := _last_inventory_selection
+	if target.is_empty() or target == current_inventory_selection():
+		return false
+	if not _is_inventory_item_available(target):
+		_last_inventory_selection = ""
+		return false
+	return select_inventory_item(target)
+
+
+func reset_inventory_history() -> void:
+	_last_inventory_selection = ""
+
+
+func _is_inventory_item_available(item_name: String) -> bool:
+	if item_name == "c4":
+		return bomb_controller != null and bomb_controller.has_bomb
+	if item_name.begins_with("grenade:"):
+		return grenade_controller != null and grenade_controller.get_grenade_count(item_name.trim_prefix("grenade:")) > 0
+	if item_name == "knife":
+		return weapon_controller != null
+	return weapon_controller != null and weapon_controller.owned_weapons.has(item_name)
+
+
+func _record_inventory_selection(previous_selection: String, selected_item: String) -> void:
+	if not previous_selection.is_empty() and previous_selection != selected_item:
+		_last_inventory_selection = previous_selection
 
 func confirm_weapon_selection() -> bool:
 	if weapon_selection_candidates.is_empty():
@@ -186,8 +227,7 @@ func handle_weapon_selection_key(event: InputEventKey) -> bool:
 			return true
 	if is_action_pressed(event, "cs_lastinv", KEY_Q):
 		hide_weapon_selection()
-		if weapon_controller != null and weapon_controller.switch_to_last_weapon():
-			clear_special_item_selection()
+		switch_to_last_inventory_item()
 		return true
 	return false
 

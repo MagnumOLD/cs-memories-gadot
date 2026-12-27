@@ -251,9 +251,12 @@ func _compute_map_bounds(root: Node3D) -> AABB:
 
 
 func _world_to_radar(world_position: Vector3) -> Vector2:
-	var width := maxf(map_bounds.size.x, 1.0)
-	var depth := maxf(map_bounds.size.z, 1.0)
-	var x := clampf((world_position.x - map_bounds.position.x) / width, 0.0, 1.0)
-	# The top of the downward-facing camera looks toward world -Z.
-	var y := clampf((world_position.z - map_bounds.position.z) / depth, 0.0, 1.0)
+	# Use the same square orthographic projection as the radar camera. Stretching
+	# the rectangular map AABB to the full texture makes player markers drift.
+	var center := map_bounds.position + map_bounds.size * 0.5
+	var projection_size := _camera.size if _camera != null else maxf(maxf(map_bounds.size.x, map_bounds.size.z), 1.0) * 1.08
+	var half_size := maxf(projection_size * 0.5, 0.5)
+	var x := clampf(0.5 + (world_position.x - center.x) / (half_size * 2.0), 0.0, 1.0)
+	# The top of the downward-facing camera looks toward world -Z; +Z moves down.
+	var y := clampf(0.5 + (world_position.z - center.z) / (half_size * 2.0), 0.0, 1.0)
 	return Vector2(x * RADAR_CONTENT_PIXELS, y * RADAR_CONTENT_PIXELS)

@@ -63,6 +63,10 @@ var _sequence_time := 0.0
 var _gait_frame := 0.0
 var _last_gait_sequence := -1
 var _error_reported := false
+var _death_active := false
+var _death_sequence_index := -1
+var _death_elapsed := 0.0
+var _death_duration := 0.0
 
 
 func _ready() -> void:
@@ -137,6 +141,10 @@ func set_model(value: String) -> bool:
 	_sequence_time = 0.0
 	_gait_frame = 0.0
 	_last_gait_sequence = -1
+	_death_active = false
+	_death_sequence_index = -1
+	_death_elapsed = 0.0
+	_death_duration = 0.0
 	current_sequence_index = -1
 	current_gait_sequence_index = -1
 	_error_reported = false
@@ -275,7 +283,71 @@ func _add_visual_layer(node: Node) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _death_active:
+		_death_elapsed = minf(_death_elapsed + maxf(delta, 0.0), _death_duration)
+		_apply_death_pose(delta)
+		return
 	update_animation(delta)
+
+
+func play_death_animation(was_crouched: bool = false) -> bool:
+	if not animation_ready or animation_controller == null or animation_player == null:
+		return false
+	var sequence_index := 110 if was_crouched else [101, 102, 103][randi_range(0, 2)]
+	var metadata := _sequence_metadata(sequence_index)
+	if metadata.is_empty():
+		return false
+	var imported_names: Array = metadata.get("imported_names", [])
+	var duration := 0.0
+	if not imported_names.is_empty():
+		var clip := animation_player.get_animation(str(imported_names[0]))
+		if clip != null:
+			duration = clip.length
+	if duration <= 0.0:
+		var fps := maxf(float(metadata.get("fps", 0.0)), 0.001)
+		duration = maxf(float(metadata.get("frame_count", 1) - 1) / fps, 0.0)
+	if duration <= 0.0:
+		return false
+	_death_active = true
+	_death_sequence_index = sequence_index
+	_death_elapsed = 0.0
+	_death_duration = duration
+	_sequence_time = 0.0
+	_gait_frame = 0.0
+	_last_gait_sequence = -1
+	current_sequence_index = sequence_index
+	current_gait_sequence_index = -1
+	return _apply_death_pose(0.0)
+
+
+func reset_death_animation() -> void:
+	_death_active = false
+	_death_sequence_index = -1
+	_death_elapsed = 0.0
+	_death_duration = 0.0
+	current_sequence_index = -1
+	current_gait_sequence_index = -1
+	_sequence_time = 0.0
+	_gait_frame = 0.0
+	_last_gait_sequence = -1
+
+
+func _apply_death_pose(delta: float) -> bool:
+	if animation_controller == null or _death_sequence_index < 0:
+		return false
+	var applied: bool = animation_controller.apply_sequence(
+		_death_sequence_index,
+		_death_elapsed,
+		127.0,
+		127.0,
+		false,
+		delta,
+		-1,
+		0.0,
+		false
+	)
+	_sync_third_person_weapon_pose()
+	return applied
 
 
 func update_animation(delta: float) -> bool:

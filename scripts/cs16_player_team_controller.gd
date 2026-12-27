@@ -107,6 +107,9 @@ func respawn_for_round() -> void:
 	var starting_weapon := "usp" if team_value == MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS else "glock18"
 	if weapon_controller != null:
 		weapon_controller.set_starting_weapon(starting_weapon)
+	var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+	if player_visual != null:
+		player_visual.reset_death_animation()
 	_register_player_team(team_value)
 	if team_value == MATCH_STATE_SCRIPT.Team.TERRORISTS and bomb_controller != null:
 		bomb_controller.assign_bomb(player)
@@ -119,12 +122,15 @@ func handle_player_died() -> void:
 		return
 	if weapon_controller != null:
 		weapon_controller.set_primary_attack_held(false)
+	var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+	var pmove_player := player as PmoveCharacter3D
+	if player_visual != null:
+		player_visual.play_death_animation(pmove_player != null and pmove_player.is_crouched)
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(false)
 	if weapon_controller != null:
 		weapon_controller.drop_primary_on_death()
-	if grenade_controller != null:
-		grenade_controller.drop_all()
+	# CS 1.6 drops the primary firearm and carried C4 on death, not every grenade.
 	if bomb_controller != null:
 		bomb_controller.drop_carried_bomb()
 

@@ -68,6 +68,7 @@ func _ready() -> void:
 		return
 	_model_instance.name = "OriginalWorldModel"
 	add_child(_model_instance)
+	_fit_collision_to_model()
 	var area := get_node_or_null("PickupArea") as Area3D
 	if area == null:
 		push_error("CS16 world weapon scene has no PickupArea.")
@@ -108,3 +109,38 @@ func _on_body_entered(body: Node3D) -> void:
 
 func _on_body_exited(body: Node3D) -> void:
 	_nearby_players.erase(body)
+
+
+func _fit_collision_to_model() -> void:
+	var collision := get_node_or_null("WorldCollision") as CollisionShape3D
+	if collision == null or _model_instance == null:
+		return
+	var bounds := AABB()
+	var has_bounds := false
+	var pending: Array[Node] = [_model_instance]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current is VisualInstance3D:
+			var visual := current as VisualInstance3D
+			var local_aabb := visual.get_aabb()
+			if local_aabb.size.length_squared() > 0.000001:
+				var to_body := global_transform.affine_inverse() * visual.global_transform
+				var transformed_aabb: AABB = local_aabb * to_body
+				if has_bounds:
+					bounds = bounds.merge(transformed_aabb)
+				else:
+					bounds = transformed_aabb
+					has_bounds = true
+		for child in current.get_children():
+			pending.append(child)
+	if not has_bounds:
+		return
+	var box := BoxShape3D.new()
+	box.size = Vector3(
+		maxf(bounds.size.x, 0.10),
+		maxf(bounds.size.y, 0.06),
+		maxf(bounds.size.z, 0.10)
+	) * 1.08
+	collision.shape = box
+	collision.position = bounds.position + bounds.size * 0.5
+	collision.rotation = Vector3.ZERO

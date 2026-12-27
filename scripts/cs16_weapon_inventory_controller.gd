@@ -239,9 +239,12 @@ func buy_ammo() -> int:
 
 func drop_current_weapon() -> bool:
 	var now := weapon_controller._now()
-	if not weapon_controller._ready_for_action(now) or weapon_controller.owned_weapons.size() <= 1:
+	if not weapon_controller._ready_for_action(now):
 		return false
 	var dropped_name := weapon_controller.current_weapon
+	# GoldSrc drops firearms, never the knife.
+	if dropped_name not in weapon_controller.PRIMARY_WEAPONS and dropped_name not in weapon_controller.PISTOL_WEAPONS:
+		return false
 	var fallback := ""
 	if dropped_name != "usp" and weapon_controller.owned_weapons.has("usp"):
 		fallback = "usp"
@@ -251,25 +254,17 @@ func drop_current_weapon() -> bool:
 				fallback = candidate
 				break
 	if fallback.is_empty():
-		return false
+		fallback = "knife"
 
-	var dropped := weapon_controller.WORLD_WEAPON_SCENE.instantiate()
+	var dropped := _spawn_world_weapon_drop(dropped_name)
 	if dropped == null:
 		return false
-	dropped.call("configure", dropped_name, weapon_controller.get_magazine(), weapon_controller.get_reserve())
 	if not switch_weapon(fallback):
-		dropped.free()
+		dropped.queue_free()
 		return false
 	weapon_controller.owned_weapons.erase(dropped_name)
-	var world := weapon_controller._player.get_parent()
-	if world == null:
-		dropped.free()
-		return false
-	world.add_child(dropped)
-	var forward := -weapon_controller._player.global_basis.z
-	dropped.global_position = weapon_controller._player.global_position + forward * 0.8 + Vector3.UP * 0.3
-	dropped.global_rotation.y = weapon_controller._player.global_rotation.y
-	dropped.apply_central_impulse(forward * 0.12 + Vector3.UP * 0.04)
+	if weapon_controller.last_weapon == dropped_name:
+		weapon_controller.last_weapon = ""
 	return true
 
 
@@ -284,39 +279,54 @@ func drop_primary_on_death() -> bool:
 				break
 	if dropped_name.is_empty() or weapon_controller._player == null:
 		return false
-	var world := weapon_controller._player.get_parent()
-	if world == null:
-		return false
-	var dropped := weapon_controller.WORLD_WEAPON_SCENE.instantiate() as CS16WorldWeapon
+	var dropped := _spawn_world_weapon_drop(dropped_name)
 	if dropped == null:
 		return false
-	dropped.configure(dropped_name, int(weapon_controller.magazine[dropped_name]), int(weapon_controller.reserve[dropped_name]))
-	world.add_child(dropped)
-	var forward := -weapon_controller._player.global_basis.z
-	dropped.global_position = weapon_controller._player.global_position + forward * 0.8 + Vector3.UP * 0.3
-	dropped.global_rotation.y = weapon_controller._player.global_rotation.y
-	dropped.apply_central_impulse(forward * 0.12 + Vector3.UP * 0.04)
 	weapon_controller.owned_weapons.erase(dropped_name)
+	if weapon_controller.last_weapon == dropped_name:
+		weapon_controller.last_weapon = ""
 	if weapon_controller.current_weapon == dropped_name:
-		var fallback := ""
+		var fallback := "knife"
 		for owned in weapon_controller.owned_weapons:
 			if owned in weapon_controller.PISTOL_WEAPONS:
 				fallback = owned
 				break
-		if not fallback.is_empty() and weapon_controller._viewmodel != null and weapon_controller._viewmodel.set_weapon(fallback, true):
-			weapon_controller.current_weapon = fallback
-			weapon_controller.silenced = weapon_controller._viewmodel.silenced
-			weapon_controller.accuracy = float(weapon_controller.WEAPONS[weapon_controller.current_weapon].accuracy_start)
-			weapon_controller._scope_enabled = false
-			weapon_controller._scope_level = 0
-			weapon_controller._scope_resume_at = -1.0
-			weapon_controller._scope_resume_fov = 0.0
-			if weapon_controller._camera != null:
-				weapon_controller._camera.fov = weapon_controller._default_camera_fov
-			weapon_controller._update_scope_overlay()
-			weapon_controller.weapon_changed.emit(weapon_controller.current_weapon)
-			weapon_controller._emit_ammo()
+		if weapon_controller._viewmodel != null:
+			weapon_controller._viewmodel.set_weapon(fallback, true)
+		weapon_controller.current_weapon = fallback
+		weapon_controller.silenced = weapon_controller._viewmodel.silenced if weapon_controller._viewmodel != null else false
+		weapon_controller.accuracy = float(weapon_controller.WEAPONS[fallback].accuracy_start)
+		weapon_controller._scope_enabled = false
+		weapon_controller._scope_level = 0
+		weapon_controller._scope_resume_at = -1.0
+		weapon_controller._scope_resume_fov = 0.0
+		if weapon_controller._camera != null:
+			weapon_controller._camera.fov = weapon_controller._default_camera_fov
+		weapon_controller._update_scope_overlay()
+		weapon_controller.weapon_changed.emit(weapon_controller.current_weapon)
+		weapon_controller._emit_ammo()
 	return true
+
+
+func _spawn_world_weapon_drop(dropped_name: String) -> CS16WorldWeapon:
+	if weapon_controller._player == null or weapon_controller._player.get_parent() == null:
+		return null
+	var dropped := weapon_controller.WORLD_WEAPON_SCENE.instantiate() as CS16WorldWeapon
+	if dropped == null:
+		return null
+	dropped.configure(dropped_name, weapon_controller.get_magazine(), weapon_controller.get_reserve())
+	var world := weapon_controller._player.get_parent()
+	world.add_child(dropped)
+	if not dropped.model_ready:
+		dropped.queue_free()
+		return null
+	var forward := -weapon_controller._player.global_basis.z
+	dropped.global_position = weapon_controller._player.global_position + forward * 0.55 + Vector3.UP * 0.4
+	dropped.global_rotation = Vector3(0.0, weapon_controller._player.global_rotation.y, 0.0)
+	# Preserve player movement and toss the item clear of the character.
+	dropped.linear_velocity = weapon_controller._player.velocity + forward * 5.0 + Vector3.UP * 2.5
+	dropped.angular_velocity = Vector3(2.0, 5.0, 1.5)
+	return dropped
 
 
 func pickup_weapon(value: String, magazine_ammo: int, reserve_ammo: int, auto_switch: bool = true) -> bool:
