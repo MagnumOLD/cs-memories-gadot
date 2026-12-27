@@ -193,6 +193,8 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 
 	skeleton = next_skeleton
 	animation_player = next_animation_player
+	_stop_other_animation_players(model_instance, animation_player)
+	animation_player.stop()
 	animation_player.animation_finished.connect(_on_animation_finished)
 	animation_ready = true
 	silenced = bool(_silencer_states.get(value, false))
@@ -335,14 +337,19 @@ func _play_action(animation_name: String, action: String) -> bool:
 		return false
 	_current_action = action
 	_current_action_animation = animation_name
-	if action == "fire":
-		# Rapid shots must restart the authored recoil clip cleanly; blending
-		# successive fire clips leaves the viewmodel between incompatible poses.
-		animation_player.stop()
-		animation_player.play(animation_name, 0.0, 1.0, false)
-	else:
-		animation_player.play(animation_name, 0.08, 1.0, false)
+	# GoldSrc viewmodel actions are exclusive. Clear queued clips and stop the
+	# previous pose before every action, including knife swings and draw/reload.
+	animation_player.clear_queue()
+	animation_player.stop()
+	animation_player.play(animation_name, 0.0, 1.0, false)
 	return true
+
+
+func _stop_other_animation_players(node: Node, active_player: AnimationPlayer) -> void:
+	if node is AnimationPlayer and node != active_player:
+		(node as AnimationPlayer).stop()
+	for child in node.get_children():
+		_stop_other_animation_players(child, active_player)
 
 
 func _play_idle() -> bool:
