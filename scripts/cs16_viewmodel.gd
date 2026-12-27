@@ -102,6 +102,43 @@ func _process(_delta: float) -> void:
 		)
 
 
+func get_muzzle_global_position() -> Vector3:
+	if _camera == null:
+		return global_position
+	if model_instance == null:
+		return _camera.global_position + _camera.global_basis.x * 0.24 - _camera.global_basis.y * 0.17 - _camera.global_basis.z * 0.72
+	# The imported GoldSrc viewmodel contains the weapon geometry. Find its
+	# forward-most transformed mesh bound so the flash follows the actual barrel
+	# rather than a fixed point in front of the camera.
+	var forward := -_camera.global_basis.z
+	var best_position := model_instance.global_position + forward * 0.35
+	var best_depth := -INF
+	var pending: Array[Node] = [model_instance]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		if node is MeshInstance3D:
+			var mesh_instance := node as MeshInstance3D
+			var bounds := mesh_instance.get_aabb()
+			if bounds.size.length_squared() > 0.000001:
+				for corner_index in range(8):
+					var world_corner := mesh_instance.global_transform * bounds.get_endpoint(corner_index)
+					var depth := (world_corner - _camera.global_position).dot(forward)
+					if depth > best_depth:
+						best_depth = depth
+						best_position = world_corner
+			for child in node.get_children():
+			pending.append(child)
+	return best_position + forward * 0.015
+
+
+func get_ejection_global_position() -> Vector3:
+	if _camera == null:
+		return global_position
+	var receiver_origin := model_instance.global_position if model_instance != null else global_position
+	# GoldSrc casing ejection is beside the receiver, not at the camera origin
+	# or the muzzle. Keep the port offset in camera space so it follows recoil.
+	return receiver_origin + _camera.global_basis.x * 0.14 - _camera.global_basis.y * 0.035 - _camera.global_basis.z * 0.16
+
 
 func set_weapon(value: String, reset_state: bool = false) -> bool:
 	if not WEAPON_SCENES.has(value):
