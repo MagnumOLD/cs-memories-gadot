@@ -342,7 +342,7 @@ func play_fire(empty_magazine: bool = false) -> bool:
 				animation_name = "shoot_empty"
 			else:
 				var variants := ["shoot", "shoot2", "shoot3"]
-				animation_name = variants[_shot_variant_index % variants.size()]
+				animation_name = _first_available_animation(variants, _shot_variant_index)
 				_shot_variant_index += 1
 		"usp":
 			if empty_magazine:
