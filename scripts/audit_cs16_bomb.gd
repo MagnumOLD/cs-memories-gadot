@@ -118,7 +118,7 @@ func _run_audit() -> void:
 	var selection_frame := mp5_row.get_child(1) as TextureRect
 	var mp5_atlas := (mp5_icon.texture as AtlasTexture).atlas if mp5_icon.texture is AtlasTexture else null
 	var selection_atlas := (selection_frame.texture as AtlasTexture).atlas if selection_frame.texture is AtlasTexture else null
-	if mp5_atlas == null or not mp5_atlas.resource_path.ends_with("640hud17.png") or selection_atlas == null or not selection_atlas.resource_path.ends_with("640hud3.png"):
+	if mp5_atlas == null or not mp5_atlas.resource_path.ends_with("640hud1.png") or selection_atlas == null or not selection_atlas.resource_path.ends_with("640hud3.png"):
 		_fail("Weapon selection must use the original MP5 Navy icon atlas and GoldSrc selection sprite.")
 		return
 	for bucket_icon in buy_menu.weapon_selection_bucket_icons:
