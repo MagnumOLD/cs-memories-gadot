@@ -1023,6 +1023,10 @@ func _update_crosshair(delta: float = 0.0) -> void:
 		_crosshair_alpha = 255.0
 		_crosshair_last_fire_time = float(weapon_controller.last_fire_time) if weapon_controller != null else -1.0
 	var current_fire_time := float(weapon_controller.last_fire_time) if weapon_controller != null else -1.0
+	if current_fire_time < _crosshair_last_fire_time:
+		_crosshair_last_fire_time = current_fire_time
+		_crosshair_distance = min_distance
+		_crosshair_alpha = 255.0
 	if current_fire_time > _crosshair_last_fire_time + 0.0001:
 		_crosshair_distance = minf(_crosshair_distance + delta_distance, 15.0)
 		_crosshair_alpha = maxf(_crosshair_alpha - 40.0, 120.0)
