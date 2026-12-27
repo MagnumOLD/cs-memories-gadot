@@ -141,7 +141,7 @@ func _on_main_menu_gameplay_input_event(event: InputEvent) -> void:
 
 
 func _has_gameplay_escape_overlay() -> bool:
-	if weapon_selection_slot != 0:
+	if not weapon_selection_candidates.is_empty():
 		return true
 	if radio_controller != null and radio_controller.is_menu_open():
 		return true
@@ -847,7 +847,7 @@ func _confirm_weapon_selection() -> bool:
 func _cycle_weapon_selection(direction: int) -> bool:
 	if direction == 0:
 		return false
-	if weapon_selection_slot == 0 or weapon_selection_candidates.is_empty():
+	if weapon_selection_candidates.is_empty():
 		var candidates := _get_inventory_selection_candidates()
 		if candidates.size() < 2:
 			return false
@@ -884,7 +884,7 @@ func _handle_weapon_selection_key(event: InputEventKey) -> bool:
 		else:
 			_open_weapon_slot(slot)
 		return true
-	if weapon_selection_slot != 0:
+	if not weapon_selection_candidates.is_empty():
 		if key_code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 			_confirm_weapon_selection()
 			return true
@@ -957,7 +957,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				radio_controller.open_menu(3)
 				return
 		if _event_keycode(event) == KEY_ESCAPE:
-			if weapon_selection_slot != 0:
+			if not weapon_selection_candidates.is_empty():
 				_hide_weapon_selection()
 				return
 			if buy_menu != null and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
