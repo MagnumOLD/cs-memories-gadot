@@ -1010,7 +1010,7 @@ func _update_crosshair(delta: float = 0.0) -> void:
 			min_distance *= 0.5
 		else:
 			var run_limit := _get_crosshair_run_limit(selected_weapon)
-			if speed > run_limit and (accuracy_flags & 2) != 0:
+			if speed >= run_limit and (accuracy_flags & 2) != 0:
 				min_distance *= 1.5
 		if (accuracy_flags & 8) != 0:
 			min_distance *= 1.4
