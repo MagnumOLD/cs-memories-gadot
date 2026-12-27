@@ -4,6 +4,9 @@ class_name CS16WeaponEffects
 
 const MAX_LIVE_CASINGS := 12
 const MAX_LIVE_DECALS := 64
+const PISTOL_SHELL_SCENE := preload("res://models/effects/pshell.mdl")
+const RIFLE_SHELL_SCENE := preload("res://models/effects/rshell.mdl")
+const LARGE_RIFLE_SHELL_SCENE := preload("res://models/effects/rshell_big.mdl")
 const MUZZLE_FLASH_TEXTURES := [
 	preload("res://sprites/original_effects/muzzleflash1.tga"),
 	preload("res://sprites/original_effects/muzzleflash2.tga"),
@@ -25,7 +28,7 @@ func play_shot(camera: Camera3D, player: CharacterBody3D, weapon_name: String, i
 	if not is_instance_valid(camera) or not is_instance_valid(player):
 		return
 	_spawn_muzzle_flash(camera, weapon_name, viewmodel)
-	_spawn_shell_casing(camera, player, viewmodel)
+	_spawn_shell_casing(camera, player, weapon_name, viewmodel)
 	for impact in impacts:
 		var impact_position: Vector3 = impact.get("position", Vector3.ZERO)
 		var impact_normal: Vector3 = impact.get("normal", Vector3.UP)
@@ -81,7 +84,7 @@ func _spawn_muzzle_flash(camera: Camera3D, weapon_name: String, viewmodel: CS16V
 	tween.tween_callback(light.queue_free)
 
 
-func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D, viewmodel: CS16ViewModel = null) -> void:
+func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D, weapon_name: String, viewmodel: CS16ViewModel = null) -> void:
 	var world := player.get_parent()
 	if world == null:
 		return
@@ -106,18 +109,57 @@ func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D, viewmodel: C
 	casing.collision_mask = 1
 	casing.linear_damp = 0.25
 	casing.angular_damp = 0.2
+	var shell_radius := 0.0075
+	var shell_height := 0.042
+	if weapon_name in ["usp", "glock18", "p228", "deagle", "fiveseven", "elite"]:
+		shell_radius = 0.006
+		shell_height = 0.030
+	elif weapon_name == "m249":
+		shell_radius = 0.009
+		shell_height = 0.050
+	elif weapon_name in ["m3", "xm1014"]:
+		shell_radius = 0.012
+		shell_height = 0.045
 	var shape := CollisionShape3D.new()
 	var cylinder_shape := CylinderShape3D.new()
-	cylinder_shape.radius = 0.012
-	cylinder_shape.height = 0.045
+	cylinder_shape.radius = shell_radius
+	cylinder_shape.height = shell_height
 	shape.shape = cylinder_shape
 	shape.rotation.z = PI * 0.5
 	casing.add_child(shape)
+	var shell_scene := _shell_scene_for_weapon(weapon_name)
+	if shell_scene != null:
+		var shell_model := shell_scene.instantiate() as Node3D
+		if shell_model != null:
+			shell_model.name = "GoldSrcShellModel"
+			casing.add_child(shell_model)
+	else:
+		_create_procedural_shotgun_shell(casing, shell_radius, shell_height)
+	world.add_child(casing)
+	casing.global_position = viewmodel.get_ejection_global_position() if viewmodel != null else camera.global_position + camera.global_basis.x * 0.24 - camera.global_basis.y * 0.12 - camera.global_basis.z * 0.28
+	casing.apply_central_impulse(camera.global_basis.x * 0.72 + camera.global_basis.y * 0.42 - camera.global_basis.z * 0.12)
+	casing.apply_torque_impulse(Vector3(randf_range(-0.08, 0.08), randf_range(-0.08, 0.08), randf_range(-0.08, 0.08)))
+	_live_casings.append(casing)
+	get_tree().create_timer(2.5).timeout.connect(casing.queue_free)
+
+
+func _shell_scene_for_weapon(weapon_name: String) -> PackedScene:
+	if weapon_name in ["usp", "glock18", "p228", "deagle", "fiveseven", "elite"]:
+		return PISTOL_SHELL_SCENE
+	if weapon_name == "m249":
+		return LARGE_RIFLE_SHELL_SCENE
+	if weapon_name in ["m3", "xm1014"]:
+		# The original shotgunshell.mdl is not present in the repository yet.
+		return null
+	return RIFLE_SHELL_SCENE
+
+
+func _create_procedural_shotgun_shell(casing: RigidBody3D, radius: float, height: float) -> void:
 	var visual := MeshInstance3D.new()
 	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 0.009
-	cylinder.bottom_radius = 0.009
-	cylinder.height = 0.045
+	cylinder.top_radius = radius * 0.78
+	cylinder.bottom_radius = radius
+	cylinder.height = height
 	var brass := StandardMaterial3D.new()
 	brass.albedo_color = Color(0.72, 0.48, 0.16)
 	brass.metallic = 0.82
@@ -126,12 +168,6 @@ func _spawn_shell_casing(camera: Camera3D, player: CharacterBody3D, viewmodel: C
 	visual.mesh = cylinder
 	visual.rotation.z = PI * 0.5
 	casing.add_child(visual)
-	world.add_child(casing)
-	casing.global_position = viewmodel.get_ejection_global_position() if viewmodel != null else camera.global_position + camera.global_basis.x * 0.24 - camera.global_basis.y * 0.12 - camera.global_basis.z * 0.28
-	casing.apply_central_impulse(camera.global_basis.x * 0.72 + camera.global_basis.y * 0.42 - camera.global_basis.z * 0.12)
-	casing.apply_torque_impulse(Vector3(randf_range(-0.08, 0.08), randf_range(-0.08, 0.08), randf_range(-0.08, 0.08)))
-	_live_casings.append(casing)
-	get_tree().create_timer(2.5).timeout.connect(casing.queue_free)
 
 
 func play_knife_hit(world: Node, position: Vector3, normal: Vector3) -> void:

@@ -28,6 +28,16 @@ func _run() -> void:
 		"position": Vector3(0.0, 1.0, -1.5),
 		"normal": Vector3.FORWARD,
 	}])
+	for weapon_name in ["usp", "ak47", "m249"]:
+		var shell_scene := effects._shell_scene_for_weapon(weapon_name)
+		if shell_scene == null:
+			_fail("Original GoldSrc casing model was not available for: " + weapon_name)
+			return
+		var shell_instance := shell_scene.instantiate()
+		if shell_instance == null:
+			_fail("Original GoldSrc casing scene could not be instantiated for: " + weapon_name)
+			return
+		shell_instance.free()
 	var muzzle_flash := camera.get_node_or_null("CS16MuzzleFlash") as Sprite3D
 	if muzzle_flash == null or muzzle_flash.texture == null or camera.get_node_or_null("CS16MuzzleLight") == null:
 		_fail("Original muzzle flash sprite or flash light was not created.")
@@ -41,8 +51,12 @@ func _run() -> void:
 		return
 	await process_frame
 	var world := player.get_parent()
-	if world.get_node_or_null("CS16ShellCasing") == null:
+	var first_casing := world.get_node_or_null("CS16ShellCasing") as RigidBody3D
+	if first_casing == null:
 		_fail("Fired weapon did not eject a shell casing.")
+		return
+	if first_casing.get_node_or_null("GoldSrcShellModel") == null:
+		_fail("Rifle casing did not use the original GoldSrc rshell.mdl model.")
 		return
 	if world.get_node_or_null("CS16SurfaceImpact") == null:
 		_fail("BSP material impact particles were not created.")
