@@ -41,6 +41,7 @@ func _run_audit() -> void:
 		"m249": [5750, "machine_guns", [1, 2]],
 		"primary_ammo": [60, "primary_ammo", [1, 2]],
 		"secondary_ammo": [20, "secondary_ammo", [1, 2]],
+		"nightvision": [1250, "equipment", [1, 2]],
 	}
 	for item_id in expected_new_items:
 		if not BUY_SYSTEM.ITEMS.has(item_id):
@@ -108,6 +109,19 @@ func _run_audit() -> void:
 		_fail("Secondary ammunition purchase failed, did not refill the owned pistol or used an incorrect price.")
 		return
 	purchases.set_buy_zone(MATCH_STATE.Team.TERRORISTS, true)
+	if not purchases.purchase("nightvision", state.team, state, controller, damageable):
+		_fail("CT could not buy Night Vision in the buy zone.")
+		return
+	if not purchases.nightvision_owned or purchases.nightvision_active:
+		_fail("Night Vision purchase did not grant owned-but-disabled equipment state.")
+		return
+	if not purchases.toggle_night_vision() or purchases.toggle_night_vision():
+		_fail("Night Vision toggle did not switch on and off correctly.")
+		return
+	purchases.reset_for_new_round()
+	if purchases.nightvision_owned or purchases.nightvision_active:
+		_fail("Night Vision did not reset at the start of a new round.")
+		return
 	if purchases.purchase("m4a1", state.team, state, controller, damageable):
 		_fail("Purchase was allowed from the opposing team's buy zone.")
 		return
