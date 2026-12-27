@@ -9,6 +9,13 @@ const ITEM_SCENES := {
 	"c4_planted": "res://models/items/c4_planted/worldmodel.scn",
 }
 
+const VIEWMODEL_SCENES := {
+	"hegrenade": "res://models/items/hegrenade/viewmodel.scn",
+	"flashbang": "res://models/items/flashbang/viewmodel.scn",
+	"smokegrenade": "res://models/items/smokegrenade/viewmodel.scn",
+	"c4": "res://models/items/c4/viewmodel.scn",
+}
+
 
 func _initialize() -> void:
 	call_deferred("_run_audit")
@@ -68,13 +75,62 @@ func _run_audit() -> void:
 		instance.free()
 		await process_frame
 
+	var viewmodel_source: Dictionary = source.get("viewmodels", {})
+	report["viewmodels"] = {}
+	for item_name in VIEWMODEL_SCENES:
+		if not viewmodel_source.has(item_name):
+			_fail("Original first-person equipment source metadata is missing: " + item_name)
+			return
+		var packed_viewmodel := load(VIEWMODEL_SCENES[item_name]) as PackedScene
+		if packed_viewmodel == null:
+			_fail("Could not load original first-person equipment scene: " + VIEWMODEL_SCENES[item_name])
+			return
+		var viewmodel_instance := packed_viewmodel.instantiate() as Node3D
+		if viewmodel_instance == null:
+			_fail("Original first-person equipment root is not Node3D: " + item_name)
+			return
+		root.add_child(viewmodel_instance)
+		await process_frame
+		var viewmodel_skeleton := _find_skeleton(viewmodel_instance)
+		var viewmodel_animation_player := _find_animation_player(viewmodel_instance)
+		var viewmodel_mesh_count := _count_meshes(viewmodel_instance)
+		var viewmodel_expected: Dictionary = viewmodel_source[item_name]
+		if viewmodel_skeleton == null or viewmodel_animation_player == null:
+			_fail("Imported first-person equipment scene lost its Skeleton3D or AnimationPlayer: " + item_name)
+			return
+		if viewmodel_skeleton.get_bone_count() != int(viewmodel_expected.bones):
+			_fail("%s viewmodel bone count mismatch: expected %d, got %d" % [item_name, int(viewmodel_expected.bones), viewmodel_skeleton.get_bone_count()])
+			return
+		var viewmodel_animation_names := viewmodel_animation_player.get_animation_list()
+		if viewmodel_animation_names.size() != viewmodel_expected.sequences.size():
+			_fail("%s viewmodel animation count mismatch: expected %d, got %d" % [item_name, viewmodel_expected.sequences.size(), viewmodel_animation_names.size()])
+			return
+		for sequence in viewmodel_expected.sequences:
+			if not viewmodel_animation_player.has_animation(StringName(sequence.name)):
+				_fail("%s viewmodel lost original sequence: %s" % [item_name, sequence.name])
+				return
+		if viewmodel_mesh_count < 1:
+			_fail("Imported first-person equipment model has no mesh geometry: " + item_name)
+			return
+		report["viewmodels"][item_name] = {
+			"scene": VIEWMODEL_SCENES[item_name],
+			"source_sha256": viewmodel_expected.sha256,
+			"bone_count": viewmodel_skeleton.get_bone_count(),
+			"animation_count": viewmodel_animation_names.size(),
+			"animation_names": viewmodel_animation_names,
+			"mesh_count": viewmodel_mesh_count,
+			"bounds": _measure_bounds(viewmodel_instance),
+		}
+		viewmodel_instance.free()
+		await process_frame
+
 	var file := FileAccess.open("res://cs16-equipment-import-audit.json", FileAccess.WRITE)
 	if file == null:
 		_fail("Could not write cs16-equipment-import-audit.json.")
 		return
 	file.store_string(JSON.stringify(report, "\t") + "\n")
 	file.close()
-	print("CS16 equipment import audit passed: original grenade, dropped C4 backpack and planted C4 world models.")
+	print("CS16 equipment import audit passed: original grenade/C4 world and first-person models.")
 	quit(0)
 
 
