@@ -35,7 +35,7 @@ static func goldsrc_sun_ray_direction(yaw_degrees: float, pitch_degrees: float) 
 
 func _configure_sun_light(map_root: Node, session_root: Node) -> int:
 	var directional_lights: Array[DirectionalLight3D] = []
-	_collect_directional_lights(map_root, directional_lights)
+	_collect_directional_lights(session_root, directional_lights)
 
 	var sun: DirectionalLight3D
 	if directional_lights.is_empty():
