@@ -11,13 +11,13 @@ func configure(controller: CS16WeaponController) -> void:
 
 
 func try_fire() -> bool:
-	var now := _now()
+	var now := weapon_controller._now()
 	if weapon_controller.current_weapon in ["m3", "xm1014"] and weapon_controller.reload_finishes_at >= 0.0:
 		if int(weapon_controller.magazine[weapon_controller.current_weapon]) <= 0:
 			return false
 		weapon_controller.reload_finishes_at = -1.0
 		weapon_controller.action_lock_until = 0.0
-		_shotgun_reload_stage = ""
+		weapon_controller._shotgun_reload_stage = ""
 	if not weapon_controller._ready_for_action(now):
 		return false
 	if now < weapon_controller.next_fire_time:
@@ -46,7 +46,7 @@ func try_fire() -> bool:
 
 
 func try_knife_attack(stab: bool) -> bool:
-	var now := _now()
+	var now := weapon_controller._now()
 	if not weapon_controller._ready_for_action(now) or now < weapon_controller.next_fire_time:
 		return false
 	var direction := -weapon_controller._camera.global_basis.z
@@ -107,15 +107,15 @@ func fire_one(now: float, is_burst_round: bool) -> void:
 		if not is_rifle and weapon_last_fire_time >= 0.0:
 			var recovered_accuracy := weapon_controller.accuracy - (float(data.accuracy_recovery_interval) - (now - weapon_last_fire_time)) * float(data.accuracy_recovery_rate)
 			if weapon_controller.current_weapon in weapon_controller.PISTOL_WEAPONS:
-				# GoldSrc calculates pistol spread before each pistol updates weapon_controller.accuracy.
+				# GoldSrc calculates pistol spread before each pistol updates accuracy.
 				accuracy_after_spread = clampf(recovered_accuracy, float(data.accuracy_min), float(data.accuracy_start))
 			else:
 				weapon_controller.accuracy = recovered_accuracy
 		elif weapon_controller.current_weapon == "g3sg1":
-			# PrimaryAttack supplies spread from the old weapon_controller.accuracy; G3SG1Fire updates m_flAccuracy afterward.
+			# PrimaryAttack supplies spread from the old accuracy; G3SG1Fire updates m_flAccuracy afterward.
 			accuracy_after_spread = clampf(minf((now - weapon_last_fire_time) * 0.3 + 0.55, 0.98) if weapon_last_fire_time >= 0.0 else 0.98, float(data.accuracy_min), float(data.accuracy_max))
 		elif weapon_controller.current_weapon == "sg550" and weapon_last_fire_time >= 0.0:
-			# SG550 receives a spread already scaled by the previous weapon_controller.accuracy; it updates weapon_controller.accuracy afterward.
+			# SG550 receives a spread already scaled by the previous accuracy; it updates accuracy afterward.
 			accuracy_after_spread = clampf(minf((now - weapon_last_fire_time) * 0.35 + 0.65, 0.98), float(data.accuracy_min), float(data.accuracy_max))
 		if accuracy_after_spread < 0.0:
 			if is_rifle:
