@@ -402,8 +402,8 @@ func switch_weapon(value: String) -> bool:
 			_shotgun_reload_stage = ""
 		else:
 			return false
-	if now < action_lock_until:
-		return false
+	# Weapon selection remains responsive during the short draw/deploy lock.
+	# The lock still prevents firing through _ready_for_action().
 	_cancel_reload_audio_events()
 	_primary_attack_held = false
 	_m_b_delay_fire = false
@@ -461,7 +461,11 @@ func switch_to_slot(slot: int) -> bool:
 		return false
 	if candidates.is_empty():
 		return false
-	return switch_weapon(candidates.back())
+	for candidate_index in range(candidates.size() - 1, -1, -1):
+		var candidate: String = candidates[candidate_index]
+		if candidate != current_weapon:
+			return switch_weapon(candidate)
+	return true
 
 
 func cycle_owned_weapon(direction: int) -> bool:
@@ -926,7 +930,10 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 			pow(float(shots), float(data.get("accuracy_power", 3))) / float(data.accuracy_divisor) + float(data.accuracy_base),
 			float(data.accuracy_max)
 		)
-	_viewmodel.play_fire(false)
+	# Glock burst follow-up rounds are scheduled by the controller; replaying
+	# another authored recoil clip for each sub-shot creates overlapping bursts.
+	if not is_burst_round:
+		_viewmodel.play_fire(false)
 	_begin_scope_resume(now)
 	_apply_recoil(float(data.recoil_degrees), is_burst_round)
 	_play_fire_sound()
