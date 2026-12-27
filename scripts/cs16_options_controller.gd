@@ -568,41 +568,41 @@ func _apply_audio_settings() -> void:
 
 func _load_settings() -> void:
 	main_menu._config.load(main_menu.SETTINGS_PATH)
-	main_menu.player_name = String(main_menu._config.get_value("multiplayer", "main_menu.player_name", "Player")).strip_edges()
+	main_menu.player_name = String(main_menu._config.get_value("multiplayer", "player_name", "Player")).strip_edges()
 	if main_menu.player_name.is_empty():
 		main_menu.player_name = "Player"
-	main_menu.crosshair_color_index = clampi(int(main_menu._config.get_value("multiplayer", "main_menu.crosshair_color_index", 0)), 0, main_menu.CROSSHAIR_COLOR_VALUES.size() - 1)
-	if main_menu._config.has_section_key("multiplayer", "main_menu.crosshair_size_index"):
-		var saved_size_index := int(main_menu._config.get_value("multiplayer", "main_menu.crosshair_size_index", 0))
+	main_menu.crosshair_color_index = clampi(int(main_menu._config.get_value("multiplayer", "crosshair_color_index", 0)), 0, main_menu.CROSSHAIR_COLOR_VALUES.size() - 1)
+	if main_menu._config.has_section_key("multiplayer", "crosshair_size_index"):
+		var saved_size_index := int(main_menu._config.get_value("multiplayer", "crosshair_size_index", 0))
 		var size_version := int(main_menu._config.get_value("multiplayer", "crosshair_size_mode_version", 0))
 		main_menu.crosshair_size_index = clampi(saved_size_index + 1, 1, 3) if size_version < 1 else clampi(saved_size_index, 0, main_menu.CROSSHAIR_SIZE_BASES.size() - 1)
 	else:
 		main_menu.crosshair_size_index = 0
-	main_menu.crosshair_translucent = bool(main_menu._config.get_value("multiplayer", "main_menu.crosshair_translucent", true))
-	main_menu.crosshair_dynamic = bool(main_menu._config.get_value("multiplayer", "main_menu.crosshair_dynamic", true))
-	main_menu.weapon_switch_mode = clampi(int(main_menu._config.get_value("advanced", "main_menu.weapon_switch_mode", 1 if bool(main_menu._config.get_value("advanced", "main_menu.fast_weapon_switch", false)) else 0)), 0, 2)
+	main_menu.crosshair_translucent = bool(main_menu._config.get_value("multiplayer", "crosshair_translucent", true))
+	main_menu.crosshair_dynamic = bool(main_menu._config.get_value("multiplayer", "crosshair_dynamic", true))
+	main_menu.weapon_switch_mode = clampi(int(main_menu._config.get_value("advanced", "weapon_switch_mode", 1 if bool(main_menu._config.get_value("advanced", "fast_weapon_switch", false)) else 0)), 0, 2)
 	main_menu.fast_weapon_switch = main_menu.weapon_switch_mode == 1
-	main_menu.auto_weapon_switch = bool(main_menu._config.get_value("advanced", "main_menu.auto_weapon_switch", true))
-	main_menu.radar_solid = bool(main_menu._config.get_value("advanced", "main_menu.radar_solid", false))
-	main_menu.hud_enabled = bool(main_menu._config.get_value("advanced", "main_menu.hud_enabled", true))
+	main_menu.auto_weapon_switch = bool(main_menu._config.get_value("advanced", "auto_weapon_switch", true))
+	main_menu.radar_solid = bool(main_menu._config.get_value("advanced", "radar_solid", false))
+	main_menu.hud_enabled = bool(main_menu._config.get_value("advanced", "hud_enabled", true))
 	main_menu.crosshair_color = main_menu.CROSSHAIR_COLOR_VALUES[main_menu.crosshair_color_index]
 	main_menu.crosshair_size_scale = _get_crosshair_size_scale(main_menu.crosshair_size_index)
 	main_menu.mouse_sensitivity = clampf(float(main_menu._config.get_value("mouse", "sensitivity", 0.0025)), 0.0005, 0.006)
-	main_menu.zoom_sensitivity_ratio = clampf(float(main_menu._config.get_value("mouse", "main_menu.zoom_sensitivity_ratio", 1.2)), 0.0, 2.0)
+	main_menu.zoom_sensitivity_ratio = clampf(float(main_menu._config.get_value("mouse", "zoom_sensitivity_ratio", 1.2)), 0.0, 2.0)
 	main_menu.invert_mouse = bool(main_menu._config.get_value("mouse", "invert", false))
 	main_menu.mouse_filter_enabled = bool(main_menu._config.get_value("mouse", "filter", false))
-	main_menu.master_volume = clampf(float(main_menu._config.get_value("audio", "main_menu.master_volume", 0.8)), 0.0, 1.0)
-	main_menu.sfx_volume = clampf(float(main_menu._config.get_value("audio", "main_menu.sfx_volume", 1.0)), 0.0, 1.0)
-	main_menu.voice_volume = clampf(float(main_menu._config.get_value("audio", "main_menu.voice_volume", 1.0)), 0.0, 1.0)
-	main_menu.fullscreen = bool(main_menu._config.get_value("graphics", "main_menu.fullscreen", false))
+	main_menu.master_volume = clampf(float(main_menu._config.get_value("audio", "master_volume", 0.8)), 0.0, 1.0)
+	main_menu.sfx_volume = clampf(float(main_menu._config.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
+	main_menu.voice_volume = clampf(float(main_menu._config.get_value("audio", "voice_volume", 1.0)), 0.0, 1.0)
+	main_menu.fullscreen = bool(main_menu._config.get_value("graphics", "fullscreen", false))
 	main_menu.vsync_enabled = bool(main_menu._config.get_value("graphics", "vsync", true))
 	main_menu.brightness = clampf(float(main_menu._config.get_value("graphics", "brightness", 1.15)), 0.6, 1.6)
 	main_menu.gamma = clampf(float(main_menu._config.get_value("graphics", "gamma", 1.0)), 0.5, 2.0)
-	main_menu.show_fps = bool(main_menu._config.get_value("graphics", "main_menu.show_fps", true))
-	main_menu.aspect_ratio = String(main_menu._config.get_value("graphics", "main_menu.aspect_ratio", "16:9"))
+	main_menu.show_fps = bool(main_menu._config.get_value("graphics", "show_fps", true))
+	main_menu.aspect_ratio = String(main_menu._config.get_value("graphics", "aspect_ratio", "16:9"))
 	if main_menu.aspect_ratio not in ["16:9", "4:3"]:
 		main_menu.aspect_ratio = "16:9"
-	main_menu.resolution = main_menu._config.get_value("graphics", "main_menu.resolution", Vector2i(1920, 1080))
+	main_menu.resolution = main_menu._config.get_value("graphics", "resolution", Vector2i(1920, 1080))
 	var expected_wide := main_menu.resolution.x * 9 == main_menu.resolution.y * 16
 	var expected_classic := main_menu.resolution.x * 3 == main_menu.resolution.y * 4
 	if (main_menu.aspect_ratio == "16:9" and not expected_wide) or (main_menu.aspect_ratio == "4:3" and not expected_classic):
@@ -621,31 +621,31 @@ func _load_settings() -> void:
 
 
 func _save_settings() -> void:
-	main_menu._config.set_value("multiplayer", "main_menu.player_name", main_menu.player_name)
-	main_menu._config.set_value("multiplayer", "main_menu.crosshair_color_index", main_menu.crosshair_color_index)
-	main_menu._config.set_value("multiplayer", "main_menu.crosshair_size_index", main_menu.crosshair_size_index)
+	main_menu._config.set_value("multiplayer", "player_name", main_menu.player_name)
+	main_menu._config.set_value("multiplayer", "crosshair_color_index", main_menu.crosshair_color_index)
+	main_menu._config.set_value("multiplayer", "crosshair_size_index", main_menu.crosshair_size_index)
 	main_menu._config.set_value("multiplayer", "crosshair_size_mode_version", 1)
-	main_menu._config.set_value("multiplayer", "main_menu.crosshair_translucent", main_menu.crosshair_translucent)
-	main_menu._config.set_value("multiplayer", "main_menu.crosshair_dynamic", main_menu.crosshair_dynamic)
-	main_menu._config.set_value("advanced", "main_menu.fast_weapon_switch", main_menu.fast_weapon_switch)
-	main_menu._config.set_value("advanced", "main_menu.weapon_switch_mode", main_menu.weapon_switch_mode)
-	main_menu._config.set_value("advanced", "main_menu.auto_weapon_switch", main_menu.auto_weapon_switch)
-	main_menu._config.set_value("advanced", "main_menu.radar_solid", main_menu.radar_solid)
-	main_menu._config.set_value("advanced", "main_menu.hud_enabled", main_menu.hud_enabled)
+	main_menu._config.set_value("multiplayer", "crosshair_translucent", main_menu.crosshair_translucent)
+	main_menu._config.set_value("multiplayer", "crosshair_dynamic", main_menu.crosshair_dynamic)
+	main_menu._config.set_value("advanced", "fast_weapon_switch", main_menu.fast_weapon_switch)
+	main_menu._config.set_value("advanced", "weapon_switch_mode", main_menu.weapon_switch_mode)
+	main_menu._config.set_value("advanced", "auto_weapon_switch", main_menu.auto_weapon_switch)
+	main_menu._config.set_value("advanced", "radar_solid", main_menu.radar_solid)
+	main_menu._config.set_value("advanced", "hud_enabled", main_menu.hud_enabled)
 	main_menu._config.set_value("mouse", "sensitivity", main_menu.mouse_sensitivity)
-	main_menu._config.set_value("mouse", "main_menu.zoom_sensitivity_ratio", main_menu.zoom_sensitivity_ratio)
+	main_menu._config.set_value("mouse", "zoom_sensitivity_ratio", main_menu.zoom_sensitivity_ratio)
 	main_menu._config.set_value("mouse", "invert", main_menu.invert_mouse)
 	main_menu._config.set_value("mouse", "filter", main_menu.mouse_filter_enabled)
-	main_menu._config.set_value("audio", "main_menu.master_volume", main_menu.master_volume)
-	main_menu._config.set_value("audio", "main_menu.sfx_volume", main_menu.sfx_volume)
-	main_menu._config.set_value("audio", "main_menu.voice_volume", main_menu.voice_volume)
-	main_menu._config.set_value("graphics", "main_menu.fullscreen", main_menu.fullscreen)
+	main_menu._config.set_value("audio", "master_volume", main_menu.master_volume)
+	main_menu._config.set_value("audio", "sfx_volume", main_menu.sfx_volume)
+	main_menu._config.set_value("audio", "voice_volume", main_menu.voice_volume)
+	main_menu._config.set_value("graphics", "fullscreen", main_menu.fullscreen)
 	main_menu._config.set_value("graphics", "vsync", main_menu.vsync_enabled)
 	main_menu._config.set_value("graphics", "brightness", main_menu.brightness)
 	main_menu._config.set_value("graphics", "gamma", main_menu.gamma)
-	main_menu._config.set_value("graphics", "main_menu.show_fps", main_menu.show_fps)
-	main_menu._config.set_value("graphics", "main_menu.resolution", main_menu.resolution)
-	main_menu._config.set_value("graphics", "main_menu.aspect_ratio", main_menu.aspect_ratio)
+	main_menu._config.set_value("graphics", "show_fps", main_menu.show_fps)
+	main_menu._config.set_value("graphics", "resolution", main_menu.resolution)
+	main_menu._config.set_value("graphics", "aspect_ratio", main_menu.aspect_ratio)
 	for rule_key in main_menu.custom_rules:
 		main_menu._config.set_value("match", rule_key, main_menu.custom_rules[rule_key])
 	for action in main_menu.DEFAULT_KEYS:
