@@ -37,7 +37,7 @@ func apply_recoil(weapon_name: String, degrees: float, is_burst_round: bool) -> 
 	# two scheduled rounds consume ammo and fire without applying another kick.
 	if weapon_name == "famas" and is_burst_round:
 		return
-	if _rifle_shots_fired.has(weapon_name):
+	if rifle_shots_fired.has(weapon_name):
 		apply_rifle_kickback(weapon_name)
 		return
 	# GoldSrc applies an unbounded 2-degree vertical punch to USP, AWP and Scout.
