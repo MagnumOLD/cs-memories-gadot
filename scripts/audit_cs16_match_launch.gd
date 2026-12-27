@@ -287,8 +287,12 @@ func _run_audit() -> void:
 		_fail("Default hud_fastswitch=0 did not open the owned grenade selection menu in slot 4.")
 		return
 	game.call("_unhandled_input", grenade_slot_key)
+	if grenade_controller.has_selected_grenade() or (game.get("weapon_selection_candidates") as Array) != ["grenade:hegrenade"]:
+		_fail("Repeating slot 4 must cycle within the GoldSrc grenade slot, not confirm the item.")
+		return
+	game.call("_handle_primary_attack")
 	if not grenade_controller.has_selected_grenade():
-		_fail("Confirming slot 4 did not select the owned grenade in the live match.")
+		_fail("Primary attack did not confirm the highlighted grenade selection.")
 		return
 	game.call("_handle_primary_attack")
 	# The original v_hegrenade model plays pullpin before the throw event releases the projectile.
