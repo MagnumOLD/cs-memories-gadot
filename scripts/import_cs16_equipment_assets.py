@@ -192,6 +192,8 @@ def main() -> int:
         destination.write_bytes(data)
         info["source_path"] = source_path
         info["imported_path"] = destination.relative_to(root).as_posix()
+        if item_name == "c4_planted":
+            info.update(extract_embedded_textures(data, data, source_path, root / "models" / "items" / item_name))
         report["models"][item_name] = info
 
     for item_name, filename in VIEWMODEL_MODELS.items():
