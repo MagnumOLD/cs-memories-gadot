@@ -94,7 +94,8 @@ func try_pickup(player: Node3D) -> bool:
 	var controller := player.get_node_or_null("WeaponController")
 	if controller == null or not controller.has_method("pickup_weapon"):
 		return false
-	if not bool(controller.call("pickup_weapon", weapon_name, magazine_ammo, reserve_ammo)):
+	var auto_switch := bool(player.get_meta("cs16_auto_weapon_switch", true))
+	if not bool(controller.call("pickup_weapon", weapon_name, magazine_ammo, reserve_ammo, auto_switch)):
 		return false
 	queue_free()
 	return true
