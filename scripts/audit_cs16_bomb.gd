@@ -127,7 +127,6 @@ func _run_audit() -> void:
 	if not bomb.has_selected_bomb() or not preview.weapon_selection_candidates.is_empty():
 		_fail("hud_fastswitch=1 did not select C4 immediately from slot 5.")
 		return
-	bomb.clear_selection()
 	preview.set("main_menu", null)
 
 	var site_b_shape := site_b.get_node("ConvexShape_0") as CollisionShape3D
