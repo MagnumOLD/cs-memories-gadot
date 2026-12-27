@@ -165,6 +165,25 @@ func _run_audit() -> void:
 	if not crosshair.visible or not hud_left.visible or not hud_money.visible or not hud_right.visible:
 		_fail("Crosshair and all HUD panels must return after closing the buy menu.")
 		return
+	# Dynamic crosshair uses the GoldSrc movement state, not the potentially stale
+	# CharacterBody3D floor flag. A stationary pistol crosshair is 8 px, crouched 4 px.
+	var movement_state: Variant = player.get("state")
+	movement_state.on_floor = true
+	movement_state.is_crouched = true
+	player.velocity = Vector3.ZERO
+	menu.set("_crosshair_weapon_name", "usp")
+	menu.set("_crosshair_last_fire_time", float(controller.last_fire_time))
+	menu.set("_crosshair_distance", 0.0)
+	menu.call("_update_crosshair", 0.0)
+	if not is_equal_approx(float(menu.get("_crosshair_distance")), 4.0):
+		_fail("Crouching did not shrink the original CS16 pistol crosshair to its crouched gap.")
+		return
+	movement_state.is_crouched = false
+	menu.set("_crosshair_distance", 0.0)
+	menu.call("_update_crosshair", 0.0)
+	if not is_equal_approx(float(menu.get("_crosshair_distance")), 8.0):
+		_fail("A stationary standing player incorrectly receives the moving crosshair expansion.")
+		return
 	# The live frame loop must pass delta so recoil gap and alpha recover after firing.
 	menu.set("_crosshair_distance", 15.0)
 	menu.set("_crosshair_alpha", 120.0)
