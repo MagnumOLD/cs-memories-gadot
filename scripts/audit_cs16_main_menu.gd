@@ -28,6 +28,7 @@ func _run_audit() -> void:
 		"vsync_enabled": menu.vsync_enabled,
 		"resolution": menu.resolution,
 		"aspect_ratio": menu.aspect_ratio,
+		"brightness": menu.brightness,
 		"mouse_sensitivity": menu.mouse_sensitivity,
 		"zoom_sensitivity_ratio": menu.zoom_sensitivity_ratio,
 		"player_name": menu.player_name,
@@ -206,6 +207,15 @@ func _run_audit() -> void:
 	if not menu.invert_mouse or not menu.mouse_filter_enabled:
 		_fail("Mouse inversion and filtering options did not update their live settings.")
 		return
+	var brightness_changes: Array[float] = []
+	menu.brightness_changed.connect(func(value: float) -> void:
+		brightness_changes.append(value)
+	)
+	menu._on_brightness_changed(1.35)
+	if absf(menu.brightness - 1.35) > 0.001 or brightness_changes != [1.35] or absf(float(menu.get("_config").get_value("graphics", "brightness", 1.0)) - 1.35) > 0.001:
+		_fail("Brightness did not update, emit and persist through Video Options.")
+		return
+	menu._on_brightness_changed(float(original_settings["brightness"]))
 	menu._on_fullscreen_toggled(true)
 	var resolution_control := menu.get("_resolution_selector") as OptionButton
 	if resolution_control == null or not resolution_control.disabled:
@@ -290,9 +300,24 @@ func _run_audit() -> void:
 			return
 	menu.begin_match_setup()
 	menu.mark_game_started()
-	menu.toggle_pause()
+	var forwarded_keys: Array[int] = []
+	menu.gameplay_input_event.connect(func(event: InputEvent) -> void:
+		if event is InputEventKey:
+			forwarded_keys.append(int((event as InputEventKey).physical_keycode))
+	)
+	var slot_key := InputEventKey.new()
+	slot_key.pressed = true
+	slot_key.physical_keycode = KEY_1
+	menu._input(slot_key)
+	if forwarded_keys != [KEY_1]:
+		_fail("Root viewport did not forward gameplay slot input to the active SubViewport match.")
+		return
+	var escape_key := InputEventKey.new()
+	escape_key.pressed = true
+	escape_key.physical_keycode = KEY_ESCAPE
+	menu._input(escape_key)
 	if not menu.is_game_paused() or not paused:
-		_fail("Pause did not pause the SceneTree.")
+		_fail("ESC did not open the pause menu and pause the SceneTree during a match.")
 		return
 	var disconnect_button := menu.find_child("PauseMainMenuButton", true, false) as Button
 	if disconnect_button == null or disconnect_button.text != "DISCONNECT":
@@ -303,9 +328,12 @@ func _run_audit() -> void:
 	if not menu.get("_pause_panel").visible or not paused:
 		_fail("Closing pause options did not preserve the paused state.")
 		return
-	menu.toggle_pause()
+	var resume_escape := InputEventKey.new()
+	resume_escape.pressed = true
+	resume_escape.physical_keycode = KEY_ESCAPE
+	menu._input(resume_escape)
 	if paused or menu.is_game_paused():
-		_fail("RESUME GAME did not unpause the SceneTree.")
+		_fail("ESC did not close the pause menu and resume the SceneTree.")
 		return
 	var disconnect_count := [0]
 	menu.disconnect_requested.connect(func() -> void:
@@ -405,7 +433,7 @@ func _run_audit() -> void:
 	if reloaded_menu.mouse_sensitivity != float(original_settings["mouse_sensitivity"]) or reloaded_menu.zoom_sensitivity_ratio != float(original_settings["zoom_sensitivity_ratio"]) or reloaded_menu.invert_mouse != bool(original_settings["invert_mouse"]) or reloaded_menu.mouse_filter_enabled != bool(original_settings["mouse_filter_enabled"]):
 		_fail("Mouse settings did not survive reloading the menu from the saved profile.")
 		return
-	if reloaded_menu.fullscreen != bool(original_settings["fullscreen"]) or reloaded_menu.vsync_enabled != bool(original_settings["vsync_enabled"]) or reloaded_menu.resolution != original_resolution or reloaded_menu.aspect_ratio != original_aspect_ratio:
+	if reloaded_menu.fullscreen != bool(original_settings["fullscreen"]) or reloaded_menu.vsync_enabled != bool(original_settings["vsync_enabled"]) or reloaded_menu.resolution != original_resolution or reloaded_menu.aspect_ratio != original_aspect_ratio or absf(reloaded_menu.brightness - float(original_settings["brightness"])) > 0.001:
 		_fail("Video settings did not survive reloading the menu from the saved profile.")
 		return
 	if reloaded_menu.crosshair_color_index != int(original_settings["crosshair_color_index"]) or reloaded_menu.crosshair_size_index != int(original_settings["crosshair_size_index"]) or reloaded_menu.crosshair_translucent != bool(original_settings["crosshair_translucent"]) or reloaded_menu.show_fps != bool(original_settings["show_fps"]):
