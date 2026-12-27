@@ -985,8 +985,10 @@ func _handle_weapon_selection_key(event: InputEventKey) -> bool:
 	elif _is_action_pressed(event, "cs_slot5", KEY_5):
 		slot = 5
 	if slot != 0:
-		if weapon_selection_slot == slot:
-			_confirm_weapon_selection()
+		if weapon_selection_slot == slot and not weapon_selection_candidates.is_empty():
+			# GoldSrc SelectSlot advances to the next active position when the
+			# same numeric slot is pressed again; it does not confirm the item.
+			_cycle_weapon_selection(1)
 		else:
 			_open_weapon_slot(slot)
 		return true
@@ -1123,7 +1125,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _is_action_pressed(event, "cs_cycle_grenade", KEY_V) and grenade_controller != null:
 				if bomb_controller != null:
 					bomb_controller.clear_selection()
-				if not grenade_controller.cycle_grenade():
+				if grenade_controller.cycle_grenade():
+					var viewmodel := _get_viewmodel()
+					if viewmodel != null:
+						viewmodel.set_equipment(grenade_controller.selected_grenade)
+				else:
 					print("No grenades in inventory.")
 				return
 			if _is_action_pressed(event, "cs_reload", KEY_R):
