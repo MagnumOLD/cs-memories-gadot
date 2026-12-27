@@ -1099,6 +1099,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _handle_primary_attack() -> void:
+	# GoldSrc confirms the active weapon-bucket selection with IN_ATTACK.
+	# Do not fire/throw/plant while the weapon selection HUD is active.
+	if not weapon_selection_candidates.is_empty():
+		_confirm_weapon_selection()
+		return
 	if bomb_controller != null and bomb_controller.has_selected_bomb():
 		if not bomb_controller.begin_plant():
 			print("C4 can only be planted at bombsite A or B.")
