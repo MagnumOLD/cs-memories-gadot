@@ -19,10 +19,18 @@ func _run_audit() -> void:
 		_fail("Main menu did not initialize.")
 		return
 	var selector := menu.get("_map_selector") as OptionButton
-	if selector == null or selector.item_count < 2:
+	if selector == null:
+		_fail("Map selector is missing.")
+		return
+	var test_arena_index := -1
+	for map_index in range(selector.item_count):
+		if selector.get_item_metadata(map_index) == "test_arena":
+			test_arena_index = map_index
+			break
+	if test_arena_index < 0:
 		_fail("Map selector does not expose the independent test arena.")
 		return
-	selector.select(1)
+	selector.select(test_arena_index)
 	menu._on_start_pressed()
 	menu._start_custom_match()
 	await process_frame

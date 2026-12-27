@@ -7,14 +7,28 @@ const MAP_RESOURCE_PATHS := {
 }
 
 
+static func get_available_definitions() -> Array[CS16MapDefinition]:
+	var definitions: Array[CS16MapDefinition] = []
+	for map_id in MAP_RESOURCE_PATHS:
+		var resource_path := str(MAP_RESOURCE_PATHS[map_id])
+		if not ResourceLoader.exists(resource_path):
+			continue
+		var definition := load(resource_path) as CS16MapDefinition
+		if definition == null or definition.scene == null or String(definition.map_id) != str(map_id):
+			continue
+		definitions.append(definition)
+	return definitions
+
+
 static func get_default_map_id() -> String:
-	return "de_dust2"
+	var definitions := get_available_definitions()
+	return String(definitions[0].map_id) if not definitions.is_empty() else ""
 
 
 static func get_map_ids() -> PackedStringArray:
 	var ids := PackedStringArray()
-	for map_id in MAP_RESOURCE_PATHS:
-		ids.append(str(map_id))
+	for definition in get_available_definitions():
+		ids.append(String(definition.map_id))
 	return ids
 
 

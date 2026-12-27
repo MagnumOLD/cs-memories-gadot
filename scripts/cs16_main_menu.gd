@@ -16,6 +16,7 @@ signal gameplay_input_event(event: InputEvent)
 
 const SETTINGS_PATH := "user://cs16_settings.cfg"
 const MENU_BACKDROP_SHADER := preload("res://shaders/cs16_menu_backdrop.gdshader")
+const MAP_CATALOG := preload("res://scripts/cs16_map_catalog.gd")
 const CROSSHAIR_COLOR_NAMES := ["Green", "Red", "Blue", "Yellow", "Ltblue"]
 const CROSSHAIR_COLOR_VALUES := [
 	Color(50.0 / 255.0, 250.0 / 255.0, 50.0 / 255.0),
@@ -462,11 +463,16 @@ func _build_mode_panels(center: Control) -> void:
 	map_row.add_child(map_label)
 	_map_selector = OptionButton.new()
 	_map_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_map_selector.add_item("de_dust2")
-	_map_selector.set_item_metadata(0, "de_dust2")
-	_map_selector.add_item("Test Arena (empty)")
-	_map_selector.set_item_metadata(1, "test_arena")
-	_map_selector.select(0)
+	for map_definition in MAP_CATALOG.get_available_definitions():
+		var item_index := _map_selector.item_count
+		_map_selector.add_item(map_definition.display_name)
+		_map_selector.set_item_metadata(item_index, String(map_definition.map_id))
+	if _map_selector.item_count > 0:
+		_map_selector.select(0)
+	else:
+		_map_selector.add_item("No maps available")
+		_map_selector.set_item_metadata(0, "")
+		_map_selector.set_item_disabled(0, true)
 	map_row.add_child(_map_selector)
 	var local_note := Label.new()
 	local_note.text = "Локальный матч на выбранной карте. Сетевой сервер, пароль и дополнительные игроки пока не поддерживаются."
