@@ -386,7 +386,9 @@ func play_knife_attack(stab: bool, hit: bool) -> bool:
 	if stab:
 		animation_name = "stab" if hit else "stab_miss"
 	else:
-		var variants := ["slash1", "slash2", "midslash1", "midslash2"]
+		# GoldSrc CKnife::Swing plays the two mid-swing hit sequences, alternating
+		# on every primary attack. slash1/slash2 are not the normal swing clips.
+		var variants := ["midslash1", "midslash2"]
 		animation_name = variants[_shot_variant_index % variants.size()]
 		_shot_variant_index += 1
 	return _play_action(animation_name, "fire")
