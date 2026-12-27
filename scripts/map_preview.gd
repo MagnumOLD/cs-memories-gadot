@@ -463,7 +463,7 @@ func _create_player() -> void:
 	grenade_controller = GRENADE_CONTROLLER_SCRIPT.new()
 	grenade_controller.name = "GrenadeController"
 	player.add_child(grenade_controller)
-grenade_controller.configure_world(self)
+	grenade_controller.configure_world(self)
 	var damageable := player.get_node_or_null("CS16Damageable") as CS16Damageable
 	if damageable != null and not damageable.died.is_connected(_on_player_died):
 		damageable.died.connect(_on_player_died)
