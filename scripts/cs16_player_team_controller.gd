@@ -8,6 +8,7 @@ var player: CharacterBody3D
 var player_camera: Camera3D
 var preview_camera: Camera3D
 var weapon_controller: CS16WeaponController
+var grenade_controller: CS16GrenadeController
 var buy_menu: CS16BuyMenu
 var bomb_controller: CS16BombController
 var match_state: CS16MatchState
@@ -21,6 +22,7 @@ func configure(
 		controlled_camera: Camera3D,
 		spectator_camera: Camera3D,
 		weapons: CS16WeaponController,
+		grenades: CS16GrenadeController,
 		menu: CS16BuyMenu,
 		bomb: CS16BombController,
 		state: CS16MatchState,
@@ -31,6 +33,7 @@ func configure(
 	player_camera = controlled_camera
 	preview_camera = spectator_camera
 	weapon_controller = weapons
+	grenade_controller = grenades
 	buy_menu = menu
 	bomb_controller = bomb
 	match_state = state
@@ -109,6 +112,28 @@ func respawn_for_round() -> void:
 		bomb_controller.assign_bomb(player)
 	if buy_menu != null and buy_menu.visible_menu:
 		buy_menu.hide_menu()
+
+
+func handle_player_died() -> void:
+	if player == null:
+		return
+	if weapon_controller != null:
+		weapon_controller.set_primary_attack_held(false)
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(false)
+	if weapon_controller != null:
+		weapon_controller.drop_primary_on_death()
+	if grenade_controller != null:
+		grenade_controller.drop_all()
+	if bomb_controller != null:
+		bomb_controller.drop_carried_bomb()
+
+
+func is_player_alive() -> bool:
+	if player == null or not is_instance_valid(player):
+		return false
+	var damageable := player.get_node_or_null("CS16Damageable") as CS16Damageable
+	return damageable != null and damageable.is_alive
 
 
 func _register_player_team(team_value: int) -> void:

@@ -16,6 +16,10 @@ const ROUND_CONTROLLER_SCRIPT := preload("res://scripts/cs16_round_controller.gd
 const PLAYER_TEAM_CONTROLLER_SCRIPT := preload("res://scripts/cs16_player_team_controller.gd")
 const PLAYER_FACTORY_SCRIPT := preload("res://scripts/cs16_player_factory.gd")
 const GAME_INPUT_ROUTER_SCRIPT := preload("res://scripts/cs16_game_input_router.gd")
+const GAME_INPUT_CONTEXT_SCRIPT := preload("res://scripts/cs16_game_input_context.gd")
+const WEAPON_SELECTION_CONTROLLER_SCRIPT := preload("res://scripts/cs16_weapon_selection_controller.gd")
+const DEBUG_CAMERA_CONTROLLER_SCRIPT := preload("res://scripts/cs16_debug_camera_controller.gd")
+const WORLD_ITEM_MANAGER_SCRIPT := preload("res://scripts/cs16_world_item_manager.gd")
 const RADIO_CONTROLLER_SCRIPT := preload("res://scripts/cs16_radio_controller.gd")
 
 const MAP_VISUAL_LAYER := 2
@@ -28,7 +32,15 @@ var player_camera: Camera3D
 var weapon_controller: CS16WeaponController
 var surface_query: CS16SurfaceQuery
 var preview_camera: Camera3D
-var debug_camera_active := false
+var debug_camera_controller: CS16DebugCameraController
+var weapon_selection_controller: CS16WeaponSelectionController
+var world_item_manager: CS16WorldItemManager
+var debug_camera_active: bool:
+	get:
+		return debug_camera_controller != null and debug_camera_controller.active
+	set(value):
+		if debug_camera_controller != null:
+			debug_camera_controller.set_active(value)
 var map_instance: Node3D
 var match_state: CS16MatchState
 var buy_system: CS16BuySystem
@@ -37,7 +49,7 @@ var grenade_controller: CS16GrenadeController
 var bomb_controller: CS16BombController
 var round_controller: CS16RoundController
 var player_team_controller: CS16PlayerTeamController
-var input_router
+var input_router: CS16GameInputRouter
 var radio_controller: CS16RadioController
 var main_menu: CS16MainMenu
 var map_definition: CS16MapDefinition
@@ -45,11 +57,38 @@ var map_manager: CS16MapManager
 var _world_environment: WorldEnvironment
 var map_gameplay_zones: CS16MapGameplayZones
 var map_runtime_setup: CS16MapRuntimeSetup
-var _filtered_mouse_motion := Vector2.ZERO
-var weapon_selection_slot := 0
-var weapon_selection_candidates: Array[String] = []
-var _weapon_selection_hide_at := -1.0
-var weapon_selection_index := 0
+var _filtered_mouse_motion: Vector2:
+	get:
+		return input_router.get_filtered_mouse_motion() if input_router != null else Vector2.ZERO
+	set(value):
+		if input_router != null:
+			input_router.set_filtered_mouse_motion(value)
+var weapon_selection_slot: int:
+	get:
+		return weapon_selection_controller.weapon_selection_slot if weapon_selection_controller != null else 0
+	set(value):
+		if weapon_selection_controller != null:
+			weapon_selection_controller.weapon_selection_slot = value
+var weapon_selection_candidates: Array[String]:
+	get:
+		if weapon_selection_controller == null:
+			return []
+		return weapon_selection_controller.weapon_selection_candidates
+	set(value):
+		if weapon_selection_controller != null:
+			weapon_selection_controller.weapon_selection_candidates = value
+var _weapon_selection_hide_at: float:
+	get:
+		return weapon_selection_controller.weapon_selection_hide_at if weapon_selection_controller != null else -1.0
+	set(value):
+		if weapon_selection_controller != null:
+			weapon_selection_controller.weapon_selection_hide_at = value
+var weapon_selection_index: int:
+	get:
+		return weapon_selection_controller.weapon_selection_index if weapon_selection_controller != null else 0
+	set(value):
+		if weapon_selection_controller != null:
+			weapon_selection_controller.weapon_selection_index = value
 var _gamma_layer: CanvasLayer
 var _gamma_rect: ColorRect
 var _gamma_material: ShaderMaterial
@@ -87,13 +126,14 @@ func _ready() -> void:
 
 	_create_world_environment()
 	input_router = GAME_INPUT_ROUTER_SCRIPT.new()
-	input_router.configure(self)
 	_create_input_actions()
 	_configure_audio_buses()
 	_create_player()
 	_create_preview_camera()
 	_create_match_and_buy_ui()
 	_create_map_gameplay_zones()
+	_create_session_controllers()
+	_configure_input_router()
 	_create_gamma_overlay()
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -287,6 +327,10 @@ func _create_match_and_buy_ui() -> void:
 	bomb_controller.name = "BombController"
 	add_child(bomb_controller)
 	bomb_controller.configure(match_state, buy_system, player, self)
+	world_item_manager = WORLD_ITEM_MANAGER_SCRIPT.new() as CS16WorldItemManager
+	world_item_manager.name = "CS16WorldItemManager"
+	add_child(world_item_manager)
+	world_item_manager.configure(self, player)
 	if not bomb_controller.bomb_planted.is_connected(_on_bomb_planted):
 		bomb_controller.bomb_planted.connect(_on_bomb_planted)
 	if not bomb_controller.bomb_state_changed.is_connected(_on_bomb_state_changed):
@@ -295,7 +339,7 @@ func _create_match_and_buy_ui() -> void:
 	round_controller.name = "RoundController"
 	add_child(round_controller)
 	round_controller.configure(match_state, buy_system, bomb_controller, grenade_controller, player)
-	round_controller.clear_round_drops_requested.connect(_clear_round_drops)
+	round_controller.clear_round_drops_requested.connect(world_item_manager.clear_round_drops)
 	round_controller.respawn_requested.connect(_respawn_for_round)
 	buy_menu = BUY_MENU_SCRIPT.new()
 	buy_menu.name = "CS16BuyMenu"
@@ -311,7 +355,40 @@ func _create_match_and_buy_ui() -> void:
 	player_team_controller = PLAYER_TEAM_CONTROLLER_SCRIPT.new()
 	player_team_controller.name = "CS16PlayerTeamController"
 	add_child(player_team_controller)
-	player_team_controller.configure(player, player_camera, preview_camera, weapon_controller, buy_menu, bomb_controller, match_state, map_definition, map_manager)
+	player_team_controller.configure(player, player_camera, preview_camera, weapon_controller, grenade_controller, buy_menu, bomb_controller, match_state, map_definition, map_manager)
+
+
+func _create_session_controllers() -> void:
+	debug_camera_controller = DEBUG_CAMERA_CONTROLLER_SCRIPT.new() as CS16DebugCameraController
+	debug_camera_controller.name = "CS16DebugCameraController"
+	add_child(debug_camera_controller)
+	debug_camera_controller.configure(player, player_camera, preview_camera, match_state)
+
+	weapon_selection_controller = WEAPON_SELECTION_CONTROLLER_SCRIPT.new() as CS16WeaponSelectionController
+	weapon_selection_controller.name = "CS16WeaponSelectionController"
+	add_child(weapon_selection_controller)
+	weapon_selection_controller.configure(weapon_controller, grenade_controller, bomb_controller, match_state, buy_menu, main_menu, player, player_camera)
+
+
+func _configure_input_router() -> void:
+	var context := GAME_INPUT_CONTEXT_SCRIPT.new() as CS16GameInputContext
+	context.player = player
+	context.player_camera = player_camera
+	context.weapon_controller = weapon_controller
+	context.match_state = match_state
+	context.buy_system = buy_system
+	context.buy_menu = buy_menu
+	context.bomb_controller = bomb_controller
+	context.grenade_controller = grenade_controller
+	context.main_menu = main_menu
+	context.radio_controller = radio_controller
+	context.player_team_controller = player_team_controller
+	context.inventory_controller = weapon_selection_controller
+	context.debug_camera_controller = debug_camera_controller
+	context.world_item_manager = world_item_manager
+	context.escape_handler = Callable(self, "handle_gameplay_escape")
+	context.nightvision_refresh = Callable(self, "_update_nightvision_overlay")
+	input_router.configure(context)
 
 
 func _create_map_gameplay_zones() -> void:
@@ -403,42 +480,21 @@ func _create_player() -> void:
 
 
 func _on_player_died(_source: Node) -> void:
-	if player == null:
-		return
-	if weapon_controller != null:
-		weapon_controller.set_primary_attack_held(false)
-	player.velocity = Vector3.ZERO
-	player.set_physics_process(false)
-	if weapon_controller != null:
-		weapon_controller.drop_primary_on_death()
-	if grenade_controller != null:
-		grenade_controller.drop_all()
-	if bomb_controller != null:
-		bomb_controller.drop_carried_bomb()
+	if player_team_controller != null:
+		player_team_controller.handle_player_died()
 
 
 func _is_player_alive() -> bool:
-	if player == null:
-		return false
-	var damageable := player.get_node_or_null("CS16Damageable") as CS16Damageable
-	return damageable != null and damageable.is_alive
+	return player_team_controller.is_player_alive() if player_team_controller != null else false
 
 
 func _try_pickup_world_items() -> bool:
-	if not _is_player_alive():
-		return false
-	for candidate in get_tree().get_nodes_in_group("cs16_world_items"):
-		if is_instance_valid(candidate) and candidate.has_method("try_pickup"):
-			if bool(candidate.call("try_pickup", player)):
-				return true
-	return false
+	return world_item_manager.try_pickup_world_items() if world_item_manager != null else false
 
 
 func _clear_round_drops() -> void:
-	for group_name in ["cs16_world_weapons", "cs16_world_items"]:
-		for item in get_tree().get_nodes_in_group(group_name):
-			if is_instance_valid(item):
-				item.queue_free()
+	if world_item_manager != null:
+		world_item_manager.clear_round_drops()
 
 
 func _create_preview_camera() -> void:
@@ -500,143 +556,30 @@ func _clear_special_item_selection() -> void:
 
 
 func _get_inventory_selection_candidates() -> Array[String]:
-	var candidates: Array[String] = []
-	if weapon_controller != null:
-		for weapon_name in CS16WeaponController.PRIMARY_WEAPONS:
-			if weapon_controller.owned_weapons.has(weapon_name):
-				candidates.append(weapon_name)
-		for weapon_name in CS16WeaponController.PISTOL_WEAPONS:
-			if weapon_controller.owned_weapons.has(weapon_name):
-				candidates.append(weapon_name)
-		candidates.append("knife")
-	if grenade_controller != null:
-		for grenade_name in CS16GrenadeController.GRENADE_ORDER:
-			if grenade_controller.get_grenade_count(grenade_name) > 0:
-				candidates.append("grenade:" + grenade_name)
-	if bomb_controller != null and bomb_controller.has_bomb:
-		candidates.append("c4")
-	return candidates
-
+	return weapon_selection_controller.get_inventory_selection_candidates() if weapon_selection_controller != null else []
 
 func _current_inventory_selection() -> String:
-	if bomb_controller != null and bomb_controller.has_selected_bomb():
-		return "c4"
-	if grenade_controller != null and grenade_controller.has_selected_grenade():
-		return "grenade:" + grenade_controller.selected_grenade
-	return weapon_controller.current_weapon if weapon_controller != null else ""
-
+	return weapon_selection_controller.current_inventory_selection() if weapon_selection_controller != null else ""
 
 func _show_weapon_selection(slot: int, candidates: Array[String], selected_index: int) -> void:
-	weapon_selection_slot = slot
-	weapon_selection_candidates = candidates.duplicate()
-	weapon_selection_index = clampi(selected_index, 0, maxi(candidates.size() - 1, 0))
-	if buy_menu != null:
-		buy_menu.show_weapon_selection(slot, weapon_selection_candidates, weapon_selection_index)
-
+	if weapon_selection_controller != null:
+		weapon_selection_controller.show_weapon_selection(slot, candidates, selected_index)
 
 func _hide_weapon_selection() -> void:
-	_weapon_selection_hide_at = -1.0
-	weapon_selection_slot = 0
-	weapon_selection_candidates.clear()
-	weapon_selection_index = 0
-	if buy_menu != null:
-		buy_menu.hide_weapon_selection()
-
+	if weapon_selection_controller != null:
+		weapon_selection_controller.hide_weapon_selection()
 
 func _open_weapon_slot(slot: int) -> bool:
-	var candidates: Array[String] = []
-	if slot == 1 and weapon_controller != null:
-		for weapon_name in CS16WeaponController.PRIMARY_WEAPONS:
-			if weapon_controller.owned_weapons.has(weapon_name):
-				candidates.append(weapon_name)
-	elif slot == 2 and weapon_controller != null:
-		for weapon_name in CS16WeaponController.PISTOL_WEAPONS:
-			if weapon_controller.owned_weapons.has(weapon_name):
-				candidates.append(weapon_name)
-	elif slot == 3:
-		candidates.append("knife")
-	elif slot == 4 and grenade_controller != null:
-		for grenade_name in CS16GrenadeController.GRENADE_ORDER:
-			if grenade_controller.get_grenade_count(grenade_name) > 0:
-				candidates.append("grenade:" + grenade_name)
-	elif slot == 5 and bomb_controller != null and bomb_controller.has_bomb:
-		candidates.append("c4")
-	if candidates.is_empty():
-		_hide_weapon_selection()
-		return true
-	var current_index := candidates.find(_current_inventory_selection())
-	if current_index < 0:
-		current_index = 0
-	if main_menu != null and main_menu.weapon_switch_mode > 0 and candidates.size() == 1:
-		_select_inventory_item(candidates[current_index])
-		_hide_weapon_selection()
-	else:
-		_show_weapon_selection(slot, candidates, current_index)
-	return true
-
+	return weapon_selection_controller.open_weapon_slot(slot) if weapon_selection_controller != null else false
 
 func _select_inventory_item(item_name: String) -> bool:
-	var viewmodel := _get_viewmodel()
-	if item_name == "c4":
-		if grenade_controller != null:
-			grenade_controller.clear_selection()
-		var selected_bomb := false
-		if bomb_controller != null:
-			selected_bomb = bomb_controller.select_bomb()
-		if selected_bomb and viewmodel != null:
-			viewmodel.set_equipment("c4")
-		return selected_bomb
-	if item_name.begins_with("grenade:"):
-		if bomb_controller != null:
-			bomb_controller.clear_selection()
-		var grenade_type := item_name.trim_prefix("grenade:")
-		var selected_grenade := false
-		if grenade_controller != null:
-			selected_grenade = grenade_controller.select_grenade(grenade_type)
-		if selected_grenade and viewmodel != null:
-			viewmodel.set_equipment(grenade_type)
-		return selected_grenade
-	if weapon_controller == null:
-		return false
-	_clear_special_item_selection()
-	if item_name == "knife" and weapon_controller.current_weapon == "knife":
-		if viewmodel != null and not viewmodel.equipment_name.is_empty():
-			viewmodel.set_weapon("knife")
-		return true
-	var switched := weapon_controller.switch_weapon(item_name)
-	if switched and viewmodel != null and not viewmodel.equipment_name.is_empty():
-		viewmodel.set_weapon(weapon_controller.current_weapon)
-	return switched
-
+	return weapon_selection_controller.select_inventory_item(item_name) if weapon_selection_controller != null else false
 
 func _confirm_weapon_selection() -> bool:
-	if weapon_selection_candidates.is_empty():
-		_hide_weapon_selection()
-		return false
-	var selected := weapon_selection_candidates[weapon_selection_index]
-	var changed := _select_inventory_item(selected)
-	_hide_weapon_selection()
-	return changed
-
+	return weapon_selection_controller.confirm_weapon_selection() if weapon_selection_controller != null else false
 
 func _cycle_weapon_selection(direction: int) -> bool:
-	if direction == 0:
-		return false
-	if weapon_selection_candidates.is_empty():
-		var candidates := _get_inventory_selection_candidates()
-		if candidates.size() < 2:
-			return false
-		var current_index := candidates.find(_current_inventory_selection())
-		if current_index < 0:
-			current_index = 0
-		weapon_selection_index = posmod(current_index + signi(direction), candidates.size())
-		_show_weapon_selection(0, candidates, weapon_selection_index)
-		return true
-	weapon_selection_index = posmod(weapon_selection_index + signi(direction), weapon_selection_candidates.size())
-	if buy_menu != null:
-		buy_menu.show_weapon_selection(weapon_selection_slot, weapon_selection_candidates, weapon_selection_index)
-	return true
-
+	return weapon_selection_controller.cycle_weapon_selection(direction) if weapon_selection_controller != null else false
 
 func _ensure_key_action(action: StringName, keycode: int) -> void:
 	var router = input_router if input_router != null else GAME_INPUT_ROUTER_SCRIPT.new()
@@ -654,146 +597,33 @@ func _is_action_pressed(event: InputEvent, action_name: StringName, default_keyc
 
 
 func _handle_weapon_selection_key(event: InputEventKey) -> bool:
-	if match_state == null or match_state.team not in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] or not _is_player_alive():
-		return false
-	if buy_menu != null and (buy_menu.visible_menu or buy_menu.team_panel.visible or buy_menu.model_panel.visible):
-		return false
-	var key_code := _event_keycode(event)
-	var slot := 0
-	if _is_action_pressed(event, "cs_slot1", KEY_1):
-		slot = 1
-	elif _is_action_pressed(event, "cs_slot2", KEY_2):
-		slot = 2
-	elif _is_action_pressed(event, "cs_slot3", KEY_3):
-		slot = 3
-	elif _is_action_pressed(event, "cs_slot4", KEY_4):
-		slot = 4
-	elif _is_action_pressed(event, "cs_slot5", KEY_5):
-		slot = 5
-	if slot != 0:
-		if weapon_selection_slot == slot and not weapon_selection_candidates.is_empty():
-			# GoldSrc SelectSlot advances to the next active position when the
-			# same numeric slot is pressed again; it does not confirm the item.
-			_cycle_weapon_selection(1)
-		else:
-			_open_weapon_slot(slot)
-		return true
-	if not weapon_selection_candidates.is_empty():
-		if key_code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-			_confirm_weapon_selection()
-			return true
-		if key_code == KEY_UP:
-			_cycle_weapon_selection(-1)
-			return true
-		if key_code == KEY_DOWN:
-			_cycle_weapon_selection(1)
-			return true
-		if key_code >= KEY_1 and key_code <= KEY_9:
-			var index := key_code - KEY_1
-			if index < weapon_selection_candidates.size():
-				weapon_selection_index = index
-				_confirm_weapon_selection()
-			return true
-	if _is_action_pressed(event, "cs_lastinv", KEY_Q):
-		_hide_weapon_selection()
-		if weapon_controller != null and weapon_controller.switch_to_last_weapon():
-			_clear_special_item_selection()
-		return true
-	return false
-
+	return weapon_selection_controller.handle_weapon_selection_key(event) if weapon_selection_controller != null else false
 
 func _cycle_inventory_selection(direction: int) -> bool:
-	var candidates := _get_inventory_selection_candidates()
-	if candidates.size() < 2:
-		return false
-	var current_index := candidates.find(_current_inventory_selection())
-	if current_index < 0:
-		current_index = 0
-	var next_index := posmod(current_index + signi(direction), candidates.size())
-	_show_weapon_selection(0, candidates, next_index)
-	var selected := _select_inventory_item(candidates[next_index])
-	_weapon_selection_hide_at = _now_seconds() + 0.65
-	return selected
-
+	return weapon_selection_controller.cycle_inventory_selection(direction) if weapon_selection_controller != null else false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if input_router != null:
 		input_router.handle_unhandled_input(event)
 
 func _handle_primary_attack() -> void:
-	# GoldSrc confirms the active weapon-bucket selection with IN_ATTACK.
-	# Do not fire/throw/plant while the weapon selection HUD is active.
-	if not weapon_selection_candidates.is_empty():
-		_confirm_weapon_selection()
-		return
-	if bomb_controller != null and bomb_controller.has_selected_bomb():
-		if not bomb_controller.begin_plant():
-			print("C4 can only be planted at bombsite A or B.")
-		else:
-			var viewmodel := _get_viewmodel()
-			if viewmodel != null:
-				viewmodel.play_equipment_plant()
-	elif grenade_controller != null and grenade_controller.has_selected_grenade():
-		var viewmodel := _get_viewmodel()
-		if viewmodel == null or not viewmodel.play_equipment_throw():
-			grenade_controller.throw_selected()
-	elif weapon_controller != null:
-		weapon_controller.set_primary_attack_held(true)
-		weapon_controller.try_fire()
-
-
+	if weapon_selection_controller != null:
+		weapon_selection_controller.handle_primary_attack()
 
 func _process_mouse_motion(mouse_delta: Vector2) -> void:
 	if input_router != null:
 		input_router.process_mouse_motion(mouse_delta)
 
 func _rotate_debug_camera(mouse_delta: Vector2, invert_y: float = 1.0) -> void:
-	if preview_camera == null:
-		return
-	preview_camera.rotate_y(-mouse_delta.x * 0.0025)
-	preview_camera.rotate_object_local(Vector3.RIGHT, -mouse_delta.y * 0.0025 * invert_y)
-	var debug_rotation := preview_camera.rotation
-	debug_rotation.x = clampf(debug_rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
-	preview_camera.rotation = debug_rotation
-
+	if debug_camera_controller != null:
+		debug_camera_controller.rotate_camera(mouse_delta, invert_y)
 
 func _toggle_debug_camera() -> void:
-	if match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.SPECTATOR:
-		return
-	debug_camera_active = not debug_camera_active
-	if debug_camera_active:
-		preview_camera.global_transform = player_camera.global_transform
-		preview_camera.make_current()
-		player.set_physics_process(false)
-	else:
-		player.set_physics_process(true)
-		player_camera.make_current()
+	if debug_camera_controller != null:
+		debug_camera_controller.toggle()
 
-
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	_update_nightvision_overlay()
-	if _weapon_selection_hide_at >= 0.0 and _now_seconds() >= _weapon_selection_hide_at:
-		_hide_weapon_selection()
-	if debug_camera_active:
-		var direction := Vector3.ZERO
-		if Input.is_action_pressed("cs_move_forward"):
-			direction -= preview_camera.global_basis.z
-		if Input.is_action_pressed("cs_move_back"):
-			direction += preview_camera.global_basis.z
-		if Input.is_action_pressed("cs_move_left"):
-			direction -= preview_camera.global_basis.x
-		if Input.is_action_pressed("cs_move_right"):
-			direction += preview_camera.global_basis.x
-		if Input.is_action_pressed("cs_jump"):
-			direction += Vector3.UP
-		if Input.is_action_pressed("cs_crouch"):
-			direction -= Vector3.UP
-		if direction.length_squared() > 0.0:
-			var speed := 4.0
-			if Input.is_action_pressed("cs_walk"):
-				speed *= 2.0
-			preview_camera.global_position += direction.normalized() * speed * delta
-
 
 func _now_seconds() -> float:
 	return float(Time.get_ticks_msec()) / 1000.0
