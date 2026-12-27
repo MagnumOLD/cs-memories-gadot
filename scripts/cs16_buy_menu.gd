@@ -113,6 +113,8 @@ const CROSSHAIR_WEAPON_GAPS := {
 	"flashbang": Vector2i(4, 3), "deagle": Vector2i(7, 3), "sg552": Vector2i(6, 4),
 	"ak47": Vector2i(8, 3), "knife": Vector2i(8, 3), "p90": Vector2i(5, 3),
 }
+const WEAPON_ICON_ALIASES := {"mp5": "mp5navy"}
+
 var hud_draw_enabled := true
 var weapon_selection_panel: Control
 var weapon_selection_rows: VBoxContainer
@@ -926,7 +928,8 @@ func show_weapon_selection(slot: int, items: Array[String], selected_index: int)
 		child.queue_free()
 	for index in range(weapon_selection_items.size()):
 		var item_name := weapon_selection_items[index].trim_prefix("grenade:")
-		var icon_key := "weapon_" + item_name
+		var icon_name := String(WEAPON_ICON_ALIASES.get(item_name, item_name))
+		var icon_key := "weapon_" + icon_name
 		var icon_set: Dictionary = _weapon_icon_manifest.get(icon_key, {})
 		var icon_state := "active" if index == weapon_selection_index else "inactive"
 		var icon_data: Dictionary = icon_set.get(icon_state, {})
