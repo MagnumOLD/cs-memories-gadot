@@ -179,6 +179,8 @@ func _on_gameplay_options_changed(_fast_switch: bool, auto_weapon_switch: bool, 
 
 
 func _on_pause_state_changed(paused: bool) -> void:
+	if paused:
+		_hide_weapon_selection()
 	if buy_menu != null:
 		buy_menu.set_gameplay_overlay_visible(not paused)
 
@@ -316,6 +318,7 @@ func _on_start_requested(rules: Dictionary) -> void:
 
 
 func _on_team_selected_start_menu(_team_value: int) -> void:
+	_hide_weapon_selection()
 	if main_menu != null:
 		main_menu.mark_game_started()
 
@@ -973,6 +976,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 			return
 		if _is_action_pressed(event, "cs_team_menu", KEY_M) and buy_menu != null and match_state != null:
+			_hide_weapon_selection()
 			if match_state.team != MATCH_STATE_SCRIPT.Team.NONE:
 				if weapon_controller != null:
 					weapon_controller.set_primary_attack_held(false)
@@ -982,6 +986,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				buy_menu.show_team_selection()
 				return
 		if _is_action_pressed(event, "cs_buy_menu", KEY_B) and not debug_camera_active and buy_menu != null:
+			_hide_weapon_selection()
 			if weapon_controller != null:
 				weapon_controller.set_primary_attack_held(false)
 			buy_menu.toggle_buy_menu()
