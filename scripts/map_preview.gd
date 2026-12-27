@@ -1065,6 +1065,12 @@ func _cycle_inventory_selection(direction: int) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and _is_action_pressed(event, "ui_cancel", KEY_ESCAPE):
+		handle_gameplay_escape()
+		var escape_viewport := get_viewport()
+		if escape_viewport != null:
+			escape_viewport.set_input_as_handled()
+		return
 	if event is InputEventKey and _is_action_pressed(event, "cs_scoreboard", KEY_TAB):
 		if radio_controller == null or not radio_controller.is_menu_open():
 			if buy_menu != null:
