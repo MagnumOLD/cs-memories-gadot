@@ -32,7 +32,7 @@ signal round_result(winner: int)
 var match_state: CS16MatchState
 var buy_system: CS16BuySystem
 var player: CharacterBody3D
-var world_root: Node3D
+var world_root: Node
 var bomb_state := BombState.NONE
 var has_bomb := false
 var bomb_selected := false
@@ -49,7 +49,7 @@ var _planted_device: Node3D
 var _last_timer_second := -1
 
 
-func configure(state: CS16MatchState, purchases: CS16BuySystem, controlled_player: CharacterBody3D, world: Node3D) -> void:
+func configure(state: CS16MatchState, purchases: CS16BuySystem, controlled_player: CharacterBody3D, world: Node) -> void:
 	match_state = state
 	buy_system = purchases
 	player = controlled_player

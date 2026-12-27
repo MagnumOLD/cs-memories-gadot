@@ -15,7 +15,7 @@ var inventory := {"hegrenade": 0, "flashbang": 0, "smokegrenade": 0}
 var selected_grenade := ""
 var _player: CharacterBody3D
 var _camera: Camera3D
-var _world_root: Node3D
+var _world_root: Node
 
 
 func _ready() -> void:
@@ -28,7 +28,7 @@ func _ready() -> void:
 		push_error("CS16GrenadeController requires the player's Camera3D.")
 
 
-func configure_world(world_root: Node3D) -> void:
+func configure_world(world_root: Node) -> void:
 	_world_root = world_root
 
 
