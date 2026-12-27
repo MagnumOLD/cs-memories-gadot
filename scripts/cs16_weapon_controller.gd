@@ -157,6 +157,7 @@ const PRIMARY_WEAPONS: Array[String] = ["m3", "xm1014", "mac10", "tmp", "mp5", "
 const PISTOL_WEAPONS: Array[String] = ["usp", "glock18", "p228", "deagle", "fiveseven", "elite"]
 
 var current_weapon := "usp"
+var last_weapon := ""
 var owned_weapons: Array[String] = ["usp", "glock18", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
 var surface_query: CS16SurfaceQuery
 var magazine := {"usp": 12, "glock18": 20, "p228": 13, "deagle": 7, "fiveseven": 20, "elite": 30, "m3": 8, "xm1014": 7, "mac10": 30, "tmp": 30, "mp5": 30, "ump45": 25, "p90": 50, "m249": 100, "ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30, "sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30, "knife": 0}
@@ -409,6 +410,7 @@ func switch_weapon(value: String) -> bool:
 	_m_b_delay_fire = false
 	burst_shots_remaining = 0
 	var old_weapon := current_weapon
+	last_weapon = old_weapon
 	if old_weapon in AUTO_ACCURACY_WEAPONS:
 		_rifle_shots_fired[old_weapon] = 0
 	_m_b_delay_fire = false
@@ -483,11 +485,20 @@ func cycle_owned_weapon(direction: int) -> bool:
 	return switch_weapon(cycle_candidates[next_index])
 
 
+func switch_to_last_weapon() -> bool:
+	if last_weapon.is_empty() or last_weapon == current_weapon:
+		return false
+	if last_weapon != "knife" and not owned_weapons.has(last_weapon):
+		return false
+	return switch_weapon(last_weapon)
+
+
 func set_starting_weapon(weapon_name: String) -> bool:
 	if not WEAPONS.has(weapon_name) or _viewmodel == null:
 		return false
 	var stats: Dictionary = WEAPONS[weapon_name]
 	var previous_weapon := current_weapon
+	last_weapon = ""
 	_primary_attack_held = false
 	_cancel_reload_audio_events()
 	# A new round must restore the source model as well as gameplay flags. Reloading
@@ -771,11 +782,11 @@ func drop_primary_on_death() -> bool:
 	return true
 
 
-func pickup_weapon(value: String, magazine_ammo: int, reserve_ammo: int) -> bool:
+func pickup_weapon(value: String, magazine_ammo: int, reserve_ammo: int, auto_switch: bool = true) -> bool:
 	if not WEAPONS.has(value) or owned_weapons.has(value):
 		return false
-	# CS 1.6 allows one pistol and one primary weapon. A pickup never silently
-	# replaces an occupied slot; the player must drop that weapon first.
+	# CS 1.6 permits one primary and one pistol. A pickup never silently
+	# replaces an occupied weapon slot.
 	var slot_weapons: Array[String] = PRIMARY_WEAPONS if value in PRIMARY_WEAPONS else PISTOL_WEAPONS
 	for owned in owned_weapons:
 		if owned in slot_weapons:
@@ -784,9 +795,12 @@ func pickup_weapon(value: String, magazine_ammo: int, reserve_ammo: int) -> bool
 	var stats: Dictionary = WEAPONS[value]
 	magazine[value] = clampi(magazine_ammo, 0, int(stats.magazine_size))
 	reserve[value] = clampi(reserve_ammo, 0, int(stats.max_reserve))
-	# Picking up a weapon should not be lost just because the previous draw
-	# animation is still inside its short action lock.
-	if reload_finishes_at < 0.0:
+	var should_switch := auto_switch and (
+		(value in PRIMARY_WEAPONS and current_weapon not in PRIMARY_WEAPONS)
+		or (value in PISTOL_WEAPONS and current_weapon == "knife"))
+	# Picking up a more useful slot must not be lost just because the previous
+	# draw animation is still inside its short action lock.
+	if should_switch and reload_finishes_at < 0.0:
 		var previous_action_lock := action_lock_until
 		var previous_next_fire := next_fire_time
 		action_lock_until = 0.0
