@@ -213,7 +213,13 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey):
 		return
 	var key_event := event as InputEventKey
-	if not key_event.pressed or key_event.echo:
+	if not key_event.pressed:
+		if game_started and not paused:
+			# Preserve release events (notably Tab-up) for the gameplay SubViewport.
+			gameplay_input_event.emit(event)
+			get_viewport().set_input_as_handled()
+		return
+	if key_event.echo:
 		return
 	var key_code := int(key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
 	if not _awaiting_action.is_empty():
