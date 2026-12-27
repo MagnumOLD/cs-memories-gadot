@@ -3,6 +3,7 @@ extends SceneTree
 
 const PREVIEW_SCENE := preload("res://scenes/de_dust2_preview.tscn")
 const MATCH_STATE := preload("res://scripts/cs16_match_state.gd")
+const MAIN_MENU_SCRIPT := preload("res://scripts/cs16_main_menu.gd")
 
 
 func _initialize() -> void:
@@ -97,6 +98,32 @@ func _run_audit() -> void:
 	if not bomb.select_bomb() or not bomb.has_selected_bomb():
 		_fail("Dedicated C4 slot selection was not idempotent.")
 		return
+	bomb.clear_selection()
+	var fast_switch_menu := MAIN_MENU_SCRIPT.new() as CS16MainMenu
+	fast_switch_menu.fast_weapon_switch = true
+	preview.set("main_menu", fast_switch_menu)
+	var knife_slot_event := InputEventKey.new()
+	knife_slot_event.keycode = KEY_3
+	knife_slot_event.physical_keycode = KEY_3
+	knife_slot_event.pressed = true
+	preview.call("_unhandled_input", knife_slot_event)
+	if weapon_controller.current_weapon != "knife" or not preview.weapon_selection_candidates.is_empty():
+		_fail("hud_fastswitch=1 did not equip the knife immediately from slot 3.")
+		return
+	var last_weapon_event := InputEventKey.new()
+	last_weapon_event.keycode = KEY_Q
+	last_weapon_event.physical_keycode = KEY_Q
+	last_weapon_event.pressed = true
+	preview.call("_unhandled_input", last_weapon_event)
+	if weapon_controller.current_weapon != "glock18":
+		_fail("Q did not restore the last selected firearm.")
+		return
+	preview.call("_unhandled_input", c4_slot_event)
+	if not bomb.has_selected_bomb() or not preview.weapon_selection_candidates.is_empty():
+		_fail("hud_fastswitch=1 did not select C4 immediately from slot 5.")
+		return
+	bomb.clear_selection()
+	preview.set("main_menu", null)
 
 	var site_b_shape := site_b.get_node("ConvexShape_0") as CollisionShape3D
 	var site_b_local_bounds := site_b_shape.shape.get_debug_mesh().get_aabb()
