@@ -95,9 +95,9 @@ def extract_embedded_textures(model_data: bytes, texture_data: bytes, label: str
     """Extract original indexed textures, including GoldSrc external T.mdl companions."""
     if len(model_data) < 244 or model_data[:4] != b"IDST" or len(texture_data) < 244 or texture_data[:4] != b"IDST":
         raise ValueError(f"{label}: invalid GoldSrc MDL header")
-    texture_count, texture_table = struct.unpack_from("<ii", texture_data, 176)
-    skin_ref_count, skin_family_count, skin_table = struct.unpack_from("<iii", model_data, 188)
-    bodypart_count, bodypart_table = struct.unpack_from("<ii", model_data, 200)
+    texture_count, texture_table = struct.unpack_from("<ii", texture_data, 180)
+    skin_ref_count, skin_family_count, skin_table = struct.unpack_from("<iii", model_data, 192)
+    bodypart_count, bodypart_table = struct.unpack_from("<ii", model_data, 204)
     if not 1 <= texture_count <= 256 or texture_table < 244 or texture_table + texture_count * 80 > len(texture_data):
         raise ValueError(f"{label}: invalid embedded texture table")
     if not 1 <= skin_ref_count <= 256 or not 1 <= skin_family_count <= 256 or skin_table < 244:
@@ -209,7 +209,7 @@ def main() -> int:
         casefold_names = {name.lower(): name for name in names}
         texture_source_path = casefold_names.get(texture_source_candidate.lower(), "")
         texture_data = source.read(texture_source_path) if texture_source_path else data
-        print("CS16 equipment texture source:", source_path, "=>", texture_source_path or "embedded model", "header:", struct.unpack_from("<ii", texture_data, 176))
+        print("CS16 equipment texture source:", source_path, "=>", texture_source_path or "embedded model", "header:", struct.unpack_from("<ii", texture_data, 180))
         if texture_source_path:
             texture_companion = destination.parent / (destination.stem + "T.mdl")
             texture_companion.write_bytes(texture_data)
@@ -218,7 +218,7 @@ def main() -> int:
             info["texture_companion_sha256"] = hashlib.sha256(texture_data).hexdigest()
         else:
             info["texture_source_path"] = source_path
-            if struct.unpack_from("<i", texture_data, 176)[0] <= 0:
+            if struct.unpack_from("<i", texture_data, 180)[0] <= 0:
                 matches = sorted(name for name in names if item_name in name.lower() and name.lower().endswith(".mdl"))
                 raise ValueError(f"{source_path}: no embedded textures or T.mdl companion; related archive models: {matches}")
         info.update(extract_embedded_textures(data, texture_data, source_path, root / "models" / "items" / item_name))
