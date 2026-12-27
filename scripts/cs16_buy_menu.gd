@@ -937,6 +937,8 @@ func _update_crosshair() -> void:
 		if player != null:
 			var speed := Vector2(player.velocity.x, player.velocity.z).length()
 			gap += speed * 0.8
+			if not player.is_on_floor():
+				gap += 4.0
 			var movement_state: Variant = player.get("state")
 			if movement_state != null and bool(movement_state.is_crouched):
 				gap = maxf(2.5, gap - 2.0)
