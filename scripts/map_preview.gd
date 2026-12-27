@@ -48,6 +48,9 @@ var main_menu: CS16MainMenu
 var _world_environment: WorldEnvironment
 var buy_zone_areas: Array[Area3D] = []
 var _filtered_mouse_motion := Vector2.ZERO
+var weapon_selection_slot := 0
+var weapon_selection_candidates: Array[String] = []
+var weapon_selection_index := 0
 
 
 func _ready() -> void:
@@ -113,11 +116,15 @@ func configure_menu(menu: CS16MainMenu) -> void:
 		_on_brightness_changed(main_menu.brightness)
 		if not main_menu.crosshair_settings_changed.is_connected(_on_crosshair_settings_changed):
 			main_menu.crosshair_settings_changed.connect(_on_crosshair_settings_changed)
+		if not main_menu.gameplay_options_changed.is_connected(_on_gameplay_options_changed):
+			main_menu.gameplay_options_changed.connect(_on_gameplay_options_changed)
 		var crosshair_settings: Dictionary = main_menu.get_crosshair_settings()
 		_on_crosshair_settings_changed(
-			crosshair_settings.get("color", Color(0.0, 1.0, 0.0)),
+			crosshair_settings.get("color", Color(50.0 / 255.0, 250.0 / 255.0, 50.0 / 255.0)),
 			float(crosshair_settings.get("size_scale", 1.0)),
-			bool(crosshair_settings.get("translucent", true)))
+			bool(crosshair_settings.get("translucent", true)),
+			bool(crosshair_settings.get("dynamic", true)))
+		_on_gameplay_options_changed(main_menu.fast_weapon_switch, main_menu.auto_weapon_switch, main_menu.radar_solid, main_menu.hud_enabled)
 
 
 
@@ -134,6 +141,8 @@ func _on_main_menu_gameplay_input_event(event: InputEvent) -> void:
 
 
 func _has_gameplay_escape_overlay() -> bool:
+	if weapon_selection_slot != 0:
+		return true
 	if radio_controller != null and radio_controller.is_menu_open():
 		return true
 	if buy_menu != null and (buy_menu.visible_menu or buy_menu.team_panel.visible or buy_menu.model_panel.visible):
@@ -154,9 +163,17 @@ func _on_fps_visibility_changed(enabled: bool) -> void:
 	if buy_menu != null:
 		buy_menu.set_fps_visible(enabled)
 
-func _on_crosshair_settings_changed(color: Color, size_scale: float, translucent: bool) -> void:
+func _on_crosshair_settings_changed(color: Color, size_scale: float, translucent: bool, dynamic: bool) -> void:
 	if buy_menu != null:
-		buy_menu.set_crosshair_settings(color, size_scale, translucent)
+		buy_menu.set_crosshair_settings(color, size_scale, translucent, dynamic)
+
+
+func _on_gameplay_options_changed(fast_switch: bool, auto_weapon_switch: bool, radar_solid: bool, hud_enabled: bool) -> void:
+	if player != null:
+		player.set_meta("cs16_auto_weapon_switch", auto_weapon_switch)
+	if buy_menu != null:
+		buy_menu.set_radar_solid(radar_solid)
+		buy_menu.set_hud_enabled(hud_enabled)
 
 
 func _on_pause_state_changed(paused: bool) -> void:
@@ -719,43 +736,180 @@ func _clear_special_item_selection() -> void:
 		bomb_controller.clear_selection()
 
 
-func _cycle_inventory_selection(direction: int) -> bool:
-	if direction == 0 or weapon_controller == null:
-		return false
+
+func _get_inventory_selection_candidates() -> Array[String]:
 	var candidates: Array[String] = []
-	for weapon_name in CS16WeaponController.PRIMARY_WEAPONS:
-		if weapon_controller.owned_weapons.has(weapon_name):
-			candidates.append(weapon_name)
-	for weapon_name in CS16WeaponController.PISTOL_WEAPONS:
-		if weapon_controller.owned_weapons.has(weapon_name):
-			candidates.append(weapon_name)
-	candidates.append("knife")
+	if weapon_controller != null:
+		for weapon_name in CS16WeaponController.PRIMARY_WEAPONS:
+			if weapon_controller.owned_weapons.has(weapon_name):
+				candidates.append(weapon_name)
+		for weapon_name in CS16WeaponController.PISTOL_WEAPONS:
+			if weapon_controller.owned_weapons.has(weapon_name):
+				candidates.append(weapon_name)
+		candidates.append("knife")
 	if grenade_controller != null:
 		for grenade_name in CS16GrenadeController.GRENADE_ORDER:
 			if grenade_controller.get_grenade_count(grenade_name) > 0:
 				candidates.append("grenade:" + grenade_name)
 	if bomb_controller != null and bomb_controller.has_bomb:
 		candidates.append("c4")
-	if candidates.size() < 2:
-		return false
+	return candidates
 
-	var current_selection := weapon_controller.current_weapon
+
+func _current_inventory_selection() -> String:
 	if bomb_controller != null and bomb_controller.has_selected_bomb():
-		current_selection = "c4"
-	elif grenade_controller != null and grenade_controller.has_selected_grenade():
-		current_selection = "grenade:" + grenade_controller.selected_grenade
-	var current_index := candidates.find(current_selection)
-	var next_index := posmod((current_index if current_index >= 0 else -1) + signi(direction), candidates.size())
-	var next_selection := candidates[next_index]
-	if next_selection == "c4":
-		_clear_special_item_selection()
+		return "c4"
+	if grenade_controller != null and grenade_controller.has_selected_grenade():
+		return "grenade:" + grenade_controller.selected_grenade
+	return weapon_controller.current_weapon if weapon_controller != null else ""
+
+
+func _show_weapon_selection(slot: int, candidates: Array[String], selected_index: int) -> void:
+	weapon_selection_slot = slot
+	weapon_selection_candidates = candidates.duplicate()
+	weapon_selection_index = clampi(selected_index, 0, maxi(candidates.size() - 1, 0))
+	if buy_menu != null:
+		buy_menu.show_weapon_selection(slot, weapon_selection_candidates, weapon_selection_index)
+
+
+func _hide_weapon_selection() -> void:
+	weapon_selection_slot = 0
+	weapon_selection_candidates.clear()
+	weapon_selection_index = 0
+	if buy_menu != null:
+		buy_menu.hide_weapon_selection()
+
+
+func _open_weapon_slot(slot: int) -> bool:
+	var candidates: Array[String] = []
+	if slot == 1 and weapon_controller != null:
+		for weapon_name in CS16WeaponController.PRIMARY_WEAPONS:
+			if weapon_controller.owned_weapons.has(weapon_name):
+				candidates.append(weapon_name)
+	elif slot == 2 and weapon_controller != null:
+		for weapon_name in CS16WeaponController.PISTOL_WEAPONS:
+			if weapon_controller.owned_weapons.has(weapon_name):
+				candidates.append(weapon_name)
+	elif slot == 3:
+		candidates.append("knife")
+	elif slot == 4 and grenade_controller != null:
+		for grenade_name in CS16GrenadeController.GRENADE_ORDER:
+			if grenade_controller.get_grenade_count(grenade_name) > 0:
+				candidates.append("grenade:" + grenade_name)
+	elif slot == 5 and bomb_controller != null and bomb_controller.has_bomb:
+		candidates.append("c4")
+	if candidates.is_empty():
+		_hide_weapon_selection()
+		return true
+	var current_index := candidates.find(_current_inventory_selection())
+	if current_index < 0:
+		current_index = 0
+	if main_menu != null and main_menu.fast_weapon_switch:
+		_select_inventory_item(candidates[current_index])
+		_hide_weapon_selection()
+	else:
+		_show_weapon_selection(slot, candidates, current_index)
+	return true
+
+
+func _select_inventory_item(item_name: String) -> bool:
+	if item_name == "c4":
+		if grenade_controller != null:
+			grenade_controller.clear_selection()
 		return bomb_controller != null and bomb_controller.select_bomb()
-	if next_selection.begins_with("grenade:"):
+	if item_name.begins_with("grenade:"):
 		if bomb_controller != null:
 			bomb_controller.clear_selection()
-		return grenade_controller != null and grenade_controller.select_grenade(next_selection.trim_prefix("grenade:"))
+		return grenade_controller != null and grenade_controller.select_grenade(item_name.trim_prefix("grenade:"))
+	if weapon_controller == null:
+		return false
 	_clear_special_item_selection()
-	return weapon_controller.switch_weapon(next_selection)
+	if item_name == "knife" and weapon_controller.current_weapon == "knife":
+		return true
+	return weapon_controller.switch_weapon(item_name)
+
+
+func _confirm_weapon_selection() -> bool:
+	if weapon_selection_candidates.is_empty():
+		_hide_weapon_selection()
+		return false
+	var selected := weapon_selection_candidates[weapon_selection_index]
+	var changed := _select_inventory_item(selected)
+	_hide_weapon_selection()
+	return changed
+
+
+func _cycle_weapon_selection(direction: int) -> bool:
+	if direction == 0:
+		return false
+	if weapon_selection_slot == 0 or weapon_selection_candidates.is_empty():
+		var candidates := _get_inventory_selection_candidates()
+		if candidates.size() < 2:
+			return false
+		var current_index := candidates.find(_current_inventory_selection())
+		if current_index < 0:
+			current_index = 0
+		weapon_selection_index = posmod(current_index + signi(direction), candidates.size())
+		_show_weapon_selection(0, candidates, weapon_selection_index)
+		return true
+	weapon_selection_index = posmod(weapon_selection_index + signi(direction), weapon_selection_candidates.size())
+	if buy_menu != null:
+		buy_menu.show_weapon_selection(weapon_selection_slot, weapon_selection_candidates, weapon_selection_index)
+	return true
+
+
+func _handle_weapon_selection_key(event: InputEventKey) -> bool:
+	var key_code := _event_keycode(event)
+	var slot := 0
+	if _is_action_pressed(event, "cs_slot1", KEY_1):
+		slot = 1
+	elif _is_action_pressed(event, "cs_slot2", KEY_2):
+		slot = 2
+	elif _is_action_pressed(event, "cs_slot3", KEY_3):
+		slot = 3
+	elif _is_action_pressed(event, "cs_slot4", KEY_4):
+		slot = 4
+	elif _is_action_pressed(event, "cs_slot5", KEY_5):
+		slot = 5
+	if slot != 0:
+		if weapon_selection_slot == slot:
+			_confirm_weapon_selection()
+		else:
+			_open_weapon_slot(slot)
+		return true
+	if weapon_selection_slot != 0:
+		if key_code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+			_confirm_weapon_selection()
+			return true
+		if key_code == KEY_UP:
+			_cycle_weapon_selection(-1)
+			return true
+		if key_code == KEY_DOWN:
+			_cycle_weapon_selection(1)
+			return true
+		if key_code >= KEY_1 and key_code <= KEY_9:
+			var index := key_code - KEY_1
+			if index < weapon_selection_candidates.size():
+				weapon_selection_index = index
+				_confirm_weapon_selection()
+			return true
+	if _is_action_pressed(event, "cs_lastinv", KEY_Q):
+		_hide_weapon_selection()
+		if weapon_controller != null and weapon_controller.switch_to_last_weapon():
+			_clear_special_item_selection()
+		return true
+	return false
+
+
+func _cycle_inventory_selection(direction: int) -> bool:
+	var candidates := _get_inventory_selection_candidates()
+	if candidates.size() < 2:
+		return false
+	var current_index := candidates.find(_current_inventory_selection())
+	if current_index < 0:
+		current_index = 0
+	var next_index := posmod(current_index + signi(direction), candidates.size())
+	return _select_inventory_item(candidates[next_index])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -783,6 +937,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if buy_menu != null and buy_menu.handle_selection_key(_event_keycode(event)):
 			return
+		if _handle_weapon_selection_key(event):
+			return
 		if not debug_camera_active and _is_player_alive() and match_state != null and match_state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and (buy_menu == null or not buy_menu.visible_menu) and radio_controller != null:
 			if _is_action_pressed(event, "cs_radio_menu1", KEY_Z):
 				radio_controller.toggle_menu()
@@ -794,6 +950,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				radio_controller.open_menu(3)
 				return
 		if _event_keycode(event) == KEY_ESCAPE:
+			if weapon_selection_slot != 0:
+				_hide_weapon_selection()
+				return
 			if buy_menu != null and match_state != null and match_state.team == MATCH_STATE_SCRIPT.Team.NONE and (buy_menu.team_panel.visible or buy_menu.model_panel.visible):
 				buy_menu.hide_team_selection_without_choice()
 				# Cancelling the first team selection must return to the standalone
@@ -846,36 +1005,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _is_action_pressed(event, "cs_drop", KEY_G):
 				weapon_controller.drop_current_weapon()
 				return
-			if (_is_action_pressed(event, "cs_cycle_grenade", KEY_V) or _is_action_pressed(event, "cs_slot4", KEY_4)) and grenade_controller != null:
+			if _is_action_pressed(event, "cs_cycle_grenade", KEY_V) and grenade_controller != null:
 				if bomb_controller != null:
 					bomb_controller.clear_selection()
 				if not grenade_controller.cycle_grenade():
 					print("No grenades in inventory.")
 				return
-			if _is_action_pressed(event, "cs_toggle_c4", KEY_5) and bomb_controller != null:
-				if grenade_controller != null:
-					grenade_controller.clear_selection()
-				if not bomb_controller.select_bomb():
-					print("C4 is not in your inventory.")
-				return
 			if _is_action_pressed(event, "cs_reload", KEY_R):
 				weapon_controller.try_reload()
 				return
-			if _is_action_pressed(event, "cs_slot1", KEY_1):
-				if weapon_controller.switch_to_slot(1):
-					_clear_special_item_selection()
-				return
-			if _is_action_pressed(event, "cs_slot2", KEY_2):
-				if weapon_controller.switch_to_slot(2):
-					_clear_special_item_selection()
-				return
-			if _is_action_pressed(event, "cs_slot3", KEY_3):
-				if weapon_controller.switch_to_slot(3):
-					_clear_special_item_selection()
-				return
 
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not debug_camera_active and _is_player_alive() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and weapon_controller != null:
-		_cycle_inventory_selection(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+		var wheel_direction := 1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1
+		if main_menu != null and main_menu.fast_weapon_switch:
+			_cycle_inventory_selection(wheel_direction)
+		else:
+			_cycle_weapon_selection(wheel_direction)
 		return
 
 	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
