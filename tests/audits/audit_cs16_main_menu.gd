@@ -570,7 +570,7 @@ func _run_audit() -> void:
 	menu._on_mouse_filter_toggled(bool(original_settings["mouse_filter_enabled"]))
 	menu._on_fullscreen_toggled(bool(original_settings["fullscreen"]))
 	menu._on_vsync_toggled(false)
-	menu._on_max_fps_changed(int(original_settings["max_fps"]))
+	menu._options_controller._on_max_fps_changed(int(original_settings["max_fps"]))
 	menu._on_vsync_toggled(bool(original_settings["vsync_enabled"]))
 	var original_aspect_ratio := str(original_settings["aspect_ratio"])
 	menu._on_aspect_ratio_selected(0 if original_aspect_ratio == "16:9" else 1)
