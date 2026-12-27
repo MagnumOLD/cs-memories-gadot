@@ -61,7 +61,7 @@ func _ready() -> void:
 	map_manager = CS16MapManager.new()
 	map_manager.name = "CS16MapManager"
 	add_child(map_manager)
-	if not map_manager.load_map(map_definition):
+	if not map_manager.load_map(map_definition, self):
 		return
 	map_instance = map_manager.map_instance
 	var visible_map_meshes := map_manager.count_visible_map_meshes()

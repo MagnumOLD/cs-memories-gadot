@@ -8,7 +8,7 @@ var map_definition: CS16MapDefinition
 var map_instance: Node3D
 
 
-func load_map(definition: CS16MapDefinition) -> bool:
+func load_map(definition: CS16MapDefinition, map_parent: Node) -> bool:
 	clear_map()
 	if definition == null or definition.scene == null:
 		push_error("CS16MapManager received an invalid map definition.")
@@ -23,7 +23,7 @@ func load_map(definition: CS16MapDefinition) -> bool:
 	if definition.apply_roof_shadow_overrides:
 		var changed_roofs := ROOF_RUNTIME_SCRIPT.apply_shadow_material_overrides(map_instance)
 		print(definition.display_name, " runtime roof shadow materials assigned: ", changed_roofs)
-	add_child(map_instance)
+	map_parent.add_child(map_instance)
 	var visible_meshes := count_visible_map_meshes()
 	if definition.requires_visible_meshes and visible_meshes == 0:
 		push_error("Selected map contains no visible MeshInstance3D geometry: " + String(definition.map_id))
