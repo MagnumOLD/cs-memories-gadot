@@ -313,13 +313,13 @@ func _run_audit() -> void:
 	if not radar.visible:
 		_fail("The HUD radar is not visible during an active round.")
 		return
-	menu.call("set_crosshair_settings", Color(1.0, 0.18, 0.12), 1.25, false)
+	menu.call("set_crosshair_settings", Color(1.0, 0.18, 0.12), 1.25, false, false)
 	menu.call("_update_crosshair")
 	var crosshair_segments: Array = menu.get("crosshair_segments")
-	if crosshair_segments.size() != 4 or (crosshair_segments[0] as ColorRect).color != Color(1.0, 0.18, 0.12, 1.0) or absf((crosshair_segments[0] as ColorRect).size.x - 2.5) > 0.01:
+	if crosshair_segments.size() != 4 or (crosshair_segments[0] as ColorRect).color != Color(1.0, 0.18, 0.12, 1.0) or absf((crosshair_segments[0] as ColorRect).size.x - 1.25) > 0.01:
 		_fail("The gameplay HUD did not apply the selected crosshair color, opacity and size.")
 		return
-	menu.call("set_crosshair_settings", Color(0.0, 1.0, 0.0), 1.0, true)
+	menu.call("set_crosshair_settings", Color(50.0 / 255.0, 250.0 / 255.0, 50.0 / 255.0), 1.0, true, true)
 	var hud_health_icon := menu.find_child("HUDHealthIcon", true, false) as TextureRect
 	var hud_health_digits := menu.find_child("HUDHealthDigits", true, false) as HBoxContainer
 	var hud_timer_icon := menu.find_child("HUDTimerIcon", true, false) as TextureRect
