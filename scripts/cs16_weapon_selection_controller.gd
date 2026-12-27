@@ -129,6 +129,20 @@ func select_inventory_item(item_name: String) -> bool:
 	return selected
 
 
+func cycle_grenade_selection() -> bool:
+	var previous_selection := current_inventory_selection()
+	if bomb_controller != null:
+		bomb_controller.clear_selection()
+	if grenade_controller == null or not grenade_controller.cycle_grenade():
+		return false
+	var selected_grenade := grenade_controller.selected_grenade
+	var viewmodel := get_viewmodel()
+	if viewmodel != null:
+		viewmodel.set_equipment(selected_grenade)
+	_record_inventory_selection(previous_selection, "grenade:" + selected_grenade)
+	return true
+
+
 func switch_to_last_inventory_item() -> bool:
 	var target := _last_inventory_selection
 	if target.is_empty() or target == current_inventory_selection():

@@ -39,16 +39,9 @@ func submit(command: CS16PlayerCommand) -> bool:
 				return context.bomb_controller.drop_carried_bomb()
 			return context.weapon_controller.drop_current_weapon()
 		CS16PlayerCommand.Action.CYCLE_GRENADE:
-			if not _can_control_player() or context.grenade_controller == null:
+			if not _can_control_player() or context.inventory_controller == null:
 				return false
-			if context.bomb_controller != null:
-				context.bomb_controller.clear_selection()
-			if not context.grenade_controller.cycle_grenade():
-				return false
-			var viewmodel := _get_viewmodel()
-			if viewmodel != null:
-				viewmodel.set_equipment(context.grenade_controller.selected_grenade)
-			return true
+			return context.inventory_controller.cycle_grenade_selection()
 		CS16PlayerCommand.Action.RELOAD:
 			return _can_control_player() and context.weapon_controller != null and context.weapon_controller.try_reload()
 		CS16PlayerCommand.Action.PRIMARY_ATTACK:

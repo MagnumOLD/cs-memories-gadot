@@ -103,6 +103,12 @@ func _run_audit() -> void:
 	if not controller.has_selected_grenade() or controller.selected_grenade != "hegrenade":
 		_fail("Repeated Q presses did not toggle between the last firearm and grenade.")
 		return
+	if not inventory_selection.cycle_grenade_selection() or controller.selected_grenade != "flashbang":
+		_fail("V-style grenade cycling did not update the last-inventory history.")
+		return
+	if not inventory_selection.handle_weapon_selection_key(q_event) or controller.selected_grenade != "hegrenade":
+		_fail("Q did not return to the grenade selected immediately before cycling.")
+		return
 	if not controller.cycle_grenade() or not controller.has_selected_grenade():
 		_fail("Grenade cycling did not select an owned grenade.")
 		return
