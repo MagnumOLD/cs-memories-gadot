@@ -854,7 +854,7 @@ func _open_weapon_slot(slot: int) -> bool:
 	var current_index := candidates.find(_current_inventory_selection())
 	if current_index < 0:
 		current_index = 0
-	if main_menu != null and main_menu.weapon_switch_mode > 0:
+	if main_menu != null and main_menu.weapon_switch_mode > 0 and candidates.size() == 1:
 		_select_inventory_item(candidates[current_index])
 		_hide_weapon_selection()
 	else:
