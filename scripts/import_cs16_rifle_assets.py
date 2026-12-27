@@ -62,6 +62,29 @@ def inspect_mdl(data: bytes, label: str) -> dict:
         if animation_offset <= 0 or animation_offset + blends * bone_count * 12 > len(data):
             raise ValueError(f"{label}: invalid animation data for {name}")
         sequences.append({"index": i, "name": name, "fps": round(fps, 4), "frames": frames, "blends": blends})
+    attachment_count, attachment_offset = struct.unpack_from("<ii", data, 212)
+    if not 0 <= attachment_count <= 32:
+        raise ValueError(f"{label}: invalid attachment count")
+    if attachment_count and (attachment_offset < HEADER_SIZE or attachment_offset + attachment_count * 88 > len(data)):
+        raise ValueError(f"{label}: invalid attachment table")
+    attachments = []
+    for i in range(attachment_count):
+        offset = attachment_offset + i * 88
+        attachment_name = c_string(data, offset, 32)
+        attachment_type, attachment_bone = struct.unpack_from("<ii", data, offset + 32)
+        origin = struct.unpack_from("<3f", data, offset + 40)
+        axes = [struct.unpack_from("<3f", data, offset + 52 + axis * 12) for axis in range(3)]
+        if not 0 <= attachment_bone < bone_count:
+            raise ValueError(f"{label}: attachment {i} references invalid bone {attachment_bone}")
+        attachments.append({
+            "index": i,
+            "name": attachment_name,
+            "type": attachment_type,
+            "bone": attachment_bone,
+            "origin": [round(value, 6) for value in origin],
+            "axes": [[round(value, 6) for value in axis] for axis in axes],
+        })
+
     texture_count, texture_offset = struct.unpack_from("<ii", data, 180)
     texture_data_offset = struct.unpack_from("<i", data, 188)[0]
     skinref_count, skin_family_count, skin_offset = struct.unpack_from("<iii", data, 192)
@@ -135,6 +158,7 @@ def inspect_mdl(data: bytes, label: str) -> dict:
         "sha256": hashlib.sha256(data).hexdigest(),
         "bones": bone_count,
         "bone_names": bones,
+        "attachments": attachments,
         "sequences": sequences,
         "textures": textures,
         "mesh_texture_map": mesh_texture_map,
