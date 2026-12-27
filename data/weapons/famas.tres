@@ -31,3 +31,4 @@ automatic = true
 burst_capable = true
 burst_cycle_time = 0.55
 burst_shot_interval = 0.1
+burst_initial_shot_delay = 0.05

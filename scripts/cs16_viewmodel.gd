@@ -329,7 +329,7 @@ func cancel_equipment_plant() -> bool:
 	return true
 
 
-func play_fire(empty_magazine: bool = false) -> bool:
+func play_fire(empty_magazine: bool = false, burst_mode: bool = false) -> bool:
 	if not animation_ready:
 		return false
 	if empty_magazine and weapon_name not in ["usp", "glock18"]:
@@ -340,10 +340,12 @@ func play_fire(empty_magazine: bool = false) -> bool:
 		"glock18":
 			if empty_magazine:
 				animation_name = "shoot_empty"
-			else:
-				var variants := ["shoot", "shoot2", "shoot3"]
+			elif burst_mode:
+				var variants := ["shoot", "shoot2"]
 				animation_name = _first_available_animation(variants, _shot_variant_index)
 				_shot_variant_index += 1
+			else:
+				animation_name = _first_available_animation(["shoot3"])
 		"usp":
 			if empty_magazine:
 				animation_name = "shoot_empty"

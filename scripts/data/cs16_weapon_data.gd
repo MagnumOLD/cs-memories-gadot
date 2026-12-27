@@ -7,7 +7,8 @@ const OPTIONAL_FLOAT_FIELDS := [
 	"silenced_range_modifier", "scoped_fire_interval", "stab_interval",
 	"accuracy_recovery_interval", "accuracy_recovery_rate", "accuracy_divisor",
 	"accuracy_base", "accuracy_max", "silencer_time", "penetration_distance",
-	"max_speed_scoped", "burst_cycle_time", "burst_shot_interval", "pellet_spread"
+	"max_speed_scoped", "burst_cycle_time", "burst_shot_interval",
+	"burst_initial_shot_delay", "pellet_spread"
 ]
 const OPTIONAL_INT_FIELDS := ["penetration_power", "pellet_count"]
 
@@ -48,6 +49,7 @@ const OPTIONAL_INT_FIELDS := ["penetration_power", "pellet_count"]
 @export var burst_capable: bool = false
 @export var burst_cycle_time: float = -1.0
 @export var burst_shot_interval: float = -1.0
+@export var burst_initial_shot_delay: float = -1.0
 @export var scoped: bool = false
 @export var shotgun: bool = false
 @export var pellet_count: int = -1

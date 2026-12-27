@@ -35,7 +35,11 @@ func try_fire() -> bool:
 	if (weapon_controller.current_weapon == "glock18" or bool(weapon_controller.WEAPONS[weapon_controller.current_weapon].get("burst_capable", false))) and weapon_controller.burst_mode:
 		weapon_controller._burst_spread = weapon_controller._last_shot_spread
 		weapon_controller.burst_shots_remaining = mini(2, int(weapon_controller.magazine[weapon_controller.current_weapon]))
-		weapon_controller.burst_next_shot_at = now + float(weapon_controller.WEAPONS[weapon_controller.current_weapon].get("burst_shot_interval", 0.1))
+		var burst_initial_delay := float(weapon_controller.WEAPONS[weapon_controller.current_weapon].get(
+			"burst_initial_shot_delay",
+			weapon_controller.WEAPONS[weapon_controller.current_weapon].get("burst_shot_interval", 0.1)
+		))
+		weapon_controller.burst_next_shot_at = now + burst_initial_delay
 		weapon_controller.next_fire_time = now + float(weapon_controller.WEAPONS[weapon_controller.current_weapon].get("burst_cycle_time", 0.5))
 	else:
 		var fire_interval := float(weapon_controller.WEAPONS[weapon_controller.current_weapon].fire_interval)
@@ -199,8 +203,11 @@ func fire_one(now: float, is_burst_round: bool) -> void:
 		)
 	# Glock burst follow-up rounds are scheduled by the controller; replaying
 	# another authored recoil clip for each sub-shot creates overlapping bursts.
-	if not is_burst_round:
-		weapon_controller._viewmodel.play_fire(false)
+	if not is_burst_round or weapon_controller.current_weapon == "famas":
+		weapon_controller._viewmodel.play_fire(
+			false,
+			weapon_controller.current_weapon == "glock18" and weapon_controller.burst_mode
+		)
 	weapon_controller._begin_scope_resume(now)
 	weapon_controller._apply_recoil(float(data.recoil_degrees), is_burst_round)
 	weapon_controller._audio_controller.play_fire(weapon_controller.current_weapon, weapon_controller.silenced, weapon_controller.burst_mode, weapon_controller._rng)

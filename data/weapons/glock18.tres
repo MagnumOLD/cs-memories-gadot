@@ -26,3 +26,4 @@ max_speed = 250
 burst_capable = true
 burst_cycle_time = 0.5
 burst_shot_interval = 0.1
+burst_initial_shot_delay = 0.1

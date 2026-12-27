@@ -176,12 +176,20 @@ func _process(delta: float) -> void:
 	_audio_controller.process_reload_audio_events(now)
 	if reload_finishes_at >= 0.0 and now >= reload_finishes_at:
 		_finish_reload()
-	if burst_shots_remaining > 0 and now >= burst_next_shot_at and now >= action_lock_until:
-		_fire_one(now, true)
+	while burst_shots_remaining > 0 and now >= burst_next_shot_at and now >= action_lock_until:
+		if int(magazine[current_weapon]) <= 0:
+			burst_shots_remaining = 0
+			burst_next_shot_at = 0.0
+			break
+		var scheduled_shot_time := burst_next_shot_at
+		_fire_one(scheduled_shot_time, true)
 		burst_shots_remaining -= 1
-		burst_next_shot_at = now + float(WEAPONS[current_weapon].get("burst_shot_interval", 0.1))
+		if burst_shots_remaining > 0:
+			burst_next_shot_at = scheduled_shot_time + float(WEAPONS[current_weapon].get("burst_shot_interval", 0.1))
+		else:
+			burst_next_shot_at = 0.0
 
-	if bool(WEAPONS[current_weapon].get("automatic", false)) and _primary_attack_held:
+	if burst_shots_remaining == 0 and bool(WEAPONS[current_weapon].get("automatic", false)) and _primary_attack_held:
 		if now >= next_fire_time:
 			try_fire()
 

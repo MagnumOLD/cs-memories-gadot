@@ -31,7 +31,7 @@ func try_secondary() -> bool:
 		weapon.action_lock_until = now + 0.3
 		weapon.next_fire_time = weapon.action_lock_until
 		return true
-	if weapon.current_weapon == "glock18" and bool(weapon.WEAPONS[weapon.current_weapon].get("burst_capable", false)):
+	if weapon.current_weapon in ["glock18", "famas"] and bool(weapon.WEAPONS[weapon.current_weapon].get("burst_capable", false)):
 		burst_mode = not burst_mode
 		weapon.action_lock_until = now + 0.3
 		weapon.next_fire_time = weapon.action_lock_until
@@ -41,8 +41,15 @@ func try_secondary() -> bool:
 		var scope_cycle_length := int(weapon_data.get("scope_level_count", 3))
 		scope_level = posmod(scope_level + 1, scope_cycle_length)
 		scope_enabled = scope_level > 0
-		var fov_by_level := [default_camera_fov, 40.0, 15.0]
-		weapon._camera.fov = float(fov_by_level[scope_level])
+		var fov_by_level: Array[float]
+		match weapon.current_weapon:
+			"aug", "sg552":
+				fov_by_level = [default_camera_fov, 55.0]
+			"awp":
+				fov_by_level = [default_camera_fov, 40.0, 10.0]
+			_:
+				fov_by_level = [default_camera_fov, 40.0, 15.0]
+		weapon._camera.fov = fov_by_level[scope_level]
 
 		var base_speed := float(weapon_data.get("max_speed", 320.0))
 		var scoped_speed := float(weapon_data.get("max_speed_scoped", base_speed))
@@ -62,9 +69,11 @@ func try_secondary() -> bool:
 
 
 func begin_scope_resume(now: float) -> void:
-	if not scope_enabled:
+	# GoldSrc temporarily exits the scope only for AWP and Scout.
+	if not scope_enabled or weapon_controller.current_weapon not in ["awp", "scout"]:
 		return
-	scope_resume_at = now + 1.25
+	var weapon_data: Dictionary = weapon_controller.WEAPONS[weapon_controller.current_weapon]
+	scope_resume_at = now + float(weapon_data.get("fire_interval", 1.25))
 	scope_resume_fov = weapon_controller._camera.fov
 	weapon_controller._camera.fov = default_camera_fov
 	update_scope_overlay()
@@ -82,7 +91,9 @@ func resume_scope_after_shot() -> void:
 func update_scope_overlay() -> void:
 	if weapon_controller._scope_overlay == null:
 		return
-	weapon_controller._scope_overlay.set_scope(scope_enabled, weapon_controller.current_weapon, scope_level)
+	# While AWP/Scout are between the shot and the end of their primary cooldown,
+	# the player is temporarily unzoomed and must see the unobstructed viewmodel.
+	weapon_controller._scope_overlay.set_scope(scope_enabled and scope_resume_at < 0.0, weapon_controller.current_weapon, scope_level)
 
 
 func cancel_scope_for_reload() -> void:

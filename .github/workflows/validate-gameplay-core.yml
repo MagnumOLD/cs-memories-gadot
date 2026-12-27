@@ -82,6 +82,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_weapon_gameplay.gd 2>&1 | tee weapon-gameplay-audit.log
           grep -q 'CS16 pistol gameplay audit passed' weapon-gameplay-audit.log
 
+      - name: Audit CS16 weapon firing modes and scope behavior
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_weapon_modes.gd 2>&1 | tee weapon-modes-audit.log
+          grep -q 'CS16 weapon mode audit passed' weapon-modes-audit.log
+
       - name: Audit GoldSrc diagonal and crouch movement scaling
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_movement_config.gd 2>&1 | tee movement-audit.log
