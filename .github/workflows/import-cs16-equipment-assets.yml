@@ -114,7 +114,7 @@ jobs:
           if [[ "$godot_status" -ne 0 && "$godot_status" -ne 139 ]]; then
             exit "$godot_status"
           fi
-          grep -q 'CS16 equipment world model scene export passed' equipment-scene-export.log
+          grep -q 'CS16 equipment scene export passed' equipment-scene-export.log
           for item in hegrenade flashbang smokegrenade c4_backpack c4_planted; do
             test -s "models/items/$item/worldmodel.scn"
           done
