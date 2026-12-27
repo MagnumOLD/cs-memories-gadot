@@ -443,6 +443,16 @@ func _run_audit() -> void:
 	if paused or menu.is_game_paused():
 		_fail("ESC did not close the pause menu and resume the SceneTree.")
 		return
+	# Repeated open/close cycles catch duplicate ESC ownership and focus regressions.
+	for cycle in range(5):
+		bootstrap_probe.call("_input", resume_escape)
+		if not menu.is_game_paused() or not paused:
+			_fail("ESC failed to reopen pause menu on cycle %d." % cycle)
+			return
+		bootstrap_probe.call("_input", resume_escape)
+		if menu.is_game_paused() or paused:
+			_fail("ESC failed to close pause menu on cycle %d." % cycle)
+			return
 	var disconnect_count := [0]
 	menu.disconnect_requested.connect(func() -> void:
 		disconnect_count[0] += 1
