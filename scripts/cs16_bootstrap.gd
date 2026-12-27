@@ -63,7 +63,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	print("CS Memories main menu ready; gameplay scene deferred until START.")
 	if OS.get_cmdline_user_args().has("--cs16-smoke-start-match"):
-		_start_game({"mode": "classic", "map": "de_dust2"})
+		_start_game({"mode": "classic", "map": MAP_CATALOG.get_default_map_id()})
 
 
 func _start_game(rules: Dictionary) -> void:
