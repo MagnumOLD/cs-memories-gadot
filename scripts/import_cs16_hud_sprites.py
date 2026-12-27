@@ -10,7 +10,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-SPRITES = ("640hud1", "640hud2", "640hud7")
+SPRITES = ("640hud1", "640hud2", "640hud3", "640hud7")
 SOURCE_PREFIX = "hl/cstrike/sprites/"
 # Keep Valve VGUI .res definitions as .res.txt so Godot never treats them as binary resources.
 # Refresh the original VGUI reference set alongside the sprite atlases.
