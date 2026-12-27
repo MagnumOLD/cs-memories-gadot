@@ -43,6 +43,32 @@ func _run() -> void:
 			return
 	if not _validate_region(HUD3, Rect2(0, 180, 170, 45), "selection"):
 		return
+	var manifest_text := FileAccess.get_file_as_string("res://sprites/original_hud/manifest.json")
+	var manifest_value: Variant = JSON.parse_string(manifest_text)
+	if not manifest_value is Dictionary:
+		_fail("The original CS16 HUD manifest is missing or invalid.")
+		return
+	var weapon_icons: Dictionary = manifest_value.get("weapon_icons", {})
+	if weapon_icons.size() < 25:
+		_fail("The original CS16 weapon selection icon definitions are incomplete.")
+		return
+	for weapon_name in weapon_icons:
+		var icon_set: Dictionary = weapon_icons[weapon_name]
+		for icon_state in ["active", "inactive"]:
+			var icon_data: Dictionary = icon_set.get(icon_state, {})
+			var atlas_name := String(icon_data.get("atlas", ""))
+			var region_values: Array = icon_data.get("region", [])
+			if atlas_name.is_empty() or region_values.size() != 4:
+				_fail("Weapon icon metadata is incomplete: %s/%s" % [weapon_name, icon_state])
+				return
+			var icon_atlas := load("res://sprites/original_hud/%s.png" % atlas_name) as Texture2D
+			if icon_atlas == null:
+				_fail("Original weapon icon atlas is missing: " + atlas_name)
+				return
+			var icon_region := Rect2(float(region_values[0]), float(region_values[1]), float(region_values[2]), float(region_values[3]))
+			if not _validate_region(icon_atlas, icon_region, "%s/%s" % [weapon_name, icon_state]):
+				return
+
 	for region_name in HUD7_REGIONS:
 		if not _validate_region(HUD7, HUD7_REGIONS[region_name], region_name):
 			return
