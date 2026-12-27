@@ -50,13 +50,9 @@ var _scope_level := 0
 var _scope_resume_at := -1.0
 var _scope_resume_fov := 0.0
 var _default_camera_fov := 90.0
-var _weapon_audio: AudioStreamPlayer
+var _audio_controller: CS16WeaponAudio
 var _effects: CS16WeaponEffects
 var _scope_overlay: CS16ScopeOverlay
-var _reload_event_schedules: Dictionary = {}
-var _reload_event_schedule: Array = []
-var _reload_event_index := 0
-var _reload_event_started_at := -1.0
 
 var _player: CharacterBody3D
 var _camera: Camera3D
@@ -80,12 +76,10 @@ func _ready() -> void:
 		push_error("CS16WeaponController requires the existing CS16ViewModel.")
 		return
 	_rng.randomize()
-	_load_reload_event_manifest()
-	_weapon_audio = AudioStreamPlayer.new()
-	_weapon_audio.name = "WeaponAudio"
-	_weapon_audio.volume_db = -2.0
-	_weapon_audio.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
-	add_child(_weapon_audio)
+	_audio_controller = CS16WeaponAudio.new()
+	_audio_controller.name = "WeaponAudioController"
+	_audio_controller.configure(_rng)
+	add_child(_audio_controller)
 	_effects = CS16WeaponEffects.new()
 	_effects.name = "WeaponEffects"
 	add_child(_effects)
@@ -113,7 +107,7 @@ func _process(delta: float) -> void:
 	if _m_b_delay_fire and not _primary_attack_held:
 		release_primary_attack()
 	_decrease_rifle_shots(now)
-	_process_reload_audio_events(now)
+	_audio_controller.process_reload_audio_events(now)
 	if reload_finishes_at >= 0.0 and now >= reload_finishes_at:
 		_finish_reload()
 	if burst_shots_remaining > 0 and now >= burst_next_shot_at and now >= action_lock_until:
@@ -138,12 +132,12 @@ func try_fire() -> bool:
 		return false
 	if now < next_fire_time:
 		return false
-	_cancel_reload_audio_events()
+	_audio_controller.cancel_reload_audio_events()
 	if current_weapon == "knife":
 		return _try_knife_attack(false)
 	if int(magazine[current_weapon]) <= 0:
 		# GoldSrc empty clicks play the dry-fire sound without replaying a shot animation.
-		_play_sound("dryfire_pistol.wav" if current_weapon in PISTOL_WEAPONS else "dryfire_rifle.wav")
+		_audio_controller.play_sound("dryfire_pistol.wav" if current_weapon in PISTOL_WEAPONS else "dryfire_rifle.wav")
 		next_fire_time = now + float(WEAPONS[current_weapon].empty_interval)
 		return true
 
@@ -195,13 +189,13 @@ func _try_knife_attack(stab: bool) -> bool:
 		if _effects != null:
 			_effects.play_knife_hit(_player.get_parent(), hit_position, hit_normal)
 		if stab:
-			_play_sound("knife_stab.wav")
+			_audio_controller.play_sound("knife_stab.wav")
 		else:
-			_play_sound("knife_hit%d.wav" % _rng.randi_range(1, 4))
+			_audio_controller.play_sound("knife_hit%d.wav" % _rng.randi_range(1, 4))
 	elif not hit.is_empty():
-		_play_sound("knife_hitwall1.wav")
+		_audio_controller.play_sound("knife_hitwall1.wav")
 	else:
-		_play_sound("knife_slash%d.wav" % _rng.randi_range(1, 2))
+		_audio_controller.play_sound("knife_slash%d.wav" % _rng.randi_range(1, 2))
 	# GoldSrc CKnife timing differs by attack result: a swing can repeat after
 	# 0.35 s on a miss or 0.40 s on a hit; a stab uses 1.0/1.1 s respectively.
 	var attack_delay := (1.1 if did_hit else 1.0) if stab else (0.4 if did_hit else 0.35)
@@ -221,14 +215,14 @@ func try_reload() -> bool:
 	var missing := int(data.magazine_size) - int(magazine[current_weapon])
 	if missing <= 0 or int(reserve[current_weapon]) <= 0:
 		return false
-	_cancel_reload_audio_events()
+	_audio_controller.cancel_reload_audio_events()
 	if current_weapon in ["m3", "xm1014"]:
 		if not _viewmodel.play_reload("start_reload"):
 			return false
 		_cancel_scope_for_reload()
 		burst_shots_remaining = 0
 		_shotgun_reload_stage = "start"
-		_play_sound("generic_shot_reload.wav")
+		_audio_controller.play_sound("generic_shot_reload.wav")
 		reload_finishes_at = now + 0.45
 		action_lock_until = reload_finishes_at
 		return true
@@ -237,7 +231,7 @@ func try_reload() -> bool:
 		reload_animation_name = "reload" if _rng.randi_range(0, 1) == 0 else "reload2"
 	if not _viewmodel.play_reload(reload_animation_name):
 		return false
-	_schedule_reload_audio_events(current_weapon, reload_animation_name, now)
+	_audio_controller.schedule_reload_audio_events(current_weapon, reload_animation_name, now)
 	_cancel_scope_for_reload()
 	burst_shots_remaining = 0
 	if current_weapon in AUTO_ACCURACY_WEAPONS:
@@ -268,7 +262,7 @@ func switch_weapon(value: String) -> bool:
 			return false
 	# Weapon selection remains responsive during the short draw/deploy lock.
 	# The lock still prevents firing through _ready_for_action().
-	_cancel_reload_audio_events()
+	_audio_controller.cancel_reload_audio_events()
 	_primary_attack_held = false
 	_m_b_delay_fire = false
 	burst_shots_remaining = 0
@@ -302,7 +296,7 @@ func switch_weapon(value: String) -> bool:
 	silenced = _viewmodel.silenced
 	_player.game_speed_scale = float(WEAPONS[current_weapon].get("max_speed", 240.0)) / 320.0
 	_viewmodel.play_draw()
-	_play_deploy_sound()
+	_audio_controller.play_deploy(current_weapon)
 	action_lock_until = now + 0.45
 	next_fire_time = action_lock_until
 	weapon_changed.emit(current_weapon)
@@ -363,7 +357,7 @@ func set_starting_weapon(weapon_name: String) -> bool:
 	var previous_weapon := current_weapon
 	last_weapon = ""
 	_primary_attack_held = false
-	_cancel_reload_audio_events()
+	_audio_controller.cancel_reload_audio_events()
 	# A new round must restore the source model as well as gameplay flags. Reloading
 	# the same viewmodel also clears an attached USP/M4A1 silencer left by the last round.
 	if not _viewmodel.set_weapon(weapon_name, true):
@@ -494,7 +488,7 @@ func try_secondary() -> bool:
 		action_lock_until = now + float(WEAPONS.usp.silencer_time)
 		next_fire_time = action_lock_until
 		silenced = desired
-		_play_sound("usp_silencer_on.wav" if desired else "usp_silencer_off.wav")
+		_audio_controller.play_sound("usp_silencer_on.wav" if desired else "usp_silencer_off.wav")
 		return true
 	if current_weapon == "glock18" or bool(WEAPONS[current_weapon].get("burst_capable", false)):
 		burst_mode = not burst_mode
@@ -523,7 +517,7 @@ func try_secondary() -> bool:
 		if not _viewmodel.set_silenced(desired):
 			return false
 		silenced = desired
-		_play_sound("m4a1_silencer_on.wav" if desired else "m4a1_silencer_off.wav")
+		_audio_controller.play_sound("m4a1_silencer_on.wav" if desired else "m4a1_silencer_off.wav")
 		action_lock_until = now + 2.0
 		next_fire_time = action_lock_until
 		return true
@@ -813,7 +807,7 @@ func _fire_one(now: float, is_burst_round: bool) -> void:
 		_viewmodel.play_fire(false)
 	_begin_scope_resume(now)
 	_apply_recoil(float(data.recoil_degrees), is_burst_round)
-	_play_fire_sound()
+	_audio_controller.play_fire(current_weapon, silenced, burst_mode, _rng)
 	_emit_ammo()
 	shot_fired.emit(current_weapon, bool(trace_result.hit), dealt)
 
@@ -1075,7 +1069,7 @@ func _finish_reload() -> void:
 		if _shotgun_reload_stage == "start":
 			_shotgun_reload_stage = "insert"
 			_viewmodel.play_reload("insert")
-			_play_sound("m3_insertshell.wav" if current_weapon == "m3" else "generic_shot_reload.wav")
+			_audio_controller.play_sound("m3_insertshell.wav" if current_weapon == "m3" else "generic_shot_reload.wav")
 			reload_finishes_at = _now() + 0.55
 			action_lock_until = reload_finishes_at
 			return
@@ -1085,7 +1079,7 @@ func _finish_reload() -> void:
 			_emit_ammo()
 			if int(magazine[current_weapon]) < int(data.magazine_size) and int(reserve[current_weapon]) > 0:
 				_viewmodel.play_reload("insert")
-				_play_sound("m3_insertshell.wav" if current_weapon == "m3" else "generic_shot_reload.wav")
+				_audio_controller.play_sound("m3_insertshell.wav" if current_weapon == "m3" else "generic_shot_reload.wav")
 				reload_finishes_at = _now() + 0.55
 				action_lock_until = reload_finishes_at
 			else:
@@ -1094,7 +1088,7 @@ func _finish_reload() -> void:
 				action_lock_until = 0.0
 				_viewmodel.play_reload("after_reload")
 			if current_weapon == "m3":
-				_play_sound("m3_pump.wav")
+				_audio_controller.play_sound("m3_pump.wav")
 			return
 		_shotgun_reload_stage = ""
 		return
@@ -1108,139 +1102,16 @@ func _finish_reload() -> void:
 
 
 
-func _play_deploy_sound() -> void:
+func _audio_controller.play_deploy(current_weapon) -> void:
 	match current_weapon:
 		"knife":
-			_play_sound("knife_deploy1.wav")
+			_audio_controller.play_sound("knife_deploy1.wav")
 		"deagle":
-			_play_sound("de_deploy.wav")
+			_audio_controller.play_sound("de_deploy.wav")
 		"elite":
-			_play_sound("elite_deploy.wav")
+			_audio_controller.play_sound("elite_deploy.wav")
 		"m4a1":
-			_play_sound("m4a1_deploy.wav")
-		"awp":
-			_play_sound("awp_deploy.wav")
-
-
-func _play_fire_sound() -> void:
-	match current_weapon:
-		"usp":
-			if silenced:
-				_play_sound("usp%d.wav" % _rng.randi_range(1, 2))
-			else:
-				_play_sound("usp_unsil-1.wav")
-		"glock18":
-			_play_sound("glock18-%d.wav" % _rng.randi_range(1, 2))
-		"p228":
-			_play_sound("p228-1.wav")
-		"deagle":
-			_play_sound("deagle-%d.wav" % _rng.randi_range(1, 2))
-		"fiveseven":
-			_play_sound("fiveseven-1.wav")
-		"elite":
-			_play_sound("elite_fire.wav")
-		"m3":
-			_play_sound("m3-1.wav")
-		"xm1014":
-			_play_sound("xm1014-1.wav")
-		"mac10":
-			_play_sound("mac10-1.wav")
-		"tmp":
-			_play_sound("tmp-%d.wav" % _rng.randi_range(1, 2))
-		"mp5":
-			_play_sound("mp5-1.wav")
-		"ump45":
-			_play_sound("ump45-1.wav")
-		"p90":
-			_play_sound("p90-1.wav")
-		"m249":
-			_play_sound("m249-%d.wav" % _rng.randi_range(1, 2))
-		"ak47":
-			_play_sound("ak47-%d.wav" % _rng.randi_range(1, 2))
-		"m4a1":
-			if silenced:
-				_play_sound("m4a1-1.wav")
-			else:
-				_play_sound("m4a1_unsil-%d.wav" % _rng.randi_range(1, 2))
-		"galil":
-			_play_sound("galil-%d.wav" % _rng.randi_range(1, 2))
-		"famas":
-			_play_sound("famas-burst.wav" if burst_mode else "famas-1.wav")
-		"aug":
-			_play_sound("aug-1.wav")
-		"sg552":
-			_play_sound("sg552-%d.wav" % _rng.randi_range(1, 2))
-		"awp":
-			_play_sound("awp1.wav")
-		"scout":
-			_play_sound("scout_fire-1.wav")
-		"g3sg1":
-			_play_sound("g3sg1-1.wav")
-		"sg550":
-			_play_sound("sg550-1.wav")
-
-
-func _load_reload_event_manifest() -> void:
-	var file := FileAccess.open("res://data/cs16_weapon_reload_events.json", FileAccess.READ)
-	if file == null:
-		push_error("Missing original CS 1.6 reload event manifest.")
-		return
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if parsed is Dictionary:
-		_reload_event_schedules = parsed.get("weapons", {})
-	else:
-		push_error("Could not parse original CS 1.6 reload event manifest.")
-
-
-func _schedule_reload_audio_events(weapon_name: String, animation_name: String, started_at: float) -> void:
-	_cancel_reload_audio_events()
-	var weapon_data: Dictionary = _reload_event_schedules.get(weapon_name, {})
-	var sequences: Dictionary = weapon_data.get("sequences", {})
-	var sequence: Dictionary = sequences.get(animation_name, {})
-	var events: Array = sequence.get("events", [])
-	if events.is_empty():
-		_play_sound("generic_reload.wav")
-		return
-	_reload_event_schedule = events.duplicate(true)
-	_reload_event_index = 0
-	_reload_event_started_at = started_at
-
-
-func _process_reload_audio_events(now: float) -> void:
-	while _reload_event_index < _reload_event_schedule.size():
-		var event: Dictionary = _reload_event_schedule[_reload_event_index]
-		if now < _reload_event_started_at + float(event.get("time", 0.0)):
-			break
-		_play_sound(String(event.get("sound", "")))
-		_reload_event_index += 1
-	if _reload_event_index >= _reload_event_schedule.size():
-		_cancel_reload_audio_events()
-
-
-func _cancel_reload_audio_events() -> void:
-	_reload_event_schedule.clear()
-	_reload_event_index = 0
-	_reload_event_started_at = -1.0
-
-
-func _play_sound(filename: String) -> void:
-	if _weapon_audio == null:
-		return
-	var path := "res://sound/weapons/" + filename
-	if not ResourceLoader.exists(path):
-		return
-	var stream := load(path) as AudioStream
-	if stream == null:
-		return
-	_weapon_audio.stream = stream
-	_weapon_audio.play()
-
-
-func _ready_for_action(now: float) -> bool:
-	if _player == null or _viewmodel == null or reload_finishes_at >= 0.0 or now < action_lock_until:
-		return false
-	var damageable := _player.get_node_or_null("CS16Damageable") as CS16Damageable
-	return damageable == null or damageable.is_alive
+			_audio_controller.play_sound("m4a1_deploy.wav")	return damageable == null or damageable.is_alive
 
 
 func _emit_ammo() -> void:
