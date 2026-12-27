@@ -97,6 +97,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_match_launch.gd 2>&1 | tee match-launch-audit.log
           grep -q 'CS16 match launch audit passed' match-launch-audit.log
 
+      - name: Audit CS16 equipment purchases and Night Vision
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_buy_system.gd 2>&1 | tee buy-system-audit.log
+          grep -q 'CS16 buy-system audit passed' buy-system-audit.log
+
       - name: Audit original HUD, radar, buy menu and CT/T item order
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_buy_menu.gd 2>&1 | tee buy-menu-audit.log
