@@ -58,10 +58,12 @@ func _run_audit() -> void:
 		return
 	var original_gamma := menu.gamma
 	menu._on_gamma_changed(1.35)
+	await process_frame
 	if gamma_material == null or gamma_rect == null or not is_equal_approx(float(gamma_material.get_shader_parameter("gamma_value")), 1.35) or not gamma_rect.visible:
 		_fail("Video gamma did not reach the live 3D viewport while leaving HUD rendering separate.")
 		return
 	menu._on_gamma_changed(original_gamma)
+	await process_frame
 	if gamma_rect.visible == is_equal_approx(original_gamma, 1.0):
 		_fail("Gamma overlay did not return to the saved setting.")
 		return
