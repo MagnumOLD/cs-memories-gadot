@@ -31,6 +31,7 @@ func _run_audit() -> void:
 		await physics_frame
 
 	var weapon_controller := player.get_node("WeaponController") as CS16WeaponController
+	var viewmodel := player.get_node("Camera3D/ViewModel") as CS16ViewModel
 	var damageable := player.get_node("CS16Damageable") as CS16Damageable
 	var state := MATCH_STATE.new()
 	var purchases := BUY_SYSTEM.new()
@@ -66,6 +67,12 @@ func _run_audit() -> void:
 	if not controller.select_grenade("hegrenade") or not controller.has_selected_grenade():
 		_fail("Selecting an owned HE grenade did not equip it.")
 		return
+	if viewmodel == null or not viewmodel.set_equipment("hegrenade") or viewmodel.equipment_name != "hegrenade":
+		_fail("Selecting an HE grenade did not load the original first-person viewmodel.")
+		return
+	if viewmodel.animation_player == null or not viewmodel.animation_player.has_animation("pullpin") or not viewmodel.animation_player.has_animation("throw"):
+		_fail("Original HE grenade viewmodel is missing its pull-pin or throw animation.")
+		return
 	controller.clear_selection()
 	if controller.has_selected_grenade():
 		_fail("Clearing the grenade selection left a grenade equipped.")
@@ -75,8 +82,20 @@ func _run_audit() -> void:
 		return
 	var selected_before_throw: String = controller.selected_grenade
 	var count_before_throw := controller.get_grenade_count(selected_before_throw)
-	if not controller.throw_selected():
-		_fail("Selected grenade could not be thrown.")
+	if not viewmodel.set_equipment(selected_before_throw):
+		_fail("Selected grenade did not load its original first-person model.")
+		return
+	var throw_release_count := 0
+	viewmodel.equipment_throw_released.connect(controller.throw_selected)
+	viewmodel.equipment_throw_released.connect(func() -> void:
+		throw_release_count += 1
+	)
+	if not viewmodel.play_equipment_throw():
+		_fail("Original grenade pull-pin animation did not start.")
+		return
+	await create_timer(1.2).timeout
+	if throw_release_count != 1:
+		_fail("Original grenade pull-pin animation did not release exactly one throw event.")
 		return
 	if controller.get_grenade_count(selected_before_throw) != count_before_throw - 1:
 		_fail("Throwing a grenade did not consume exactly one item.")
@@ -86,6 +105,7 @@ func _run_audit() -> void:
 		_fail("Throwing did not create a physical grenade projectile.")
 		return
 
+	viewmodel.set_weapon(weapon_controller.current_weapon)
 	var target_damageable := target.get_node("CS16Damageable") as CS16Damageable
 	var health_before := target_damageable.health
 	var he := RigidBody3D.new()
