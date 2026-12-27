@@ -217,6 +217,30 @@ func _run_audit() -> void:
 		_fail("Glock-18 burst did not consume exactly three rounds.")
 		return
 
+	# GoldSrc knife primary attacks alternate the two mid-swing sequences;
+	# the short slash1/slash2 clips are not the normal CKnife::Swing animations.
+	if not controller.switch_weapon("knife"):
+		_fail("Could not switch to the knife for its animation/timing audit.")
+		return
+	controller.set("action_lock_until", 0.0)
+	controller.set("next_fire_time", 0.0)
+	if not controller.try_fire() or viewmodel.get_current_animation_name() not in ["midslash1", "midslash2"]:
+		_fail("Knife primary attack did not play one of the original GoldSrc mid-swing sequences.")
+		return
+	var knife_now := float(controller.call("_now"))
+	if float(controller.get("next_fire_time")) - knife_now < 0.30 or float(controller.get("next_fire_time")) - knife_now > 0.40:
+		_fail("Knife missed-swing cooldown does not match the original 0.35-second GoldSrc timing.")
+		return
+	controller.set("action_lock_until", 0.0)
+	controller.set("next_fire_time", 0.0)
+	if not controller.try_secondary() or viewmodel.get_current_animation_name() != "stab_miss":
+		_fail("Knife secondary attack did not play the original stab_miss sequence.")
+		return
+	knife_now = float(controller.call("_now"))
+	if float(controller.get("next_fire_time")) - knife_now < 0.90 or float(controller.get("next_fire_time")) - knife_now > 1.05:
+		_fail("Knife missed-stab cooldown does not match the original 1.0-second GoldSrc timing.")
+		return
+
 	if not controller.switch_weapon("usp"):
 		_fail("Could not switch back to USP.")
 		return
