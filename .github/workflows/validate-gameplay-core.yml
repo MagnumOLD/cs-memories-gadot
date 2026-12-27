@@ -52,6 +52,11 @@ jobs:
       - name: Export authoritative authored map as binary de_dust2.scn
         run: .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/export_de_dust2_binary.gd
 
+      - name: Audit native Godot procedural sky
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_skybox.gd 2>&1 | tee skybox-audit.log
+          grep -q 'CS16 sky audit passed' skybox-audit.log
+
       - name: Audit rapid-fire first-person viewmodel animation restart
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://scripts/audit_cs16_viewmodel_runtime.gd 2>&1 | tee viewmodel-audit.log
