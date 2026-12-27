@@ -199,6 +199,15 @@ func _run_audit() -> void:
 	if controller.get_magazine() != 20 or controller.get_reserve() != 40:
 		_fail("Glock-18 starting ammunition must be 20/40.")
 		return
+	# Single-shot mode must play one of the original Glock slide-recoil clips.
+	controller.set("action_lock_until", 0.0)
+	controller.set("next_fire_time", 0.0)
+	if controller.burst_mode or not controller.try_fire():
+		_fail("Glock-18 single-shot mode refused a valid trigger.")
+		return
+	if viewmodel.get_current_animation_name() not in ["shoot", "shoot2", "shoot3"]:
+		_fail("Glock-18 single-shot fire did not play an original shoot animation.")
+		return
 	controller.set("action_lock_until", 0.0)
 	controller.set("next_fire_time", 0.0)
 	if not controller.try_secondary() or not controller.burst_mode:
