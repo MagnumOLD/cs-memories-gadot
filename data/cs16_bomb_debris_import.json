@@ -1,4 +1,12 @@
 {
-  "source_files": [],
-  "files": []
+  "source_files": [
+    "hl/valve/sound/weapons/debris1.wav",
+    "hl/valve/sound/weapons/debris2.wav",
+    "hl/valve/sound/weapons/debris3.wav"
+  ],
+  "files": [
+    "sound/weapons/debris1.wav",
+    "sound/weapons/debris2.wav",
+    "sound/weapons/debris3.wav"
+  ]
 }
