@@ -370,17 +370,17 @@ func _spawn_bomb_blast() -> void:
 	blast.global_position = planted_position
 
 	# ReGameDLL_CS CGrenade::Explode2 sends fexplo, eexplo, fexplo and zerogxplode.
-	var wide_offset_a := Vector3(randf_range(-12.8, 12.8), randf_range(-12.8, 12.8), randf_range(-0.25, 0.25))
-	var wide_offset_b := Vector3(randf_range(-12.8, 12.8), randf_range(-12.8, 12.8), randf_range(-0.25, 0.25))
-	var wide_offset_c := Vector3(randf_range(-12.8, 12.8), randf_range(-12.8, 12.8), randf_range(-0.25, 0.25))
+	var wide_offset_a := Vector3(randf_range(-12.8, 12.8), randf_range(-0.25, 0.25), randf_range(-12.8, 12.8))
+	var wide_offset_b := Vector3(randf_range(-12.8, 12.8), randf_range(-0.25, 0.25), randf_range(-12.8, 12.8))
+	var wide_offset_c := Vector3(randf_range(-12.8, 12.8), randf_range(-0.25, 0.25), randf_range(-12.8, 12.8))
 	var sprite_count := 0
-	if _spawn_original_bomb_sprite(blast, "eexplo", Vector3.ZERO, 3.7):
+	if _spawn_original_bomb_sprite(blast, "fexplo", Vector3(0.0, -0.25, 0.0), 13.5, 150.0):
 		sprite_count += 1
-	if _spawn_original_bomb_sprite(blast, "zerogxplode", Vector3.ZERO, 3.5):
+	if _spawn_original_bomb_sprite(blast, "eexplo", wide_offset_a, 13.5, 150.0):
 		sprite_count += 1
-	if _spawn_original_bomb_sprite(blast, "fexplo", wide_offset_a, 4.4):
+	if _spawn_original_bomb_sprite(blast, "fexplo", wide_offset_b, 13.5, 150.0):
 		sprite_count += 1
-	if _spawn_original_bomb_sprite(blast, "fexplo", wide_offset_b, 3.0):
+	if _spawn_original_bomb_sprite(blast, "zerogxplode", wide_offset_c, 13.5, 17.0):
 		sprite_count += 1
 	if sprite_count == 0:
 		_spawn_bomb_fireball_fallback(blast)
@@ -391,7 +391,7 @@ func _spawn_bomb_blast() -> void:
 	get_tree().create_timer(3.2).timeout.connect(blast.queue_free)
 
 
-func _spawn_original_bomb_sprite(parent: Node3D, sprite_name: String, local_position: Vector3, sprite_scale: float) -> bool:
+func _spawn_original_bomb_sprite(parent: Node3D, sprite_name: String, local_position: Vector3, sprite_scale: float, fps_override: float = 0.0) -> bool:
 	_load_effect_sprite_manifest()
 	var sprite_info: Dictionary = (_effect_sprite_manifest.get("sprites", {}) as Dictionary).get(sprite_name, {})
 	var frame_info: Array = sprite_info.get("frames", [])
@@ -399,7 +399,10 @@ func _spawn_original_bomb_sprite(parent: Node3D, sprite_name: String, local_posi
 		return false
 	var sprite_frames := SpriteFrames.new()
 	sprite_frames.set_animation_loop("default", false)
-	sprite_frames.set_animation_speed("default", maxf(float(sprite_info.get("fps", 15.0)), 1.0))
+	var animation_fps := float(sprite_info.get("fps", 15.0))
+	if fps_override > 0.0:
+		animation_fps = fps_override
+	sprite_frames.set_animation_speed("default", maxf(animation_fps, 1.0))
 	for frame_data in frame_info:
 		if not (frame_data is Dictionary):
 			continue
@@ -556,7 +559,7 @@ func _spawn_bomb_smoke() -> void:
 	smoke_root.name = "CS16BombSmoke"
 	world.add_child(smoke_root)
 	smoke_root.global_position = planted_position
-	if _spawn_original_bomb_sprite(smoke_root, "steam1", Vector3.ZERO, 3.6):
+	if _spawn_original_bomb_sprite(smoke_root, "steam1", Vector3.ZERO, 15.0, 8.0):
 		get_tree().create_timer(4.0).timeout.connect(smoke_root.queue_free)
 		return
 	var particles := CPUParticles3D.new()
@@ -609,3 +612,62 @@ func _apply_bomb_screen_shake() -> void:
 			var offset := Vector3(randf_range(-0.55, 0.55), randf_range(-0.45, 0.45), 0.0)
 			tween.tween_property(camera, "position", base_position + offset, 0.04)
 		tween.tween_property(camera, "position", base_position, 0.08)
+
+func _get_bomb_beep_file(seconds_left: float) -> String:
+	if seconds_left > 28.0:
+		return "c4_beep1.wav"
+	if seconds_left > 21.0:
+		return "c4_beep2.wav"
+	if seconds_left > 14.0:
+		return "c4_beep3.wav"
+	if seconds_left > 7.0:
+		return "c4_beep4.wav"
+	return "c4_beep5.wav"
+
+
+func _play_world_sound(file_name: String, volume_db: float = -3.0) -> void:
+	var world := world_root
+	if world == null:
+		return
+	var stream := load("res://sound/weapons/" + file_name) as AudioStream
+	if stream == null:
+		push_warning("Original CS16 C4 sound is unavailable: " + file_name)
+		return
+	var audio := AudioStreamPlayer3D.new()
+	audio.name = "CS16C4Audio"
+	audio.stream = stream
+	audio.volume_db = volume_db
+	audio.unit_size = 1.0
+	audio.max_distance = 45.0
+	world.add_child(audio)
+	audio.global_position = planted_position if bomb_state in [BombState.PLANTED, BombState.DEFUSING, BombState.EXPLODED, BombState.DEFUSED] else (player.global_position if player != null else Vector3.ZERO)
+	audio.finished.connect(audio.queue_free)
+	audio.play()
+
+
+func _remove_planted_device() -> void:
+	if is_instance_valid(_planted_device):
+		_planted_device.queue_free()
+	_planted_device = null
+
+
+func reset_for_new_round() -> void:
+	_restore_plant_speed()
+	_plant_button_held = false
+	_remove_planted_device()
+	has_bomb = false
+	bomb_selected = false
+	current_bomb_site = ""
+	planted_position = Vector3.ZERO
+	_plant_started_at_msec = 0
+	_planted_at_msec = 0
+	_defuse_started_at_msec = 0
+	_last_timer_second = -1
+	_set_state(BombState.NONE)
+
+
+func _set_state(value: BombState) -> void:
+	if bomb_state == value:
+		return
+	bomb_state = value
+	bomb_state_changed.emit(bomb_state)

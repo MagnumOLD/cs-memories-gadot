@@ -392,14 +392,18 @@ func _run_audit() -> void:
 		_fail("Original C4 blast did not instantiate all four GoldSrc explosion sprites.")
 		return
 	if FileAccess.file_exists("res://sprites/original_effects/manifest.json"):
+		var fexplo_sprites := blast.find_children("Original_fexplo*", "AnimatedSprite3D", true, false)
 		var eexplo := blast.get_node_or_null("Original_eexplo") as AnimatedSprite3D
 		var zero_explosion := blast.get_node_or_null("Original_zerogxplode") as AnimatedSprite3D
-		var fexplo_sprites := blast.find_children("Original_fexplo*", "AnimatedSprite3D", true, false)
-		if eexplo == null or zero_explosion == null or fexplo_sprites.size() != 2:
-			_fail("C4 blast sprite composition does not match the GoldSrc eexplo/zerogxplode/fexplo arrangement.")
+		var fexplo_at_origin := false
+		for sprite in fexplo_sprites:
+			if (sprite as AnimatedSprite3D).position.distance_to(Vector3(0.0, -0.25, 0.0)) < 0.01:
+				fexplo_at_origin = true
+		if fexplo_sprites.size() != 2 or eexplo == null or zero_explosion == null or not fexplo_at_origin:
+			_fail("C4 blast sprite composition does not match GoldSrc: fexplo at origin plus eexplo, fexplo and zerogxplode spread around it.")
 			return
-		if eexplo.position.length() > 0.01 or zero_explosion.position.length() > 0.01:
-			_fail("GoldSrc C4 core sprites were not placed at the bomb origin.")
+		if eexplo.position.length() < 0.1 or zero_explosion.position.length() < 0.1:
+			_fail("GoldSrc C4 secondary sprites were not spread around the blast origin.")
 			return
 	var scorch := preview.get_node_or_null("CS16BombScorch") as Decal
 	if scorch == null or scorch.texture_albedo == null:

@@ -293,7 +293,9 @@ def extract_scorch_decals(source: zipfile.ZipFile, names: set[str], root: Path) 
             if file_pos < 0 or disk_size < 40 or file_pos + disk_size > len(wad_data):
                 continue
             lump = wad_data[file_pos:file_pos + disk_size]
-            _texture_name, width, height, mip_offsets = struct.unpack_from("<16sii4i", lump, 0)
+            texture_header = struct.unpack_from("<16sii4i", lump, 0)
+            _texture_name, width, height = texture_header[:3]
+            mip_offsets = texture_header[3:]
             if not 1 <= width <= 2048 or not 1 <= height <= 2048:
                 continue
             mip0_offset = mip_offsets[0]
