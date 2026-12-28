@@ -3,6 +3,7 @@ class_name CS16WeaponController
 ## Single-player CS 1.6 pistol gameplay. GoldSrc units are converted through UNIT_SCALE.
 
 signal weapon_changed(weapon_name: String)
+signal inventory_changed
 signal ammo_changed(weapon_name: String, magazine: int, reserve: int)
 signal shot_fired(weapon_name: String, hit: bool, damage: float)
 signal target_damaged(target: Node, amount: float)

@@ -162,6 +162,7 @@ func set_starting_weapon(weapon_name: String) -> bool:
 	weapon_controller._update_scope_overlay()
 	if previous_weapon != weapon_controller.current_weapon:
 		weapon_controller.weapon_changed.emit(weapon_controller.current_weapon)
+	weapon_controller.inventory_changed.emit()
 	weapon_controller._emit_ammo()
 	return true
 
@@ -183,6 +184,7 @@ func purchase_weapon(weapon_name: String) -> bool:
 	weapon_controller.magazine[weapon_name] = int(stats.magazine_size)
 	weapon_controller.reserve[weapon_name] = int(stats.starting_reserve)
 	if weapon_controller.current_weapon == weapon_name:
+		weapon_controller.inventory_changed.emit()
 		weapon_controller._emit_ammo()
 		return true
 	var previous_action_lock := weapon_controller.action_lock_until
@@ -196,6 +198,7 @@ func purchase_weapon(weapon_name: String) -> bool:
 			if not weapon_controller.owned_weapons.has(old_weapon):
 				weapon_controller.owned_weapons.append(old_weapon)
 		return false
+	weapon_controller.inventory_changed.emit()
 	return true
 
 
@@ -258,14 +261,22 @@ func drop_current_weapon() -> bool:
 	var dropped := _spawn_world_weapon_drop(dropped_name)
 	if dropped == null:
 		return false
-	if not switch_weapon(fallback):
-		dropped.queue_free()
-		return false
+	var dropped_index := weapon_controller.owned_weapons.find(dropped_name)
+	var previous_last_weapon := weapon_controller.last_weapon
 	weapon_controller.owned_weapons.erase(dropped_name)
 	if weapon_controller.last_weapon == dropped_name:
 		weapon_controller.last_weapon = ""
+	# Remove ownership before the fallback emits weapon_changed. The selection
+	# controller must never record the dropped item as a valid lastinv target.
+	if not switch_weapon(fallback):
+		weapon_controller.owned_weapons.insert(dropped_index, dropped_name)
+		weapon_controller.last_weapon = previous_last_weapon
+		dropped.queue_free()
+		return false
+	if weapon_controller.last_weapon == dropped_name:
+		weapon_controller.last_weapon = ""
+	weapon_controller.inventory_changed.emit()
 	return true
-
 
 func drop_primary_on_death() -> bool:
 	var dropped_name := ""
@@ -304,6 +315,7 @@ func drop_primary_on_death() -> bool:
 		weapon_controller._update_scope_overlay()
 		weapon_controller.weapon_changed.emit(weapon_controller.current_weapon)
 		weapon_controller._emit_ammo()
+	weapon_controller.inventory_changed.emit()
 	return true
 
 
@@ -358,6 +370,7 @@ func pickup_weapon(value: String, magazine_ammo: int, reserve_ammo: int, auto_sw
 			weapon_controller.next_fire_time = previous_next_fire
 			weapon_controller.owned_weapons.erase(value)
 			return false
+	weapon_controller.inventory_changed.emit()
 	return true
 
 

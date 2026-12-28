@@ -86,6 +86,35 @@ func _run_audit() -> void:
 		_fail("Q attempted to reselect the firearm already held after the final grenade was thrown.")
 		return
 
+	# Direct grenade consumption must reconcile selection even without the animation callback.
+	if not grenades.add_grenade("flashbang") or not grenades.add_grenade("flashbang") or not grenades.add_grenade("smokegrenade"):
+		_fail("Could not prepare multiple grenade types for automatic fallback testing.")
+		return
+	if not inventory.select_inventory_item("grenade:flashbang"):
+		_fail("Could not select the flashbang for direct-throw testing.")
+		return
+	if not grenades.throw_selected() or grenades.selected_grenade != "flashbang":
+		_fail("First flashbang throw did not preserve the remaining flashbang.")
+		return
+	if not grenades.throw_selected() or grenades.selected_grenade != "smokegrenade":
+		_fail("Final flashbang throw did not auto-select the remaining smoke grenade.")
+		return
+	if inventory._last_inventory_selection != "glock18":
+		_fail("Automatic grenade type fallback corrupted the previous firearm selection.")
+		return
+	if not inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
+		_fail("Q did not return to the firearm after automatic grenade type fallback.")
+		return
+	if not inventory.switch_to_last_inventory_item() or inventory.current_inventory_selection() != "grenade:smokegrenade":
+		_fail("Q did not toggle back to the still-owned smoke grenade.")
+		return
+	if not grenades.throw_selected() or grenades.has_selected_grenade():
+		_fail("Direct final smoke grenade throw did not clear the selected grenade.")
+		return
+	if inventory._last_inventory_selection == "glock18" or inventory.switch_to_last_inventory_item():
+		_fail("Q retained the already-held firearm after the final direct grenade throw.")
+		return
+
 	# Repeatedly toggle two firearms to catch stale or self-referential history.
 	for _cycle in range(40):
 		if not inventory.select_inventory_item("ak47"):
@@ -97,6 +126,40 @@ func _run_audit() -> void:
 		if not inventory.switch_to_last_inventory_item() or weapons.current_weapon != "ak47":
 			_fail("Q failed to toggle back to the AK-47 during repeated toggle testing.")
 			return
+
+	# Ensure the dropped primary has a valid secondary fallback.
+	if not weapons.owned_weapons.has("usp"):
+		weapons.owned_weapons.append("usp")
+	weapons.action_lock_until = 0.0
+	weapons.next_fire_time = 0.0
+	weapons.reload_finishes_at = -1.0
+	if not weapons._inventory_controller.drop_current_weapon():
+		_fail("Could not drop the active AK-47 for lastinv testing.")
+		return
+	if weapons.current_weapon != "usp" or weapons.owned_weapons.has("ak47") or weapons.last_weapon == "ak47":
+		_fail("Dropping the active AK-47 did not select USP or clear dropped-weapon history.")
+		return
+	if inventory._last_inventory_selection == "ak47":
+		_fail("lastinv retained the dropped AK-47 as a target.")
+		return
+	if not inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
+		_fail("Q did not continue to the valid previous firearm after dropping the AK-47.")
+		return
+	if not inventory.switch_to_last_inventory_item() or weapons.current_weapon != "usp":
+		_fail("Q did not toggle back to the fallback firearm after the drop.")
+		return
+
+	# Removing a non-active primary during death must also invalidate lastinv.
+	weapons.owned_weapons.append("ak47")
+	if not inventory.select_inventory_item("ak47") or not inventory.select_inventory_item("glock18"):
+		_fail("Could not establish a non-active primary for death-drop testing.")
+		return
+	if not weapons._inventory_controller.drop_primary_on_death():
+		_fail("Could not drop the non-active primary during death-drop testing.")
+		return
+	if inventory._last_inventory_selection == "ak47" or inventory.switch_to_last_inventory_item():
+		_fail("Death-drop left an unavailable primary weapon in lastinv history.")
+		return
 
 	if not inventory.select_inventory_item("glock18"):
 		_fail("Could not restore the Glock before the C4 lastinv test.")
@@ -113,8 +176,22 @@ func _run_audit() -> void:
 		_fail("Q did not toggle back to the carried C4.")
 		return
 
-	# Plant completion removes C4 from the active inventory and returns to the
-	# firearm automatically. The stale C4 selection must not point back to it.
+	# Dropping selected C4 invalidates it and reconciles lastinv immediately.
+	if not bomb.drop_carried_bomb():
+		_fail("Could not drop the selected C4 for lastinv testing.")
+		return
+	if inventory.current_inventory_selection() != "glock18" or not inventory._last_inventory_selection.is_empty():
+		_fail("Dropping selected C4 did not reconcile active/last inventory state.")
+		return
+	if inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
+		_fail("Q attempted to reselect dropped C4.")
+		return
+	if not bomb.assign_bomb(player) or not inventory.select_inventory_item("c4"):
+		_fail("Could not restore and select C4 before plant-completion testing.")
+		return
+	# Plant completion removes carried C4 and automatically restores the firearm.
+	bomb.has_bomb = false
+	bomb.bomb_selected = false
 	bomb._set_state(CS16BombController.BombState.PLANTED)
 	if inventory.current_inventory_selection() != "glock18":
 		_fail("C4 completion did not resolve the active inventory to the firearm.")
@@ -126,9 +203,17 @@ func _run_audit() -> void:
 		_fail("Q attempted to reselect the firearm already held after C4 completion.")
 		return
 
+	# A round transition invalidates any remaining two-item history.
+	inventory._last_inventory_selection = "glock18"
+	inventory._history_round_number = state.round_number
+	state.round_number += 1
+	if inventory.switch_to_last_inventory_item() or not inventory._last_inventory_selection.is_empty():
+		_fail("Q retained stale lastinv history across a round transition.")
+		return
+
 	preview.queue_free()
 	await process_frame
-	print("CS16 lastinv audit passed: Q toggles firearms, grenades and C4, and interrupts reloads.")
+	print("CS16 lastinv audit passed: Q toggles firearms, grenades and C4, reconciles drops and automatic fallbacks, and interrupts reloads.")
 	quit(0)
 
 

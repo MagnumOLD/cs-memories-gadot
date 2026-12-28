@@ -35,6 +35,17 @@ func configure(weapons: CS16WeaponController, grenades: CS16GrenadeController, b
 		var callback := Callable(self, "_on_weapon_changed")
 		if not weapon_controller.weapon_changed.is_connected(callback):
 			weapon_controller.weapon_changed.connect(callback)
+		var inventory_callback := Callable(self, "_on_weapon_inventory_changed")
+		if not weapon_controller.inventory_changed.is_connected(inventory_callback):
+			weapon_controller.inventory_changed.connect(inventory_callback)
+	if grenade_controller != null:
+		var grenade_callback := Callable(self, "_on_grenade_selection_changed")
+		if not grenade_controller.selected_grenade_changed.is_connected(grenade_callback):
+			grenade_controller.selected_grenade_changed.connect(grenade_callback)
+	if bomb_controller != null:
+		var bomb_callback := Callable(self, "_on_bomb_state_changed")
+		if not bomb_controller.bomb_state_changed.is_connected(bomb_callback):
+			bomb_controller.bomb_state_changed.connect(bomb_callback)
 
 func get_inventory_selection_candidates() -> Array[String]:
 	var candidates: Array[String] = []
@@ -112,21 +123,26 @@ func select_inventory_item(item_name: String) -> bool:
 		return false
 	var viewmodel := get_viewmodel()
 	if item_name == "c4":
+		_selection_change_in_progress = true
 		if grenade_controller != null: grenade_controller.clear_selection()
 		var selected := bomb_controller != null and bomb_controller.select_bomb()
+		_selection_change_in_progress = false
 		if selected:
 			if viewmodel != null: viewmodel.set_equipment("c4")
 			_record_inventory_selection(previous_selection, item_name)
 		return selected
 	if item_name.begins_with("grenade:"):
+		_selection_change_in_progress = true
 		if bomb_controller != null: bomb_controller.clear_selection()
 		var grenade_type := item_name.trim_prefix("grenade:")
 		var selected := grenade_controller != null and grenade_controller.select_grenade(grenade_type)
+		_selection_change_in_progress = false
 		if selected:
 			if viewmodel != null: viewmodel.set_equipment(grenade_type)
 			_record_inventory_selection(previous_selection, item_name)
 		return selected
 	if weapon_controller == null: return false
+	_selection_change_in_progress = true
 	clear_special_item_selection()
 	var selected := false
 	if item_name == "knife" and weapon_controller.current_weapon == "knife":
@@ -134,12 +150,11 @@ func select_inventory_item(item_name: String) -> bool:
 		selected = true
 	else:
 		# Selecting the already-held gun after a grenade must still clear the
-		# equipment viewmodel even though switch_weapon rejects redundant switches.
-		_selection_change_in_progress = true
+		# equipment viewmodel even though weapon_controller.switch_weapon rejects redundant switches.
 		selected = item_name == weapon_controller.current_weapon or weapon_controller.switch_weapon(item_name)
-		_selection_change_in_progress = false
-		if selected and viewmodel != null and not viewmodel.equipment_name.is_empty():
-			viewmodel.set_weapon(weapon_controller.current_weapon)
+	_selection_change_in_progress = false
+	if selected and viewmodel != null and not viewmodel.equipment_name.is_empty():
+		viewmodel.set_weapon(weapon_controller.current_weapon)
 	if selected:
 		_record_inventory_selection(previous_selection, item_name)
 	return selected
@@ -148,9 +163,13 @@ func select_inventory_item(item_name: String) -> bool:
 func cycle_grenade_selection() -> bool:
 	_sync_inventory_history_round()
 	var previous_selection := current_inventory_selection()
+	_selection_change_in_progress = true
 	if bomb_controller != null:
 		bomb_controller.clear_selection()
-	if grenade_controller == null or not grenade_controller.cycle_grenade():
+	var cycled := grenade_controller != null and grenade_controller.cycle_grenade()
+	_selection_change_in_progress = false
+	if not cycled:
+		_reconcile_inventory_history()
 		return false
 	var selected_grenade := grenade_controller.selected_grenade
 	var viewmodel := get_viewmodel()
@@ -174,12 +193,9 @@ func switch_to_last_inventory_item() -> bool:
 
 
 func sync_automatic_inventory_fallback() -> void:
-	# Grenade throws and C4 completion automatically return to the firearm without
-	# going through SelectItem. GoldSrc does not treat that fallback as a new choice.
-	var current := current_inventory_selection()
-	_observed_inventory_selection = current
-	if _last_inventory_selection == current:
-		_last_inventory_selection = ""
+	# Compatibility entry point; inventory signals reconcile this state even
+	# when no viewmodel callback runs.
+	_reconcile_inventory_history()
 
 
 func reset_inventory_history() -> void:
@@ -201,15 +217,42 @@ func _on_weapon_changed(_weapon_name: String) -> void:
 	if _selection_change_in_progress or _sync_inventory_history_round():
 		return
 	var previous_selection := _observed_inventory_selection
+	_selection_change_in_progress = true
 	if grenade_controller != null:
 		grenade_controller.clear_selection()
 	if bomb_controller != null:
 		bomb_controller.clear_selection()
+	_selection_change_in_progress = false
 	var current_selection := current_inventory_selection()
 	var viewmodel := get_viewmodel()
 	if viewmodel != null and not viewmodel.equipment_name.is_empty():
 		viewmodel.set_weapon(current_selection)
 	_record_inventory_selection(previous_selection, current_selection)
+	_reconcile_inventory_history()
+
+
+func _on_weapon_inventory_changed() -> void:
+	_reconcile_inventory_history()
+
+
+func _on_grenade_selection_changed(_grenade_type: String) -> void:
+	if _selection_change_in_progress:
+		return
+	_reconcile_inventory_history()
+
+
+func _on_bomb_state_changed(_state: int) -> void:
+	if _selection_change_in_progress:
+		return
+	_reconcile_inventory_history()
+
+
+func _reconcile_inventory_history() -> void:
+	var current_selection := current_inventory_selection()
+	if not _last_inventory_selection.is_empty():
+		if _last_inventory_selection == current_selection or not _is_inventory_item_available(_last_inventory_selection):
+			_last_inventory_selection = ""
+	_observed_inventory_selection = current_selection
 
 
 func _can_holster_current_item() -> bool:
@@ -230,9 +273,10 @@ func _is_inventory_item_available(item_name: String) -> bool:
 
 
 func _record_inventory_selection(previous_selection: String, selected_item: String) -> void:
-	if not previous_selection.is_empty() and previous_selection != selected_item:
+	if not previous_selection.is_empty() and previous_selection != selected_item and _is_inventory_item_available(previous_selection):
 		_last_inventory_selection = previous_selection
 	_observed_inventory_selection = selected_item
+	_reconcile_inventory_history()
 
 func confirm_weapon_selection() -> bool:
 	if weapon_selection_candidates.is_empty():
