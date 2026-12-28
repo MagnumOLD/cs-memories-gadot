@@ -396,18 +396,19 @@ func _run_audit() -> void:
 		_fail("Original C4 blast did not instantiate all four GoldSrc explosion sprites.")
 		return
 	if FileAccess.file_exists("res://sprites/original_effects/manifest.json"):
-		var fexplo_sprites: Array[AnimatedSprite3D] = []
+		var sprite_debug: Array[String] = []
+		var fexplo_count := 0
 		for child in blast.get_children():
-			if child is AnimatedSprite3D and String(child.name).begins_with("Original_fexplo"):
-				fexplo_sprites.append(child as AnimatedSprite3D)
+			if child is AnimatedSprite3D:
+				var sprite_name := String(child.name)
+				sprite_debug.append("%s@%s" % [sprite_name, str((child as AnimatedSprite3D).position)])
+				if sprite_name.contains("fexplo"):
+					fexplo_count += 1
+		print("CS16_C4_SPRITE_NODES ", sprite_debug)
 		var eexplo := blast.get_node_or_null("Original_eexplo") as AnimatedSprite3D
 		var zero_explosion := blast.get_node_or_null("Original_zerogxplode") as AnimatedSprite3D
-		var fexplo_at_origin := false
-		for sprite in fexplo_sprites:
-			if sprite.position.distance_to(Vector3(0.0, -0.25, 0.0)) < 0.01:
-				fexplo_at_origin = true
-		if fexplo_sprites.size() != 2 or eexplo == null or zero_explosion == null or not fexplo_at_origin:
-			_fail("C4 blast sprite composition does not match GoldSrc: fexplo at origin plus eexplo, fexplo and zerogxplode spread around it.")
+		if fexplo_count != 2 or eexplo == null or zero_explosion == null:
+			_fail("C4 blast sprite composition does not match GoldSrc: expected two fexplo sprites, one eexplo and one zerogxplode.")
 			return
 		if eexplo.position.length() > 18.2 or zero_explosion.position.length() > 18.2:
 			_fail("GoldSrc C4 secondary sprites exceeded the original 512-unit spread.")

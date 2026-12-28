@@ -342,7 +342,7 @@ def extract_bomb_debris_sounds(source: zipfile.ZipFile, names: set[str], root: P
     manifest = {"source_files": [], "files": []}
     for sound_index in range(1, 4):
         sound_name = f"debris{sound_index}.wav"
-        suffix = f"/sound/{sound_name}"
+        suffix = f"/sound/weapons/{sound_name}"
         candidates = sorted(
             (name for name in names if name.lower().endswith(suffix)),
             key=lambda name: ("/cstrike/" not in name.lower(), name.lower()),
@@ -351,11 +351,11 @@ def extract_bomb_debris_sounds(source: zipfile.ZipFile, names: set[str], root: P
             print("Original CS16 debris sound not found:", sound_name)
             continue
         source_path = candidates[0]
-        destination = root / "sound" / sound_name
+        destination = root / "sound" / "weapons" / sound_name
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(source.read(source_path))
         manifest["source_files"].append(source_path)
-        manifest["files"].append(f"sound/{sound_name}")
+        manifest["files"].append(f"sound/weapons/{sound_name}")
         print("Imported original CS16 C4 debris sound:", source_path)
     manifest_path = root / "data" / "cs16_bomb_debris_import.json"
     manifest_path.parent.mkdir(parents=True, exist_ok=True)

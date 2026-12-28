@@ -331,7 +331,7 @@ func _explode_bomb() -> void:
 	var debris_sounds: Array[String] = []
 	for sound_index in range(1, 4):
 		var debris_name := "debris%d.wav" % sound_index
-		if ResourceLoader.exists("res://sound/" + debris_name):
+		if ResourceLoader.exists("res://sound/weapons/" + debris_name):
 			debris_sounds.append(debris_name)
 	if not debris_sounds.is_empty():
 		_play_world_sound(debris_sounds[randi_range(0, debris_sounds.size() - 1)], -5.0)
@@ -641,7 +641,7 @@ func _play_world_sound(file_name: String, volume_db: float = -3.0) -> void:
 	var world := world_root
 	if world == null:
 		return
-	var sound_path := "res://sound/" + file_name if file_name.begins_with("debris") else "res://sound/weapons/" + file_name
+	var sound_path := "res://sound/weapons/" + file_name
 	var stream := load(sound_path) as AudioStream
 	if stream == null:
 		push_warning("Original CS16 C4 sound is unavailable: " + file_name)

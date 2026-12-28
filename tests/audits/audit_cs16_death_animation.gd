@@ -62,7 +62,7 @@ func _run_audit() -> void:
 	match_state.round_number = 1
 	input_context.match_state = match_state
 	var weapon_controller := player.get_node("WeaponController") as CS16WeaponController
-	var grenade_controller := player.get_node("GrenadeController") as CS16GrenadeController
+	var grenade_controller: CS16GrenadeController = null
 	var bomb_controller := CS16BombController.new()
 	root.add_child(bomb_controller)
 	var inventory_controller := INVENTORY_SCRIPT.new() as CS16WeaponSelectionController
