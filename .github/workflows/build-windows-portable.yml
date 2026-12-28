@@ -21,6 +21,10 @@ on:
       - "assets/sky/**"
       - ".github/workflows/build-windows-portable.yml"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Import original CS16 grenade and C4 assets"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -31,6 +35,7 @@ concurrency:
 
 jobs:
   export-windows:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: windows-2022
     timeout-minutes: 30
     env:

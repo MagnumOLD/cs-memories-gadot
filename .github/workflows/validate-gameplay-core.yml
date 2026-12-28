@@ -17,6 +17,10 @@ on:
       - "models/**"
       - ".github/workflows/validate-gameplay-core.yml"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Import original CS16 grenade and C4 assets"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -27,6 +31,7 @@ concurrency:
 
 jobs:
   gameplay-core:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
