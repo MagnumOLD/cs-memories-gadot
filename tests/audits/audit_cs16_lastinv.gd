@@ -1,0 +1,91 @@
+extends SceneTree
+## Verifies GoldSrc lastinv history across weapons, grenades and C4, including reload interruption.
+
+const PREVIEW_SCENE := preload("res://scenes/de_dust2_preview.tscn")
+const MATCH_STATE := preload("res://scripts/cs16_match_state.gd")
+
+
+func _initialize() -> void:
+	call_deferred("_run_audit")
+
+
+func _run_audit() -> void:
+	await process_frame
+	var preview := PREVIEW_SCENE.instantiate()
+	root.add_child(preview)
+	for _frame in range(6):
+		await physics_frame
+
+	var state := preview.get_node("CS16MatchState") as CS16MatchState
+	var player := preview.get_node("Player") as CharacterBody3D
+	var weapons := player.get_node("WeaponController") as CS16WeaponController
+	var grenades := player.get_node("GrenadeController") as CS16GrenadeController
+	var bomb := preview.get_node("BombController") as CS16BombController
+	var inventory := preview.get("weapon_selection_controller") as CS16WeaponSelectionController
+	if state == null or player == null or weapons == null or grenades == null or bomb == null or inventory == null:
+		_fail("lastinv audit could not initialize the match inventory.")
+		return
+	if not state.select_team(MATCH_STATE.Team.TERRORISTS) or not state.start_round():
+		_fail("Could not start a Terrorist round for lastinv audit.")
+		return
+	preview.call("_on_team_selected", MATCH_STATE.Team.TERRORISTS)
+	weapons.action_lock_until = 0.0
+	weapons.next_fire_time = 0.0
+	if not weapons.owned_weapons.has("ak47"):
+		weapons.owned_weapons.append("ak47")
+	if not weapons.switch_weapon("ak47") or not weapons.switch_weapon("glock18"):
+		_fail("Could not establish two firearm selections for lastinv history.")
+		return
+	weapons.reload_finishes_at = weapons._now() + 5.0
+	weapons.action_lock_until = weapons.reload_finishes_at
+	var q_event := InputEventKey.new()
+	q_event.physical_keycode = KEY_Q
+	q_event.pressed = true
+	preview.call("_handle_weapon_selection_key", q_event)
+	if weapons.current_weapon != "ak47" or weapons.reload_finishes_at >= 0.0:
+		_fail("Q did not switch to the last firearm while cancelling the current reload.")
+		return
+	preview.call("_handle_weapon_selection_key", q_event)
+	if weapons.current_weapon != "glock18":
+		_fail("Repeated Q did not toggle back to the firearm selected before lastinv.")
+		return
+
+	if not grenades.add_grenade("hegrenade"):
+		_fail("Could not add a grenade for lastinv testing.")
+		return
+	if not inventory.select_inventory_item("grenade:hegrenade"):
+		_fail("Could not select the grenade for lastinv testing.")
+		return
+	preview.call("_handle_weapon_selection_key", q_event)
+	if weapons.current_weapon != "glock18" or grenades.has_selected_grenade():
+		_fail("Q did not return from a selected grenade to the last firearm.")
+		return
+	preview.call("_handle_weapon_selection_key", q_event)
+	if not grenades.has_selected_grenade() or inventory.current_inventory_selection() != "grenade:hegrenade":
+		_fail("Q did not toggle back to the still-owned grenade.")
+		return
+
+	if not inventory.select_inventory_item("glock18"):
+		_fail("Could not restore the Glock before the C4 lastinv test.")
+		return
+	if not bomb.has_bomb or not inventory.select_inventory_item("c4"):
+		_fail("Could not select the carried C4 for lastinv testing.")
+		return
+	preview.call("_handle_weapon_selection_key", q_event)
+	if bomb.has_selected_bomb() or inventory.current_inventory_selection() != "glock18":
+		_fail("Q did not switch from C4 to the last firearm.")
+		return
+	preview.call("_handle_weapon_selection_key", q_event)
+	if not bomb.has_selected_bomb() or inventory.current_inventory_selection() != "c4":
+		_fail("Q did not toggle back to the carried C4.")
+		return
+
+	preview.queue_free()
+	await process_frame
+	print("CS16 lastinv audit passed: Q toggles firearms, grenades and C4, and interrupts reloads.")
+	quit(0)
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)

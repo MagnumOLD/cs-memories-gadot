@@ -2,6 +2,9 @@ extends SceneTree
 ## Verifies that original GoldSrc death sequences override movement animation and crouch deaths use crouch_die.
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const DEBUG_CAMERA_SCRIPT := preload("res://scripts/cs16_debug_camera_controller.gd")
+const INPUT_CONTEXT_SCRIPT := preload("res://scripts/cs16_game_input_context.gd")
+const INPUT_ROUTER_SCRIPT := preload("res://scripts/cs16_game_input_router.gd")
 
 
 func _initialize() -> void:
@@ -42,9 +45,34 @@ func _run_audit() -> void:
 		_fail("Crouch death sequence was overwritten before it finished.")
 		return
 
+	var camera := player.get_node("Camera3D") as Camera3D
+	var preview_camera := Camera3D.new()
+	preview_camera.name = "DeathSpectatorCamera"
+	root.add_child(preview_camera)
+	var debug_camera := DEBUG_CAMERA_SCRIPT.new() as CS16DebugCameraController
+	root.add_child(debug_camera)
+	debug_camera.configure(player, camera, preview_camera, null)
+	var input_context := INPUT_CONTEXT_SCRIPT.new() as CS16GameInputContext
+	input_context.player = player
+	input_context.player_camera = camera
+	input_context.debug_camera_controller = debug_camera
+	var input_router := INPUT_ROUTER_SCRIPT.new() as CS16GameInputRouter
+	input_router.configure(input_context)
+	var damageable := player.get_node("CS16Damageable") as CS16Damageable
+	damageable.is_alive = false
+	var original_rotation := player.rotation
+	input_router.process_mouse_motion(Vector2(80.0, 40.0))
+	if not player.rotation.is_equal_approx(original_rotation):
+		_fail("Mouse look still rotated the dead first-person player.")
+		return
+	debug_camera.enter_death_spectator()
+	if not debug_camera.active or not preview_camera.current or player.is_physics_processing():
+		_fail("Death did not transfer the view to the spectator camera while keeping the player frozen.")
+		return
+
 	player.queue_free()
 	await process_frame
-	print("CS16 death animation audit passed: random standing death variants and crouch_die remain active.")
+	print("CS16 death animation audit passed: standing/crouch death sequences, dead-player input lock and spectator camera transition.")
 	quit(0)
 
 

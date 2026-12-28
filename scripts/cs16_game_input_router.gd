@@ -146,6 +146,8 @@ func handle_unhandled_input(event: InputEvent) -> void:
 
 func process_mouse_motion(mouse_delta: Vector2) -> void:
 	if _context == null or _context.player == null or _context.player_camera == null: return
+	if not _is_player_alive() and not _is_debug_camera_active():
+		return
 	var settings := _context.main_menu
 	if settings != null and settings.get_mouse_filter_enabled(): _filtered_mouse_motion = _filtered_mouse_motion.lerp(mouse_delta, 0.5)
 	else: _filtered_mouse_motion = mouse_delta

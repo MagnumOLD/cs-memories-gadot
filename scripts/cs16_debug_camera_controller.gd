@@ -24,6 +24,10 @@ func toggle() -> void:
 		return
 	if player == null or player_camera == null or preview_camera == null:
 		return
+	if not _is_player_alive():
+		if not active:
+			enter_death_spectator()
+		return
 	active = not active
 	if active:
 		preview_camera.global_transform = player_camera.global_transform
@@ -32,6 +36,24 @@ func toggle() -> void:
 	else:
 		player.set_physics_process(true)
 		player_camera.make_current()
+
+
+func enter_death_spectator() -> void:
+	if player == null or player_camera == null or preview_camera == null:
+		return
+	active = true
+	player.set_physics_process(false)
+	var focus := player.global_position + Vector3.UP * 0.9
+	preview_camera.global_position = player.global_position + player.global_basis.z * 2.8 + Vector3.UP * 1.25
+	preview_camera.look_at(focus, Vector3.UP)
+	preview_camera.make_current()
+
+
+func _is_player_alive() -> bool:
+	if player == null or not is_instance_valid(player):
+		return false
+	var damageable := player.get_node_or_null("CS16Damageable") as CS16Damageable
+	return damageable != null and damageable.is_alive
 
 func rotate_camera(mouse_delta: Vector2, invert_y: float = 1.0) -> void:
 	if not active or preview_camera == null:

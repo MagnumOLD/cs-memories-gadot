@@ -426,6 +426,8 @@ func _on_team_selected(team_value: int) -> void:
 	if player_team_controller == null or not player_team_controller.select_team(team_value):
 		return
 	debug_camera_active = player_team_controller.debug_camera_active
+	if debug_camera_controller != null:
+		debug_camera_controller.set_active(team_value == MATCH_STATE_SCRIPT.Team.SPECTATOR)
 	if team_value != MATCH_STATE_SCRIPT.Team.SPECTATOR and map_gameplay_zones != null:
 		map_gameplay_zones.call_deferred("sync_player_buy_zone_membership")
 
@@ -467,8 +469,12 @@ func _on_team_selected_start_menu(_team_value: int) -> void:
 
 
 func _respawn_for_round() -> void:
+	if debug_camera_controller != null:
+		debug_camera_controller.set_active(false)
 	if player_team_controller != null:
 		player_team_controller.respawn_for_round()
+	if player_camera != null:
+		player_camera.make_current()
 
 
 func _find_entity_by_class(node: Node, entity_class: String) -> Node:
@@ -505,6 +511,19 @@ func _create_player() -> void:
 func _on_player_died(_source: Node) -> void:
 	if player_team_controller != null:
 		player_team_controller.handle_player_died()
+	var death_delay := 3.0
+	if player != null:
+		var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+		if player_visual != null:
+			death_delay += player_visual.get_death_animation_duration()
+	get_tree().create_timer(death_delay).timeout.connect(_enter_death_spectator)
+
+
+func _enter_death_spectator() -> void:
+	if player_team_controller == null or player_team_controller.is_player_alive():
+		return
+	if debug_camera_controller != null:
+		debug_camera_controller.enter_death_spectator()
 
 
 func _is_player_alive() -> bool:

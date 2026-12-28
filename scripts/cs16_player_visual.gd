@@ -320,6 +320,10 @@ func play_death_animation(was_crouched: bool = false) -> bool:
 	return _apply_death_pose(0.0)
 
 
+func get_death_animation_duration() -> float:
+	return _death_duration if _death_active else 0.0
+
+
 func reset_death_animation() -> void:
 	_death_active = false
 	_death_sequence_index = -1

@@ -2,6 +2,8 @@ extends RigidBody3D
 class_name CS16WorldItem
 ## Original CS16 dropped grenade or C4 backpack with proximity pickup.
 
+const MODEL_TEXTURE_BINDER = preload("res://scripts/cs16_model_texture_binder.gd")
+
 const WORLD_MODEL_SCENES := {
 	"hegrenade": "res://models/items/hegrenade/worldmodel.scn",
 	"flashbang": "res://models/items/flashbang/worldmodel.scn",
@@ -64,6 +66,13 @@ func _ready() -> void:
 	_model_instance = packed.instantiate() as Node3D
 	if _model_instance == null:
 		push_error("Original CS16 world item model root is not Node3D: " + scene_path)
+		return
+	var texture_model_name := "c4_backpack" if item_type == "c4" else item_type
+	var textured_surface_count := MODEL_TEXTURE_BINDER.apply_equipment_world(_model_instance, texture_model_name)
+	if textured_surface_count <= 0:
+		_model_instance.free()
+		_model_instance = null
+		push_error("Original CS16 world item has no bound GoldSrc textures: " + item_type)
 		return
 	_model_instance.name = "OriginalWorldModel"
 	add_child(_model_instance)

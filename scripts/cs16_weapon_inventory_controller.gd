@@ -16,12 +16,11 @@ func switch_weapon(value: String) -> bool:
 	weapon_controller._primary_attack_held = false
 	var now := weapon_controller._now()
 	if weapon_controller.reload_finishes_at >= 0.0:
-		if weapon_controller.current_weapon in ["m3", "xm1014"]:
-			weapon_controller.reload_finishes_at = -1.0
-			weapon_controller.action_lock_until = 0.0
-			weapon_controller._shotgun_reload_stage = ""
-		else:
-			return false
+		# GoldSrc lets the player leave a reload by selecting another item.
+		# The unfinished magazine transfer is cancelled when the weapon is holstered.
+		weapon_controller.reload_finishes_at = -1.0
+		weapon_controller.action_lock_until = 0.0
+		weapon_controller._shotgun_reload_stage = ""
 	# Weapon selection remains responsive during the short draw/deploy lock.
 	# The lock still prevents firing through weapon_controller._ready_for_action().
 	weapon_controller._audio_controller.cancel_reload_audio_events()

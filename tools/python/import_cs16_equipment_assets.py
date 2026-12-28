@@ -91,7 +91,7 @@ def _read_mdl_name(data: bytes, offset: int, length: int) -> str:
     return data[offset:offset + length].split(b"\0", 1)[0].decode("latin-1", errors="replace")
 
 
-def extract_embedded_textures(model_data: bytes, texture_data: bytes, label: str, output_dir: Path) -> dict:
+def extract_embedded_textures(model_data: bytes, texture_data: bytes, label: str, output_dir: Path, texture_role: str = "viewmodel") -> dict:
     """Extract original indexed textures, including GoldSrc external T.mdl companions."""
     if len(model_data) < 244 or model_data[:4] != b"IDST" or len(texture_data) < 244 or texture_data[:4] != b"IDST":
         raise ValueError(f"{label}: invalid GoldSrc MDL header")
@@ -133,8 +133,8 @@ def extract_embedded_textures(model_data: bytes, texture_data: bytes, label: str
                 alpha,
             ))
         safe_name = "".join(char.lower() if char.isalnum() or char in "_-" else "_" for char in texture_name)
-        relative_file = f"models/items/{output_dir.name}/textures/viewmodel/{texture_index:02d}_{safe_name}.png"
-        _write_png(output_dir / "textures" / "viewmodel" / f"{texture_index:02d}_{safe_name}.png", width, height, bytes(rgba))
+        relative_file = f"models/items/{output_dir.name}/textures/{texture_role}/{texture_index:02d}_{safe_name}.png"
+        _write_png(output_dir / "textures" / texture_role / f"{texture_index:02d}_{safe_name}.png", width, height, bytes(rgba))
         texture_names.append(texture_name.lower())
         texture_files.append({"name": texture_name.lower(), "file": relative_file, "width": width, "height": height, "flags": flags})
 
@@ -168,6 +168,98 @@ def extract_embedded_textures(model_data: bytes, texture_data: bytes, label: str
 
 
 
+EFFECT_SPRITES = ("zerogxplode", "eexplo", "fexplo", "steam1")
+
+
+def extract_goldsrc_sprite(data: bytes, name: str, output_dir: Path) -> dict:
+    if len(data) < 42:
+        raise ValueError(f"{name}: truncated GoldSrc sprite")
+    ident, version, sprite_type, texture_format = struct.unpack_from("<4siii", data, 0)
+    if ident != b"IDSP" or version != 2:
+        raise ValueError(f"{name}: unsupported GoldSrc sprite header")
+    _radius, atlas_width, atlas_height, top_level_frames, _beam_length, _sync_type = struct.unpack_from("<fiiifi", data, 16)
+    if not 1 <= atlas_width <= 4096 or not 1 <= atlas_height <= 4096 or not 1 <= top_level_frames <= 256:
+        raise ValueError(f"{name}: invalid sprite dimensions/frame count")
+    position = 40
+    palette_count = struct.unpack_from("<H", data, position)[0]
+    position += 2
+    if not 1 <= palette_count <= 256 or position + palette_count * 3 > len(data):
+        raise ValueError(f"{name}: invalid sprite palette")
+    palette = [tuple(data[position + i * 3:position + i * 3 + 3]) for i in range(palette_count)]
+    position += palette_count * 3
+
+    def read_frame(frame_index: int, duration: float) -> dict:
+        nonlocal position
+        if position + 16 > len(data):
+            raise ValueError(f"{name}: truncated frame header {frame_index}")
+        origin_x, origin_y, width, height = struct.unpack_from("<4i", data, position)
+        position += 16
+        if not 1 <= width <= 4096 or not 1 <= height <= 4096:
+            raise ValueError(f"{name}: invalid frame dimensions {width}x{height}")
+        pixel_count = width * height
+        if position + pixel_count > len(data):
+            raise ValueError(f"{name}: truncated frame pixels {frame_index}")
+        pixels = data[position:position + pixel_count]
+        position += pixel_count
+        rgba = bytearray(pixel_count * 4)
+        for pixel_index, palette_index in enumerate(pixels):
+            if palette_index >= len(palette):
+                raise ValueError(f"{name}: palette index outside palette")
+            red, green, blue = palette[palette_index]
+            transparent = palette_index == 255 and texture_format in (2, 3)
+            if texture_format == 1:
+                transparent = (red, green, blue) == (0, 0, 0)
+            target = pixel_index * 4
+            rgba[target:target + 4] = bytes((red, green, blue, 0 if transparent else 255))
+        filename = f"{name}_{frame_index:02d}.png"
+        _write_png(output_dir / filename, width, height, bytes(rgba))
+        return {"file": f"sprites/original_effects/{filename}", "width": width, "height": height,
+                "origin": [origin_x, origin_y], "duration": max(duration, 0.001)}
+
+    frames = []
+    for _top_index in range(top_level_frames):
+        if position + 4 > len(data):
+            raise ValueError(f"{name}: truncated top-level frame type")
+        frame_type = struct.unpack_from("<i", data, position)[0]
+        position += 4
+        if frame_type == 0:
+            frames.append(read_frame(len(frames), 1.0 / 15.0))
+        elif frame_type == 1:
+            if position + 4 > len(data):
+                raise ValueError(f"{name}: truncated sprite group")
+            group_count = struct.unpack_from("<i", data, position)[0]
+            position += 4
+            if not 1 <= group_count <= 256 or position + group_count * 4 > len(data):
+                raise ValueError(f"{name}: invalid sprite group frame count")
+            intervals = list(struct.unpack_from(f"<{group_count}f", data, position))
+            position += group_count * 4
+            if any(interval <= 0.0 for interval in intervals):
+                raise ValueError(f"{name}: invalid sprite frame interval")
+            for interval in intervals:
+                frames.append(read_frame(len(frames), interval))
+        else:
+            raise ValueError(f"{name}: unsupported sprite frame type {frame_type}")
+    if not frames:
+        raise ValueError(f"{name}: no sprite frames were extracted")
+    average_interval = sum(frame["duration"] for frame in frames) / len(frames)
+    return {"source_sha256": hashlib.sha256(data).hexdigest(), "sprite_type": sprite_type,
+            "texture_format": texture_format, "width": atlas_width, "height": atlas_height,
+            "fps": round(1.0 / max(average_interval, 0.001), 4), "frames": frames}
+
+
+def extract_bomb_effect_sprites(source: zipfile.ZipFile, names: set[str], root: Path) -> None:
+    output = root / "sprites" / "original_effects"
+    manifest = {"source": "user-provided licensed CS 1.6 installation archive", "sprites": {}}
+    for sprite_name in EFFECT_SPRITES:
+        source_path = f"hl/cstrike/sprites/{sprite_name}.spr"
+        if source_path not in names:
+            raise SystemExit(f"Missing original CS 1.6 bomb effect sprite: {source_path}")
+        manifest["sprites"][sprite_name] = extract_goldsrc_sprite(source.read(source_path), sprite_name, output)
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print("Imported original CS16 C4 effect sprites:", ", ".join(EFFECT_SPRITES))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("archive", type=Path)
@@ -176,11 +268,13 @@ def main() -> int:
     source = open_source_archive(args.archive)
     names = set(source.namelist())
     root = args.root.resolve()
+    extract_bomb_effect_sprites(source, names, root)
     report = {
         "source": "user-provided licensed CS 1.6 installation archive",
         "models": {},
         "viewmodels": {},
     }
+    casefold_names = {name.lower(): name for name in names}
     for item_name, filename in EQUIPMENT_MODELS.items():
         source_path = f"hl/cstrike/models/{filename}"
         if source_path not in names:
@@ -192,8 +286,20 @@ def main() -> int:
         destination.write_bytes(data)
         info["source_path"] = source_path
         info["imported_path"] = destination.relative_to(root).as_posix()
-        if item_name == "c4_planted":
-            info.update(extract_embedded_textures(data, data, source_path, root / "models" / "items" / item_name))
+        texture_source_candidate = source_path[:-4] + "T.mdl"
+        texture_source_path = casefold_names.get(texture_source_candidate.lower(), "")
+        texture_data = source.read(texture_source_path) if texture_source_path else data
+        if texture_source_path:
+            texture_companion = destination.parent / (destination.stem + "T.mdl")
+            texture_companion.write_bytes(texture_data)
+            info["texture_source_path"] = texture_source_path
+            info["texture_companion_path"] = texture_companion.relative_to(root).as_posix()
+            info["texture_companion_sha256"] = hashlib.sha256(texture_data).hexdigest()
+        else:
+            info["texture_source_path"] = source_path
+            if struct.unpack_from("<i", texture_data, 180)[0] <= 0:
+                raise ValueError(f"{source_path}: no embedded textures or T.mdl companion")
+        info.update(extract_embedded_textures(data, texture_data, source_path, root / "models" / "items" / item_name, "worldmodel"))
         report["models"][item_name] = info
 
     for item_name, filename in VIEWMODEL_MODELS.items():

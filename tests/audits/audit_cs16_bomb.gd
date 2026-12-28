@@ -379,10 +379,27 @@ func _run_audit() -> void:
 	if explosion_bomb.bomb_state != CS16BombController.BombState.EXPLODED or explosion_state.round_active:
 		_fail("C4 fuse did not explode and award the round to T.")
 		return
+	var blast := preview.get_node_or_null("CS16BombBlast") as Node3D
+	if blast == null:
+		_fail("C4 explosion did not create its visible blast effect.")
+		return
+	var original_sprite_count := blast.find_children("*", "AnimatedSprite3D", true, false).size()
+	var spark_count := blast.find_children("*", "CPUParticles3D", true, false).size()
+	if original_sprite_count == 0 and spark_count == 0:
+		_fail("C4 blast did not create original sprites or fallback spark particles.")
+		return
+	if FileAccess.file_exists("res://sprites/original_effects/manifest.json") and original_sprite_count < 4:
+		_fail("Original C4 blast did not instantiate all four GoldSrc explosion sprites.")
+		return
+	await create_timer(0.95).timeout
+	var smoke := preview.get_node_or_null("CS16BombSmoke") as Node3D
+	if smoke == null or smoke.get_child_count() == 0:
+		_fail("C4 explosion did not create the delayed GoldSrc smoke effect.")
+		return
 
 	preview.queue_free()
 	await process_frame
-	print("CS16 C4 audit passed: original A/B zones, grounded/held plant, movement lock, cancel on release/movement, 35-second fuse, 5/10-second defuse and round results.")
+	print("CS16 C4 audit passed: original A/B zones, plant/defuse timing, fuse, round result, multi-layer explosion, sparks and delayed smoke.")
 	quit(0)
 
 

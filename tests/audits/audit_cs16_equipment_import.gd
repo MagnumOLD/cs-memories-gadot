@@ -65,13 +65,12 @@ func _run_audit() -> void:
 		if mesh_count < 1:
 			_fail("Imported equipment model has no mesh geometry: " + item_name)
 			return
-		if item_name == "c4_planted":
-			var bound_world_surfaces := MODEL_TEXTURE_BINDER.apply_equipment_world(instance, item_name)
-			var world_surface_count := _count_mesh_surfaces(instance)
-			var world_textured_count := _count_textured_surfaces(instance)
-			if bound_world_surfaces != world_surface_count or world_textured_count != world_surface_count or world_surface_count < 1:
-				_fail("Planted C4 world texture binding mismatch: bound %d, textured %d of %d surfaces." % [bound_world_surfaces, world_textured_count, world_surface_count])
-				return
+		var bound_world_surfaces := MODEL_TEXTURE_BINDER.apply_equipment_world(instance, item_name)
+		var world_surface_count := _count_mesh_surfaces(instance)
+		var world_textured_count := _count_textured_surfaces(instance)
+		if bound_world_surfaces != world_surface_count or world_textured_count != world_surface_count or world_surface_count < 1:
+			_fail("%s world texture binding mismatch: bound %d, textured %d of %d surfaces." % [item_name, bound_world_surfaces, world_textured_count, world_surface_count])
+			return
 		report.models[item_name] = {
 			"scene": ITEM_SCENES[item_name],
 			"source_sha256": expected.sha256,
@@ -79,6 +78,8 @@ func _run_audit() -> void:
 			"animation_count": animation_names.size(),
 			"animation_names": animation_names,
 			"mesh_count": mesh_count,
+			"bound_texture_surfaces": bound_world_surfaces,
+			"actual_textured_surfaces": world_textured_count,
 			"bounds": _measure_bounds(instance),
 		}
 		instance.free()
@@ -140,6 +141,20 @@ func _run_audit() -> void:
 		}
 		viewmodel_instance.free()
 		await process_frame
+
+	var effect_manifest := _load_json("res://sprites/original_effects/manifest.json")
+	if effect_manifest.is_empty() or not effect_manifest.has("sprites"):
+		_fail("Original CS16 C4 explosion sprite manifest is missing.")
+		return
+	for effect_name in ["zerogxplode", "eexplo", "fexplo", "steam1"]:
+		var effect_info: Dictionary = effect_manifest.sprites.get(effect_name, {})
+		if effect_info.get("frames", []).is_empty():
+			_fail("Original CS16 C4 explosion sprite has no imported frames: " + effect_name)
+			return
+		for frame_data in effect_info.frames:
+			if not ResourceLoader.exists("res://" + String(frame_data.get("file", ""))):
+				_fail("Original CS16 C4 sprite frame was not imported: " + String(frame_data.get("file", "")))
+				return
 
 	var file := FileAccess.open("res://cs16-equipment-import-audit.json", FileAccess.WRITE)
 	if file == null:

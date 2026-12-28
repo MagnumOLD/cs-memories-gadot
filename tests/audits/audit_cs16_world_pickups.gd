@@ -76,6 +76,12 @@ func _run_audit() -> void:
 			if not item.model_ready or item.get_node_or_null("OriginalWorldModel") == null:
 				_fail("Dropped item did not load its original CS16 world model: " + item.item_type)
 				return
+			var original_model := item.get_node("OriginalWorldModel")
+			var total_surfaces := _count_mesh_surfaces(original_model)
+			var textured_surfaces := _count_textured_surfaces(original_model)
+			if total_surfaces < 1 or textured_surfaces != total_surfaces:
+				_fail("Dropped %s model has missing GoldSrc textures: %d of %d surfaces are textured." % [item.item_type, textured_surfaces, total_surfaces])
+				return
 			item_counts[item.item_type] += 1
 	if item_counts != {"hegrenade": 1, "flashbang": 2, "smokegrenade": 1, "c4": 1}:
 		_fail("Death did not spawn the exact original grenade and C4 world pickups: " + str(item_counts))
@@ -151,3 +157,26 @@ func _run_audit() -> void:
 func _fail(message: String) -> void:
 	push_error(message)
 	quit(1)
+
+
+
+func _count_mesh_surfaces(node: Node) -> int:
+	var count := 0
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		count += (node as MeshInstance3D).mesh.get_surface_count()
+	for child in node.get_children():
+		count += _count_mesh_surfaces(child)
+	return count
+
+
+func _count_textured_surfaces(node: Node) -> int:
+	var count := 0
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mesh_node := node as MeshInstance3D
+		for surface_index in range(mesh_node.mesh.get_surface_count()):
+			var material := mesh_node.get_active_material(surface_index)
+			if material is BaseMaterial3D and (material as BaseMaterial3D).albedo_texture != null:
+				count += 1
+	for child in node.get_children():
+		count += _count_textured_surfaces(child)
+	return count
