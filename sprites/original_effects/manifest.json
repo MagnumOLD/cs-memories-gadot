@@ -1,0 +1,905 @@
+{
+  "source": "user-provided licensed CS 1.6 installation archive",
+  "sprites": {
+    "zerogxplode": {
+      "source_sha256": "c0fe1514c05b1d05691afcf3e76d7c928c8f7720125260eaa6ac276cfdf986ce",
+      "sprite_type": 2,
+      "texture_format": 1,
+      "width": 64,
+      "height": 64,
+      "fps": 15.0,
+      "frames": [
+        {
+          "file": "sprites/original_effects/zerogxplode_00.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_01.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_02.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_03.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_04.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_05.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_06.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_07.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_08.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_09.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_10.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_11.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_12.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_13.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/zerogxplode_14.png",
+          "width": 64,
+          "height": 64,
+          "origin": [
+            -32,
+            32
+          ],
+          "duration": 0.06666666666666667
+        }
+      ]
+    },
+    "eexplo": {
+      "source_sha256": "cebc88024c092fce37476a0ffac3744af521c8f9ff9808f392b1262d50186502",
+      "sprite_type": 2,
+      "texture_format": 1,
+      "width": 80,
+      "height": 80,
+      "fps": 15.0,
+      "frames": [
+        {
+          "file": "sprites/original_effects/eexplo_00.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_01.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_02.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_03.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_04.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_05.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_06.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_07.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_08.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_09.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_10.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_11.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_12.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_13.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_14.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_15.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_16.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_17.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_18.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_19.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_20.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_21.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_22.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_23.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/eexplo_24.png",
+          "width": 80,
+          "height": 80,
+          "origin": [
+            -40,
+            40
+          ],
+          "duration": 0.06666666666666667
+        }
+      ]
+    },
+    "fexplo": {
+      "source_sha256": "b89ee20a8f588ac5517d43d4e73e2d5411b1f6962a057792c4f13741a9419255",
+      "sprite_type": 2,
+      "texture_format": 1,
+      "width": 80,
+      "height": 96,
+      "fps": 15.0,
+      "frames": [
+        {
+          "file": "sprites/original_effects/fexplo_00.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_01.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_02.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_03.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_04.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_05.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_06.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_07.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_08.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_09.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_10.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_11.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_12.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_13.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_14.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_15.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_16.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_17.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_18.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_19.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_20.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_21.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_22.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_23.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_24.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_25.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_26.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_27.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_28.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/fexplo_29.png",
+          "width": 80,
+          "height": 96,
+          "origin": [
+            -40,
+            48
+          ],
+          "duration": 0.06666666666666667
+        }
+      ]
+    },
+    "steam1": {
+      "source_sha256": "ca839de89f7e47015b451a649a9411fa8827337bddc5712d73ecda311a23a0e3",
+      "sprite_type": 4,
+      "texture_format": 2,
+      "width": 32,
+      "height": 48,
+      "fps": 15.0,
+      "frames": [
+        {
+          "file": "sprites/original_effects/steam1_00.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_01.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_02.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_03.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_04.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_05.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_06.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_07.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_08.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_09.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_10.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_11.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_12.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_13.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_14.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        },
+        {
+          "file": "sprites/original_effects/steam1_15.png",
+          "width": 32,
+          "height": 48,
+          "origin": [
+            -16,
+            24
+          ],
+          "duration": 0.06666666666666667
+        }
+      ]
+    }
+  }
+}
