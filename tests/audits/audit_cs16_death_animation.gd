@@ -5,6 +5,7 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const DEBUG_CAMERA_SCRIPT := preload("res://scripts/cs16_debug_camera_controller.gd")
 const INPUT_CONTEXT_SCRIPT := preload("res://scripts/cs16_game_input_context.gd")
 const INPUT_ROUTER_SCRIPT := preload("res://scripts/cs16_game_input_router.gd")
+const INVENTORY_SCRIPT := preload("res://scripts/cs16_weapon_selection_controller.gd")
 
 
 func _initialize() -> void:
@@ -56,6 +57,26 @@ func _run_audit() -> void:
 	input_context.player = player
 	input_context.player_camera = camera
 	input_context.debug_camera_controller = debug_camera
+	var match_state := CS16MatchState.new()
+	match_state.team = CS16MatchState.Team.TERRORISTS
+	match_state.round_number = 1
+	input_context.match_state = match_state
+	var weapon_controller := player.get_node("WeaponController") as CS16WeaponController
+	var grenade_controller := player.get_node("GrenadeController") as CS16GrenadeController
+	var bomb_controller := CS16BombController.new()
+	root.add_child(bomb_controller)
+	var inventory_controller := INVENTORY_SCRIPT.new() as CS16WeaponSelectionController
+	root.add_child(inventory_controller)
+	inventory_controller.configure(weapon_controller, grenade_controller, bomb_controller, match_state, null, null, player, camera)
+	if not weapon_controller.owned_weapons.has("ak47"):
+		weapon_controller.owned_weapons.append("ak47")
+	var original_weapon := weapon_controller.current_weapon
+	if not inventory_controller.select_inventory_item("ak47") or not inventory_controller.select_inventory_item(original_weapon):
+		_fail("Could not establish lastinv history for dead-player input test.")
+		return
+	input_context.weapon_controller = weapon_controller
+	input_context.grenade_controller = grenade_controller
+	input_context.inventory_controller = inventory_controller
 	var input_router := INPUT_ROUTER_SCRIPT.new() as CS16GameInputRouter
 	input_router.configure(input_context)
 	var damageable := player.get_node("CS16Damageable") as CS16Damageable
@@ -64,6 +85,13 @@ func _run_audit() -> void:
 	input_router.process_mouse_motion(Vector2(80.0, 40.0))
 	if not player.rotation.is_equal_approx(original_rotation):
 		_fail("Mouse look still rotated the dead first-person player.")
+		return
+	var q_event := InputEventKey.new()
+	q_event.physical_keycode = KEY_Q
+	q_event.pressed = true
+	input_router.handle_unhandled_input(q_event)
+	if weapon_controller.current_weapon != original_weapon:
+		_fail("Q still switched weapons after the player died.")
 		return
 	debug_camera.enter_death_spectator()
 	if not debug_camera.active or not preview_camera.current or player.is_physics_processing():

@@ -78,6 +78,10 @@ func handle_unhandled_input(event: InputEvent) -> void:
 		if buy_menu != null: buy_menu.set_scoreboard_visible(false)
 		_mark_input_handled()
 		return
+	# Dead players may still open the scoreboard or pause, but cannot select, buy,
+	# fire, reload, use, or drop items. Spectator camera movement is polled separately.
+	if state != null and state.team in [MATCH_STATE_SCRIPT.Team.TERRORISTS, MATCH_STATE_SCRIPT.Team.COUNTER_TERRORISTS] and not _is_player_alive():
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if radio != null and radio.is_menu_open():
 			if is_action_pressed(event, "cs_radio_menu1", KEY_Z): radio.close_menu()

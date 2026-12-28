@@ -328,7 +328,13 @@ func _explode_bomb() -> void:
 	_set_state(BombState.EXPLODED)
 	explosion_position = planted_position + Vector3.UP * BOMB_EFFECT_ORIGIN_OFFSET
 	_play_world_sound("c4_explode1.wav", 0.0)
-	_play_world_sound("debris%d.wav" % randi_range(1, 3), -5.0)
+	var debris_sounds: Array[String] = []
+	for sound_index in range(1, 4):
+		var debris_name := "debris%d.wav" % sound_index
+		if ResourceLoader.exists("res://sound/" + debris_name):
+			debris_sounds.append(debris_name)
+	if not debris_sounds.is_empty():
+		_play_world_sound(debris_sounds[randi_range(0, debris_sounds.size() - 1)], -5.0)
 	_apply_bomb_damage()
 	_spawn_bomb_blast()
 	_remove_planted_device()
@@ -635,7 +641,8 @@ func _play_world_sound(file_name: String, volume_db: float = -3.0) -> void:
 	var world := world_root
 	if world == null:
 		return
-	var stream := load("res://sound/weapons/" + file_name) as AudioStream
+	var sound_path := "res://sound/" + file_name if file_name.begins_with("debris") else "res://sound/weapons/" + file_name
+	var stream := load(sound_path) as AudioStream
 	if stream == null:
 		push_warning("Original CS16 C4 sound is unavailable: " + file_name)
 		return

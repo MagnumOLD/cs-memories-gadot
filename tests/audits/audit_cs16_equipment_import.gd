@@ -164,6 +164,13 @@ func _run_audit() -> void:
 				_fail("Imported original C4 scorch decal texture is missing: " + scorch_name)
 				return
 
+	var debris_manifest := _load_json("res://data/cs16_bomb_debris_import.json")
+	if not debris_manifest.is_empty():
+		for sound_file in debris_manifest.get("files", []):
+			if not ResourceLoader.exists("res://" + String(sound_file)):
+				_fail("Imported original C4 debris sound is missing: " + String(sound_file))
+				return
+
 	var file := FileAccess.open("res://cs16-equipment-import-audit.json", FileAccess.WRITE)
 	if file == null:
 		_fail("Could not write cs16-equipment-import-audit.json.")

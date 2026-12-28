@@ -517,7 +517,7 @@ func _on_player_died(_source: Node) -> void:
 	if player != null:
 		var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
 		if player_visual != null:
-			death_delay += player_visual.get_death_animation_duration()
+			death_delay = maxf(death_delay, player_visual.get_death_animation_duration())
 	get_tree().create_timer(death_delay).timeout.connect(_enter_death_spectator)
 
 
