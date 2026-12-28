@@ -66,7 +66,7 @@ func get_inventory_selection_candidates() -> Array[String]:
 	return candidates
 
 func current_inventory_selection() -> String:
-	if bomb_controller != null and bomb_controller.has_selected_bomb():
+	if bomb_controller != null and bomb_controller.has_bomb and bomb_controller.bomb_selected and bomb_controller.bomb_state in [CS16BombController.BombState.CARRIED, CS16BombController.BombState.PLANTING]:
 		return "c4"
 	if grenade_controller != null and grenade_controller.has_selected_grenade():
 		return "grenade:" + grenade_controller.selected_grenade

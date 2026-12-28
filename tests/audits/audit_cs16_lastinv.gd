@@ -167,6 +167,11 @@ func _run_audit() -> void:
 	if not bomb.has_bomb or not inventory.select_inventory_item("c4"):
 		_fail("Could not select the carried C4 for lastinv testing.")
 		return
+	bomb._set_state(CS16BombController.BombState.PLANTING)
+	if inventory.current_inventory_selection() != "c4" or inventory._last_inventory_selection != "glock18":
+		_fail("C4 planting state incorrectly discarded the active item history.")
+		return
+	bomb._set_state(CS16BombController.BombState.CARRIED)
 	preview.call("_handle_weapon_selection_key", q_event)
 	if bomb.has_selected_bomb() or inventory.current_inventory_selection() != "glock18":
 		_fail("Q did not switch from C4 to the last firearm.")
