@@ -43,8 +43,8 @@ func _run_audit() -> void:
 		return
 
 	damageable.apply_damage(200.0, player.global_position, Vector3.UP, null, CS16Damageable.HITGROUP_GENERIC)
-	if damageable.is_alive or player.is_physics_processing():
-		_fail("Player death did not disable movement and enter the death-drop handler.")
+	if damageable.is_alive or not player.is_physics_processing() or player.read_input or player.velocity.y <= 0.0:
+		_fail("Player death did not preserve physics, lock movement input and apply the GoldSrc death impulse.")
 		return
 	var dropped_weapons := get_nodes_in_group("cs16_world_weapons")
 	if dropped_weapons.size() != 1:
