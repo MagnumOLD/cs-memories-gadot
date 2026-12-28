@@ -362,6 +362,12 @@ func _apply_bomb_damage() -> void:
 		var query := PhysicsRayQueryParameters3D.create(ray_from, target_position, 1)
 		query.collide_with_areas = false
 		query.collide_with_bodies = true
+		# GoldSrc RadiusDamage traces with ignore_monsters: players do not shield one another from C4.
+		var excluded_players: Array[RID] = []
+		for other_player in get_tree().get_nodes_in_group("cs16_players"):
+			if other_player is CharacterBody3D:
+				excluded_players.append((other_player as CharacterBody3D).get_rid())
+		query.exclude = excluded_players
 		var world: World3D = player.get_world_3d()
 		if world != null:
 			var obstruction: Dictionary = world.direct_space_state.intersect_ray(query)

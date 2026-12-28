@@ -374,8 +374,13 @@ func _run_audit() -> void:
 		_fail("Could not start explosion test planting.")
 		return
 	explosion_bomb._complete_plant()
+	var explosion_damageable := player.get_node("CS16Damageable") as CS16Damageable
+	var health_before_explosion := explosion_damageable.health
 	explosion_bomb._planted_at_msec = Time.get_ticks_msec() - 35000
 	explosion_bomb._process(0.0)
+	if explosion_damageable.health >= health_before_explosion or explosion_damageable.is_alive:
+		_fail("C4 RadiusDamage did not kill a nearby player after excluding player bodies from the world-occlusion trace.")
+		return
 	if explosion_bomb.bomb_state != CS16BombController.BombState.EXPLODED or explosion_state.round_active:
 		_fail("C4 fuse did not explode and award the round to T.")
 		return
