@@ -41,6 +41,7 @@ const HITGROUP_MULTIPLIERS := {
 var health := 100.0
 var is_alive := true
 var last_hitgroup := HITGROUP_GENERIC
+var last_hit_direction := Vector3.ZERO
 var last_health_damage := 0.0
 var last_armor_damage := 0.0
 
@@ -56,6 +57,7 @@ func apply_damage(amount: float, hit_position: Vector3 = Vector3.ZERO,
 		return 0.0
 
 	last_hitgroup = hitgroup if HITGROUP_MULTIPLIERS.has(hitgroup) else HITGROUP_GENERIC
+	last_hit_direction = hit_direction.normalized() if hit_direction.length_squared() > 0.000001 else Vector3.ZERO
 	if last_hitgroup == HITGROUP_SHIELD and has_shield and shield_drawn:
 		last_health_damage = 0.0
 		last_armor_damage = 0.0

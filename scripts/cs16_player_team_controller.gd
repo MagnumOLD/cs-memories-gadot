@@ -124,10 +124,25 @@ func handle_player_died() -> void:
 		weapon_controller.set_primary_attack_held(false)
 	var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
 	var pmove_player := player as PmoveCharacter3D
+	var damageable := player.get_node_or_null("CS16Damageable") as CS16Damageable
+	if pmove_player != null:
+		# Keep GoldSrc movement and ground collision alive during the death sequence.
+		# Remove player input without discarding the body velocity.
+		pmove_player.read_input = false
+		pmove_player.move_input = Vector2.ZERO
+		pmove_player.jump = false
+		pmove_player.crouch = false
+		pmove_player.walk = false
+		if damageable != null and damageable.last_hit_direction.length_squared() > 0.000001:
+			var knockback := clampf(damageable.last_health_damage * 0.02, 0.6, 2.5)
+			pmove_player.velocity += damageable.last_hit_direction * knockback + Vector3.UP * knockback * 0.22
 	if player_visual != null:
-		player_visual.play_death_animation(pmove_player != null and pmove_player.is_crouched)
-	player.velocity = Vector3.ZERO
-	player.set_physics_process(false)
+		player_visual.play_death_animation(
+			pmove_player != null and pmove_player.is_crouched,
+			damageable.last_hitgroup if damageable != null else CS16Damageable.HITGROUP_GENERIC,
+			damageable.last_hit_direction if damageable != null else Vector3.ZERO
+		)
+	player.set_physics_process(true)
 	if weapon_controller != null:
 		weapon_controller.drop_primary_on_death()
 	# CS 1.6 drops the primary firearm, carried grenades and C4 on death.

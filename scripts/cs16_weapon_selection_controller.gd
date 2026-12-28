@@ -106,6 +106,10 @@ func open_weapon_slot(slot: int) -> bool:
 func select_inventory_item(item_name: String) -> bool:
 	_sync_inventory_history_round()
 	var previous_selection := current_inventory_selection()
+	if item_name != previous_selection and not _can_holster_current_item():
+		return false
+	if not _is_inventory_item_available(item_name):
+		return false
 	var viewmodel := get_viewmodel()
 	if item_name == "c4":
 		if grenade_controller != null: grenade_controller.clear_selection()
@@ -161,6 +165,8 @@ func switch_to_last_inventory_item() -> bool:
 	var target := _last_inventory_selection
 	if target.is_empty() or target == current_inventory_selection():
 		return false
+	if not _can_holster_current_item():
+		return false
 	if not _is_inventory_item_available(target):
 		_last_inventory_selection = ""
 		return false
@@ -195,6 +201,13 @@ func _on_weapon_changed(_weapon_name: String) -> void:
 	if viewmodel != null and not viewmodel.equipment_name.is_empty():
 		viewmodel.set_weapon(current_selection)
 	_record_inventory_selection(previous_selection, current_selection)
+
+
+func _can_holster_current_item() -> bool:
+	if bomb_controller != null and bomb_controller.bomb_state in [CS16BombController.BombState.PLANTING, CS16BombController.BombState.DEFUSING]:
+		return false
+	var viewmodel := get_viewmodel()
+	return viewmodel == null or viewmodel.can_holster()
 
 
 func _is_inventory_item_available(item_name: String) -> bool:

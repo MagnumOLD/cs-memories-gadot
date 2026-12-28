@@ -57,6 +57,7 @@ var third_person_weapon_instance: Node3D
 var third_person_weapon_skeleton: Skeleton3D
 var _third_person_weapon_name := "usp"
 var _third_person_bone_pairs: Array[Vector2i] = []
+var _third_person_weapon_cache: Dictionary = {}
 
 var _player: PmoveCharacter3D
 var _sequence_time := 0.0
@@ -156,52 +157,60 @@ func set_model(value: String) -> bool:
 func set_third_person_weapon(value: String) -> bool:
 	if not THIRD_PERSON_WEAPON_SCENES.has(value) or skeleton == null or model_instance == null:
 		return false
-	_third_person_weapon_name = value
+	if value == _third_person_weapon_name and is_instance_valid(third_person_weapon_instance):
+		return true
 	if is_instance_valid(third_person_weapon_instance):
-		model_instance.remove_child(third_person_weapon_instance)
-		third_person_weapon_instance.queue_free()
+		var old_key := _third_person_weapon_name
+		if third_person_weapon_instance.get_parent() != null:
+			third_person_weapon_instance.get_parent().remove_child(third_person_weapon_instance)
+		_third_person_weapon_cache[old_key] = {"instance": third_person_weapon_instance, "skeleton": third_person_weapon_skeleton, "bone_pairs": _third_person_bone_pairs.duplicate()}
 	third_person_weapon_instance = null
 	third_person_weapon_skeleton = null
 	_third_person_bone_pairs.clear()
-
-	var scene_path: String = THIRD_PERSON_WEAPON_SCENES[value]
-	var packed := load(scene_path) as PackedScene
-	if packed == null:
-		push_error("Original third-person weapon scene is missing: " + scene_path)
-		return false
-	var next_instance := packed.instantiate() as Node3D
-	if next_instance == null:
-		push_error("Original third-person weapon root is not Node3D: " + scene_path)
-		return false
-	var textured_surface_count := MODEL_TEXTURE_BINDER.apply(next_instance, value, "playermodel")
-	if textured_surface_count <= 0:
-		next_instance.free()
-		push_error("Original third-person weapon has no bound GoldSrc textures: " + value)
-		return false
-	var next_skeleton := _find_skeleton(next_instance)
-	if next_skeleton == null:
-		next_instance.free()
-		push_error("Original third-person weapon has no Skeleton3D: " + scene_path)
-		return false
-
-	for bone_name in REQUIRED_WEAPON_BONES:
-		if skeleton.find_bone(bone_name) < 0 or next_skeleton.find_bone(bone_name) < 0:
-			next_instance.free()
-			push_error("Third-person weapon skeleton is missing required arm bone '%s': %s" % [bone_name, scene_path])
+	_third_person_weapon_name = value
+	if _third_person_weapon_cache.has(value):
+		var cached: Dictionary = _third_person_weapon_cache[value]
+		_third_person_weapon_cache.erase(value)
+		third_person_weapon_instance = cached.instance
+		third_person_weapon_skeleton = cached.skeleton
+		_third_person_bone_pairs = cached.bone_pairs
+	else:
+		var scene_path: String = THIRD_PERSON_WEAPON_SCENES[value]
+		var packed := load(scene_path) as PackedScene
+		if packed == null:
+			push_error("Original third-person weapon scene is missing: " + scene_path)
 			return false
-	for weapon_bone in range(next_skeleton.get_bone_count()):
-		var bone_name := next_skeleton.get_bone_name(weapon_bone)
-		var player_bone := skeleton.find_bone(bone_name)
-		if player_bone >= 0:
-			_third_person_bone_pairs.append(Vector2i(player_bone, weapon_bone))
-
-	third_person_weapon_instance = next_instance
-	third_person_weapon_skeleton = next_skeleton
-	third_person_weapon_instance.name = value.capitalize() + "ThirdPersonWeapon"
-	_add_visual_layer(third_person_weapon_instance)
+		var next_instance := packed.instantiate() as Node3D
+		if next_instance == null:
+			push_error("Original third-person weapon root is not Node3D: " + scene_path)
+			return false
+		if MODEL_TEXTURE_BINDER.apply(next_instance, value, "playermodel") <= 0:
+			next_instance.free()
+			push_error("Original third-person weapon has no bound GoldSrc textures: " + value)
+			return false
+		var next_skeleton := _find_skeleton(next_instance)
+		if next_skeleton == null:
+			next_instance.free()
+			push_error("Original third-person weapon has no Skeleton3D: " + scene_path)
+			return false
+		for bone_name in REQUIRED_WEAPON_BONES:
+			if skeleton.find_bone(bone_name) < 0 or next_skeleton.find_bone(bone_name) < 0:
+				next_instance.free()
+				push_error("Third-person weapon skeleton is missing required arm bone '%s': %s" % [bone_name, scene_path])
+				return false
+		for weapon_bone in range(next_skeleton.get_bone_count()):
+			var bone_name := next_skeleton.get_bone_name(weapon_bone)
+			var player_bone := skeleton.find_bone(bone_name)
+			if player_bone >= 0:
+				_third_person_bone_pairs.append(Vector2i(player_bone, weapon_bone))
+		third_person_weapon_instance = next_instance
+		third_person_weapon_skeleton = next_skeleton
+		third_person_weapon_instance.name = value.capitalize() + "ThirdPersonWeapon"
+		_add_visual_layer(third_person_weapon_instance)
 	model_instance.add_child(third_person_weapon_instance)
 	_sync_third_person_weapon_pose()
 	return true
+
 
 
 func get_third_person_weapon_bone_count() -> int:
@@ -290,10 +299,14 @@ func _physics_process(delta: float) -> void:
 	update_animation(delta)
 
 
-func play_death_animation(was_crouched: bool = false) -> bool:
+func play_death_animation(
+		was_crouched: bool = false,
+		hitgroup: int = CS16Damageable.HITGROUP_GENERIC,
+		incoming_direction: Vector3 = Vector3.ZERO
+) -> bool:
 	if not animation_ready or animation_controller == null or animation_player == null:
 		return false
-	var sequence_index: int = 110 if was_crouched else [101, 102, 103][randi_range(0, 2)]
+	var sequence_index := _select_death_sequence(was_crouched, hitgroup, incoming_direction)
 	var metadata := _sequence_metadata(sequence_index)
 	if metadata.is_empty():
 		return false
@@ -318,6 +331,52 @@ func play_death_animation(was_crouched: bool = false) -> bool:
 	current_sequence_index = sequence_index
 	current_gait_sequence_index = -1
 	return _apply_death_pose(0.0)
+
+
+func _select_death_sequence(was_crouched: bool, hitgroup: int, _incoming_direction: Vector3) -> int:
+	# Mirrors ReGameDLL_CS CBasePlayer::SetAnimation(PLAYER_DIE) and original MDL activities.
+	if was_crouched:
+		return 110
+	match hitgroup:
+		CS16Damageable.HITGROUP_HEAD:
+			return 104 # ACT_DIE_HEADSHOT
+		CS16Damageable.HITGROUP_CHEST:
+			return 101 # ACT_DIE_CHESTSHOT
+		CS16Damageable.HITGROUP_STOMACH:
+			return 105 # ACT_DIE_GUTSHOT
+		CS16Damageable.HITGROUP_LEFT_ARM:
+			return 106 # LookupSequence("left")
+		CS16Damageable.HITGROUP_RIGHT_ARM:
+			return 108 # LookupSequence("right")
+		CS16Damageable.HITGROUP_GENERIC:
+			return _select_generic_death_sequence()
+		_:
+			return _select_generic_activity_simple()
+
+
+func _select_generic_activity_simple() -> int:
+	# ACT_DIESIMPLE activity weights: death2=2, left=1, right=1.
+	return [102, 102, 106, 108][randi_range(0, 3)]
+
+
+func _select_generic_death_sequence() -> int:
+	# Mirrors RANDOM_LONG(0, 8) branches in GoldSrc SetAnimation(PLAYER_DIE).
+	match randi_range(0, 8):
+		0:
+			return 104
+		1, 7:
+			return 105
+		2:
+			return 103 # ACT_DIE_BACKSHOT
+		4:
+			return 107 # ACT_DIEBACKWARD
+		5:
+			return 109 # ACT_DIEFORWARD
+		6:
+			return 101 # ACT_DIE_CHESTSHOT
+		_:
+			return _select_generic_activity_simple()
+
 
 
 func get_death_animation_duration() -> float:

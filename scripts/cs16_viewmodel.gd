@@ -65,6 +65,7 @@ var _current_action_animation := ""
 var _pending_silenced: Variant = null
 var _shot_variant_index := 0
 var _silencer_states := {"usp": false, "m4a1": false}
+var _model_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -189,7 +190,7 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 	if not WEAPON_SCENES.has(value):
 		push_warning("Unsupported CS 1.6 viewmodel: " + value)
 		return false
-	if value == weapon_name and animation_ready and model_instance != null and not reset_state:
+	if value == weapon_name and equipment_name.is_empty() and animation_ready and model_instance != null and not reset_state:
 		return true
 	if reset_state:
 		if _silencer_states.has(value):
@@ -197,53 +198,34 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 	else:
 		if _silencer_states.has(weapon_name):
 			_silencer_states[weapon_name] = silenced
-
-	var packed := load(WEAPON_SCENES[value]) as PackedScene
-	if packed == null:
-		push_error("CS 1.6 viewmodel scene is missing or invalid: " + WEAPON_SCENES[value])
-		return false
-	var next_instance := packed.instantiate() as Node3D
-	if next_instance == null:
-		push_error("CS 1.6 viewmodel root is not Node3D: " + value)
-		return false
-	var textured_surface_count := MODEL_TEXTURE_BINDER.apply(next_instance, value, "viewmodel")
-	if textured_surface_count <= 0:
-		next_instance.free()
-		push_error("CS 1.6 viewmodel has no bound original GoldSrc textures: " + value)
-		return false
-
-	# Retain the importer's +90-degree model-facing rotation for the MDL.
-	next_instance.rotation.y = deg_to_rad(90.0)
-
-	var next_skeleton := _find_skeleton(next_instance)
-	var next_animation_player := _find_animation_player(next_instance)
-	if next_skeleton == null or next_animation_player == null:
-		next_instance.free()
-		push_error("CS 1.6 viewmodel has no Skeleton3D or AnimationPlayer: " + value)
-		return false
-
-	if model_instance != null:
-		_mirror_root.remove_child(model_instance)
-		model_instance.queue_free()
-
-	weapon_name = value
-	equipment_name = ""
-	_load_source_attachments(value)
-	# The original v_knife asset already uses the right-hand camera-space pose.
-	# Firearm viewmodels need GoldSrc's cl_righthand reflection; the knife does not.
-	_mirror_root.scale = Vector3.ONE if value == "knife" else Vector3(-1.0, 1.0, 1.0)
-	model_instance = next_instance
-	model_instance.name = value.capitalize() + "ViewModel"
-	_set_visual_layers(model_instance, VIEWMODEL_LAYER)
-	_disable_shadows(model_instance)
-	_mirror_root.add_child(model_instance)
-
-	skeleton = next_skeleton
-	animation_player = next_animation_player
-	_stop_other_animation_players(model_instance, animation_player)
-	animation_player.stop()
-	animation_player.animation_finished.connect(_on_animation_finished)
-	animation_ready = true
+	var key := "weapon:" + value
+	_cache_active_model()
+	var entry: Dictionary
+	if _model_cache.has(key):
+		entry = _model_cache[key]
+		_model_cache.erase(key)
+	else:
+		var packed := load(WEAPON_SCENES[value]) as PackedScene
+		if packed == null:
+			push_error("CS 1.6 viewmodel scene is missing or invalid: " + WEAPON_SCENES[value])
+			return false
+		var instance := packed.instantiate() as Node3D
+		if instance == null:
+			push_error("CS 1.6 viewmodel root is not Node3D: " + value)
+			return false
+		if MODEL_TEXTURE_BINDER.apply(instance, value, "viewmodel") <= 0:
+			instance.free()
+			push_error("CS 1.6 viewmodel has no bound original GoldSrc textures: " + value)
+			return false
+		instance.rotation.y = deg_to_rad(90.0)
+		var next_skeleton := _find_skeleton(instance)
+		var next_animation_player := _find_animation_player(instance)
+		if next_skeleton == null or next_animation_player == null:
+			instance.free()
+			push_error("CS 1.6 viewmodel has no Skeleton3D or AnimationPlayer: " + value)
+			return false
+		entry = {"instance": instance, "skeleton": next_skeleton, "animation_player": next_animation_player, "attachments": _read_source_attachments(value)}
+	_activate_model_entry(entry, value, false)
 	silenced = bool(_silencer_states.get(value, false))
 	_pending_silenced = null
 	_shot_variant_index = 0
@@ -251,7 +233,7 @@ func set_weapon(value: String, reset_state: bool = false) -> bool:
 	_current_action_animation = _idle_animation_name()
 	_prepare_idle_loops()
 	return _play_idle()
-	
+
 
 func set_equipment(value: String) -> bool:
 	if not EQUIPMENT_VIEWMODEL_SCENES.has(value):
@@ -259,47 +241,35 @@ func set_equipment(value: String) -> bool:
 		return false
 	if value == equipment_name and animation_ready and model_instance != null:
 		return true
-	var scene_path: String = EQUIPMENT_VIEWMODEL_SCENES[value]
-	var packed := load(scene_path) as PackedScene
-	if packed == null:
-		push_error("Original CS 1.6 equipment viewmodel scene is missing: " + scene_path)
-		return false
-	var next_instance := packed.instantiate() as Node3D
-	if next_instance == null:
-		push_error("Original CS 1.6 equipment viewmodel root is not Node3D: " + value)
-		return false
-	var textured_surface_count := MODEL_TEXTURE_BINDER.apply_equipment(next_instance, value)
-	if textured_surface_count <= 0:
-		next_instance.free()
-		push_error("Original CS 1.6 equipment viewmodel has no bound embedded GoldSrc textures: " + value)
-		return false
-	next_instance.rotation.y = deg_to_rad(90.0)
-	var next_skeleton := _find_skeleton(next_instance)
-	var next_animation_player := _find_animation_player(next_instance)
-	if next_skeleton == null or next_animation_player == null:
-		next_instance.free()
-		push_error("Original CS 1.6 equipment viewmodel has no Skeleton3D or AnimationPlayer: " + value)
-		return false
-	if model_instance != null:
-		_mirror_root.remove_child(model_instance)
-		model_instance.queue_free()
-	weapon_name = value
-	equipment_name = value
-	_source_attachments.clear()
-	# Original grenade and C4 v_ models use the same Bone_Righthand rig as firearms.
-	_mirror_root.scale = Vector3(-1.0, 1.0, 1.0)
-	model_instance = next_instance
-	model_instance.name = value.capitalize() + "ViewModel"
-	_set_visual_layers(model_instance, VIEWMODEL_LAYER)
-	_disable_shadows(model_instance)
-	_mirror_root.add_child(model_instance)
-	skeleton = next_skeleton
-	animation_player = next_animation_player
-	_stop_other_animation_players(model_instance, animation_player)
-	animation_player.stop()
-	if not animation_player.animation_finished.is_connected(_on_animation_finished):
-		animation_player.animation_finished.connect(_on_animation_finished)
-	animation_ready = true
+	var key := "equipment:" + value
+	_cache_active_model()
+	var entry: Dictionary
+	if _model_cache.has(key):
+		entry = _model_cache[key]
+		_model_cache.erase(key)
+	else:
+		var scene_path: String = EQUIPMENT_VIEWMODEL_SCENES[value]
+		var packed := load(scene_path) as PackedScene
+		if packed == null:
+			push_error("Original CS 1.6 equipment viewmodel scene is missing: " + scene_path)
+			return false
+		var instance := packed.instantiate() as Node3D
+		if instance == null:
+			push_error("Original CS 1.6 equipment viewmodel root is not Node3D: " + value)
+			return false
+		if MODEL_TEXTURE_BINDER.apply_equipment(instance, value) <= 0:
+			instance.free()
+			push_error("Original CS 1.6 equipment viewmodel has no bound embedded GoldSrc textures: " + value)
+			return false
+		instance.rotation.y = deg_to_rad(90.0)
+		var next_skeleton := _find_skeleton(instance)
+		var next_animation_player := _find_animation_player(instance)
+		if next_skeleton == null or next_animation_player == null:
+			instance.free()
+			push_error("Original CS 1.6 equipment viewmodel has no Skeleton3D or AnimationPlayer: " + value)
+			return false
+		entry = {"instance": instance, "skeleton": next_skeleton, "animation_player": next_animation_player, "attachments": []}
+	_activate_model_entry(entry, value, true)
 	silenced = false
 	_pending_silenced = null
 	_shot_variant_index = 0
@@ -308,6 +278,61 @@ func set_equipment(value: String) -> bool:
 	_prepare_idle_loops()
 	var draw_animation := "draw" if value == "c4" else "deploy"
 	return _play_action(draw_animation, "draw")
+
+
+func _cache_active_model() -> void:
+	if model_instance == null:
+		return
+	var key := "equipment:" + equipment_name if not equipment_name.is_empty() else "weapon:" + weapon_name
+	if _model_cache.has(key):
+		return
+	if model_instance.get_parent() != null:
+		model_instance.get_parent().remove_child(model_instance)
+	_model_cache[key] = {"instance": model_instance, "skeleton": skeleton, "animation_player": animation_player, "attachments": _source_attachments.duplicate(true)}
+	model_instance = null
+	skeleton = null
+	animation_player = null
+	animation_ready = false
+
+
+func _activate_model_entry(entry: Dictionary, value: String, is_equipment: bool) -> void:
+	model_instance = entry.instance
+	skeleton = entry.skeleton
+	animation_player = entry.animation_player
+	_source_attachments = entry.get("attachments", []).duplicate(true)
+	weapon_name = "" if is_equipment else value
+	equipment_name = value if is_equipment else ""
+	_mirror_root.scale = Vector3(-1.0, 1.0, 1.0) if is_equipment or value != "knife" else Vector3.ONE
+	model_instance.name = value.capitalize() + ("EquipmentViewModel" if is_equipment else "ViewModel")
+	_set_visual_layers(model_instance, VIEWMODEL_LAYER)
+	_disable_shadows(model_instance)
+	_mirror_root.add_child(model_instance)
+	_stop_other_animation_players(model_instance, animation_player)
+	animation_player.stop()
+	if not animation_player.animation_finished.is_connected(_on_animation_finished):
+		animation_player.animation_finished.connect(_on_animation_finished)
+	animation_ready = true
+	_pending_silenced = null
+	_current_action = "idle"
+	_current_action_animation = _idle_animation_name()
+	_shot_variant_index = 0
+
+
+func _read_source_attachments(value: String) -> Array:
+	if not FileAccess.file_exists(SOURCE_AUDIT_PATH):
+		return []
+	var file := FileAccess.open(SOURCE_AUDIT_PATH, FileAccess.READ)
+	if file == null:
+		return []
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not parsed is Dictionary:
+		return []
+	var weapons: Dictionary = parsed.get("weapons", {})
+	var weapon_data: Dictionary = weapons.get(value, {})
+	var viewmodel_data: Dictionary = weapon_data.get("viewmodel", {})
+	return viewmodel_data.get("attachments", []).duplicate(true)
+
 
 
 func play_equipment_throw() -> bool:
@@ -434,6 +459,11 @@ func set_silenced(enabled: bool) -> bool:
 	_pending_silenced = enabled
 	var animation_name := "add_silencer" if enabled else "detach_silencer"
 	return _play_action(animation_name, "silencer")
+
+
+func can_holster() -> bool:
+	# GoldSrc C4 cannot be holstered after the planting action has begun.
+	return _current_action != "plant"
 
 
 func get_current_animation_name() -> String:

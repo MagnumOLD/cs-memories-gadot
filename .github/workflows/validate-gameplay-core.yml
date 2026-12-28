@@ -122,6 +122,11 @@ jobs:
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_lastinv.gd 2>&1 | tee lastinv-audit.log
           grep -q 'CS16 lastinv audit passed' lastinv-audit.log
 
+      - name: Audit first- and third-person weapon model reuse
+        run: |
+          .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_viewmodel_cache.gd 2>&1 | tee viewmodel-cache-audit.log
+          grep -q 'CS16 weapon model cache audit passed' viewmodel-cache-audit.log
+
       - name: Audit dropped grenade and C4 world-model texture binding
         run: |
           .godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/audits/audit_cs16_world_pickups.gd 2>&1 | tee world-pickups-audit.log
