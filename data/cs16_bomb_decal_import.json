@@ -1,0 +1,15 @@
+{
+  "source_wad": "hl/cstrike/decals.wad",
+  "decals": {
+    "scorch1": {
+      "file": "textures/decals/scorch1.png",
+      "width": 96,
+      "height": 96
+    },
+    "scorch2": {
+      "file": "textures/decals/scorch2.png",
+      "width": 96,
+      "height": 96
+    }
+  }
+}
