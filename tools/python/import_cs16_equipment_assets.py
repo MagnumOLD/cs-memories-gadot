@@ -251,9 +251,15 @@ def extract_bomb_effect_sprites(source: zipfile.ZipFile, names: set[str], root: 
     output = root / "sprites" / "original_effects"
     manifest = {"source": "user-provided licensed CS 1.6 installation archive", "sprites": {}}
     for sprite_name in EFFECT_SPRITES:
-        source_path = f"hl/cstrike/sprites/{sprite_name}.spr"
-        if source_path not in names:
-            raise SystemExit(f"Missing original CS 1.6 bomb effect sprite: {source_path}")
+        suffix = f"/sprites/{sprite_name}.spr"
+        candidates = sorted(
+            (name for name in names if name.lower().endswith(suffix)),
+            key=lambda name: ("/cstrike/" not in name.lower(), name.lower()),
+        )
+        if not candidates:
+            raise SystemExit(f"Missing original CS 1.6 bomb effect sprite in cstrike/ or valve/: {sprite_name}.spr")
+        source_path = candidates[0]
+        print("CS16 C4 effect sprite source:", sprite_name, "=>", source_path)
         manifest["sprites"][sprite_name] = extract_goldsrc_sprite(source.read(source_path), sprite_name, output)
     output.mkdir(parents=True, exist_ok=True)
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

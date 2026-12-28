@@ -350,9 +350,9 @@ func _apply_bomb_damage() -> void:
 		var query := PhysicsRayQueryParameters3D.create(ray_from, target_position, 1)
 		query.collide_with_areas = false
 		query.collide_with_bodies = true
-		var world := get_world_3d()
+		var world: World3D = player.get_world_3d()
 		if world != null:
-			var obstruction := world.direct_space_state.intersect_ray(query)
+			var obstruction: Dictionary = world.direct_space_state.intersect_ray(query)
 			if not obstruction.is_empty():
 				continue
 		var amount := EXPLOSION_DAMAGE * (1.0 - distance / EXPLOSION_RADIUS)
