@@ -113,6 +113,19 @@ func _run_audit() -> void:
 		_fail("Q did not toggle back to the carried C4.")
 		return
 
+	# Plant completion removes C4 from the active inventory and returns to the
+	# firearm automatically. The stale C4 selection must not point back to it.
+	bomb._set_state(CS16BombController.BombState.PLANTED)
+	if inventory.current_inventory_selection() != "glock18":
+		_fail("C4 completion did not resolve the active inventory to the firearm.")
+		return
+	if inventory._last_inventory_selection == "glock18":
+		_fail("lastinv retained the active firearm after C4 completion.")
+		return
+	if inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
+		_fail("Q attempted to reselect the firearm already held after C4 completion.")
+		return
+
 	preview.queue_free()
 	await process_frame
 	print("CS16 lastinv audit passed: Q toggles firearms, grenades and C4, and interrupts reloads.")
