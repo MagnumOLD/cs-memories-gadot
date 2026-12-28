@@ -25,6 +25,10 @@ const INTERACTION_RADIUS := 1.6
 const PLANT_MOVE_TOLERANCE := 0.18
 const EXPLOSION_DAMAGE := 500.0
 const EXPLOSION_RADIUS := 31.25
+# GoldSrc C4 entity damage is 100; its TE_SPRITE scale byte wraps to 151 (15.1).
+const BOMB_EFFECT_SCALE := 15.1
+# (100 - 24) * 0.6 GoldSrc units, converted at 0.025 m per unit.
+const BOMB_EFFECT_ORIGIN_OFFSET := 1.14
 
 signal bomb_state_changed(state: int)
 signal bomb_planted(site: String)
@@ -40,6 +44,7 @@ var has_bomb := false
 var bomb_selected := false
 var current_bomb_site := ""
 var planted_position := Vector3.ZERO
+var explosion_position := Vector3.ZERO
 var _plant_started_at_msec := 0
 var _plant_origin := Vector3.ZERO
 var _plant_button_held := false
@@ -321,7 +326,8 @@ func _explode_bomb() -> void:
 	if bomb_state not in [BombState.PLANTED, BombState.DEFUSING]:
 		return
 	_set_state(BombState.EXPLODED)
-	_play_world_sound("c4_explode1.wav", -1.0)
+	explosion_position = planted_position + Vector3.UP * BOMB_EFFECT_ORIGIN_OFFSET
+	_play_world_sound("c4_explode1.wav", 0.0)
 	_play_world_sound("debris%d.wav" % randi_range(1, 3), -5.0)
 	_apply_bomb_damage()
 	_spawn_bomb_blast()
@@ -342,11 +348,11 @@ func _apply_bomb_damage() -> void:
 		if damageable == null or not damageable.is_alive:
 			continue
 		var target_position := target.global_position + Vector3.UP * 0.85
-		var distance := planted_position.distance_to(target_position)
+		var distance := explosion_position.distance_to(target_position)
 		if distance > EXPLOSION_RADIUS:
 			continue
 		# GoldSrc RadiusDamage traces to the target; solid map geometry blocks C4 damage.
-		var ray_from := planted_position + Vector3.UP * 0.025
+		var ray_from := explosion_position + Vector3.UP * 0.025
 		var query := PhysicsRayQueryParameters3D.create(ray_from, target_position, 1)
 		query.collide_with_areas = false
 		query.collide_with_bodies = true
@@ -357,7 +363,7 @@ func _apply_bomb_damage() -> void:
 				continue
 		var amount := EXPLOSION_DAMAGE * (1.0 - distance / EXPLOSION_RADIUS)
 		if amount > 0.0:
-			damageable.apply_damage(amount, target_position, (target_position - planted_position).normalized(), player, CS16Damageable.HITGROUP_GENERIC)
+			damageable.apply_damage(amount, target_position, (target_position - explosion_position).normalized(), player, CS16Damageable.HITGROUP_GENERIC)
 
 
 func _spawn_bomb_blast() -> void:
@@ -367,20 +373,20 @@ func _spawn_bomb_blast() -> void:
 	var blast := Node3D.new()
 	blast.name = "CS16BombBlast"
 	world.add_child(blast)
-	blast.global_position = planted_position
+	blast.global_position = explosion_position
 
 	# ReGameDLL_CS CGrenade::Explode2 sends fexplo, eexplo, fexplo and zerogxplode.
 	var wide_offset_a := Vector3(randf_range(-12.8, 12.8), randf_range(-0.25, 0.25), randf_range(-12.8, 12.8))
 	var wide_offset_b := Vector3(randf_range(-12.8, 12.8), randf_range(-0.25, 0.25), randf_range(-12.8, 12.8))
 	var wide_offset_c := Vector3(randf_range(-12.8, 12.8), randf_range(-0.25, 0.25), randf_range(-12.8, 12.8))
 	var sprite_count := 0
-	if _spawn_original_bomb_sprite(blast, "fexplo", Vector3(0.0, -0.25, 0.0), 13.5, 150.0):
+	if _spawn_original_bomb_sprite(blast, "fexplo", Vector3(0.0, -0.25, 0.0), BOMB_EFFECT_SCALE, 150.0):
 		sprite_count += 1
-	if _spawn_original_bomb_sprite(blast, "eexplo", wide_offset_a, 13.5, 150.0):
+	if _spawn_original_bomb_sprite(blast, "eexplo", wide_offset_a, BOMB_EFFECT_SCALE, 150.0):
 		sprite_count += 1
-	if _spawn_original_bomb_sprite(blast, "fexplo", wide_offset_b, 13.5, 150.0):
+	if _spawn_original_bomb_sprite(blast, "fexplo", wide_offset_b, BOMB_EFFECT_SCALE, 150.0):
 		sprite_count += 1
-	if _spawn_original_bomb_sprite(blast, "zerogxplode", wide_offset_c, 13.5, 17.0):
+	if _spawn_original_bomb_sprite(blast, "zerogxplode", wide_offset_c, BOMB_EFFECT_SCALE, 17.0):
 		sprite_count += 1
 	if sprite_count == 0:
 		_spawn_bomb_fireball_fallback(blast)
@@ -558,7 +564,7 @@ func _spawn_bomb_smoke() -> void:
 	var smoke_root := Node3D.new()
 	smoke_root.name = "CS16BombSmoke"
 	world.add_child(smoke_root)
-	smoke_root.global_position = planted_position
+	smoke_root.global_position = explosion_position
 	if _spawn_original_bomb_sprite(smoke_root, "steam1", Vector3.ZERO, 15.0, 8.0):
 		get_tree().create_timer(4.0).timeout.connect(smoke_root.queue_free)
 		return
@@ -640,7 +646,7 @@ func _play_world_sound(file_name: String, volume_db: float = -3.0) -> void:
 	audio.unit_size = 1.0
 	audio.max_distance = 45.0
 	world.add_child(audio)
-	audio.global_position = planted_position if bomb_state in [BombState.PLANTED, BombState.DEFUSING, BombState.EXPLODED, BombState.DEFUSED] else (player.global_position if player != null else Vector3.ZERO)
+	audio.global_position = explosion_position if bomb_state == BombState.EXPLODED else (planted_position if bomb_state in [BombState.PLANTED, BombState.DEFUSING, BombState.DEFUSED] else (player.global_position if player != null else Vector3.ZERO))
 	audio.finished.connect(audio.queue_free)
 	audio.play()
 
@@ -659,6 +665,7 @@ func reset_for_new_round() -> void:
 	bomb_selected = false
 	current_bomb_site = ""
 	planted_position = Vector3.ZERO
+	explosion_position = Vector3.ZERO
 	_plant_started_at_msec = 0
 	_planted_at_msec = 0
 	_defuse_started_at_msec = 0

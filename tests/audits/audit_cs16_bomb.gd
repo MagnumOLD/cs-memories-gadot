@@ -383,6 +383,10 @@ func _run_audit() -> void:
 	if blast == null:
 		_fail("C4 explosion did not create its visible blast effect.")
 		return
+	var expected_blast_origin := explosion_bomb.planted_position + Vector3.UP * 1.14
+	if blast.global_position.distance_to(expected_blast_origin) > 0.02:
+		_fail("C4 blast origin does not match the GoldSrc pev->dmg origin offset.")
+		return
 	var original_sprite_count := blast.find_children("*", "AnimatedSprite3D", true, false).size()
 	var spark_count := blast.find_children("*", "CPUParticles3D", true, false).size()
 	if original_sprite_count == 0 and spark_count == 0:
@@ -414,6 +418,8 @@ func _run_audit() -> void:
 	if smoke == null or smoke.get_child_count() == 0:
 		_fail("C4 explosion did not create the delayed GoldSrc smoke effect.")
 		return
+	if smoke.global_position.distance_to(expected_blast_origin) > 0.02:
+		_fail("C4 smoke was not placed at the original GoldSrc explosion origin.")
 
 	preview.queue_free()
 	await process_frame
