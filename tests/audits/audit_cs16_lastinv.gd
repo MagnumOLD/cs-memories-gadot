@@ -29,6 +29,14 @@ func _run_audit() -> void:
 		_fail("Could not start a Terrorist round for lastinv audit.")
 		return
 	preview.call("_on_team_selected", MATCH_STATE.Team.TERRORISTS)
+	var preview_camera := preview.get("preview_camera") as Camera3D
+	var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
+	if preview_camera == null or (preview_camera.cull_mask & 8) == 0:
+		_fail("The free inspection camera cannot render the local classic player model layer.")
+		return
+	if player_visual == null or not player_visual.animation_ready:
+		_fail("The local classic player model is not initialized for the inspection camera.")
+		return
 	weapons.action_lock_until = 0.0
 	weapons.next_fire_time = 0.0
 	if not weapons.owned_weapons.has("ak47"):
@@ -64,6 +72,31 @@ func _run_audit() -> void:
 	if not grenades.has_selected_grenade() or inventory.current_inventory_selection() != "grenade:hegrenade":
 		_fail("Q did not toggle back to the still-owned grenade.")
 		return
+
+	# Throwing the final grenade automatically restores the firearm without a
+	# normal SelectItem call. lastinv must not retain that same firearm as target.
+	preview.call("_on_equipment_throw_released")
+	if grenades.has_selected_grenade() or weapons.current_weapon != "glock18":
+		_fail("Throwing the final grenade did not restore the previously active firearm.")
+		return
+	if inventory._last_inventory_selection == "glock18":
+		_fail("lastinv retained the active firearm after the automatic grenade fallback.")
+		return
+	if inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
+		_fail("Q attempted to reselect the firearm already held after the final grenade was thrown.")
+		return
+
+	# Repeatedly toggle two firearms to catch stale or self-referential history.
+	for _cycle in range(40):
+		if not inventory.select_inventory_item("ak47"):
+			_fail("Repeated lastinv setup could not select the AK-47.")
+			return
+		if not inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
+			_fail("Q failed to return to the Glock during repeated toggle testing.")
+			return
+		if not inventory.switch_to_last_inventory_item() or weapons.current_weapon != "ak47":
+			_fail("Q failed to toggle back to the AK-47 during repeated toggle testing.")
+			return
 
 	if not inventory.select_inventory_item("glock18"):
 		_fail("Could not restore the Glock before the C4 lastinv test.")
