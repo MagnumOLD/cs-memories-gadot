@@ -91,6 +91,12 @@ func _run_audit() -> void:
 	if not viewmodel.animation_player.has_animation("pressbutton") or not viewmodel.play_equipment_plant() or String(viewmodel.animation_player.current_animation) != "pressbutton":
 		_fail("Original C4 viewmodel did not play its pressbutton planting animation.")
 		return
+	if viewmodel.can_holster():
+		_fail("C4 viewmodel could be holstered while its planting animation was active.")
+		return
+	if not viewmodel.cancel_equipment_plant():
+		_fail("C4 planting animation could not be canceled before changing equipment.")
+		return
 	bomb.clear_selection()
 	var grenade_controller := preview.get("grenade_controller") as CS16GrenadeController
 	if grenade_controller == null or not grenade_controller.add_grenade("hegrenade") or not grenade_controller.add_grenade("flashbang") or not grenade_controller.add_grenade("smokegrenade"):
