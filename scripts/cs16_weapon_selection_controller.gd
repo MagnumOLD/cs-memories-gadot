@@ -173,6 +173,15 @@ func switch_to_last_inventory_item() -> bool:
 	return select_inventory_item(target)
 
 
+func sync_automatic_inventory_fallback() -> void:
+	# Grenade throws and C4 completion automatically return to the firearm without
+	# going through SelectItem. GoldSrc does not treat that fallback as a new choice.
+	var current := current_inventory_selection()
+	_observed_inventory_selection = current
+	if _last_inventory_selection == current:
+		_last_inventory_selection = ""
+
+
 func reset_inventory_history() -> void:
 	_last_inventory_selection = ""
 	_history_round_number = match_state.round_number if match_state != null else -1
