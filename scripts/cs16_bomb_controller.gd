@@ -425,7 +425,12 @@ func _spawn_original_bomb_sprite(parent: Node3D, sprite_name: String, local_posi
 	if sprite_frames.get_frame_count("default") <= 0:
 		return false
 	var sprite := AnimatedSprite3D.new()
-	sprite.name = "Original_" + sprite_name
+	var sprite_node_name := "Original_" + sprite_name
+	var sprite_name_suffix := 2
+	while parent.has_node(NodePath(sprite_node_name)):
+		sprite_node_name = "Original_%s_%d" % [sprite_name, sprite_name_suffix]
+		sprite_name_suffix += 1
+	sprite.name = sprite_node_name
 	sprite.sprite_frames = sprite_frames
 	sprite.animation = "default"
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
