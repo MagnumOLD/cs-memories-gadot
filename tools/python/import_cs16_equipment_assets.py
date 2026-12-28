@@ -266,6 +266,76 @@ def extract_bomb_effect_sprites(source: zipfile.ZipFile, names: set[str], root: 
     print("Imported original CS16 C4 effect sprites:", ", ".join(EFFECT_SPRITES))
 
 
+def extract_scorch_decals(source: zipfile.ZipFile, names: set[str], root: Path) -> None:
+    manifest = {"source_wad": None, "decals": {}}
+    wad_candidates = sorted(
+        (name for name in names if name.lower().endswith("/decals.wad")),
+        key=lambda name: ("/cstrike/" not in name.lower(), name.lower()),
+    )
+    for wad_path in wad_candidates:
+        wad_data = source.read(wad_path)
+        if len(wad_data) < 12:
+            continue
+        magic, lump_count, directory_offset = struct.unpack_from("<4sii", wad_data, 0)
+        if magic not in (b"WAD2", b"WAD3") or lump_count < 1:
+            continue
+        if directory_offset < 12 or directory_offset + lump_count * 32 > len(wad_data):
+            continue
+        found = {}
+        for lump_index in range(lump_count):
+            entry_offset = directory_offset + lump_index * 32
+            file_pos, disk_size, _unpacked_size, lump_type, compression, _pad, raw_name = struct.unpack_from(
+                "<iiiBBH16s", wad_data, entry_offset
+            )
+            lump_name = raw_name.split(bytes((0,)), 1)[0].decode("latin1", errors="ignore").lstrip("{").casefold()
+            if lump_name not in ("scorch1", "scorch2") or lump_type != 0x43 or compression != 0:
+                continue
+            if file_pos < 0 or disk_size < 40 or file_pos + disk_size > len(wad_data):
+                continue
+            lump = wad_data[file_pos:file_pos + disk_size]
+            _texture_name, width, height, mip_offsets = struct.unpack_from("<16sii4i", lump, 0)
+            if not 1 <= width <= 2048 or not 1 <= height <= 2048:
+                continue
+            mip0_offset = mip_offsets[0]
+            mip3_offset = mip_offsets[3]
+            if mip0_offset < 40 or mip3_offset < 0:
+                continue
+            pixel_count = width * height
+            palette_offset = mip3_offset + max(width >> 3, 1) * max(height >> 3, 1)
+            if mip0_offset + pixel_count > len(lump) or palette_offset + 2 > len(lump):
+                continue
+            palette_count = struct.unpack_from("<H", lump, palette_offset)[0]
+            palette_offset += 2
+            if not 1 <= palette_count <= 256 or palette_offset + palette_count * 3 > len(lump):
+                continue
+            palette = [tuple(lump[palette_offset + i * 3:palette_offset + i * 3 + 3]) for i in range(palette_count)]
+            pixels = lump[mip0_offset:mip0_offset + pixel_count]
+            rgba = bytearray(pixel_count * 4)
+            valid = True
+            for pixel_index, palette_index in enumerate(pixels):
+                if palette_index >= len(palette):
+                    valid = False
+                    break
+                red, green, blue = palette[palette_index]
+                target = pixel_index * 4
+                rgba[target:target + 4] = bytes((red, green, blue, 0 if palette_index == 255 else 255))
+            if not valid:
+                continue
+            decal_name = lump_name
+            filename = f"{decal_name}.png"
+            _write_png(root / "textures" / "decals" / filename, width, height, bytes(rgba))
+            found[decal_name] = {"file": f"textures/decals/{filename}", "width": width, "height": height}
+        if found:
+            manifest["source_wad"] = wad_path
+            manifest["decals"] = found
+            break
+    if not manifest["decals"]:
+        print("Original scorch decals not found in decals.wad; runtime uses the procedural scorch fallback.")
+    manifest_path = root / "data" / "cs16_bomb_decal_import.json"
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, indent=2) + chr(10), encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("archive", type=Path)
@@ -275,6 +345,7 @@ def main() -> int:
     names = set(source.namelist())
     root = args.root.resolve()
     extract_bomb_effect_sprites(source, names, root)
+    extract_scorch_decals(source, names, root)
     report = {
         "source": "user-provided licensed CS 1.6 installation archive",
         "models": {},

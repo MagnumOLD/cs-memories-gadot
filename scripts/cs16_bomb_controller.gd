@@ -374,16 +374,17 @@ func _spawn_bomb_blast() -> void:
 	var wide_offset_b := Vector3(randf_range(-12.8, 12.8), randf_range(-12.8, 12.8), randf_range(-0.25, 0.25))
 	var wide_offset_c := Vector3(randf_range(-12.8, 12.8), randf_range(-12.8, 12.8), randf_range(-0.25, 0.25))
 	var sprite_count := 0
-	if _spawn_original_bomb_sprite(blast, "fexplo", Vector3(0.0, -0.25, 0.0), 4.4):
+	if _spawn_original_bomb_sprite(blast, "eexplo", Vector3.ZERO, 3.7):
 		sprite_count += 1
-	if _spawn_original_bomb_sprite(blast, "eexplo", wide_offset_a, 3.7):
+	if _spawn_original_bomb_sprite(blast, "zerogxplode", Vector3.ZERO, 3.5):
+		sprite_count += 1
+	if _spawn_original_bomb_sprite(blast, "fexplo", wide_offset_a, 4.4):
 		sprite_count += 1
 	if _spawn_original_bomb_sprite(blast, "fexplo", wide_offset_b, 3.0):
 		sprite_count += 1
-	if _spawn_original_bomb_sprite(blast, "zerogxplode", wide_offset_c, 3.5):
-		sprite_count += 1
 	if sprite_count == 0:
 		_spawn_bomb_fireball_fallback(blast)
+	_spawn_bomb_scorch(world)
 	_spawn_bomb_sparks(blast)
 	_apply_bomb_screen_shake()
 	get_tree().create_timer(0.85).timeout.connect(_spawn_bomb_smoke)
@@ -467,37 +468,85 @@ func _spawn_bomb_fireball_fallback(parent: Node3D) -> void:
 
 
 func _spawn_bomb_sparks(parent: Node3D) -> void:
-	var particles := CPUParticles3D.new()
-	particles.name = "BombExplosionSparks"
-	particles.amount = 72
-	particles.lifetime = 1.15
-	particles.one_shot = true
-	particles.explosiveness = 1.0
-	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	particles.emission_sphere_radius = 0.18
-	particles.direction = Vector3.UP
-	particles.spread = 180.0
-	particles.initial_velocity_min = 2.5
-	particles.initial_velocity_max = 10.0
-	particles.gravity = Vector3(0.0, -8.0, 0.0)
-	particles.scale_amount_min = 0.025
-	particles.scale_amount_max = 0.07
-	particles.color = Color(1.0, 0.64, 0.18, 1.0)
-	var spark_mesh := SphereMesh.new()
-	spark_mesh.radius = 0.035
-	spark_mesh.height = 0.07
-	var spark_material := StandardMaterial3D.new()
-	spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	spark_material.albedo_color = Color(1.0, 0.58, 0.12)
-	spark_material.emission_enabled = true
-	spark_material.emission = Color(1.0, 0.36, 0.05)
-	spark_material.emission_energy_multiplier = 2.0
-	spark_mesh.material = spark_material
-	particles.mesh = spark_mesh
-	parent.add_child(particles)
-	particles.emitting = true
-	get_tree().create_timer(particles.lifetime + 0.1).timeout.connect(particles.queue_free)
+	var shower_count := randi_range(0, 3)
+	for shower_index in range(shower_count):
+		var particles := CPUParticles3D.new()
+		particles.name = "BombSparkShower_%d" % shower_index
+		particles.amount = 16
+		particles.lifetime = 1.0
+		particles.one_shot = true
+		particles.explosiveness = 1.0
+		particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		particles.emission_sphere_radius = 0.035
+		particles.direction = Vector3.UP
+		particles.spread = 55.0
+		particles.initial_velocity_min = 3.0
+		particles.initial_velocity_max = 9.0
+		particles.gravity = Vector3(0.0, -10.0, 0.0)
+		particles.scale_amount_min = 0.025
+		particles.scale_amount_max = 0.065
+		particles.color = Color(1.0, 0.64, 0.18, 1.0)
+		var spark_mesh := SphereMesh.new()
+		spark_mesh.radius = 0.035
+		spark_mesh.height = 0.07
+		var spark_material := StandardMaterial3D.new()
+		spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		spark_material.albedo_color = Color(1.0, 0.58, 0.12)
+		spark_material.emission_enabled = true
+		spark_material.emission = Color(1.0, 0.36, 0.05)
+		spark_material.emission_energy_multiplier = 2.0
+		spark_mesh.material = spark_material
+		particles.mesh = spark_mesh
+		parent.add_child(particles)
+		particles.position = Vector3(randf_range(-0.4, 0.4), 0.04, randf_range(-0.4, 0.4))
+		particles.emitting = true
+		get_tree().create_timer(particles.lifetime + 0.1).timeout.connect(particles.queue_free)
 
+
+func _spawn_bomb_scorch(world: Node3D) -> void:
+	var scorch_name := "scorch1" if randi_range(0, 1) == 0 else "scorch2"
+	var texture_path := "res://textures/decals/%s.png" % scorch_name
+	var scorch_texture: Texture2D = null
+	if ResourceLoader.exists(texture_path):
+		scorch_texture = load(texture_path) as Texture2D
+	if scorch_texture == null:
+		scorch_texture = _create_procedural_scorch_texture()
+
+	var hit_position := planted_position
+	var hit_normal := Vector3.UP
+	if player != null:
+		var world_3d: World3D = player.get_world_3d()
+		if world_3d != null:
+			var query := PhysicsRayQueryParameters3D.create(planted_position + Vector3.UP * 0.5, planted_position - Vector3.UP * 2.0, 1)
+			query.collide_with_areas = false
+			var hit := world_3d.direct_space_state.intersect_ray(query)
+			if not hit.is_empty():
+				hit_position = hit.position
+				hit_normal = hit.normal
+
+	var decal := Decal.new()
+	decal.name = "CS16BombScorch"
+	decal.texture_albedo = scorch_texture
+	decal.size = Vector3(3.4, 3.4, 0.65)
+	decal.modulate = Color(1.0, 1.0, 1.0, 0.92)
+	decal.cull_mask = 1
+	world.add_child(decal)
+	decal.global_position = hit_position + hit_normal * 0.035
+	var up_vector := Vector3.UP
+	if absf(hit_normal.dot(up_vector)) > 0.95:
+		up_vector = Vector3.FORWARD
+	decal.look_at(hit_position - hit_normal, up_vector)
+	decal.add_to_group("cs16_round_temporary_effects")
+
+
+func _create_procedural_scorch_texture() -> Texture2D:
+	var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for y in range(64):
+		for x in range(64):
+			var radius := Vector2(float(x) - 31.5, float(y) - 31.5).length() / 31.5
+			var alpha := pow(clampf(1.0 - radius, 0.0, 1.0), 1.8) * randf_range(0.68, 0.9)
+			image.set_pixel(x, y, Color(0.045, 0.035, 0.028, alpha))
+	return ImageTexture.create_from_image(image)
 
 func _spawn_bomb_smoke() -> void:
 	var world := world_root
@@ -541,75 +590,22 @@ func _spawn_bomb_smoke() -> void:
 
 
 func _apply_bomb_screen_shake() -> void:
+	var cameras: Array[Camera3D] = []
+	var active_camera := get_viewport().get_camera_3d()
+	if active_camera != null:
+		cameras.append(active_camera)
 	for candidate in get_tree().get_nodes_in_group("cs16_players"):
 		if not is_instance_valid(candidate):
 			continue
-		var camera := candidate.get_node_or_null("Camera3D") as Camera3D
-		if camera == null or camera.global_position.distance_to(planted_position) > 75.0:
+		var candidate_camera := candidate.get_node_or_null("Camera3D") as Camera3D
+		if candidate_camera != null and not cameras.has(candidate_camera):
+			cameras.append(candidate_camera)
+	for camera in cameras:
+		if camera.global_position.distance_to(planted_position) > 75.0:
 			continue
 		var base_position := camera.position
 		var tween := get_tree().create_tween()
-		for _step in range(6):
-			var offset := Vector3(randf_range(-0.28, 0.28), randf_range(-0.22, 0.22), 0.0)
-			tween.tween_property(camera, "position", base_position + offset, 0.035)
-		tween.tween_property(camera, "position", base_position, 0.14)
-
-
-func _get_bomb_beep_file(seconds_left: float) -> String:
-	if seconds_left > 28.0:
-		return "c4_beep1.wav"
-	if seconds_left > 21.0:
-		return "c4_beep2.wav"
-	if seconds_left > 14.0:
-		return "c4_beep3.wav"
-	if seconds_left > 7.0:
-		return "c4_beep4.wav"
-	return "c4_beep5.wav"
-
-
-func _play_world_sound(file_name: String, volume_db: float = -3.0) -> void:
-	var world := world_root
-	if world == null:
-		return
-	var stream := load("res://sound/weapons/" + file_name) as AudioStream
-	if stream == null:
-		push_warning("Original CS16 C4 sound is unavailable: " + file_name)
-		return
-	var audio := AudioStreamPlayer3D.new()
-	audio.name = "CS16C4Audio"
-	audio.stream = stream
-	audio.volume_db = volume_db
-	audio.unit_size = 1.0
-	audio.max_distance = 45.0
-	world.add_child(audio)
-	audio.global_position = planted_position if bomb_state in [BombState.PLANTED, BombState.DEFUSING, BombState.EXPLODED, BombState.DEFUSED] else (player.global_position if player != null else Vector3.ZERO)
-	audio.finished.connect(audio.queue_free)
-	audio.play()
-
-
-func _remove_planted_device() -> void:
-	if is_instance_valid(_planted_device):
-		_planted_device.queue_free()
-	_planted_device = null
-
-
-func reset_for_new_round() -> void:
-	_restore_plant_speed()
-	_plant_button_held = false
-	_remove_planted_device()
-	has_bomb = false
-	bomb_selected = false
-	current_bomb_site = ""
-	planted_position = Vector3.ZERO
-	_plant_started_at_msec = 0
-	_planted_at_msec = 0
-	_defuse_started_at_msec = 0
-	_last_timer_second = -1
-	_set_state(BombState.NONE)
-
-
-func _set_state(value: BombState) -> void:
-	if bomb_state == value:
-		return
-	bomb_state = value
-	bomb_state_changed.emit(bomb_state)
+		for _step in range(25):
+			var offset := Vector3(randf_range(-0.55, 0.55), randf_range(-0.45, 0.45), 0.0)
+			tween.tween_property(camera, "position", base_position + offset, 0.04)
+		tween.tween_property(camera, "position", base_position, 0.08)

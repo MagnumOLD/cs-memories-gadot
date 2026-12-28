@@ -471,6 +471,8 @@ func _on_team_selected_start_menu(_team_value: int) -> void:
 func _respawn_for_round() -> void:
 	if debug_camera_controller != null:
 		debug_camera_controller.set_active(false)
+	for temporary_effect in get_tree().get_nodes_in_group("cs16_round_temporary_effects"):
+		temporary_effect.queue_free()
 	if player_team_controller != null:
 		player_team_controller.respawn_for_round()
 	if player_camera != null:

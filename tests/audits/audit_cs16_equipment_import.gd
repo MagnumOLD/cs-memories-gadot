@@ -156,6 +156,14 @@ func _run_audit() -> void:
 				_fail("Original CS16 C4 sprite frame was not imported: " + String(frame_data.get("file", "")))
 				return
 
+	var scorch_manifest := _load_json("res://data/cs16_bomb_decal_import.json")
+	if not scorch_manifest.is_empty():
+		for scorch_name in ["scorch1", "scorch2"]:
+			var scorch_info: Dictionary = scorch_manifest.get("decals", {}).get(scorch_name, {})
+			if not scorch_info.is_empty() and not ResourceLoader.exists("res://" + String(scorch_info.get("file", ""))):
+				_fail("Imported original C4 scorch decal texture is missing: " + scorch_name)
+				return
+
 	var file := FileAccess.open("res://cs16-equipment-import-audit.json", FileAccess.WRITE)
 	if file == null:
 		_fail("Could not write cs16-equipment-import-audit.json.")

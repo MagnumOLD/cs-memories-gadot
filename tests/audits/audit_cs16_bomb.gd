@@ -391,6 +391,20 @@ func _run_audit() -> void:
 	if FileAccess.file_exists("res://sprites/original_effects/manifest.json") and original_sprite_count < 4:
 		_fail("Original C4 blast did not instantiate all four GoldSrc explosion sprites.")
 		return
+	if FileAccess.file_exists("res://sprites/original_effects/manifest.json"):
+		var eexplo := blast.get_node_or_null("Original_eexplo") as AnimatedSprite3D
+		var zero_explosion := blast.get_node_or_null("Original_zerogxplode") as AnimatedSprite3D
+		var fexplo_sprites := blast.find_children("Original_fexplo*", "AnimatedSprite3D", true, false)
+		if eexplo == null or zero_explosion == null or fexplo_sprites.size() != 2:
+			_fail("C4 blast sprite composition does not match the GoldSrc eexplo/zerogxplode/fexplo arrangement.")
+			return
+		if eexplo.position.length() > 0.01 or zero_explosion.position.length() > 0.01:
+			_fail("GoldSrc C4 core sprites were not placed at the bomb origin.")
+			return
+	var scorch := preview.get_node_or_null("CS16BombScorch") as Decal
+	if scorch == null or scorch.texture_albedo == null:
+		_fail("C4 explosion did not create its scorch decal.")
+		return
 	await create_timer(0.95).timeout
 	var smoke := preview.get_node_or_null("CS16BombSmoke") as Node3D
 	if smoke == null or smoke.get_child_count() == 0:
@@ -399,7 +413,7 @@ func _run_audit() -> void:
 
 	preview.queue_free()
 	await process_frame
-	print("CS16 C4 audit passed: original A/B zones, plant/defuse timing, fuse, round result, multi-layer explosion, sparks and delayed smoke.")
+	print("CS16 C4 audit passed: original A/B zones, plant/defuse timing, fuse, round result, GoldSrc sprite composition, scorch decal, spark showers and delayed smoke.")
 	quit(0)
 
 

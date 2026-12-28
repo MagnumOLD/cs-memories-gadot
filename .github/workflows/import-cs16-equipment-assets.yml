@@ -52,6 +52,7 @@ jobs:
           python tools/python/import_cs16_equipment_assets.py incoming/hl.zip
           python -m json.tool data/cs16_equipment_source_audit.json > /dev/null
           python -m json.tool sprites/original_effects/manifest.json > /dev/null
+          python -m json.tool data/cs16_bomb_decal_import.json > /dev/null
 
       - name: Download pinned GoldSrc MDL importer and Godot 4.8
         shell: bash
@@ -162,7 +163,7 @@ jobs:
           git fetch origin main
           # Keep concurrent code changes; publish only the generated source assets on top of current main.
           git reset --mixed origin/main
-          git add models/items data/cs16_equipment_source_audit.json sprites/original_hud sprites/original_effects data/cs16_original_ui
+          git add models/items data/cs16_equipment_source_audit.json sprites/original_hud sprites/original_effects data/cs16_bomb_decal_import.json textures/decals data/cs16_original_ui
           if git diff --cached --quiet; then
             echo "Original equipment resources are already up to date."
             exit 0
