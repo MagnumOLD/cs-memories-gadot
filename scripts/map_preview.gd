@@ -572,12 +572,16 @@ func _on_equipment_throw_released() -> void:
 		viewmodel.set_equipment(grenade_controller.selected_grenade)
 	elif weapon_controller != null:
 		viewmodel.set_weapon(weapon_controller.current_weapon)
+		if weapon_selection_controller != null:
+			weapon_selection_controller.sync_automatic_inventory_fallback()
 
 
 func _on_bomb_planted(_site: String) -> void:
 	var viewmodel := _get_viewmodel()
 	if viewmodel != null and weapon_controller != null:
 		viewmodel.set_weapon(weapon_controller.current_weapon)
+	if weapon_selection_controller != null:
+		weapon_selection_controller.sync_automatic_inventory_fallback()
 
 
 func _on_bomb_state_changed(state: int) -> void:
@@ -589,6 +593,8 @@ func _on_bomb_state_changed(state: int) -> void:
 	elif state in [CS16BombController.BombState.DROPPED, CS16BombController.BombState.PLANTED]:
 		if weapon_controller != null and viewmodel.equipment_name == "c4":
 			viewmodel.set_weapon(weapon_controller.current_weapon)
+		if weapon_selection_controller != null:
+			weapon_selection_controller.sync_automatic_inventory_fallback()
 
 
 func _clear_special_item_selection() -> void:
