@@ -29,7 +29,7 @@ func configure(weapons: CS16WeaponController, grenades: CS16GrenadeController, b
 	player = controlled_player
 	player_camera = controlled_camera
 	item_selection_controller = ITEM_SELECTION_SCRIPT.new() as CS16ItemSelectionController
-	item_selection_controller.configure(Callable(self, "current_inventory_selection"), Callable(self, "_is_inventory_item_available"), state.round_number if state != null else -1)
+	item_selection_controller.configure(Callable(self, "_current_weapon_selection"), Callable(self, "_is_inventory_item_available"), state.round_number if state != null else -1)
 	if weapon_controller != null:
 		var callback := Callable(self, "_on_weapon_changed")
 		if not weapon_controller.weapon_changed.is_connected(callback):
@@ -73,6 +73,10 @@ func current_inventory_selection() -> String:
 	if grenade_controller != null and grenade_controller.has_selected_grenade():
 		return "grenade:" + grenade_controller.selected_grenade
 	return weapon_controller.current_weapon if weapon_controller != null else ""
+
+func _current_weapon_selection() -> String:
+	return weapon_controller.current_weapon if weapon_controller != null else ""
+
 
 func show_weapon_selection(slot: int, candidates: Array[String], selected_index: int) -> void:
 	weapon_selection_slot = slot
@@ -270,8 +274,10 @@ func _is_inventory_item_available(item_name: String) -> bool:
 
 
 func _record_inventory_selection(_previous_selection: String, selected_item: String) -> void:
-	if item_selection_controller != null:
-		item_selection_controller.commit_selection(selected_item)
+	# Grenades and C4 are temporary equipment. Q remembers firearms/knife only.
+	if item_selection_controller == null or selected_item == "c4" or selected_item.begins_with("grenade:"):
+		return
+	item_selection_controller.commit_selection(selected_item)
 
 func confirm_weapon_selection() -> bool:
 	if weapon_selection_candidates.is_empty():
