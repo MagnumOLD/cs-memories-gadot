@@ -53,7 +53,6 @@ func switch_weapon(value: String) -> bool:
 		weapon_controller.last_fire_time = float(weapon_controller._last_fire_times.get(old_weapon, -1.0))
 		weapon_controller._viewmodel.set_weapon(old_weapon)
 		return false
-	weapon_controller.last_weapon = old_weapon
 	weapon_controller.silenced = weapon_controller._viewmodel.silenced
 	weapon_controller._player.game_speed_scale = float(weapon_controller.WEAPONS[weapon_controller.current_weapon].get("max_speed", 240.0)) / 320.0
 	weapon_controller._viewmodel.play_draw()
@@ -103,12 +102,8 @@ func cycle_owned_weapon(direction: int) -> bool:
 	return switch_weapon(cycle_candidates[next_index])
 
 
-func switch_to_last_weapon() -> bool:
-	if weapon_controller.last_weapon.is_empty() or weapon_controller.last_weapon == weapon_controller.current_weapon:
 		return false
-	if weapon_controller.last_weapon != "knife" and not weapon_controller.owned_weapons.has(weapon_controller.last_weapon):
 		return false
-	return switch_weapon(weapon_controller.last_weapon)
 
 
 func set_starting_weapon(weapon_name: String) -> bool:
@@ -116,7 +111,6 @@ func set_starting_weapon(weapon_name: String) -> bool:
 		return false
 	var stats: Dictionary = weapon_controller.WEAPONS[weapon_name]
 	var previous_weapon := weapon_controller.current_weapon
-	weapon_controller.last_weapon = ""
 	weapon_controller._primary_attack_held = false
 	weapon_controller._audio_controller.cancel_reload_audio_events()
 	# A new round must restore the source model as well as gameplay flags. Reloading
@@ -262,19 +256,13 @@ func drop_current_weapon() -> bool:
 	if dropped == null:
 		return false
 	var dropped_index := weapon_controller.owned_weapons.find(dropped_name)
-	var previous_last_weapon := weapon_controller.last_weapon
 	weapon_controller.owned_weapons.erase(dropped_name)
-	if weapon_controller.last_weapon == dropped_name:
-		weapon_controller.last_weapon = ""
 	# Remove ownership before the fallback emits weapon_changed. The selection
 	# controller must never record the dropped item as a valid lastinv target.
 	if not switch_weapon(fallback):
 		weapon_controller.owned_weapons.insert(dropped_index, dropped_name)
-		weapon_controller.last_weapon = previous_last_weapon
 		dropped.queue_free()
 		return false
-	if weapon_controller.last_weapon == dropped_name:
-		weapon_controller.last_weapon = ""
 	weapon_controller.inventory_changed.emit()
 	return true
 
@@ -293,8 +281,6 @@ func drop_primary_on_death() -> bool:
 	if dropped == null:
 		return false
 	weapon_controller.owned_weapons.erase(dropped_name)
-	if weapon_controller.last_weapon == dropped_name:
-		weapon_controller.last_weapon = ""
 	if weapon_controller.current_weapon == dropped_name:
 		var fallback := "knife"
 		for owned in weapon_controller.owned_weapons:
