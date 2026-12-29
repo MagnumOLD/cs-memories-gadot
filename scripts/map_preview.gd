@@ -425,6 +425,8 @@ func _create_map_gameplay_zones() -> void:
 func _on_team_selected(team_value: int) -> void:
 	if player_team_controller == null or not player_team_controller.select_team(team_value):
 		return
+	if weapon_selection_controller != null:
+		weapon_selection_controller.reset_inventory_history()
 	debug_camera_active = player_team_controller.debug_camera_active
 	if debug_camera_controller != null:
 		debug_camera_controller.set_active(team_value == MATCH_STATE_SCRIPT.Team.SPECTATOR)
@@ -475,6 +477,8 @@ func _respawn_for_round() -> void:
 		temporary_effect.queue_free()
 	if player_team_controller != null:
 		player_team_controller.respawn_for_round()
+	if weapon_selection_controller != null:
+		weapon_selection_controller.reset_inventory_history()
 	if player_camera != null:
 		player_camera.make_current()
 
@@ -513,6 +517,8 @@ func _create_player() -> void:
 func _on_player_died(_source: Node) -> void:
 	if player_team_controller != null:
 		player_team_controller.handle_player_died()
+	if weapon_selection_controller != null:
+		weapon_selection_controller.reset_inventory_history()
 	var death_delay := 3.0
 	if player != null:
 		var player_visual := player.get_node_or_null("CharacterVisual") as CS16PlayerVisual
