@@ -212,8 +212,9 @@ func _sync_inventory_history_round() -> bool:
 
 
 func _on_weapon_changed(_weapon_name: String) -> void:
-	if _selection_change_in_progress or _sync_inventory_history_round():
+	if _selection_change_in_progress:
 		return
+	_sync_inventory_history_round()
 	_selection_change_in_progress = true
 	if grenade_controller != null:
 		grenade_controller.clear_selection()
