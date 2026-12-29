@@ -65,7 +65,7 @@ func _run_audit() -> void:
 	if not inventory.select_inventory_item("grenade:flashbang"):
 		_fail("Could not select the flashbang.")
 		return
-	if not await _throw_through_viewmodel(inventory):
+	if not (await _throw_through_viewmodel(inventory)):
 		_fail("The real viewmodel pull-pin/release signal did not throw the first flashbang.")
 		return
 	if grenades.get_grenade_count("flashbang") != 1 or grenades.selected_grenade != "flashbang":
@@ -87,7 +87,7 @@ func _run_audit() -> void:
 	if not inventory.select_inventory_item("grenade:flashbang"):
 		_fail("Could not reselect the remaining flashbang.")
 		return
-	if not await _throw_through_viewmodel(inventory):
+	if not (await _throw_through_viewmodel(inventory)):
 		_fail("The real viewmodel signal did not throw the final flashbang.")
 		return
 	if grenades.has_selected_grenade() or weapons.current_weapon != "glock18":
@@ -109,7 +109,7 @@ func _run_audit() -> void:
 	if not grenades.add_grenade("smokegrenade") or not inventory.select_inventory_item("grenade:smokegrenade"):
 		_fail("Could not select a smoke grenade.")
 		return
-	if not await _throw_through_viewmodel(inventory):
+	if not (await _throw_through_viewmodel(inventory)):
 		_fail("The real viewmodel signal did not throw the smoke grenade.")
 		return
 	if grenades.has_selected_grenade() or weapons.current_weapon != "glock18":
@@ -179,6 +179,8 @@ func _run_audit() -> void:
 	if not inventory.select_inventory_item("glock18"):
 		_fail("Could not restore Glock before the inventory invalidation test.")
 		return
+	if not weapons.owned_weapons.has("ak47"):
+		weapons.owned_weapons.append("ak47")
 	if not weapons._inventory_controller.drop_primary_on_death():
 		_fail("Could not remove the non-active primary during death-drop testing.")
 		return
