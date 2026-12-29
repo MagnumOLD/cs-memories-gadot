@@ -57,13 +57,15 @@ func _run_audit() -> void:
 		_fail("Repeated Q did not toggle back to the current firearm.")
 		return
 
-	# Two flashbangs: the actual viewmodel animation signal must consume one,
-	# keep the second selected, and leave the firearm pair untouched.
+	# Two flashbangs: first throw leaves one in hand. Q toggles firearm/flashbang.
 	if not grenades.add_grenade("flashbang") or not grenades.add_grenade("flashbang"):
 		_fail("Could not add two flashbangs.")
 		return
 	if not inventory.select_inventory_item("grenade:flashbang"):
 		_fail("Could not select the flashbang.")
+		return
+	if inventory.item_selection_controller.last_item != "glock18":
+		_fail("Selecting a grenade did not preserve the firearm as Q target.")
 		return
 	if not (await _throw_through_viewmodel(inventory)):
 		_fail("The real viewmodel pull-pin/release signal did not throw the first flashbang.")
@@ -71,22 +73,20 @@ func _run_audit() -> void:
 	if grenades.get_grenade_count("flashbang") != 1 or grenades.selected_grenade != "flashbang":
 		_fail("Throwing the first flashbang did not keep the second flashbang selected.")
 		return
-	if inventory.item_selection_controller.active_item != "glock18" or inventory.item_selection_controller.last_item != "ak47":
-		_fail("Partial grenade consumption changed the firearm pair.")
+	if inventory.item_selection_controller.active_item != "grenade:flashbang" or inventory.item_selection_controller.last_item != "glock18":
+		_fail("Partial grenade consumption changed the Q pair.")
 		return
 	preview.call("_handle_weapon_selection_key", q_event)
-	if weapons.current_weapon != "ak47" or grenades.has_selected_grenade():
-		_fail("Q from the remaining flashbang did not select the previous firearm.")
+	if weapons.current_weapon != "glock18" or grenades.has_selected_grenade():
+		_fail("Q from the remaining flashbang did not select the firearm.")
 		return
 	preview.call("_handle_weapon_selection_key", q_event)
-	if weapons.current_weapon != "glock18":
-		_fail("Q did not toggle back after leaving the remaining flashbang.")
+	if not grenades.has_selected_grenade() or grenades.selected_grenade != "flashbang":
+		_fail("Repeated Q did not return to the still-available flashbang.")
 		return
 
-	# Re-select and throw the final flashbang through the same animation signal.
-	if not inventory.select_inventory_item("grenade:flashbang"):
-		_fail("Could not reselect the remaining flashbang.")
-		return
+	# The final flashbang automatically restores the underlying firearm; Q then
+	# falls back to the firearm held before that weapon.
 	if not (await _throw_through_viewmodel(inventory)):
 		_fail("The real viewmodel signal did not throw the final flashbang.")
 		return
@@ -94,11 +94,11 @@ func _run_audit() -> void:
 		_fail("Using the final flashbang did not automatically restore the held firearm.")
 		return
 	if inventory.item_selection_controller.active_item != "glock18" or inventory.item_selection_controller.last_item != "ak47":
-		_fail("Automatic firearm fallback after the final grenade corrupted Q history.")
+		_fail("Automatic firearm fallback after the final grenade did not restore the previous firearm as Q target.")
 		return
 	preview.call("_handle_weapon_selection_key", q_event)
 	if weapons.current_weapon != "ak47":
-		_fail("Q after the final grenade did not select the firearm held before the current one.")
+		_fail("Q after the final grenade did not select the previous firearm.")
 		return
 	preview.call("_handle_weapon_selection_key", q_event)
 	if weapons.current_weapon != "glock18":
@@ -122,19 +122,16 @@ func _run_audit() -> void:
 		_fail("Q did not toggle back after smoke grenade.")
 		return
 
-	# C4 is temporary equipment too: selecting/planting it must not overwrite
-	# the previous firearm. Plant completion restores the firearm automatically.
+	# C4 toggles with the firearm while carried; after plant completion, Q uses
+	# the previous firearm instead of the now-unavailable C4.
 	if not bomb.has_bomb or not inventory.select_inventory_item("c4"):
 		_fail("Could not select carried C4.")
 		return
-	if not inventory.switch_to_last_inventory_item() or weapons.current_weapon != "ak47":
-		_fail("Q from C4 did not select the previous firearm.")
-		return
 	if not inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
-		_fail("Q did not toggle back after leaving C4.")
+		_fail("Q from C4 did not select the firearm.")
 		return
-	if not inventory.select_inventory_item("c4"):
-		_fail("Could not reselect C4 before plant completion.")
+	if not inventory.switch_to_last_inventory_item() or not bomb.has_selected_bomb():
+		_fail("Q did not toggle back to the still-carried C4.")
 		return
 	bomb.has_bomb = false
 	bomb.bomb_selected = false
@@ -149,8 +146,8 @@ func _run_audit() -> void:
 		_fail("Q did not toggle back after C4 plant completion.")
 		return
 
-	# Dropping the active primary removes it from the pair. A still-owned
-	# previous pistol remains a valid Q target after automatic fallback.
+	# Dropping the active primary removes it from the pair but keeps another
+	# still-owned firearm available as the Q target.
 	if not weapons.owned_weapons.has("usp"):
 		weapons.owned_weapons.append("usp")
 	if not inventory.select_inventory_item("ak47"):
@@ -175,7 +172,7 @@ func _run_audit() -> void:
 		_fail("Q did not toggle back to the automatic fallback after dropping the primary.")
 		return
 
-	# Removed/consumed inventory entries and round transitions cannot remain in Q.
+	# Death-drop and reset cannot leave unavailable items in Q history.
 	if not inventory.select_inventory_item("glock18"):
 		_fail("Could not restore Glock before the inventory invalidation test.")
 		return
@@ -194,7 +191,7 @@ func _run_audit() -> void:
 
 	preview.queue_free()
 	await process_frame
-	print("CS16 lastinv audit passed: Q toggles only available firearms/knife; grenade stacks, final throws, C4 and drops preserve or prune the pair correctly.")
+	print("CS16 lastinv audit passed: Q toggles available items, grenade stacks and C4; final consumption falls back to the previous firearm and drops prune stale entries.")
 	quit(0)
 
 
