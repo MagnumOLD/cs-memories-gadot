@@ -3,6 +3,7 @@ class_name CS16WeaponSelectionController
 ## Owns GoldSrc inventory-slot selection and primary-attack dispatch.
 
 const MATCH_STATE_SCRIPT := preload("res://scripts/cs16_match_state.gd")
+const ITEM_SELECTION_SCRIPT := preload("res://scripts/cs16_item_selection_controller.gd")
 var weapon_controller: CS16WeaponController
 var grenade_controller: CS16GrenadeController
 var bomb_controller: CS16BombController
@@ -15,9 +16,7 @@ var weapon_selection_slot := 0
 var weapon_selection_candidates: Array[String] = []
 var weapon_selection_index := 0
 var weapon_selection_hide_at := -1.0
-var _last_inventory_selection := ""
-var _history_round_number := -1
-var _observed_inventory_selection := ""
+var item_selection_controller: CS16ItemSelectionController
 var _selection_change_in_progress := false
 
 func configure(weapons: CS16WeaponController, grenades: CS16GrenadeController, bomb: CS16BombController, state: CS16MatchState, menu: CS16BuyMenu, settings: CS16MainMenu, controlled_player: CharacterBody3D, controlled_camera: Camera3D) -> void:
@@ -29,8 +28,8 @@ func configure(weapons: CS16WeaponController, grenades: CS16GrenadeController, b
 	main_menu = settings
 	player = controlled_player
 	player_camera = controlled_camera
-	_history_round_number = state.round_number if state != null else -1
-	_observed_inventory_selection = current_inventory_selection()
+	item_selection_controller = ITEM_SELECTION_SCRIPT.new() as CS16ItemSelectionController
+	item_selection_controller.configure(Callable(self, "current_inventory_selection"), Callable(self, "_is_inventory_item_available"), state.round_number if state != null else -1)
 	if weapon_controller != null:
 		var callback := Callable(self, "_on_weapon_changed")
 		if not weapon_controller.weapon_changed.is_connected(callback):
@@ -42,6 +41,9 @@ func configure(weapons: CS16WeaponController, grenades: CS16GrenadeController, b
 		var grenade_callback := Callable(self, "_on_grenade_selection_changed")
 		if not grenade_controller.selected_grenade_changed.is_connected(grenade_callback):
 			grenade_controller.selected_grenade_changed.connect(grenade_callback)
+		var grenade_inventory_callback := Callable(self, "_on_grenade_inventory_changed")
+		if not grenade_controller.inventory_changed.is_connected(grenade_inventory_callback):
+			grenade_controller.inventory_changed.connect(grenade_inventory_callback)
 	if bomb_controller != null:
 		var bomb_callback := Callable(self, "_on_bomb_state_changed")
 		if not bomb_controller.bomb_state_changed.is_connected(bomb_callback):
@@ -181,13 +183,13 @@ func cycle_grenade_selection() -> bool:
 
 func switch_to_last_inventory_item() -> bool:
 	_sync_inventory_history_round()
-	var target := _last_inventory_selection
+	var target := item_selection_controller.get_last_item()
 	if target.is_empty() or target == current_inventory_selection():
 		return false
 	if not _can_holster_current_item():
 		return false
 	if not _is_inventory_item_available(target):
-		_last_inventory_selection = ""
+		item_selection_controller.last_item = ""
 		return false
 	return select_inventory_item(target)
 
@@ -199,24 +201,19 @@ func sync_automatic_inventory_fallback() -> void:
 
 
 func reset_inventory_history() -> void:
-	_last_inventory_selection = ""
-	_history_round_number = match_state.round_number if match_state != null else -1
-	_observed_inventory_selection = current_inventory_selection()
+	if item_selection_controller != null:
+		item_selection_controller.reset(match_state.round_number if match_state != null else -1)
 
 
 func _sync_inventory_history_round() -> bool:
-	if match_state == null or _history_round_number == match_state.round_number:
+	if item_selection_controller == null or match_state == null:
 		return false
-	_history_round_number = match_state.round_number
-	_last_inventory_selection = ""
-	_observed_inventory_selection = current_inventory_selection()
-	return true
+	return item_selection_controller.sync_round(match_state.round_number)
 
 
 func _on_weapon_changed(_weapon_name: String) -> void:
 	if _selection_change_in_progress or _sync_inventory_history_round():
 		return
-	var previous_selection := _observed_inventory_selection
 	_selection_change_in_progress = true
 	if grenade_controller != null:
 		grenade_controller.clear_selection()
@@ -227,7 +224,6 @@ func _on_weapon_changed(_weapon_name: String) -> void:
 	var viewmodel := get_viewmodel()
 	if viewmodel != null and not viewmodel.equipment_name.is_empty():
 		viewmodel.set_weapon(current_selection)
-	_record_inventory_selection(previous_selection, current_selection)
 	_reconcile_inventory_history()
 
 
@@ -241,6 +237,12 @@ func _on_grenade_selection_changed(_grenade_type: String) -> void:
 	_reconcile_inventory_history()
 
 
+func _on_grenade_inventory_changed(_grenade_type: String, _count: int) -> void:
+	if _selection_change_in_progress:
+		return
+	_reconcile_inventory_history()
+
+
 func _on_bomb_state_changed(_state: int) -> void:
 	if _selection_change_in_progress:
 		return
@@ -248,11 +250,11 @@ func _on_bomb_state_changed(_state: int) -> void:
 
 
 func _reconcile_inventory_history() -> void:
-	var current_selection := current_inventory_selection()
-	if not _last_inventory_selection.is_empty():
-		if _last_inventory_selection == current_selection or not _is_inventory_item_available(_last_inventory_selection):
-			_last_inventory_selection = ""
-	_observed_inventory_selection = current_selection
+	if item_selection_controller == null:
+		return
+	if _sync_inventory_history_round():
+		return
+	item_selection_controller.observe_inventory_change()
 
 
 func _can_holster_current_item() -> bool:
@@ -272,11 +274,9 @@ func _is_inventory_item_available(item_name: String) -> bool:
 	return weapon_controller != null and weapon_controller.owned_weapons.has(item_name)
 
 
-func _record_inventory_selection(previous_selection: String, selected_item: String) -> void:
-	if not previous_selection.is_empty() and previous_selection != selected_item and _is_inventory_item_available(previous_selection):
-		_last_inventory_selection = previous_selection
-	_observed_inventory_selection = selected_item
-	_reconcile_inventory_history()
+func _record_inventory_selection(_previous_selection: String, selected_item: String) -> void:
+	if item_selection_controller != null:
+		item_selection_controller.commit_selection(selected_item)
 
 func confirm_weapon_selection() -> bool:
 	if weapon_selection_candidates.is_empty():
@@ -365,7 +365,11 @@ func handle_primary_attack() -> void:
 	elif grenade_controller != null and grenade_controller.has_selected_grenade():
 		var viewmodel := get_viewmodel()
 		if viewmodel == null or not viewmodel.play_equipment_throw():
-			grenade_controller.throw_selected()
+			if grenade_controller.throw_selected() and viewmodel != null:
+				if grenade_controller.has_selected_grenade():
+					viewmodel.set_equipment(grenade_controller.selected_grenade)
+				else:
+					viewmodel.set_weapon(weapon_controller.current_weapon if weapon_controller != null else "knife")
 	elif weapon_controller != null:
 		weapon_controller.set_primary_attack_held(true)
 		weapon_controller.try_fire()
