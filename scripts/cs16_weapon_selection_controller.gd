@@ -194,12 +194,6 @@ func switch_to_last_inventory_item() -> bool:
 	return select_inventory_item(target)
 
 
-func sync_automatic_inventory_fallback() -> void:
-	# Compatibility entry point; inventory signals reconcile this state even
-	# when no viewmodel callback runs.
-	_reconcile_inventory_history()
-
-
 func reset_inventory_history() -> void:
 	if item_selection_controller != null:
 		item_selection_controller.reset(match_state.round_number if match_state != null else -1)
