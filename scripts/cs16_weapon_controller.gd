@@ -29,7 +29,6 @@ const WORLD_AND_HITBOX_MASK := 1 | 4
 const WORLD_WEAPON_SCENE := preload("res://scenes/world_weapon.tscn")
 
 var current_weapon := "usp"
-var last_weapon := ""
 var owned_weapons: Array[String] = ["usp", "glock18", "ak47", "m4a1", "galil", "famas", "aug", "sg552", "awp", "scout", "g3sg1", "sg550"]
 var surface_query: CS16SurfaceQuery
 var magazine := {"usp": 12, "glock18": 20, "p228": 13, "deagle": 7, "fiveseven": 20, "elite": 30, "m3": 8, "xm1014": 7, "mac10": 30, "tmp": 30, "mp5": 30, "ump45": 25, "p90": 50, "m249": 100, "ak47": 30, "m4a1": 30, "galil": 35, "famas": 25, "aug": 30, "sg552": 30, "awp": 10, "scout": 10, "g3sg1": 20, "sg550": 30, "knife": 0}
@@ -217,9 +216,6 @@ func switch_to_slot(slot: int) -> bool:
 
 func cycle_owned_weapon(direction: int) -> bool:
 	return _inventory_controller.cycle_owned_weapon(direction) if _inventory_controller != null else false
-
-func switch_to_last_weapon() -> bool:
-	return _inventory_controller.switch_to_last_weapon() if _inventory_controller != null else false
 
 func set_starting_weapon(weapon_name: String) -> bool:
 	return _inventory_controller.set_starting_weapon(weapon_name) if _inventory_controller != null else false
