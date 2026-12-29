@@ -79,7 +79,7 @@ func _run_audit() -> void:
 	if grenades.has_selected_grenade() or weapons.current_weapon != "glock18":
 		_fail("Throwing the final grenade did not restore the previously active firearm.")
 		return
-	if inventory._last_inventory_selection == "glock18":
+	if inventory.item_selection_controller.last_item == "glock18":
 		_fail("lastinv retained the active firearm after the automatic grenade fallback.")
 		return
 	if inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
@@ -99,7 +99,7 @@ func _run_audit() -> void:
 	if not grenades.throw_selected() or grenades.selected_grenade != "smokegrenade":
 		_fail("Final flashbang throw did not auto-select the remaining smoke grenade.")
 		return
-	if inventory._last_inventory_selection != "glock18":
+	if inventory.item_selection_controller.last_item != "glock18":
 		_fail("Automatic grenade type fallback corrupted the previous firearm selection.")
 		return
 	if not inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
@@ -111,7 +111,7 @@ func _run_audit() -> void:
 	if not grenades.throw_selected() or grenades.has_selected_grenade():
 		_fail("Direct final smoke grenade throw did not clear the selected grenade.")
 		return
-	if inventory._last_inventory_selection == "glock18" or inventory.switch_to_last_inventory_item():
+	if inventory.item_selection_controller.last_item == "glock18" or inventory.switch_to_last_inventory_item():
 		_fail("Q retained the already-held firearm after the final direct grenade throw.")
 		return
 
@@ -136,10 +136,10 @@ func _run_audit() -> void:
 	if not weapons._inventory_controller.drop_current_weapon():
 		_fail("Could not drop the active AK-47 for lastinv testing.")
 		return
-	if weapons.current_weapon != "usp" or weapons.owned_weapons.has("ak47") or weapons.last_weapon == "ak47":
+	if weapons.current_weapon != "usp" or weapons.owned_weapons.has("ak47"):
 		_fail("Dropping the active AK-47 did not select USP or clear dropped-weapon history.")
 		return
-	if inventory._last_inventory_selection == "ak47":
+	if inventory.item_selection_controller.last_item == "ak47":
 		_fail("lastinv retained the dropped AK-47 as a target.")
 		return
 	if not inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
@@ -157,7 +157,7 @@ func _run_audit() -> void:
 	if not weapons._inventory_controller.drop_primary_on_death():
 		_fail("Could not drop the non-active primary during death-drop testing.")
 		return
-	if inventory._last_inventory_selection == "ak47" or inventory.switch_to_last_inventory_item():
+	if inventory.item_selection_controller.last_item == "ak47" or inventory.switch_to_last_inventory_item():
 		_fail("Death-drop left an unavailable primary weapon in lastinv history.")
 		return
 
@@ -168,7 +168,7 @@ func _run_audit() -> void:
 		_fail("Could not select the carried C4 for lastinv testing.")
 		return
 	bomb._set_state(CS16BombController.BombState.PLANTING)
-	if inventory.current_inventory_selection() != "c4" or inventory._last_inventory_selection != "glock18":
+	if inventory.current_inventory_selection() != "c4" or inventory.item_selection_controller.last_item != "glock18":
 		_fail("C4 planting state incorrectly discarded the active item history.")
 		return
 	bomb._set_state(CS16BombController.BombState.CARRIED)
@@ -185,7 +185,7 @@ func _run_audit() -> void:
 	if not bomb.drop_carried_bomb():
 		_fail("Could not drop the selected C4 for lastinv testing.")
 		return
-	if inventory.current_inventory_selection() != "glock18" or not inventory._last_inventory_selection.is_empty():
+	if inventory.current_inventory_selection() != "glock18" or not inventory.item_selection_controller.last_item.is_empty():
 		_fail("Dropping selected C4 did not reconcile active/last inventory state.")
 		return
 	if inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
@@ -201,7 +201,7 @@ func _run_audit() -> void:
 	if inventory.current_inventory_selection() != "glock18":
 		_fail("C4 completion did not resolve the active inventory to the firearm.")
 		return
-	if inventory._last_inventory_selection == "glock18":
+	if inventory.item_selection_controller.last_item == "glock18":
 		_fail("lastinv retained the active firearm after C4 completion.")
 		return
 	if inventory.switch_to_last_inventory_item() or weapons.current_weapon != "glock18":
@@ -209,10 +209,10 @@ func _run_audit() -> void:
 		return
 
 	# A round transition invalidates any remaining two-item history.
-	inventory._last_inventory_selection = "glock18"
-	inventory._history_round_number = state.round_number
+	inventory.item_selection_controller.last_item = "glock18"
+	inventory.item_selection_controller.round_number = state.round_number
 	state.round_number += 1
-	if inventory.switch_to_last_inventory_item() or not inventory._last_inventory_selection.is_empty():
+	if inventory.switch_to_last_inventory_item() or not inventory.item_selection_controller.last_item.is_empty():
 		_fail("Q retained stale lastinv history across a round transition.")
 		return
 
