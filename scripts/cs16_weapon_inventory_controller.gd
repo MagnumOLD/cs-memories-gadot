@@ -102,10 +102,6 @@ func cycle_owned_weapon(direction: int) -> bool:
 	return switch_weapon(cycle_candidates[next_index])
 
 
-		return false
-		return false
-
-
 func set_starting_weapon(weapon_name: String) -> bool:
 	if not weapon_controller.WEAPONS.has(weapon_name) or weapon_controller._viewmodel == null:
 		return false
